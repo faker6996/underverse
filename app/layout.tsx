@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import React from "react";
 import Script from "next/script";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import GlobalFallingIcons from "@/components/ui/GlobalFallingIcons";
 import { getOrganizationSchema, getSoftwareApplicationSchema } from "@/lib/seo/structured-data";
 
-// Configure Inter font with Vietnamese support
-const inter = Inter({
-  subsets: ["latin", "vietnamese"],
+// Bundle the font with the app so production builds do not depend on Google Fonts.
+const inter = localFont({
+  src: "../public/fonts/Inter-Variable.ttf",
   display: "swap",
   variable: "--font-inter",
+  weight: "100 900",
+  style: "normal",
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://underverse-ui.com";
