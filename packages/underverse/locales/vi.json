@@ -186,7 +186,9 @@
       "imageWidthMd": "Ảnh Vừa",
       "imageWidthLg": "Ảnh Lớn",
       "imageResetSize": "Đặt Lại Kích Thước Ảnh",
-      "imageDelete": "Xóa Ảnh"
+      "imageDelete": "Xóa Ảnh",
+      "hideMenuBar": "Ẩn thanh menu",
+      "showMenuBar": "Hiện thanh menu"
     },
     "slashCommand": {
       "basicBlocks": "Khối cơ bản",

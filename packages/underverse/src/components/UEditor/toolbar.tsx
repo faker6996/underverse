@@ -25,6 +25,8 @@ import {
   List as ListIcon,
   ListOrdered as ListOrderedIcon,
   ListTodo,
+  PanelTopClose,
+  PanelTopOpen,
   Quote as QuoteIcon,
   RotateCcw,
   SquareCheckBig,
@@ -360,6 +362,8 @@ function applyTableCellAttribute(editor: Editor, name: string, value: string | n
 export const EditorToolbar = ({
   editor,
   variant,
+  isMenuBarVisible,
+  onToggleMenuBar,
   uploadImage,
   imageInsertMode = "base64",
   maxImageFileSize = DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE,
@@ -372,6 +376,8 @@ export const EditorToolbar = ({
 }: {
   editor: Editor;
   variant: UEditorVariant;
+  isMenuBarVisible?: boolean;
+  onToggleMenuBar?: () => void;
   uploadImage?: UploadImageFn;
   imageInsertMode?: "base64" | "upload";
   maxImageFileSize?: number;
@@ -563,6 +569,15 @@ export const EditorToolbar = ({
             </>
           )}
         </DropdownMenu>
+        {onToggleMenuBar && (
+          <ToolbarButton
+            onClick={onToggleMenuBar}
+            active={isMenuBarVisible}
+            title={t(isMenuBarVisible ? "toolbar.hideMenuBar" : "toolbar.showMenuBar")}
+          >
+            {isMenuBarVisible ? <PanelTopClose className="h-4 w-4" /> : <PanelTopOpen className="h-4 w-4" />}
+          </ToolbarButton>
+        )}
       </div>
     );
   }
@@ -577,7 +592,7 @@ export const EditorToolbar = ({
   return (
     <div
       role="toolbar"
-      className="flex min-h-9 flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-[rgba(196,197,213,0.6)] bg-[#F4F4F4] px-1.5 py-1 dark:bg-muted/60"
+      className="flex min-h-9 flex-wrap items-center gap-0.5 border-b border-[rgba(196,197,213,0.6)] bg-[#F4F4F4] px-1.5 py-1 dark:bg-muted/60"
     >
       {isFull && (
         <DropdownMenu
@@ -1209,6 +1224,16 @@ export const EditorToolbar = ({
             <TableCellsMerge className="w-4 h-4" />
           </ToolbarButton>
         </>
+      )}
+
+      {onToggleMenuBar && (
+        <ToolbarButton
+          onClick={onToggleMenuBar}
+          active={isMenuBarVisible}
+          title={t(isMenuBarVisible ? "toolbar.hideMenuBar" : "toolbar.showMenuBar")}
+        >
+          {isMenuBarVisible ? <PanelTopClose className="h-4 w-4" /> : <PanelTopOpen className="h-4 w-4" />}
+        </ToolbarButton>
       )}
     </div>
   );

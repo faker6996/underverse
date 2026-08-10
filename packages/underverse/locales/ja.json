@@ -186,7 +186,9 @@
       "imageWidthMd": "画像（中）",
       "imageWidthLg": "画像（大）",
       "imageResetSize": "画像サイズをリセット",
-      "imageDelete": "画像を削除"
+      "imageDelete": "画像を削除",
+      "hideMenuBar": "メニューバーを非表示",
+      "showMenuBar": "メニューバーを表示"
     },
     "slashCommand": {
       "basicBlocks": "基本ブロック",

@@ -186,7 +186,9 @@
       "imageWidthMd": "Image Width Medium",
       "imageWidthLg": "Image Width Large",
       "imageResetSize": "Reset Image Size",
-      "imageDelete": "Delete Image"
+      "imageDelete": "Delete Image",
+      "hideMenuBar": "Hide menu bar",
+      "showMenuBar": "Show menu bar"
     },
     "slashCommand": {
       "basicBlocks": "Basic Blocks",

@@ -3359,6 +3359,37 @@ test("UEditor menu bar opens top-level and nested menus on hover and closes outs
   assert.equal(body.queryByRole("button", { name: "Paragraph" }), null);
 });
 
+test("UEditor toolbar wraps and toggles the menu bar from its trailing panel button", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+
+  const view = render(
+    React.createElement(UEditor, {
+      content: "<p>Toggle menu bar</p>",
+      showMenuBar: true,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  const toolbar = await view.findByRole("toolbar");
+  assert.match(toolbar.className, /\bflex-wrap\b/);
+  assert.doesNotMatch(toolbar.className, /\boverflow-x-auto\b/);
+
+  const hideMenuBarButton = await view.findByRole("button", { name: "Hide menu bar" });
+  assert.equal(toolbar.lastElementChild, hideMenuBarButton);
+  await view.findByRole("button", { name: "File" });
+
+  fireEvent.click(hideMenuBarButton);
+  await waitFor(() => assert.equal(view.queryByRole("button", { name: "File" }), null));
+
+  const showMenuBarButton = view.getByRole("button", { name: "Show menu bar" });
+  assert.equal(toolbar.lastElementChild, showMenuBarButton);
+  fireEvent.click(showMenuBarButton);
+  await view.findByRole("button", { name: "File" });
+});
+
 test("UEditor menu bar preview uses editor table layout styles", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;

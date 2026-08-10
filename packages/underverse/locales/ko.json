@@ -186,7 +186,9 @@
       "imageWidthMd": "중간 이미지",
       "imageWidthLg": "큰 이미지",
       "imageResetSize": "이미지 크기 초기화",
-      "imageDelete": "이미지 삭제"
+      "imageDelete": "이미지 삭제",
+      "hideMenuBar": "메뉴 모음 숨기기",
+      "showMenuBar": "메뉴 모음 표시"
     },
     "slashCommand": {
       "basicBlocks": "기본 블록",

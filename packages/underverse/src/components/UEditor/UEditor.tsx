@@ -103,6 +103,11 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   const formulaRangePickRef = useRef<FormulaRangePickState | null>(null);
   const formulaRangeSurfaceRef = useRef<HTMLDivElement | null>(null);
   const [formulaRangeHighlight, setFormulaRangeHighlight] = React.useState<FormulaRangePickHighlight | null>(null);
+  const [isMenuBarVisible, setIsMenuBarVisible] = React.useState(showMenuBar);
+
+  useEffect(() => {
+    setIsMenuBarVisible(showMenuBar);
+  }, [showMenuBar]);
   const { flushOutputUpdates, scheduleOutputUpdate } = useUEditorOutput({
     onChange,
     onHtmlChange,
@@ -398,7 +403,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     >
       {editable && (showMenuBar || showToolbar || showBubbleMenu) ? (
         <EditorUiRenderStateProvider editor={editor}>
-          {showMenuBar && (
+          {isMenuBarVisible && (
             <React.Suspense fallback={null}>
               <LazyMenuBar
                 editor={editor}
@@ -419,6 +424,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
             <EditorToolbar
               editor={editor}
               variant={variant}
+              isMenuBarVisible={isMenuBarVisible}
+              onToggleMenuBar={() => setIsMenuBarVisible((visible) => !visible)}
               uploadImage={uploadImage}
               imageInsertMode={imageInsertMode}
               maxImageFileSize={maxImageFileSize}
