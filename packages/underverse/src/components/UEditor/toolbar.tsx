@@ -395,6 +395,8 @@ export const EditorToolbar = ({
   const [showImageInput, setShowImageInput] = useState(false);
   const [showLinkInput, setShowLinkInput] = useState(false);
   const [isTableMenuOpen, setIsTableMenuOpen] = useState(false);
+  const [fontSizeDraft, setFontSizeDraft] = useState("");
+  const [isEditingFontSize, setIsEditingFontSize] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
@@ -440,7 +442,7 @@ export const EditorToolbar = ({
     availableFontFamilies.find((option) => normalizeStyleValue(option.value) === currentFontFamily)?.label ??
     (currentFontFamilyDisplayValue || t("toolbar.fontDefault"));
   const currentFontSizeLabel =
-    availableFontSizes.find((option) => normalizeStyleValue(option.value) === currentFontSize)?.label ?? "13";
+    availableFontSizes.find((option) => normalizeStyleValue(option.value) === currentFontSize)?.label ?? (currentFontSize.replace(/px$/i, "") || "13");
   const currentLineHeightLabel =
     availableLineHeights.find((option) => normalizeStyleValue(option.value) === currentLineHeight)?.label ?? t("toolbar.lineHeightDefault");
   const currentLetterSpacingLabel =
@@ -454,6 +456,14 @@ export const EditorToolbar = ({
   const isMedium = variant === "medium";
   const isMediumFull = variant === "medium-full";
   const isFull = variant === "default" || variant === "full" || variant === "notion" || !variant;
+
+  const applyFontSizeDraft = () => {
+    const parsed = Number.parseFloat(fontSizeDraft);
+    if (!Number.isFinite(parsed)) return;
+
+    editor.chain().focus().setFontSize(`${parsed}px`).run();
+    setFontSizeDraft(String(parsed));
+  };
 
   const insertImageFiles = async (files: File[]) => {
     if (files.length === 0) return;
@@ -626,14 +636,37 @@ export const EditorToolbar = ({
       {(isMediumFull || isFull) && (
         <DropdownMenu
           trigger={
-            <ToolbarButton
-              onClick={() => {}}
-              title={t("toolbar.fontSize")}
-              className="h-7 w-14 justify-between gap-1 border border-[rgba(196,197,213,0.6)] bg-white px-2 text-[#404040] shadow-[0_1px_2px_rgba(0,0,0,0.07)] hover:bg-white hover:text-[#404040] dark:bg-background dark:text-foreground"
-            >
-              <span className="text-xs font-normal leading-none">{displayedFontSizeLabel}</span>
-              <FigmaChevronDownIcon className="h-3 w-3 shrink-0 text-[#7B8184]" />
-            </ToolbarButton>
+            <div className="flex h-7 w-14 items-center rounded-md border border-[rgba(196,197,213,0.6)] bg-white text-[#404040] shadow-[0_1px_2px_rgba(0,0,0,0.07)] dark:bg-background dark:text-foreground">
+              <input
+                type="number"
+                step={1}
+                value={isEditingFontSize ? fontSizeDraft : displayedFontSizeLabel}
+                onFocus={() => {
+                  setFontSizeDraft(displayedFontSizeLabel);
+                  setIsEditingFontSize(true);
+                }}
+                onChange={(event) => setFontSizeDraft(event.target.value)}
+                onBlur={() => {
+                  applyFontSizeDraft();
+                  setIsEditingFontSize(false);
+                }}
+                onMouseDown={(event) => event.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => {
+                  event.stopPropagation();
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    applyFontSizeDraft();
+                    setIsEditingFontSize(false);
+                  }
+                }}
+                aria-label={t("toolbar.fontSize")}
+                className="min-w-0 flex-1 bg-transparent px-2 text-xs font-normal leading-none outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <button type="button" aria-label={t("toolbar.fontSize")} title={t("toolbar.fontSize")} className="px-1 text-[#7B8184]">
+                <FigmaChevronDownIcon className="h-3 w-3" />
+              </button>
+            </div>
           }
           contentClassName="max-h-80 overflow-y-auto min-w-32 p-2"
         >
@@ -641,7 +674,10 @@ export const EditorToolbar = ({
             <DropdownMenuItem
               key={option.value}
               label={option.label}
-              onClick={() => editor.chain().focus().setFontSize(option.value).run()}
+              onClick={() => {
+                editor.chain().focus().setFontSize(option.value).run();
+                setFontSizeDraft(option.label);
+              }}
               active={normalizeStyleValue(option.value) === activeFontSize}
             />
           ))}

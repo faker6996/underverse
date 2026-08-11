@@ -1071,8 +1071,10 @@ test("UEditor toolbar applies font family, font size, line height, and letter sp
   await user.click(editorElement);
   fireEvent.click(await view.findByRole("button", { name: "Font Family" }));
   fireEvent.click(await within(window.document.body).findByText("Georgia"));
-  fireEvent.click(await view.findByRole("button", { name: "Font Size" }));
-  fireEvent.click(await within(window.document.body).findByText("22"));
+  const fontSizeInput = view.getByRole("spinbutton", { name: "Font Size" });
+  await user.clear(fontSizeInput);
+  await user.type(fontSizeInput, "120");
+  await user.keyboard("{Enter}");
   fireEvent.click(await view.findByRole("button", { name: "Line Height" }));
   fireEvent.click(await within(window.document.body).findByText("1.75"));
   fireEvent.click(await view.findByRole("button", { name: "Letter Spacing" }));
@@ -1082,7 +1084,7 @@ test("UEditor toolbar applies font family, font size, line height, and letter sp
   await waitFor(() => {
     const latestHtml = htmlUpdates.at(-1) ?? "";
     assert.match(latestHtml, /font-family:\s*Georgia/i);
-    assert.match(latestHtml, /font-size:\s*22px/i);
+    assert.match(latestHtml, /font-size:\s*120px/i);
     assert.match(latestHtml, /line-height:\s*1.75/i);
     assert.match(latestHtml, /letter-spacing:\s*0.05em/i);
     assert.match(latestHtml, /Styled text/);
