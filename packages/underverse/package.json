@@ -1,6 +1,6 @@
 {
   "name": "@underverse-ui/underverse",
-  "version": "2.0.15",
+  "version": "2.0.16",
   "private": false,
   "description": "Underverse UI – reusable React/Next.js UI components",
   "type": "module",
