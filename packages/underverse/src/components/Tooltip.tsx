@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { cn } from "../utils/cn";
 import { useHydrated } from "../hooks/useHydrated";
 import { chainEventHandlers, mergeRefs } from "../utils/react-compose";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./UEditor/portal-context";
 
 type Side = "top" | "right" | "bottom" | "left";
 type TooltipPlacement = Side;
@@ -114,6 +115,10 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
   const lastAppliedRef = React.useRef<{ top: number; left: number; side: Side } | null>(null);
   const openedByPointerRef = React.useRef(false);
   const triggerSelector = React.useId();
+  const getPortalContainer = useUEditorPortalContainerGetter();
+  const portalContainer = isOpen ? resolveUEditorPortalContainer(getPortalContainer) : null;
+  const portalDocument = portalContainer?.ownerDocument ?? null;
+  const portalWindow = portalDocument?.defaultView ?? null;
 
   const delayOpen = typeof delay === "object" ? delay.open || 700 : delay;
   const delayClose = typeof delay === "object" ? delay.close || 300 : delay;
@@ -149,7 +154,10 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
       placement,
       offset,
       padding,
-      viewport: { width: window.innerWidth, height: window.innerHeight },
+      viewport: {
+        width: portalWindow?.innerWidth ?? window.innerWidth,
+        height: portalWindow?.innerHeight ?? window.innerHeight,
+      },
     });
 
     const top = Math.round(next.top);
@@ -163,7 +171,7 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
     positionerEl.style.transform = `translate3d(${left}px, ${top}px, 0)`;
     panelEl.style.transformOrigin = getTransformOrigin(next.side);
     if (positionerEl.style.visibility !== "visible") positionerEl.style.visibility = "visible";
-  }, [placement]);
+  }, [placement, portalWindow]);
 
   const handleMouseEnter = () => {
     if (disabled) return;
@@ -209,53 +217,54 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
 
   // Compute a stable position right after opening (before paint), then re-check a couple frames later.
   React.useLayoutEffect(() => {
-    if (!isOpen) {
+    if (!isOpen || !portalWindow) {
       lastAppliedRef.current = null;
       return;
     }
     updatePosition();
     let raf1 = 0;
     let raf2 = 0;
-    raf1 = window.requestAnimationFrame(() => {
+    raf1 = portalWindow.requestAnimationFrame(() => {
       updatePosition();
-      raf2 = window.requestAnimationFrame(() => updatePosition());
+      raf2 = portalWindow.requestAnimationFrame(() => updatePosition());
     });
     return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
+      portalWindow.cancelAnimationFrame(raf1);
+      portalWindow.cancelAnimationFrame(raf2);
     };
-  }, [isOpen, updatePosition]);
+  }, [isOpen, portalWindow, updatePosition]);
 
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !portalDocument || !portalWindow) return;
     let raf = 0;
     const handler = () => {
-      cancelAnimationFrame(raf);
-      raf = window.requestAnimationFrame(() => updatePosition());
+      portalWindow.cancelAnimationFrame(raf);
+      raf = portalWindow.requestAnimationFrame(() => updatePosition());
     };
     handler();
-    window.addEventListener("resize", handler);
-    window.addEventListener("scroll", handler, true);
-    document.addEventListener("scroll", handler, true);
+    portalWindow.addEventListener("resize", handler);
+    portalWindow.addEventListener("scroll", handler, true);
+    portalDocument.addEventListener("scroll", handler, true);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", handler);
-      window.removeEventListener("scroll", handler, true);
-      document.removeEventListener("scroll", handler, true);
+      portalWindow.cancelAnimationFrame(raf);
+      portalWindow.removeEventListener("resize", handler);
+      portalWindow.removeEventListener("scroll", handler, true);
+      portalDocument.removeEventListener("scroll", handler, true);
     };
-  }, [isOpen, updatePosition]);
+  }, [isOpen, portalDocument, portalWindow, updatePosition]);
 
   React.useEffect(() => {
-    if (!isOpen) return;
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => updatePosition());
+    if (!isOpen || !portalWindow) return;
+    const ResizeObserverCtor = portalWindow.ResizeObserver;
+    if (!ResizeObserverCtor) return;
+    const ro = new ResizeObserverCtor(() => updatePosition());
     if (triggerRef.current) ro.observe(triggerRef.current);
     if (panelRef.current) ro.observe(panelRef.current);
     return () => ro.disconnect();
-  }, [isOpen, updatePosition]);
+  }, [isOpen, portalWindow, updatePosition]);
 
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !portalDocument) return;
 
     const handleDocumentKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeNow();
@@ -281,16 +290,16 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
       if (!insideTrigger) closeNow();
     };
 
-    document.addEventListener("pointerdown", closeNow, true);
-    document.addEventListener("keydown", handleDocumentKeyDown);
-    document.addEventListener("pointermove", handleDocumentPointerMove, true);
+    portalDocument.addEventListener("pointerdown", closeNow, true);
+    portalDocument.addEventListener("keydown", handleDocumentKeyDown);
+    portalDocument.addEventListener("pointermove", handleDocumentPointerMove, true);
 
     return () => {
-      document.removeEventListener("pointerdown", closeNow, true);
-      document.removeEventListener("keydown", handleDocumentKeyDown);
-      document.removeEventListener("pointermove", handleDocumentPointerMove, true);
+      portalDocument.removeEventListener("pointerdown", closeNow, true);
+      portalDocument.removeEventListener("keydown", handleDocumentKeyDown);
+      portalDocument.removeEventListener("pointermove", handleDocumentPointerMove, true);
     };
-  }, [closeNow, isOpen]);
+  }, [closeNow, isOpen, portalDocument]);
 
   const childProps = children.props as React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLElement> };
   const childRef = childProps.ref;
@@ -373,6 +382,7 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
       {trigger}
       {isMounted &&
         isOpen &&
+        portalContainer &&
         createPortal(
           <div
             ref={positionerRef}
@@ -405,7 +415,7 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
               {content}
             </div>
           </div>,
-          document.body,
+          portalContainer,
         )}
     </>
   );

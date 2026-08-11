@@ -14,8 +14,9 @@ import {
   hideTippyInstance,
   setTippyReferenceClientRect,
   tippy,
-  type TippyInstance,
+  type TippyInstanceResult,
 } from "./tippy-interop";
+import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from "./portal-context";
 
 export type FormulaSuggestionItem = {
   name: string;
@@ -175,8 +176,12 @@ function insertFormulaFunction(editor: Editor, range: Range, item: FormulaSugges
   editor.commands.setTextSelection(cursorPosition);
 }
 
-export const FormulaSuggestion = Extension.create({
+export const FormulaSuggestion = Extension.create<{ getPortalContainer?: UEditorPortalContainerGetter }>({
   name: "formulaSuggestion",
+
+  addOptions() {
+    return { getPortalContainer: undefined };
+  },
 
   addProseMirrorPlugins() {
     return [
@@ -195,7 +200,7 @@ export const FormulaSuggestion = Extension.create({
         items: buildFormulaSuggestionItems,
         render: () => {
           let component: ReactRenderer<FormulaSuggestionListRef, FormulaSuggestionListProps> | undefined;
-          let popup: TippyInstance[] | undefined;
+          let popup: TippyInstanceResult | undefined;
 
           return {
             onStart: (props: SuggestionProps<FormulaSuggestionItem>) => {
@@ -208,9 +213,11 @@ export const FormulaSuggestion = Extension.create({
                 return;
               }
 
-              popup = tippy("body", {
+              const portalContainer = resolveUEditorPortalContainer(this.options.getPortalContainer);
+              if (!portalContainer) return;
+              popup = tippy(portalContainer, {
                 getReferenceClientRect: props.clientRect as () => DOMRect,
-                appendTo: () => document.body,
+                appendTo: () => portalContainer,
                 content: component.element,
                 showOnCreate: true,
                 interactive: true,

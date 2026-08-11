@@ -52,12 +52,15 @@ import type { UEditorFontSizeOption, UEditorLineHeightOption } from "./types";
 import { getDefaultFontSizes, getDefaultLineHeights, normalizeStyleValue } from "./typography-options";
 import { sanitizeUEditorUrl } from "./url-safety";
 import { subscribeSharedGlobalEvent } from "./shared-global-listeners";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./portal-context";
 
 const FloatingSlashCommandMenu = ({ editor, onClose }: { editor: Editor; onClose: () => void }) => {
   const t = useSmartTranslations("UEditor");
   const messages = useMemo(() => buildSlashCommandMessages(t), [t]);
   const items = useMemo(() => buildSlashCommandItems({ query: "", messages }), [messages]);
   const listRef = useRef<SlashCommandListRef>(null);
+  const getPortalContainer = useUEditorPortalContainerGetter();
+  const portalDocument = resolveUEditorPortalContainer(getPortalContainer)?.ownerDocument;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -73,8 +76,9 @@ const FloatingSlashCommandMenu = ({ editor, onClose }: { editor: Editor; onClose
       }
     };
 
-    return subscribeSharedGlobalEvent(document, "keydown", handleKeyDown as EventListener);
-  }, [onClose]);
+    if (!portalDocument) return;
+    return subscribeSharedGlobalEvent(portalDocument, "keydown", handleKeyDown as EventListener);
+  }, [onClose, portalDocument]);
 
   return (
     <SlashCommandList
@@ -1222,6 +1226,12 @@ export const CustomBubbleMenu = ({
   const [keepOpen, setKeepOpenState] = useState(false);
   const showTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressShowUntilRef = useRef(0);
+  const getPortalContainer = useUEditorPortalContainerGetter();
+  const portalContainer = isVisible ? resolveUEditorPortalContainer(getPortalContainer) : null;
+  const editorDocument = editor.view.dom.ownerDocument;
+  const editorWindow = editorDocument.defaultView;
+  const portalDocument = portalContainer?.ownerDocument ?? null;
+  const portalWindow = portalDocument?.defaultView ?? null;
   const setKeepOpen = useCallback((next: boolean) => {
     keepOpenRef.current = next;
     setKeepOpenState(next);
@@ -1260,7 +1270,7 @@ export const CustomBubbleMenu = ({
       }
 
       const isInputFocused = () => {
-        const active = document.activeElement;
+        const active = editorDocument.activeElement;
         return Boolean(active && (menuRef.current?.contains(active) || active.closest?.("[data-ueditor-keep-open]")));
       };
 
@@ -1292,7 +1302,10 @@ export const CustomBubbleMenu = ({
         start,
         end,
         menuSize: { width: menuWidth, height: menuHeight },
-        viewport: { width: window.innerWidth, height: window.innerHeight },
+        viewport: {
+          width: editorWindow?.innerWidth ?? window.innerWidth,
+          height: editorWindow?.innerHeight ?? window.innerHeight,
+        },
         offset: BUBBLE_MENU_OFFSET,
       }));
       if (keepOpenRef.current) {
@@ -1309,7 +1322,7 @@ export const CustomBubbleMenu = ({
     };
 
     const handleBlur = () => {
-      const isInputFocused = Boolean(document.activeElement && (menuRef.current?.contains(document.activeElement) || document.activeElement.closest?.("[data-ueditor-keep-open]")));
+      const isInputFocused = Boolean(editorDocument.activeElement && (menuRef.current?.contains(editorDocument.activeElement) || editorDocument.activeElement.closest?.("[data-ueditor-keep-open]")));
       if (!keepOpenRef.current && !isInputFocused) {
         clearShowTimeout();
         setIsVisible(false);
@@ -1319,10 +1332,10 @@ export const CustomBubbleMenu = ({
     let animationFrameId: number | null = null;
     const schedulePositionUpdate = () => {
       if (animationFrameId !== null) return;
-      animationFrameId = requestAnimationFrame(() => {
+      animationFrameId = editorWindow?.requestAnimationFrame(() => {
         animationFrameId = null;
         updatePosition();
-      });
+      }) ?? null;
     };
 
     editor.on("transaction", schedulePositionUpdate);
@@ -1333,23 +1346,23 @@ export const CustomBubbleMenu = ({
 
     return () => {
       updatePositionRef.current = () => {};
-      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) editorWindow?.cancelAnimationFrame(animationFrameId);
       clearShowTimeout();
       editor.off("transaction", schedulePositionUpdate);
       editor.off("focus", schedulePositionUpdate);
       editor.off("blur", handleBlur);
     };
-  }, [editor]);
+  }, [editor, editorDocument, editorWindow]);
 
   useEffect(() => {
-    if (!isVisible || typeof ResizeObserver === "undefined") return;
+    if (!isVisible || !portalWindow?.ResizeObserver) return;
     const menu = menuRef.current;
     if (!menu) return;
 
     let animationFrameId: number | null = null;
-    const observer = new ResizeObserver(() => {
-      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
-      animationFrameId = requestAnimationFrame(() => {
+    const observer = new portalWindow.ResizeObserver(() => {
+      if (animationFrameId !== null) portalWindow.cancelAnimationFrame(animationFrameId);
+      animationFrameId = portalWindow.requestAnimationFrame(() => {
         animationFrameId = null;
         updatePositionRef.current();
       });
@@ -1357,13 +1370,13 @@ export const CustomBubbleMenu = ({
     observer.observe(menu);
 
     return () => {
-      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) portalWindow.cancelAnimationFrame(animationFrameId);
       observer.disconnect();
     };
-  }, [isVisible]);
+  }, [isVisible, portalWindow]);
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible || !portalDocument) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
@@ -1375,13 +1388,13 @@ export const CustomBubbleMenu = ({
     };
 
     const unsubscribePointerDown = subscribeSharedGlobalEvent(
-      document,
+      portalDocument,
       "pointerdown",
       handlePointerDown as EventListener,
       true,
     );
     const unsubscribeKeyDown = subscribeSharedGlobalEvent(
-      document,
+      portalDocument,
       "keydown",
       handleKeyDown as EventListener,
     );
@@ -1389,9 +1402,9 @@ export const CustomBubbleMenu = ({
       unsubscribePointerDown();
       unsubscribeKeyDown();
     };
-  }, [closeBubbleMenu, editor, isVisible]);
+  }, [closeBubbleMenu, editor, isVisible, portalDocument]);
 
-  if (!isVisible) return null;
+  if (!isVisible || !portalContainer) return null;
 
   const context = getBubbleMenuContext(editor);
   if (context === "none") return null;
@@ -1441,7 +1454,7 @@ export const CustomBubbleMenu = ({
         />
       )}
     </div>,
-    document.body,
+    portalContainer,
   );
 };
 
@@ -1449,6 +1462,9 @@ export const CustomFloatingMenu = ({ editor }: { editor: Editor }) => {
   const FLOATING_MENU_OFFSET = 16;
   const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
+  const getPortalContainer = useUEditorPortalContainerGetter();
+  const portalContainer = isVisible ? resolveUEditorPortalContainer(getPortalContainer) : null;
+  const editorWindow = editor.view.dom.ownerDocument.defaultView;
 
   useEffect(() => {
     const updatePosition = () => {
@@ -1472,10 +1488,10 @@ export const CustomFloatingMenu = ({ editor }: { editor: Editor }) => {
     let animationFrameId: number | null = null;
     const schedulePositionUpdate = () => {
       if (animationFrameId !== null) return;
-      animationFrameId = requestAnimationFrame(() => {
+      animationFrameId = editorWindow?.requestAnimationFrame(() => {
         animationFrameId = null;
         updatePosition();
-      });
+      }) ?? null;
     };
 
     editor.on("transaction", schedulePositionUpdate);
@@ -1484,14 +1500,14 @@ export const CustomFloatingMenu = ({ editor }: { editor: Editor }) => {
     schedulePositionUpdate();
 
     return () => {
-      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) editorWindow?.cancelAnimationFrame(animationFrameId);
       editor.off("transaction", schedulePositionUpdate);
       editor.off("focus", schedulePositionUpdate);
       editor.off("blur", handleBlur);
     };
-  }, [editor]);
+  }, [editor, editorWindow]);
 
-  if (!isVisible) return null;
+  if (!isVisible || !portalContainer) return null;
 
   return createPortal(
     <div
@@ -1506,6 +1522,6 @@ export const CustomFloatingMenu = ({ editor }: { editor: Editor }) => {
     >
       <FloatingMenuContent editor={editor} />
     </div>,
-    document.body,
+    portalContainer,
   );
 };

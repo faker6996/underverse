@@ -1089,6 +1089,139 @@ test("UEditor toolbar applies font family, font size, line height, and letter sp
   });
 });
 
+test("UEditor overlays keep document.body as the default portal container", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const view = render(React.createElement(UEditor, {
+    content: "<p>Default portal</p>",
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  fireEvent.click(await view.findByRole("button", { name: "Font Family" }));
+  const option = await within(window.document.body).findByText("Georgia");
+  assert.equal(option.ownerDocument, window.document);
+  assert.equal(option.closest("[data-popover]")?.parentElement, window.document.body);
+});
+
+test("UEditor overlays use a per-instance portal container and safely fall back for null", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const portalContainer = window.document.createElement("div");
+  portalContainer.dataset.testPortal = "custom";
+  window.document.body.appendChild(portalContainer);
+  let getterCalls = 0;
+
+  const view = render(React.createElement(UEditor, {
+    content: "<p>Custom portal</p>",
+    getPortalContainer: () => {
+      getterCalls += 1;
+      return portalContainer;
+    },
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  await view.findByRole("button", { name: "Font Family" });
+  assert.equal(getterCalls, 0, "the getter must stay lazy while overlays are closed");
+  fireEvent.click(view.getByRole("button", { name: "Font Family" }));
+  await within(portalContainer).findByText("Georgia");
+  assert.ok(getterCalls > 0);
+  assert.ok(portalContainer.querySelector("[data-popover]"));
+
+  view.unmount();
+  portalContainer.remove();
+
+  const fallbackView = render(React.createElement(UEditor, {
+    content: "<p>Null portal</p>",
+    getPortalContainer: () => null,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+  fireEvent.click(await fallbackView.findByRole("button", { name: "Font Family" }));
+  const fallbackOption = await within(window.document.body).findByText("Georgia");
+  assert.equal(fallbackOption.closest("[data-popover]")?.parentElement, window.document.body);
+});
+
+test("UEditor overlay listeners, animation frames, positioning realm, and cleanup follow the container window", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const iframe = window.document.createElement("iframe");
+  window.document.body.appendChild(iframe);
+  const iframeDocument = iframe.contentDocument;
+  const iframeWindow = iframe.contentWindow;
+  assert.ok(iframeDocument);
+  assert.ok(iframeWindow);
+
+  const mountNode = iframeDocument.createElement("div");
+  const portalContainer = iframeDocument.createElement("div");
+  iframeDocument.body.append(mountNode, portalContainer);
+
+  const added = [];
+  const removed = [];
+  const originalAdd = iframeWindow.addEventListener.bind(iframeWindow);
+  const originalRemove = iframeWindow.removeEventListener.bind(iframeWindow);
+  const originalRequestAnimationFrame = iframeWindow.requestAnimationFrame?.bind(iframeWindow);
+  const originalCancelAnimationFrame = iframeWindow.cancelAnimationFrame?.bind(iframeWindow);
+  let nextFrame = 1;
+  const pendingFrames = new Map();
+  iframeWindow.requestAnimationFrame = (callback) => {
+    const id = nextFrame++;
+    pendingFrames.set(id, iframeWindow.setTimeout(() => {
+      pendingFrames.delete(id);
+      callback(0);
+    }, 0));
+    return id;
+  };
+  iframeWindow.cancelAnimationFrame = (id) => {
+    const timeout = pendingFrames.get(id);
+    if (timeout !== undefined) iframeWindow.clearTimeout(timeout);
+    pendingFrames.delete(id);
+  };
+  iframeWindow.addEventListener = (type, listener, options) => {
+    added.push(type);
+    return originalAdd(type, listener, options);
+  };
+  iframeWindow.removeEventListener = (type, listener, options) => {
+    removed.push(type);
+    return originalRemove(type, listener, options);
+  };
+
+  try {
+    const view = render(React.createElement(UEditor, {
+      content: "<p>Iframe portal</p>",
+      getPortalContainer: () => portalContainer,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }), { container: mountNode, baseElement: iframeDocument.body });
+
+    const trigger = await view.findByRole("button", { name: "Font Family" });
+    fireEvent.click(trigger);
+    await within(portalContainer).findByText("Georgia");
+    assert.ok(added.includes("resize"));
+    assert.ok(added.includes("scroll"));
+    assert.ok(nextFrame > 1, "position updates must use requestAnimationFrame from the portal window");
+
+    fireEvent.keyDown(iframeDocument, { key: "Escape" });
+    await waitFor(() => assert.equal(portalContainer.querySelector("[data-popover]"), null));
+    assert.ok(removed.includes("resize"));
+    assert.ok(removed.includes("scroll"));
+
+    view.unmount();
+  } finally {
+    iframeWindow.addEventListener = originalAdd;
+    iframeWindow.removeEventListener = originalRemove;
+    if (originalRequestAnimationFrame) iframeWindow.requestAnimationFrame = originalRequestAnimationFrame;
+    if (originalCancelAnimationFrame) iframeWindow.cancelAnimationFrame = originalCancelAnimationFrame;
+    for (const timeout of pendingFrames.values()) iframeWindow.clearTimeout(timeout);
+    iframe.remove();
+  }
+});
+
 test("UEditor toolbar upload inserts a selected image file", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;

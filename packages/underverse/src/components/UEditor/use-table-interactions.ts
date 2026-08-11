@@ -63,7 +63,8 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
 
   const clearHotspotTimer = React.useCallback(() => {
     if (hotspotTimerRef.current !== null) {
-      window.clearTimeout(hotspotTimerRef.current);
+      const realm = editorContentRef.current?.ownerDocument.defaultView;
+      realm?.clearTimeout(hotspotTimerRef.current);
       hotspotTimerRef.current = null;
     }
   }, []);
@@ -97,13 +98,15 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
   const scheduleTableLayoutSync = React.useCallback(() => {
     if (!activeTableCellRef.current || tableLayoutSyncFrameRef.current !== null) return;
 
-    tableLayoutSyncFrameRef.current = window.requestAnimationFrame(() => {
+    const realm = editorContentRef.current?.ownerDocument.defaultView;
+    if (!realm) return;
+    tableLayoutSyncFrameRef.current = realm.requestAnimationFrame(() => {
       tableLayoutSyncFrameRef.current = null;
       const activeCell = activeTableCellRef.current;
       if (!activeCell) return;
 
       updateActiveCellHighlight(activeCell);
-      editorContentRef.current?.dispatchEvent(new CustomEvent(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT));
+      editorContentRef.current?.dispatchEvent(new realm.CustomEvent(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT));
     });
   }, [updateActiveCellHighlight]);
 
@@ -196,6 +199,9 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
     if (!editor || !editable) return undefined;
 
     const proseMirror = editor.view.dom as HTMLElement;
+    const editorDocument = proseMirror.ownerDocument;
+    const editorWindow = editorDocument.defaultView;
+    if (!editorWindow) return undefined;
     const surface = editorContentRef.current;
     let selectionSyncFrameId = 0;
     let selectionSyncTimeoutId = 0;
@@ -214,15 +220,15 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
       };
 
       if (selectionSyncFrameId === 0) {
-        selectionSyncFrameId = window.requestAnimationFrame(() => {
+        selectionSyncFrameId = editorWindow.requestAnimationFrame(() => {
           selectionSyncFrameId = 0;
           syncActiveCell();
           if (selectionSyncTimeoutId === 0) pendingFallbackCell = null;
         });
       }
 
-      window.clearTimeout(selectionSyncTimeoutId);
-      selectionSyncTimeoutId = window.setTimeout(() => {
+      editorWindow.clearTimeout(selectionSyncTimeoutId);
+      selectionSyncTimeoutId = editorWindow.setTimeout(() => {
         selectionSyncTimeoutId = 0;
         syncActiveCell();
         if (selectionSyncFrameId === 0) pendingFallbackCell = null;
@@ -248,13 +254,13 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
       }
 
       const target = resolveEventElement(event.target);
-      if (!(target instanceof Element)) {
+      if (!(target instanceof editorWindow.Element)) {
         clearAllTableResizeHover();
         return;
       }
 
       const cell = target.closest("th,td");
-      if (!(cell instanceof HTMLElement)) {
+      if (!(cell instanceof editorWindow.HTMLElement)) {
         clearHoveredTableCell();
         clearAllTableResizeHover();
         return;
@@ -264,7 +270,7 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
 
       const row = cell.closest("tr");
       const table = cell.closest("table");
-      if (!(row instanceof HTMLTableRowElement) || !(table instanceof HTMLTableElement)) {
+      if (!(row instanceof editorWindow.HTMLTableRowElement) || !(table instanceof editorWindow.HTMLTableElement)) {
         clearHoveredTableCell();
         clearAllTableResizeHover();
         return;
@@ -283,7 +289,7 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
         if (activeHotspotKeyRef.current !== hotspotKey) {
           clearHotspotTimer();
           activeHotspotKeyRef.current = hotspotKey;
-          hotspotTimerRef.current = window.setTimeout(() => {
+          hotspotTimerRef.current = editorWindow.setTimeout(() => {
             hotspotTimerRef.current = null;
             hideColumnGuide();
             showRowGuide(table, rowTarget.row, rowTarget.cell);
@@ -302,7 +308,7 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
         if (activeHotspotKeyRef.current !== hotspotKey) {
           clearHotspotTimer();
           activeHotspotKeyRef.current = hotspotKey;
-          hotspotTimerRef.current = window.setTimeout(() => {
+          hotspotTimerRef.current = editorWindow.setTimeout(() => {
             hotspotTimerRef.current = null;
             hideRowGuide();
             showColumnGuide(table, colTarget.row, colTarget.cell);
@@ -327,26 +333,26 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
       if (event.button !== 0) return;
 
       const target = resolveEventElement(event.target);
-      if (!(target instanceof Element)) {
+      if (!(target instanceof editorWindow.Element)) {
         clearActiveTableCell();
         return;
       }
 
       const cell = target.closest("th,td");
-      if (!(cell instanceof HTMLTableCellElement)) {
+      if (!(cell instanceof editorWindow.HTMLTableCellElement)) {
         clearActiveTableCell();
         return;
       }
 
       const row = cell.closest("tr");
       const table = cell.closest("table");
-      if (!(row instanceof HTMLTableRowElement) || !(table instanceof HTMLTableElement)) return;
+      if (!(row instanceof editorWindow.HTMLTableRowElement) || !(table instanceof editorWindow.HTMLTableElement)) return;
 
       const rowTarget = resolveRowResizeTarget(cell, event.clientX, event.clientY);
       if (rowTarget) {
         event.preventDefault();
         event.stopPropagation();
-        window.getSelection()?.removeAllRanges();
+        editorWindow.getSelection()?.removeAllRanges();
         if (beginResize(event, table, rowTarget.row, rowTarget.cell)) {
           suppressActiveCellHighlightRef.current = true;
           updateActiveCellHighlight(null);
@@ -367,7 +373,7 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
       handleRowResizePointerUp(event);
       if (wasRowResizing) {
         suppressActiveCellHighlightRef.current = false;
-        requestAnimationFrame(() => {
+        editorWindow.requestAnimationFrame(() => {
           updateActiveCellHighlight(activeTableCellRef.current);
         });
       }
@@ -390,24 +396,24 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
     proseMirror.addEventListener("keyup", handleSelectionChange);
     proseMirror.addEventListener("focusin", handleSelectionChange);
     const unsubscribeSelectionChange = subscribeSharedGlobalEvent(
-      document,
+      editorDocument,
       "selectionchange",
       handleSelectionChange,
     );
     surface?.addEventListener(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, handleActiveCellLayoutChange);
     surface?.addEventListener("scroll", handleActiveCellLayoutChange, scrollListenerOptions);
-    const unsubscribeResize = subscribeSharedGlobalEvent(window, "resize", handleActiveCellLayoutChange);
+    const unsubscribeResize = subscribeSharedGlobalEvent(editorWindow, "resize", handleActiveCellLayoutChange);
     const unsubscribePointerMove = subscribeSharedGlobalEvent(
-      document,
+      editorDocument,
       "pointermove",
       handlePointerMove as EventListener,
     );
     const unsubscribePointerUp = subscribeSharedGlobalEvent(
-      document,
+      editorDocument,
       "pointerup",
       handlePointerUp as EventListener,
     );
-    const unsubscribeWindowBlur = subscribeSharedGlobalEvent(window, "blur", handleWindowBlur);
+    const unsubscribeWindowBlur = subscribeSharedGlobalEvent(editorWindow, "blur", handleWindowBlur);
     editor.on("selectionUpdate", syncActiveTableCellFromSelection);
     editor.on("focus", syncActiveTableCellFromSelection);
     editor.on("blur", clearActiveTableCell);
@@ -434,18 +440,18 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
       editor.off("blur", clearActiveTableCell);
       editor.off("update", scheduleTableLayoutSync);
       if (selectionSyncFrameId !== 0) {
-        window.cancelAnimationFrame(selectionSyncFrameId);
+        editorWindow.cancelAnimationFrame(selectionSyncFrameId);
         selectionSyncFrameId = 0;
       }
-      window.clearTimeout(selectionSyncTimeoutId);
+      editorWindow.clearTimeout(selectionSyncTimeoutId);
       pendingFallbackCell = null;
       if (tableLayoutSyncFrameRef.current !== null) {
-        window.cancelAnimationFrame(tableLayoutSyncFrameRef.current);
+        editorWindow.cancelAnimationFrame(tableLayoutSyncFrameRef.current);
         tableLayoutSyncFrameRef.current = null;
       }
       cleanupRowResize();
       suppressActiveCellHighlightRef.current = false;
-      document.body.style.cursor = "";
+      editorDocument.body.style.cursor = "";
       clearActiveTableCell();
       clearHoveredTableCell();
       clearAllTableResizeHover();

@@ -26,7 +26,8 @@ import {
   CircleDot,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
-import { destroyTippyInstance, getFirstTippyInstance, hideTippyInstance, setTippyReferenceClientRect, tippy, type TippyInstance } from "./tippy-interop";
+import { destroyTippyInstance, getFirstTippyInstance, hideTippyInstance, setTippyReferenceClientRect, tippy, type TippyInstanceResult } from "./tippy-interop";
+import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from "./portal-context";
 
 export type SlashCommandMessages = {
   noResults: string;
@@ -449,12 +450,16 @@ export const SlashCommandList = forwardRef<SlashCommandListRef, SlashCommandList
 
 SlashCommandList.displayName = "SlashCommandList";
 
-export const SlashCommand = Extension.create<{ messages: SlashCommandMessages }>({
+export const SlashCommand = Extension.create<{
+  messages: SlashCommandMessages;
+  getPortalContainer?: UEditorPortalContainerGetter;
+}>({
   name: "slashCommand",
 
   addOptions() {
     return {
       messages: DEFAULT_MESSAGES,
+      getPortalContainer: undefined,
     };
   },
 
@@ -471,7 +476,7 @@ export const SlashCommand = Extension.create<{ messages: SlashCommandMessages }>
         items: ({ query }) => buildSlashCommandItems({ query, messages }),
         render: () => {
           let component: ReactRenderer<SlashCommandListRef, SlashCommandListProps> | undefined;
-          let popup: TippyInstance[] | undefined;
+          let popup: TippyInstanceResult | undefined;
 
           return {
             onStart: (props: SuggestionProps<SlashCommandItem>) => {
@@ -487,9 +492,11 @@ export const SlashCommand = Extension.create<{ messages: SlashCommandMessages }>
                 return;
               }
 
-              popup = tippy("body", {
+              const portalContainer = resolveUEditorPortalContainer(this.options.getPortalContainer);
+              if (!portalContainer) return;
+              popup = tippy(portalContainer, {
                 getReferenceClientRect: props.clientRect as () => DOMRect,
-                appendTo: () => document.body,
+                appendTo: () => portalContainer,
                 content: component.element,
                 showOnCreate: true,
                 interactive: true,

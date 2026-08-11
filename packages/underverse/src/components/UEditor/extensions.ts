@@ -54,6 +54,7 @@ import { isSafeUEditorUrl } from "./url-safety";
 import { CodeBlockView } from "./CodeBlockView";
 import { createOptimizedLowlightPlugin, type LowlightInstance } from "./optimized-lowlight";
 import { TableFormulaRecalculation } from "./table-formula-recalculation";
+import type { UEditorPortalContainerGetter } from "./portal-context";
 
 function getFormulaStateAttributes(attributes: Record<string, unknown>) {
   const formula = attributes["data-formula"];
@@ -446,6 +447,7 @@ const CustomCodeBlockLowlight = CodeBlockLowlight.extend({
 });
 
 export function buildUEditorExtensions({
+  getPortalContainer,
   placeholder,
   translate,
   maxCharacters,
@@ -458,6 +460,7 @@ export function buildUEditorExtensions({
   editable = true,
   fetchMetadata,
 }: {
+  getPortalContainer?: UEditorPortalContainerGetter;
   placeholder: string;
   translate: (key: string) => string;
   maxCharacters?: number;
@@ -599,9 +602,10 @@ export function buildUEditorExtensions({
     }),
     SlashCommand.configure({
       messages: buildSlashCommandMessages(translate),
+      getPortalContainer,
     }),
-    FormulaSuggestion,
-    EmojiSuggestion,
+    FormulaSuggestion.configure({ getPortalContainer }),
+    EmojiSuggestion.configure({ getPortalContainer }),
     Callout,
     Bookmark.configure({
       fetchMetadata,

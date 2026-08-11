@@ -44,6 +44,7 @@ import { isDraftTableFormula } from "./table-formula";
 import { sanitizeUEditorUrl } from "./url-safety";
 import { TableFormulaBar } from "./table-formula-bar";
 import { useUEditorOutput } from "./use-editor-output";
+import { UEditorPortalProvider } from "./portal-context";
 
 const LazyMenuBar = React.lazy(async () => {
   const { MenuBar } = await import("./menu-bar");
@@ -51,6 +52,7 @@ const LazyMenuBar = React.lazy(async () => {
 });
 
 const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
+  getPortalContainer,
   content = "",
   onChange,
   onHtmlChange,
@@ -141,6 +143,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   const extensions = useMemo(
     () => [
       ...buildUEditorExtensions({
+        getPortalContainer,
         placeholder: effectivePlaceholder,
         translate: t,
         maxCharacters,
@@ -155,7 +158,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
       }),
       ...(extraExtensions ?? []),
     ],
-    [effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, editable, fetchMetadata, extraExtensions],
+    [getPortalContainer, effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, editable, fetchMetadata, extraExtensions],
   );
 
   const syncFormulaRangeHighlight = React.useCallback((pickState: FormulaRangePickState | null) => {
@@ -172,7 +175,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     editorProps: {
       handleDOMEvents: {
         mousedown: (view, event) => {
-          if (!(event instanceof MouseEvent)) return false;
+          const MouseEventCtor = view.dom.ownerDocument.defaultView?.MouseEvent;
+          if (!MouseEventCtor || !(event instanceof MouseEventCtor)) return false;
           const pickState = beginFormulaRangePick(view, event);
           if (!pickState) return false;
           formulaRangePickRef.current = pickState;
@@ -180,7 +184,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           return true;
         },
         mousemove: (view, event) => {
-          if (!(event instanceof MouseEvent)) return false;
+          const MouseEventCtor = view.dom.ownerDocument.defaultView?.MouseEvent;
+          if (!MouseEventCtor || !(event instanceof MouseEventCtor)) return false;
           const pickState = formulaRangePickRef.current;
           if (!pickState) return false;
           if (event.buttons === 0) {
@@ -194,7 +199,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           return true;
         },
         mouseup: (_view, event) => {
-          if (!(event instanceof MouseEvent)) return false;
+          const MouseEventCtor = _view.dom.ownerDocument.defaultView?.MouseEvent;
+          if (!MouseEventCtor || !(event instanceof MouseEventCtor)) return false;
           if (!formulaRangePickRef.current) return false;
           formulaRangePickRef.current = null;
           syncFormulaRangeHighlight(null);
@@ -203,7 +209,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           return true;
         },
         keydown: (_view, event) => {
-          if (!(event instanceof KeyboardEvent)) return false;
+          const KeyboardEventCtor = _view.dom.ownerDocument.defaultView?.KeyboardEvent;
+          if (!KeyboardEventCtor || !(event instanceof KeyboardEventCtor)) return false;
           const formulaContext = getFormulaEditingTableContext(_view);
           if (formulaContext && event.key === "Enter") {
             event.preventDefault();
@@ -242,7 +249,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           return false;
         },
         click: (view, event) => {
-          if (!(event instanceof MouseEvent)) return false;
+          const editorWindow = view.dom.ownerDocument.defaultView;
+          if (!editorWindow || !(event instanceof editorWindow.MouseEvent)) return false;
           if (event.button !== 0) return false;
 
           const target = resolveEventElement(event.target);
@@ -258,7 +266,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
 
           event.preventDefault();
           event.stopPropagation();
-          window.open(href, "_blank", "noopener,noreferrer");
+          editorWindow.open(href, "_blank", "noopener,noreferrer");
           return true;
         },
       },
@@ -289,7 +297,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     },
     onBlur: ({ editor, event }) => {
       const nextTarget = event.relatedTarget;
-      if (nextTarget instanceof Element && nextTarget.closest("[data-ueditor-formula-bar]")) return;
+      const editorWindow = editor.view.dom.ownerDocument.defaultView;
+      if (editorWindow && nextTarget instanceof editorWindow.Element && nextTarget.closest("[data-ueditor-formula-bar]")) return;
       const shouldRecalculate = pendingFormulaTextRecalculateRef.current;
       pendingFormulaTextRecalculateRef.current = false;
       if (shouldRecalculate) scheduleFormulaRecalculate(editor, { force: true });
@@ -377,18 +386,21 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
 
   if (!editor) {
     return (
-      <div
-        className={cn("w-full border bg-background flex items-center justify-center text-muted-foreground", className)}
-        style={{ minHeight }}
-      >
-        {t("loading")}
-      </div>
+      <UEditorPortalProvider getPortalContainer={getPortalContainer}>
+        <div
+          className={cn("w-full border bg-background flex items-center justify-center text-muted-foreground", className)}
+          style={{ minHeight }}
+        >
+          {t("loading")}
+        </div>
+      </UEditorPortalProvider>
     );
   }
 
   return (
-    <div
-      className={cn(
+    <UEditorPortalProvider getPortalContainer={getPortalContainer}>
+      <div
+        className={cn(
         "group relative flex flex-col text-card-foreground",
         editable ? [
           "border border-border/50 bg-card overflow-hidden",
@@ -516,7 +528,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
       </div>
 
       {showFooter && showCharacterCount && <CharacterCountDisplay editor={editor} maxCharacters={maxCharacters} />}
-    </div>
+      </div>
+    </UEditorPortalProvider>
   );
 });
 

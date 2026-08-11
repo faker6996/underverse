@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import type { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
@@ -88,15 +87,17 @@ export function getTableAnchorPos(editor: Editor) {
   const tableInfo = findTableNodeInfoFromState(editor.state);
   if (tableInfo) return editor.state.selection.from;
 
-  const selectionAnchor = resolveEventElement(window.getSelection()?.anchorNode ?? null);
+  const editorDocument = editor.view.dom.ownerDocument;
+  const editorWindow = editorDocument.defaultView;
+  const selectionAnchor = resolveEventElement(editorWindow?.getSelection()?.anchorNode ?? null);
   const selectionCell = selectionAnchor?.closest?.("th,td");
-  if (selectionCell instanceof HTMLTableCellElement && editor.view.dom.contains(selectionCell)) {
+  if (editorWindow && selectionCell instanceof editorWindow.HTMLTableCellElement && editor.view.dom.contains(selectionCell)) {
     return editor.view.posAtDOM(selectionCell, 0) + 1;
   }
 
-  const activeElement = document.activeElement instanceof Element ? document.activeElement : null;
+  const activeElement = editorWindow && editorDocument.activeElement instanceof editorWindow.Element ? editorDocument.activeElement : null;
   const activeCell = activeElement?.closest?.("th,td");
-  if (activeCell instanceof HTMLTableCellElement && editor.view.dom.contains(activeCell)) {
+  if (editorWindow && activeCell instanceof editorWindow.HTMLTableCellElement && editor.view.dom.contains(activeCell)) {
     return editor.view.posAtDOM(activeCell, 0) + 1;
   }
 
@@ -104,7 +105,7 @@ export function getTableAnchorPos(editor: Editor) {
   if (tables.length !== 1) return null;
 
   const firstCell = tables[0]?.querySelector("th,td");
-  return firstCell instanceof HTMLTableCellElement ? editor.view.posAtDOM(firstCell, 0) + 1 : null;
+  return editorWindow && firstCell instanceof editorWindow.HTMLTableCellElement ? editor.view.posAtDOM(firstCell, 0) + 1 : null;
 }
 
 const EDITOR_UI_ACTIVE_MARKS = [

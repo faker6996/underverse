@@ -16,8 +16,10 @@ export const tippy: TippyFn =
       ? (maybeNestedDefault.default as TippyFn)
       : unsupportedTippyModule;
 
-export function getFirstTippyInstance(instances?: TippyInstance[]) {
-  return instances?.[0];
+export type TippyInstanceResult = TippyInstance | TippyInstance[];
+
+export function getFirstTippyInstance(instances?: TippyInstanceResult) {
+  return Array.isArray(instances) ? instances[0] : instances;
 }
 
 export function hideTippyInstance(instance?: TippyInstance) {

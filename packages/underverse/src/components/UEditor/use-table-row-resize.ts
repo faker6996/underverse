@@ -39,6 +39,11 @@ type RowResizeState = {
   pendingHeight: number;
 };
 
+function setRowResizeBodyState(ownerDocument: Document, active: boolean) {
+  ownerDocument.body.style.userSelect = active ? "none" : "";
+  ownerDocument.body.style.cursor = active ? "row-resize" : "";
+}
+
 export function useTableRowResize({
   editor,
   setHoveredTableCell,
@@ -90,9 +95,9 @@ export function useTableRowResize({
 
     showRowGuide(table, row, cell, startHeight);
     isRowResizingGlobal.active = true;
-    window.getSelection()?.removeAllRanges();
-    document.body.style.userSelect = "none";
-    document.body.style.cursor = "row-resize";
+    const editorDocument = editor.view.dom.ownerDocument;
+    editorDocument.defaultView?.getSelection()?.removeAllRanges();
+    setRowResizeBodyState(editorDocument, true);
     event.preventDefault();
     event.stopPropagation();
     return true;
@@ -108,14 +113,14 @@ export function useTableRowResize({
     );
 
     if (nextHeight === state.pendingHeight) {
-      document.body.style.cursor = "row-resize";
+      setRowResizeBodyState(state.rowElement.ownerDocument, true);
       showRowGuide(state.tableElement, state.rowElement, state.cellElement, state.pendingHeight);
       return;
     }
 
     state.pendingHeight = nextHeight;
     state.previewHeight = nextHeight;
-    document.body.style.cursor = "row-resize";
+    setRowResizeBodyState(state.rowElement.ownerDocument, true);
     showRowGuide(state.tableElement, state.rowElement, state.cellElement, nextHeight);
   }, [showRowGuide]);
 
@@ -143,31 +148,32 @@ export function useTableRowResize({
 
     stateRef.current = null;
     isRowResizingGlobal.active = false;
-    document.body.style.userSelect = "";
-    document.body.style.cursor = "";
+    setRowResizeBodyState(state.rowElement.ownerDocument, false);
     clearHoveredTableCell();
     clearAllTableResizeHover();
     scheduleTableLayoutSync();
   }, [clearAllTableResizeHover, clearHoveredTableCell, editor, scheduleTableLayoutSync]);
 
   const cancelResize = React.useCallback(() => {
-    if (!stateRef.current) return;
+    const state = stateRef.current;
+    if (!state) return;
 
     stateRef.current = null;
     isRowResizingGlobal.active = false;
-    document.body.style.userSelect = "";
-    document.body.style.cursor = "";
+    setRowResizeBodyState(state.rowElement.ownerDocument, false);
     clearHoveredTableCell();
     clearAllTableResizeHover();
     scheduleTableLayoutSync();
   }, [clearAllTableResizeHover, clearHoveredTableCell, scheduleTableLayoutSync]);
 
   const cleanup = React.useCallback(() => {
+    const editorDocument = stateRef.current?.rowElement.ownerDocument ?? editor?.view.dom.ownerDocument;
     stateRef.current = null;
     isRowResizingGlobal.active = false;
-    document.body.style.userSelect = "";
-    document.body.style.cursor = "";
-  }, []);
+    if (editorDocument) {
+      setRowResizeBodyState(editorDocument, false);
+    }
+  }, [editor]);
 
   return {
     beginResize,

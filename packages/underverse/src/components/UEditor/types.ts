@@ -65,6 +65,8 @@ export type UEditorLetterSpacingOption = {
 
 /** Public props for the `UEditor` component. */
 export interface UEditorProps {
+  /** Returns the per-editor container used by menus and other portalled overlays. */
+  getPortalContainer?: () => HTMLElement | null;
   /** Initial or controlled HTML content for the editor. */
   content?: string;
   /** Called with the current HTML after editor updates. Kept for backward compatibility with `onHtmlChange`. */

@@ -32,8 +32,10 @@ export function findTableRowNodeInfo(view: EditorView, rowElement: HTMLTableRowE
 }
 
 export function resolveEventElement(target: EventTarget | null) {
-  if (target instanceof Element) return target;
-  if (target instanceof Node) return target.parentElement;
+  const ownerDocument = (target as Node | null)?.ownerDocument;
+  const realm = ownerDocument?.defaultView;
+  if (realm && target instanceof realm.Element) return target;
+  if (realm && target instanceof realm.Node) return target.parentElement;
   return null;
 }
 
@@ -73,10 +75,11 @@ export function isPointOverRenderedText(root: HTMLElement, clientX: number, clie
 }
 
 export function getSelectionTableCell(view: EditorView) {
-  const browserSelection = window.getSelection();
+  const realm = view.dom.ownerDocument.defaultView;
+  const browserSelection = realm?.getSelection();
   const anchorElement = resolveEventElement(browserSelection?.anchorNode ?? null);
   const anchorCell = anchorElement?.closest?.("th,td");
-  if (anchorCell instanceof HTMLElement) {
+  if (realm && anchorCell instanceof realm.HTMLElement) {
     return anchorCell;
   }
 
@@ -84,7 +87,7 @@ export function getSelectionTableCell(view: EditorView) {
   const domAtPos = view.domAtPos(from);
   const element = resolveEventElement(domAtPos.node);
   const cell = element?.closest?.("th,td");
-  return cell instanceof HTMLElement ? cell : null;
+  return realm && cell instanceof realm.HTMLElement ? cell : null;
 }
 
 export function resolveRowResizeTarget(
@@ -94,7 +97,8 @@ export function resolveRowResizeTarget(
 ): { row: HTMLTableRowElement; cell: HTMLTableCellElement } | null {
   const rect = cell.getBoundingClientRect();
   const row = cell.closest("tr");
-  if (!(row instanceof HTMLTableRowElement) || !(cell instanceof HTMLTableCellElement)) {
+  const realm = cell.ownerDocument.defaultView;
+  if (!realm || !(row instanceof realm.HTMLTableRowElement) || !(cell instanceof realm.HTMLTableCellElement)) {
     return null;
   }
 
@@ -113,10 +117,10 @@ export function resolveRowResizeTarget(
 
   if (distToTop <= TABLE_RESIZE_HIT_ZONE) {
     const prevRow = row.previousElementSibling;
-    if (prevRow instanceof HTMLTableRowElement) {
+    if (prevRow instanceof realm.HTMLTableRowElement) {
       const cellIndex = cell.cellIndex;
       const prevCell = (prevRow.children[cellIndex] ?? prevRow.firstElementChild) as HTMLTableCellElement | null;
-      if (prevCell instanceof HTMLTableCellElement) {
+      if (prevCell instanceof realm.HTMLTableCellElement) {
         return { row: prevRow, cell: prevCell };
       }
     }
@@ -132,7 +136,8 @@ export function resolveColumnResizeTarget(
 ): { row: HTMLTableRowElement; cell: HTMLTableCellElement } | null {
   const rect = cell.getBoundingClientRect();
   const row = cell.closest("tr");
-  if (!(row instanceof HTMLTableRowElement) || !(cell instanceof HTMLTableCellElement)) {
+  const realm = cell.ownerDocument.defaultView;
+  if (!realm || !(row instanceof realm.HTMLTableRowElement) || !(cell instanceof realm.HTMLTableCellElement)) {
     return null;
   }
 
@@ -151,7 +156,7 @@ export function resolveColumnResizeTarget(
 
   if (distToLeft <= TABLE_RESIZE_HIT_ZONE) {
     const prevCell = cell.previousElementSibling;
-    if (prevCell instanceof HTMLTableCellElement) {
+    if (prevCell instanceof realm.HTMLTableCellElement) {
       return { row, cell: prevCell };
     }
   }

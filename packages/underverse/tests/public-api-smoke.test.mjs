@@ -6,8 +6,11 @@ import test from "node:test";
 const packageRoot = path.resolve(import.meta.dirname, "..");
 const apiReferencePath = path.join(packageRoot, "api-reference.json");
 const sourceEntryPath = path.join(packageRoot, "src/index.ts");
+const ueditorTypesPath = path.join(packageRoot, "src/components/UEditor/types.ts");
+const builtUEditorTypesPath = path.join(packageRoot, "dist/ueditor.d.ts");
 const apiReference = JSON.parse(fs.readFileSync(apiReferencePath, "utf8"));
 const sourceEntry = fs.readFileSync(sourceEntryPath, "utf8");
+const ueditorTypes = fs.readFileSync(ueditorTypesPath, "utf8");
 
 test("public api metadata stays broad and excludes app-only exports", () => {
   const runtimeExports = (apiReference.exports || []).filter((entry) => entry.kind === "value" && entry.name !== "*");
@@ -22,4 +25,13 @@ test("public api metadata stays broad and excludes app-only exports", () => {
 test("package barrel stays isolated from app ui re-exports", () => {
   assert.equal(/components\/ui\//.test(sourceEntry), false);
   assert.equal(/FloatingContacts/.test(sourceEntry), false);
+});
+
+test("UEditor public TypeScript API exposes the per-instance portal container getter", () => {
+  const signature = /getPortalContainer\?: \(\) => HTMLElement \| null;/;
+  assert.match(ueditorTypes, signature);
+
+  if (fs.existsSync(builtUEditorTypesPath)) {
+    assert.match(fs.readFileSync(builtUEditorTypesPath, "utf8"), signature);
+  }
 });

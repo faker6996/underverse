@@ -27,8 +27,8 @@ function setPosition(element: HTMLElement, left: number, top: number, width?: nu
   if (height != null) element.style.height = `${Math.max(0, height)}px`;
 }
 
-function createCoordinateLabel(kind: "column" | "row", label: string) {
-  const element = document.createElement("span");
+function createCoordinateLabel(ownerDocument: Document, kind: "column" | "row", label: string) {
+  const element = ownerDocument.createElement("span");
   element.dataset.ueditorFormulaCoordinate = kind;
   element.textContent = label;
   element.className =
@@ -36,15 +36,15 @@ function createCoordinateLabel(kind: "column" | "row", label: string) {
   return element;
 }
 
-function createReferenceHighlight(label: string) {
-  const element = document.createElement("span");
+function createReferenceHighlight(ownerDocument: Document, label: string) {
+  const element = ownerDocument.createElement("span");
   element.dataset.ueditorFormulaReference = label;
   element.className = "pointer-events-none absolute z-[21] rounded-[2px] border-2 border-emerald-500 bg-emerald-500/15";
   return element;
 }
 
-function createBlockedReferenceHighlight(label: string) {
-  const element = document.createElement("span");
+function createBlockedReferenceHighlight(ownerDocument: Document, label: string) {
+  const element = ownerDocument.createElement("span");
   element.dataset.ueditorFormulaBlockedReference = label;
   element.className =
     "pointer-events-none absolute z-[22] rounded-[2px] border-2 border-destructive/80 bg-destructive/10";
@@ -69,6 +69,9 @@ export function useFormulaCoordinateOverlay(
     const overlay = overlayRef.current;
     const container = containerRef.current;
     if (!overlay || !container) return undefined;
+    const editorDocument = overlay.ownerDocument;
+    const editorWindow = editorDocument.defaultView;
+    if (!editorWindow) return undefined;
 
     let animationFrame: number | null = null;
     let activeTable: HTMLTableElement | null = null;
@@ -104,7 +107,7 @@ export function useFormulaCoordinateOverlay(
       const cellInfos: Array<ReturnType<typeof getFormulaTableCellInfo>> = [];
 
       for (const cell of context.tableDom.querySelectorAll("th,td")) {
-        if (!(cell instanceof HTMLTableCellElement)) continue;
+        if (!(cell instanceof editorWindow.HTMLTableCellElement)) continue;
         const info = getFormulaTableCellInfo(editor.view, cell, context.tablePos);
         if (!info) continue;
         cellInfos.push(info);
@@ -140,7 +143,7 @@ export function useFormulaCoordinateOverlay(
       const fallbackRowHeight = map.height > 0 ? tableRect.height / map.height : 0;
       const children: HTMLElement[] = [];
 
-      const actions = document.createElement("div");
+      const actions = editorDocument.createElement("div");
       actions.dataset.ueditorFormulaActions = "";
       actions.className =
         "pointer-events-auto absolute z-50 flex items-center gap-1 rounded-md border border-border bg-background p-1 shadow-md";
@@ -155,7 +158,7 @@ export function useFormulaCoordinateOverlay(
         formulaActionsTop - containerRect.top + container.scrollTop,
       );
 
-      const applyButton = document.createElement("button");
+      const applyButton = editorDocument.createElement("button");
       applyButton.type = "button";
       applyButton.dataset.ueditorFormulaApply = "";
       applyButton.disabled = isDraftTableFormula(context.formula);
@@ -163,7 +166,7 @@ export function useFormulaCoordinateOverlay(
       applyButton.className =
         "rounded bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45";
 
-      const cancelButton = document.createElement("button");
+      const cancelButton = editorDocument.createElement("button");
       cancelButton.type = "button";
       cancelButton.dataset.ueditorFormulaCancel = "";
       cancelButton.textContent = `${labels.cancel} (Esc)`;
@@ -195,7 +198,7 @@ export function useFormulaCoordinateOverlay(
           size: fallbackColumnWidth,
           span: map.width,
         };
-        const label = createCoordinateLabel("column", indexToColumnName(column));
+        const label = createCoordinateLabel(editorDocument, "column", indexToColumnName(column));
         setPosition(label, segment.start, Math.max(0, tableTop - 22), segment.size, 20);
         children.push(label);
       }
@@ -206,7 +209,7 @@ export function useFormulaCoordinateOverlay(
           size: fallbackRowHeight,
           span: map.height,
         };
-        const label = createCoordinateLabel("row", String(row + 1));
+        const label = createCoordinateLabel(editorDocument, "row", String(row + 1));
         setPosition(label, Math.max(0, tableLeft - 28), segment.start, 26, segment.size);
         children.push(label);
       }
@@ -217,9 +220,9 @@ export function useFormulaCoordinateOverlay(
         if (!info) continue;
         const cellRect = info.cell.getBoundingClientRect();
         const highlight = info.label !== context.formulaCellLabel && blockedReferences.has(info.label)
-          ? createBlockedReferenceHighlight(info.label)
+          ? createBlockedReferenceHighlight(editorDocument, info.label)
           : references.has(info.label)
-            ? createReferenceHighlight(info.label)
+            ? createReferenceHighlight(editorDocument, info.label)
             : null;
         if (!highlight) continue;
         setPosition(
@@ -232,7 +235,7 @@ export function useFormulaCoordinateOverlay(
         children.push(highlight);
       }
 
-      hoverLabel = document.createElement("span");
+      hoverLabel = editorDocument.createElement("span");
       hoverLabel.dataset.ueditorFormulaHoverLabel = "";
       hoverLabel.className =
         "pointer-events-none absolute z-40 hidden rounded bg-foreground px-1.5 py-1 font-mono text-[10px] font-semibold leading-none text-background shadow-md";
@@ -246,13 +249,13 @@ export function useFormulaCoordinateOverlay(
 
     const scheduleSync = () => {
       if (animationFrame != null) return;
-      animationFrame = window.requestAnimationFrame(syncOverlay);
+      animationFrame = editorWindow.requestAnimationFrame(syncOverlay);
     };
 
     const handleMouseMove = (event: MouseEvent) => {
       if (!activeTable || activeTablePos == null || !hoverLabel) return;
-      const target = event.target instanceof Element ? event.target.closest("th,td") : null;
-      if (!(target instanceof HTMLTableCellElement) || target.closest("table") !== activeTable) {
+      const target = event.target instanceof editorWindow.Element ? event.target.closest("th,td") : null;
+      if (!(target instanceof editorWindow.HTMLTableCellElement) || target.closest("table") !== activeTable) {
         hoverLabel.style.display = "none";
         return;
       }
@@ -286,7 +289,7 @@ export function useFormulaCoordinateOverlay(
     editor.view.dom.addEventListener("mouseleave", handleMouseLeave);
     container.addEventListener(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, scheduleSync);
     container.addEventListener("scroll", scheduleSync, scrollListenerOptions);
-    const unsubscribeResize = subscribeSharedGlobalEvent(window, "resize", scheduleSync);
+    const unsubscribeResize = subscribeSharedGlobalEvent(editorWindow, "resize", scheduleSync);
     scheduleSync();
 
     return () => {
@@ -299,7 +302,7 @@ export function useFormulaCoordinateOverlay(
       container.removeEventListener(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, scheduleSync);
       container.removeEventListener("scroll", scheduleSync, scrollListenerOptions);
       unsubscribeResize();
-      if (animationFrame != null) window.cancelAnimationFrame(animationFrame);
+      if (animationFrame != null) editorWindow.cancelAnimationFrame(animationFrame);
       clearOverlay();
     };
   }, [containerRef, editor, labels.apply, labels.cancel]);

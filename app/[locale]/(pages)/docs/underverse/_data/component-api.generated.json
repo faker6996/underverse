@@ -5138,12 +5138,20 @@
           "source": "packages/underverse/src/components/UEditor/UEditor.tsx",
           "props": [
             {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Returns the per-editor container used by menus and other portalled overlays.",
+              "source": "packages/underverse/src/components/UEditor/types.ts:69"
+            },
+            {
               "name": "content",
               "type": "string",
               "required": false,
               "default": "\"\"",
               "description": "Initial or controlled HTML content for the editor.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:69"
+              "source": "packages/underverse/src/components/UEditor/types.ts:71"
             },
             {
               "name": "onChange",
@@ -5151,7 +5159,7 @@
               "required": false,
               "default": null,
               "description": "Called with the current HTML after editor updates. Kept for backward compatibility with `onHtmlChange`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:71"
+              "source": "packages/underverse/src/components/UEditor/types.ts:73"
             },
             {
               "name": "onHtmlChange",
@@ -5159,7 +5167,7 @@
               "required": false,
               "default": null,
               "description": "Called with the current HTML after editor updates. Prefer this when the consumer stores HTML.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:73"
+              "source": "packages/underverse/src/components/UEditor/types.ts:75"
             },
             {
               "name": "onJsonChange",
@@ -5167,7 +5175,7 @@
               "required": false,
               "default": null,
               "description": "Called with the current TipTap JSON document after editor updates.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:75"
+              "source": "packages/underverse/src/components/UEditor/types.ts:77"
             },
             {
               "name": "outputDebounceMs",
@@ -5175,7 +5183,7 @@
               "required": false,
               "default": "0",
               "description": "Debounces HTML/JSON output callbacks by the given number of milliseconds.\nDefaults to `0` for backward-compatible immediate updates. Values around\n`100-200` are recommended for large controlled documents.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:81"
+              "source": "packages/underverse/src/components/UEditor/types.ts:83"
             },
             {
               "name": "uploadImage",
@@ -5183,7 +5191,7 @@
               "required": false,
               "default": null,
               "description": "Uploads images immediately when they are inserted in `imageInsertMode=\"upload\"`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:83"
+              "source": "packages/underverse/src/components/UEditor/types.ts:85"
             },
             {
               "name": "uploadImageForSave",
@@ -5191,7 +5199,7 @@
               "required": false,
               "default": null,
               "description": "Uploads embedded/base64 images during `prepareContentForSave`; use this for save-time normalization.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:85"
+              "source": "packages/underverse/src/components/UEditor/types.ts:87"
             },
             {
               "name": "uploadImageConcurrency",
@@ -5199,7 +5207,7 @@
               "required": false,
               "default": "3",
               "description": "Maximum number of concurrent save-time image/file uploads.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:87"
+              "source": "packages/underverse/src/components/UEditor/types.ts:89"
             },
             {
               "name": "imageInsertMode",
@@ -5207,7 +5215,7 @@
               "required": false,
               "default": "\"base64\"",
               "description": "Whether inserted images are kept as base64 in editor state or uploaded immediately.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:89"
+              "source": "packages/underverse/src/components/UEditor/types.ts:91"
             },
             {
               "name": "maxImageFileSize",
@@ -5215,7 +5223,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:90"
+              "source": "packages/underverse/src/components/UEditor/types.ts:92"
             },
             {
               "name": "allowedImageMimeTypes",
@@ -5223,7 +5231,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:91"
+              "source": "packages/underverse/src/components/UEditor/types.ts:93"
             },
             {
               "name": "fallbackToDataUrl",
@@ -5231,7 +5239,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:92"
+              "source": "packages/underverse/src/components/UEditor/types.ts:94"
             },
             {
               "name": "placeholder",
@@ -5239,7 +5247,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:93"
+              "source": "packages/underverse/src/components/UEditor/types.ts:95"
             },
             {
               "name": "className",
@@ -5247,7 +5255,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:94"
+              "source": "packages/underverse/src/components/UEditor/types.ts:96"
             },
             {
               "name": "editable",
@@ -5255,7 +5263,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:95"
+              "source": "packages/underverse/src/components/UEditor/types.ts:97"
             },
             {
               "name": "autofocus",
@@ -5263,7 +5271,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:96"
+              "source": "packages/underverse/src/components/UEditor/types.ts:98"
             },
             {
               "name": "showToolbar",
@@ -5271,7 +5279,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:97"
+              "source": "packages/underverse/src/components/UEditor/types.ts:99"
             },
             {
               "name": "showBubbleMenu",
@@ -5279,7 +5287,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:98"
+              "source": "packages/underverse/src/components/UEditor/types.ts:100"
             },
             {
               "name": "showFloatingMenu",
@@ -5287,7 +5295,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:99"
+              "source": "packages/underverse/src/components/UEditor/types.ts:101"
             },
             {
               "name": "showCharacterCount",
@@ -5295,7 +5303,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:100"
+              "source": "packages/underverse/src/components/UEditor/types.ts:102"
             },
             {
               "name": "showFooter",
@@ -5303,7 +5311,7 @@
               "required": false,
               "default": "true",
               "description": "Whether to show the editor footer. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:102"
+              "source": "packages/underverse/src/components/UEditor/types.ts:104"
             },
             {
               "name": "maxCharacters",
@@ -5311,7 +5319,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:103"
+              "source": "packages/underverse/src/components/UEditor/types.ts:105"
             },
             {
               "name": "minHeight",
@@ -5319,7 +5327,7 @@
               "required": false,
               "default": "\"200px\"",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:104"
+              "source": "packages/underverse/src/components/UEditor/types.ts:106"
             },
             {
               "name": "maxHeight",
@@ -5327,7 +5335,7 @@
               "required": false,
               "default": "\"auto\"",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:105"
+              "source": "packages/underverse/src/components/UEditor/types.ts:107"
             },
             {
               "name": "variant",
@@ -5335,7 +5343,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:106"
+              "source": "packages/underverse/src/components/UEditor/types.ts:108"
             },
             {
               "name": "rounded",
@@ -5343,7 +5351,7 @@
               "required": false,
               "default": "true",
               "description": "Whether the editor has rounded corners. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:108"
+              "source": "packages/underverse/src/components/UEditor/types.ts:110"
             },
             {
               "name": "fontFamilies",
@@ -5351,7 +5359,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:109"
+              "source": "packages/underverse/src/components/UEditor/types.ts:111"
             },
             {
               "name": "defaultFontFamily",
@@ -5359,7 +5367,7 @@
               "required": false,
               "default": "\"Inter\"",
               "description": "Default font family for the editor. Defaults to `\"Inter\"`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:111"
+              "source": "packages/underverse/src/components/UEditor/types.ts:113"
             },
             {
               "name": "fontSizes",
@@ -5367,7 +5375,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:112"
+              "source": "packages/underverse/src/components/UEditor/types.ts:114"
             },
             {
               "name": "lineHeights",
@@ -5375,7 +5383,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:113"
+              "source": "packages/underverse/src/components/UEditor/types.ts:115"
             },
             {
               "name": "letterSpacings",
@@ -5383,7 +5391,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:114"
+              "source": "packages/underverse/src/components/UEditor/types.ts:116"
             },
             {
               "name": "fetchMetadata",
@@ -5391,7 +5399,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:115"
+              "source": "packages/underverse/src/components/UEditor/types.ts:117"
             },
             {
               "name": "uploadFile",
@@ -5399,7 +5407,7 @@
               "required": false,
               "default": null,
               "description": "Uploads file cards immediately after insertion when available.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:117"
+              "source": "packages/underverse/src/components/UEditor/types.ts:119"
             },
             {
               "name": "uploadFileForSave",
@@ -5407,7 +5415,7 @@
               "required": false,
               "default": null,
               "description": "Uploads embedded/base64 file cards during `prepareContentForSave`; falls back to `uploadImageForSave` if omitted.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:119"
+              "source": "packages/underverse/src/components/UEditor/types.ts:121"
             },
             {
               "name": "extraExtensions",
@@ -5415,7 +5423,7 @@
               "required": false,
               "default": null,
               "description": "Additional TipTap extensions appended after the built-in UEditor extensions.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:121"
+              "source": "packages/underverse/src/components/UEditor/types.ts:123"
             },
             {
               "name": "showMenuBar",
@@ -5423,7 +5431,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:122"
+              "source": "packages/underverse/src/components/UEditor/types.ts:124"
             },
             {
               "name": "showPreviewButton",
@@ -5431,7 +5439,7 @@
               "required": false,
               "default": "true",
               "description": "Whether to show the preview button at the end of the menu bar. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:124"
+              "source": "packages/underverse/src/components/UEditor/types.ts:126"
             },
             {
               "name": "onSave",
@@ -5439,7 +5447,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:125"
+              "source": "packages/underverse/src/components/UEditor/types.ts:127"
             },
             {
               "name": "onExport",
@@ -5447,7 +5455,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:126"
+              "source": "packages/underverse/src/components/UEditor/types.ts:128"
             },
             {
               "name": "onSourceCode",
@@ -5455,7 +5463,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:127"
+              "source": "packages/underverse/src/components/UEditor/types.ts:129"
             },
             {
               "name": "onPreview",
@@ -5463,7 +5471,7 @@
               "required": false,
               "default": null,
               "description": "Fires when View > Preview or the eye button is clicked.\nReturn false to prevent the built-in preview dialog.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:132"
+              "source": "packages/underverse/src/components/UEditor/types.ts:134"
             }
           ]
         }
@@ -9607,7 +9615,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tooltip.tsx:20"
+              "source": "packages/underverse/src/components/Tooltip.tsx:21"
             },
             {
               "name": "children",
@@ -9615,7 +9623,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tooltip.tsx:16"
+              "source": "packages/underverse/src/components/Tooltip.tsx:17"
             },
             {
               "name": "content",
@@ -9623,7 +9631,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tooltip.tsx:17"
+              "source": "packages/underverse/src/components/Tooltip.tsx:18"
             },
             {
               "name": "placement",
@@ -9631,7 +9639,7 @@
               "required": false,
               "default": "\"top\"",
               "description": null,
-              "source": "packages/underverse/src/components/Tooltip.tsx:18"
+              "source": "packages/underverse/src/components/Tooltip.tsx:19"
             },
             {
               "name": "delay",
@@ -9639,7 +9647,7 @@
               "required": false,
               "default": "{ open: 200, close: 300 }",
               "description": null,
-              "source": "packages/underverse/src/components/Tooltip.tsx:19"
+              "source": "packages/underverse/src/components/Tooltip.tsx:20"
             },
             {
               "name": "disabled",
@@ -9647,7 +9655,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Tooltip.tsx:21"
+              "source": "packages/underverse/src/components/Tooltip.tsx:22"
             },
             {
               "name": "variant",
@@ -9655,7 +9663,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Tooltip.tsx:22"
+              "source": "packages/underverse/src/components/Tooltip.tsx:23"
             },
             {
               "name": "asChild",
@@ -9663,7 +9671,7 @@
               "required": false,
               "default": "true",
               "description": "When true, augment the child directly instead of adding a wrapper. Default: true",
-              "source": "packages/underverse/src/components/Tooltip.tsx:24"
+              "source": "packages/underverse/src/components/Tooltip.tsx:25"
             }
           ]
         }
@@ -9687,7 +9695,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:17"
+              "source": "packages/underverse/src/components/Popover.tsx:18"
             },
             {
               "name": "children",
@@ -9695,7 +9703,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:18"
+              "source": "packages/underverse/src/components/Popover.tsx:19"
             },
             {
               "name": "className",
@@ -9703,7 +9711,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:19"
+              "source": "packages/underverse/src/components/Popover.tsx:20"
             },
             {
               "name": "contentClassName",
@@ -9711,7 +9719,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:20"
+              "source": "packages/underverse/src/components/Popover.tsx:21"
             },
             {
               "name": "contentProps",
@@ -9719,7 +9727,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:21"
+              "source": "packages/underverse/src/components/Popover.tsx:22"
             },
             {
               "name": "contentScrollable",
@@ -9727,7 +9735,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:22"
+              "source": "packages/underverse/src/components/Popover.tsx:23"
             },
             {
               "name": "placement",
@@ -9735,7 +9743,7 @@
               "required": false,
               "default": "\"bottom\"",
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:23"
+              "source": "packages/underverse/src/components/Popover.tsx:24"
             },
             {
               "name": "modal",
@@ -9743,7 +9751,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:24"
+              "source": "packages/underverse/src/components/Popover.tsx:25"
             },
             {
               "name": "disabled",
@@ -9751,7 +9759,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:25"
+              "source": "packages/underverse/src/components/Popover.tsx:26"
             },
             {
               "name": "open",
@@ -9759,7 +9767,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:26"
+              "source": "packages/underverse/src/components/Popover.tsx:27"
             },
             {
               "name": "onOpenChange",
@@ -9767,7 +9775,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:27"
+              "source": "packages/underverse/src/components/Popover.tsx:28"
             },
             {
               "name": "matchTriggerWidth",
@@ -9775,7 +9783,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:28"
+              "source": "packages/underverse/src/components/Popover.tsx:29"
             },
             {
               "name": "contentWidth",
@@ -9783,7 +9791,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:29"
+              "source": "packages/underverse/src/components/Popover.tsx:30"
             },
             {
               "name": "borderMode",
@@ -9791,7 +9799,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Popover.tsx:30"
+              "source": "packages/underverse/src/components/Popover.tsx:31"
             }
           ]
         }
@@ -11257,7 +11265,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:28"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:29"
             },
             {
               "name": "children",
@@ -11265,7 +11273,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:29"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:30"
             },
             {
               "name": "className",
@@ -11273,7 +11281,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:30"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:31"
             },
             {
               "name": "contentClassName",
@@ -11281,7 +11289,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:31"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:32"
             },
             {
               "name": "placement",
@@ -11289,7 +11297,7 @@
               "required": false,
               "default": "\"bottom-start\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:32"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:33"
             },
             {
               "name": "closeOnSelect",
@@ -11297,7 +11305,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:33"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:34"
             },
             {
               "name": "disabled",
@@ -11305,7 +11313,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:34"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:35"
             },
             {
               "name": "isOpen",
@@ -11313,7 +11321,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:36"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:37"
             },
             {
               "name": "onOpenChange",
@@ -11321,7 +11329,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:37"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:38"
             },
             {
               "name": "openOnHover",
@@ -11329,7 +11337,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:38"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:39"
             },
             {
               "name": "hoverCloseDelay",
@@ -11337,7 +11345,7 @@
               "required": false,
               "default": "120",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:39"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:40"
             },
             {
               "name": "items",
@@ -11345,7 +11353,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:40"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:41"
             },
             {
               "name": "borderMode",
@@ -11353,7 +11361,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:47"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:48"
             }
           ]
         },
@@ -11369,7 +11377,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:341"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:347"
             },
             {
               "name": "label",
@@ -11377,7 +11385,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:342"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:348"
             },
             {
               "name": "description",
@@ -11385,7 +11393,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:343"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:349"
             },
             {
               "name": "icon",
@@ -11393,7 +11401,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:344"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:350"
             },
             {
               "name": "onClick",
@@ -11401,7 +11409,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:345"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:351"
             },
             {
               "name": "disabled",
@@ -11409,7 +11417,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:346"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:352"
             },
             {
               "name": "destructive",
@@ -11417,7 +11425,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:347"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:353"
             },
             {
               "name": "active",
@@ -11425,7 +11433,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:348"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:354"
             },
             {
               "name": "shortcut",
@@ -11433,7 +11441,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:349"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:355"
             },
             {
               "name": "className",
@@ -11441,7 +11449,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:350"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:356"
             },
             {
               "name": "closeOnSelect",
@@ -11449,7 +11457,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:351"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:357"
             },
             {
               "name": "borderMode",
@@ -11457,7 +11465,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:352"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:358"
             }
           ]
         },
@@ -11473,7 +11481,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:414"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:420"
             }
           ]
         },
@@ -11489,7 +11497,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:455"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:461"
             },
             {
               "name": "value",
@@ -11497,7 +11505,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:456"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:462"
             },
             {
               "name": "onChange",
@@ -11505,7 +11513,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:457"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:463"
             },
             {
               "name": "placeholder",
@@ -11513,7 +11521,7 @@
               "required": false,
               "default": "\"Select...\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:458"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:464"
             },
             {
               "name": "className",
@@ -11521,7 +11529,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:459"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:465"
             },
             {
               "name": "borderMode",
@@ -11529,7 +11537,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:460"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:466"
             },
             {
               "name": "size",
@@ -11537,7 +11545,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:461"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:467"
             }
           ]
         }

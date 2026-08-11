@@ -104,11 +104,16 @@ function nearestIndex(centers: number[], position: number) {
   return bestIndex;
 }
 
+function setDocumentCursor(ownerDocument: Document, cursor: string) {
+  ownerDocument.body.style.cursor = cursor;
+}
+
 function getSelectedCell(editor: Editor) {
-  const browserSelection = window.getSelection();
+  const editorWindow = editor.view.dom.ownerDocument.defaultView;
+  const browserSelection = editorWindow?.getSelection();
   const anchorElement = resolveEventElement(browserSelection?.anchorNode ?? null);
   const anchorCell = anchorElement?.closest?.("th,td");
-  if (anchorCell instanceof HTMLTableCellElement) {
+  if (editorWindow && anchorCell instanceof editorWindow.HTMLTableCellElement) {
     return anchorCell;
   }
 
@@ -118,6 +123,8 @@ function getSelectedCell(editor: Editor) {
 
 export function TableControls({ editor, containerRef, showCellInspector = true }: TableControlsProps) {
   const t = useSmartTranslations("UEditor");
+  const editorDocument = editor.view.dom.ownerDocument;
+  const editorWindow = editorDocument.defaultView;
   const [layout, setLayout] = React.useState<TableControlLayout | null>(null);
   const [dragPreview, setDragPreview] = React.useState<TableDragPreviewState | null>(null);
   const [tableResizeActive, setTableResizeActive] = React.useState(false);
@@ -154,18 +161,19 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
   const scheduleSyncFromSelection = React.useCallback(() => {
     if (syncFrameRef.current !== null) return;
 
-    syncFrameRef.current = window.requestAnimationFrame(() => {
+    if (!editorWindow) return;
+    syncFrameRef.current = editorWindow.requestAnimationFrame(() => {
       syncFrameRef.current = null;
       syncFromSelection();
     });
-  }, [syncFromSelection]);
+  }, [editorWindow, syncFromSelection]);
 
   React.useEffect(() => () => {
     if (syncFrameRef.current !== null) {
-      window.cancelAnimationFrame(syncFrameRef.current);
+      editorWindow?.cancelAnimationFrame(syncFrameRef.current);
       syncFrameRef.current = null;
     }
-  }, []);
+  }, [editorWindow]);
 
   const refreshCurrentLayout = React.useCallback(() => {
     const currentLayout = layoutRef.current;
@@ -188,18 +196,19 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
   const scheduleCurrentLayoutRefresh = React.useCallback(() => {
     if (!layoutRef.current || layoutRefreshFrameRef.current !== null) return;
 
-    layoutRefreshFrameRef.current = window.requestAnimationFrame(() => {
+    if (!editorWindow) return;
+    layoutRefreshFrameRef.current = editorWindow.requestAnimationFrame(() => {
       layoutRefreshFrameRef.current = null;
       refreshCurrentLayout();
     });
-  }, [refreshCurrentLayout]);
+  }, [editorWindow, refreshCurrentLayout]);
 
   React.useEffect(() => () => {
     if (layoutRefreshFrameRef.current !== null) {
-      window.cancelAnimationFrame(layoutRefreshFrameRef.current);
+      editorWindow?.cancelAnimationFrame(layoutRefreshFrameRef.current);
       layoutRefreshFrameRef.current = null;
     }
-  }, []);
+  }, [editorWindow]);
 
   const updateTableResizePreview = React.useCallback((dimensions: TableResizeDimensions) => {
     const frame = tableResizeFrameRef.current;
@@ -233,15 +242,15 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     }
 
     if (tableResizePreviewFrameRef.current !== null) {
-      window.cancelAnimationFrame(tableResizePreviewFrameRef.current);
+      editorWindow?.cancelAnimationFrame(tableResizePreviewFrameRef.current);
       tableResizePreviewFrameRef.current = null;
     }
     dragStateRef.current = null;
     setDragPreview(null);
     setTableResizeActive(false);
     resetTableResizePreview();
-    document.body.style.cursor = "";
-  }, [resetTableResizePreview]);
+    setDocumentCursor(editorDocument, "");
+  }, [editorDocument, editorWindow, resetTableResizePreview]);
 
   const updateHoverState = React.useCallback((event: MouseEvent | PointerEvent) => {
     const activeLayout = layoutRef.current;
@@ -337,7 +346,8 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     surface.addEventListener("mousemove", handleSurfaceMouseMove);
     surface.addEventListener("scroll", scheduleCurrentLayoutRefresh, scrollListenerOptions);
     surface.addEventListener(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, scheduleCurrentLayoutRefresh);
-    const unsubscribeResize = subscribeSharedGlobalEvent(window, "resize", scheduleCurrentLayoutRefresh);
+    if (!editorWindow) return undefined;
+    const unsubscribeResize = subscribeSharedGlobalEvent(editorWindow, "resize", scheduleCurrentLayoutRefresh);
     editor.on("selectionUpdate", scheduleSyncFromSelection);
     editor.on("update", scheduleCurrentLayoutRefresh);
 
@@ -358,7 +368,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       editor.off("selectionUpdate", scheduleSyncFromSelection);
       editor.off("update", scheduleCurrentLayoutRefresh);
     };
-  }, [clearDrag, containerRef, editor, scheduleCurrentLayoutRefresh, scheduleSyncFromSelection, syncFromCell, syncFromSelection, updateHoverState]);
+  }, [clearDrag, containerRef, editor, editorWindow, scheduleCurrentLayoutRefresh, scheduleSyncFromSelection, syncFromCell, syncFromSelection, updateHoverState]);
 
   const runAtCellPos = React.useCallback((cellPos: number | null, command: (chain: ChainedCommands) => ChainedCommands, options?: { sync?: boolean }) => {
     const result = runTableCommandAtCellPos(editor, cellPos, command);
@@ -443,20 +453,20 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       pendingDimensions,
     };
     updateTableResizePreview(pendingDimensions);
-    document.body.style.cursor = "nwse-resize";
-  }, [editor, updateTableResizePreview]);
+    setDocumentCursor(editorDocument, "nwse-resize");
+  }, [editor, editorDocument, updateTableResizePreview]);
   const startAddColumnDrag = React.useCallback(() => {
     setOpenMenuKey(null);
     dragStateRef.current = { kind: "add-column", previewCols: 1 };
     setDragPreview({ kind: "add-column", previewCols: 1 });
-    document.body.style.cursor = "ew-resize";
-  }, []);
+    setDocumentCursor(editorDocument, "ew-resize");
+  }, [editorDocument]);
   const startAddRowDrag = React.useCallback(() => {
     setOpenMenuKey(null);
     dragStateRef.current = { kind: "add-row", previewRows: 1 };
     setDragPreview({ kind: "add-row", previewRows: 1 });
-    document.body.style.cursor = "ns-resize";
-  }, []);
+    setDocumentCursor(editorDocument, "ns-resize");
+  }, [editorDocument]);
   const startRowDrag = React.useCallback((rowHandle: TableAxisHandle) => {
     setOpenMenuKey(null);
     dragStateRef.current = {
@@ -472,8 +482,8 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       targetStart: rowHandle.start,
       targetSize: rowHandle.size,
     });
-    document.body.style.cursor = "grabbing";
-  }, []);
+    setDocumentCursor(editorDocument, "grabbing");
+  }, [editorDocument]);
   const startColumnDrag = React.useCallback((columnHandle: TableAxisHandle) => {
     setOpenMenuKey(null);
     dragStateRef.current = {
@@ -489,10 +499,11 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       targetStart: columnHandle.start,
       targetSize: columnHandle.size,
     });
-    document.body.style.cursor = "grabbing";
-  }, []);
+    setDocumentCursor(editorDocument, "grabbing");
+  }, [editorDocument]);
 
   React.useEffect(() => {
+    if (!editorWindow) return;
     const handleMouseMove = (event: MouseEvent) => {
       const dragState = dragStateRef.current;
       const activeLayout = layoutRef.current;
@@ -519,7 +530,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
           targetStart: targetRow.start,
           targetSize: targetRow.size,
         });
-        document.body.style.cursor = "grabbing";
+        setDocumentCursor(editorDocument, "grabbing");
         return;
       }
 
@@ -535,7 +546,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
           targetStart: targetColumn.start,
           targetSize: targetColumn.size,
         });
-        document.body.style.cursor = "grabbing";
+        setDocumentCursor(editorDocument, "grabbing");
         return;
       }
 
@@ -543,14 +554,14 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         const previewCols = Math.max(1, 1 + Math.floor(Math.max(0, relativeX - (activeLayout.tableLeft + activeLayout.tableWidth)) / activeLayout.avgColumnWidth));
         dragState.previewCols = previewCols;
         setDragPreview({ kind: "add-column", previewCols });
-        document.body.style.cursor = "ew-resize";
+        setDocumentCursor(editorDocument, "ew-resize");
         return;
       }
 
       const previewRows = Math.max(1, 1 + Math.floor(Math.max(0, relativeY - (activeLayout.tableTop + activeLayout.tableHeight)) / activeLayout.avgRowHeight));
       dragState.previewRows = previewRows;
       setDragPreview({ kind: "add-row", previewRows });
-      document.body.style.cursor = "ns-resize";
+      setDocumentCursor(editorDocument, "ns-resize");
     };
 
     const handleMouseUp = () => {
@@ -589,21 +600,22 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     };
 
     const unsubscribeMouseMove = subscribeSharedGlobalEvent(
-      window,
+      editorWindow,
       "mousemove",
       handleMouseMove as EventListener,
     );
-    const unsubscribeMouseUp = subscribeSharedGlobalEvent(window, "mouseup", handleMouseUp);
-    const unsubscribeBlur = subscribeSharedGlobalEvent(window, "blur", clearDrag);
+    const unsubscribeMouseUp = subscribeSharedGlobalEvent(editorWindow, "mouseup", handleMouseUp);
+    const unsubscribeBlur = subscribeSharedGlobalEvent(editorWindow, "blur", clearDrag);
 
     return () => {
       unsubscribeMouseMove();
       unsubscribeMouseUp();
       unsubscribeBlur();
     };
-  }, [clearDrag, containerRef, editor, expandTableBy, scheduleSyncFromSelection]);
+  }, [clearDrag, containerRef, editor, editorDocument, editorWindow, expandTableBy, scheduleSyncFromSelection]);
 
   React.useEffect(() => {
+    if (!editorWindow) return;
     const handlePointerMove = (event: PointerEvent) => {
       const dragState = dragStateRef.current;
       if (!dragState || dragState.kind !== "resize-table" || event.pointerId !== dragState.pointerId) return;
@@ -617,7 +629,8 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       });
 
       if (tableResizePreviewFrameRef.current === null) {
-        tableResizePreviewFrameRef.current = window.requestAnimationFrame(() => {
+        if (!editorWindow) return;
+        tableResizePreviewFrameRef.current = editorWindow.requestAnimationFrame(() => {
           tableResizePreviewFrameRef.current = null;
           const currentDragState = dragStateRef.current;
           if (!currentDragState || currentDragState.kind !== "resize-table") return;
@@ -625,7 +638,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         });
       }
 
-      document.body.style.cursor = "nwse-resize";
+      setDocumentCursor(editorDocument, "nwse-resize");
       if (event.cancelable) event.preventDefault();
     };
 
@@ -634,7 +647,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       if (!dragState || dragState.kind !== "resize-table" || event.pointerId !== dragState.pointerId) return;
 
       if (tableResizePreviewFrameRef.current !== null) {
-        window.cancelAnimationFrame(tableResizePreviewFrameRef.current);
+        editorWindow?.cancelAnimationFrame(tableResizePreviewFrameRef.current);
         tableResizePreviewFrameRef.current = null;
       }
       updateTableResizePreview(dragState.pendingDimensions);
@@ -649,18 +662,18 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     const handlePointerCancel = (event: PointerEvent) => finishTableResize(event, false);
 
     const unsubscribePointerMove = subscribeSharedGlobalEvent(
-      window,
+      editorWindow,
       "pointermove",
       handlePointerMove as EventListener,
       { passive: false },
     );
     const unsubscribePointerUp = subscribeSharedGlobalEvent(
-      window,
+      editorWindow,
       "pointerup",
       handlePointerUp as EventListener,
     );
     const unsubscribePointerCancel = subscribeSharedGlobalEvent(
-      window,
+      editorWindow,
       "pointercancel",
       handlePointerCancel as EventListener,
     );
@@ -670,11 +683,11 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       unsubscribePointerUp();
       unsubscribePointerCancel();
       if (tableResizePreviewFrameRef.current !== null) {
-        window.cancelAnimationFrame(tableResizePreviewFrameRef.current);
+        editorWindow?.cancelAnimationFrame(tableResizePreviewFrameRef.current);
         tableResizePreviewFrameRef.current = null;
       }
     };
-  }, [clearDrag, editor, scheduleSyncFromSelection, updateTableResizePreview]);
+  }, [clearDrag, editor, editorDocument, editorWindow, scheduleSyncFromSelection, updateTableResizePreview]);
 
   const openCellInspector = React.useCallback(() => {
     const cellPos = layoutRef.current?.cellPos;
@@ -686,10 +699,10 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     });
     if (!didSelect) return;
 
-    window.requestAnimationFrame(() => {
+    editorWindow?.requestAnimationFrame(() => {
       if (!editor.isDestroyed) editor.view.focus();
     });
-  }, [editor, showCellInspector]);
+  }, [editor, editorWindow, showCellInspector]);
 
   const menuItems = React.useMemo(() => {
     if (!layout) return [];

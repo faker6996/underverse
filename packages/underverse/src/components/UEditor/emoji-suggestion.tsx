@@ -10,7 +10,8 @@ import type { SuggestionProps } from "@tiptap/suggestion";
 import { Smile } from "lucide-react";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { EmojiGridButton, formatEmojiCountLabel } from "../emoji-ui";
-import { destroyTippyInstance, getFirstTippyInstance, hideTippyInstance, setTippyReferenceClientRect, tippy, type TippyInstance } from "./tippy-interop";
+import { destroyTippyInstance, getFirstTippyInstance, hideTippyInstance, setTippyReferenceClientRect, tippy, type TippyInstanceResult } from "./tippy-interop";
+import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from "./portal-context";
 
 type EmojiItem = {
     emoji: string;
@@ -146,8 +147,12 @@ const getEmojiSuggestionItems = async ({ query }: { query: string }): Promise<Em
     );
 };
 
-export const EmojiSuggestion = Extension.create({
+export const EmojiSuggestion = Extension.create<{ getPortalContainer?: UEditorPortalContainerGetter }>({
     name: "emojiSuggestion",
+
+    addOptions() {
+        return { getPortalContainer: undefined };
+    },
 
     addProseMirrorPlugins() {
         return [
@@ -161,7 +166,7 @@ export const EmojiSuggestion = Extension.create({
                 items: getEmojiSuggestionItems,
                 render: () => {
                     let component: ReactRenderer<EmojiListRef, EmojiListProps> | undefined;
-                    let popup: TippyInstance[] | undefined;
+                    let popup: TippyInstanceResult | undefined;
 
                     return {
                         onStart: (props: SuggestionProps<EmojiItem>) => {
@@ -174,9 +179,11 @@ export const EmojiSuggestion = Extension.create({
                                 return;
                             }
 
-                            popup = tippy("body", {
+                            const portalContainer = resolveUEditorPortalContainer(this.options.getPortalContainer);
+                            if (!portalContainer) return;
+                            popup = tippy(portalContainer, {
                                 getReferenceClientRect: props.clientRect as () => DOMRect,
-                                appendTo: () => document.body,
+                                appendTo: () => portalContainer,
                                 content: component.element,
                                 showOnCreate: true,
                                 interactive: true,

@@ -9,6 +9,7 @@ import { useShadCNAnimations } from "../utils/animations";
 import { chainEventHandlers, mergeRefs } from "../utils/react-compose";
 import { getBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./UEditor/portal-context";
 
 type PopoverPlacement = "top" | "bottom" | "left" | "right" | "top-start" | "bottom-start" | "top-end" | "bottom-end";
 
@@ -172,6 +173,10 @@ export const Popover: React.FC<PopoverProps> = ({
   const resolvedBorderMode = borderMode ?? globalConfig.popover?.borderMode ?? globalConfig.borderMode;
 
   const isOpen = isControlled ? (open as boolean) : internalOpen;
+  const getPortalContainer = useUEditorPortalContainerGetter();
+  const portalContainer = isOpen ? resolveUEditorPortalContainer(getPortalContainer) : null;
+  const portalDocument = portalContainer?.ownerDocument ?? null;
+  const portalWindow = portalDocument?.defaultView ?? null;
   const setIsOpen = React.useCallback(
     (next: boolean) => {
       if (!isControlled) setInternalOpen(next);
@@ -225,7 +230,10 @@ export const Popover: React.FC<PopoverProps> = ({
       placement,
       offset,
       padding,
-      viewport: { width: window.innerWidth, height: window.innerHeight },
+      viewport: {
+        width: portalWindow?.innerWidth ?? window.innerWidth,
+        height: portalWindow?.innerHeight ?? window.innerHeight,
+      },
     });
 
     const top = Math.round(next.top);
@@ -246,66 +254,67 @@ export const Popover: React.FC<PopoverProps> = ({
     panelEl.style.transformOrigin = getTransformOrigin(next.side, next.align);
     if (positionerEl.style.visibility !== "visible") positionerEl.style.visibility = "visible";
     if (positionerEl.style.pointerEvents !== "auto") positionerEl.style.pointerEvents = "auto";
-  }, [placement, matchTriggerWidth, contentWidth]);
+  }, [placement, matchTriggerWidth, contentWidth, portalWindow]);
 
   // Compute a stable position before the first paint when opening.
   React.useLayoutEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !portalWindow) return;
     updatePosition();
     let raf1 = 0;
     let raf2 = 0;
-    raf1 = window.requestAnimationFrame(() => {
+    raf1 = portalWindow.requestAnimationFrame(() => {
       updatePosition();
-      raf2 = window.requestAnimationFrame(() => updatePosition());
+      raf2 = portalWindow.requestAnimationFrame(() => updatePosition());
     });
     return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
+      portalWindow.cancelAnimationFrame(raf1);
+      portalWindow.cancelAnimationFrame(raf2);
     };
-  }, [isOpen, updatePosition]);
+  }, [isOpen, portalWindow, updatePosition]);
 
   // Follow trigger movement even when the page uses transform-based scrolling (no scroll events).
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !portalWindow) return;
     let raf = 0;
     const tick = () => {
       updatePosition();
-      raf = window.requestAnimationFrame(tick);
+      raf = portalWindow.requestAnimationFrame(tick);
     };
-    raf = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(raf);
-  }, [isOpen, updatePosition]);
+    raf = portalWindow.requestAnimationFrame(tick);
+    return () => portalWindow.cancelAnimationFrame(raf);
+  }, [isOpen, portalWindow, updatePosition]);
 
   // Reposition on resize/scroll while open
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !portalDocument || !portalWindow) return;
     let raf = 0;
     const handler = () => {
-      cancelAnimationFrame(raf);
-      raf = window.requestAnimationFrame(() => updatePosition());
+      portalWindow.cancelAnimationFrame(raf);
+      raf = portalWindow.requestAnimationFrame(() => updatePosition());
     };
     handler();
-    window.addEventListener("resize", handler);
+    portalWindow.addEventListener("resize", handler);
     // Listen to scroll in capture phase to support both window scrolling and nested scrolling containers.
-    window.addEventListener("scroll", handler, true);
-    document.addEventListener("scroll", handler, true);
+    portalWindow.addEventListener("scroll", handler, true);
+    portalDocument.addEventListener("scroll", handler, true);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", handler);
-      window.removeEventListener("scroll", handler, true);
-      document.removeEventListener("scroll", handler, true);
+      portalWindow.cancelAnimationFrame(raf);
+      portalWindow.removeEventListener("resize", handler);
+      portalWindow.removeEventListener("scroll", handler, true);
+      portalDocument.removeEventListener("scroll", handler, true);
     };
-  }, [isOpen, updatePosition]);
+  }, [isOpen, portalDocument, portalWindow, updatePosition]);
 
   // Track content size changes to avoid late "jump" after first render.
   React.useEffect(() => {
-    if (!isOpen) return;
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => updatePosition());
+    if (!isOpen || !portalWindow) return;
+    const ResizeObserverCtor = portalWindow.ResizeObserver;
+    if (!ResizeObserverCtor) return;
+    const ro = new ResizeObserverCtor(() => updatePosition());
     if (positionerRef.current) ro.observe(positionerRef.current);
     if (triggerRef.current) ro.observe(triggerRef.current);
     return () => ro.disconnect();
-  }, [isOpen, updatePosition]);
+  }, [isOpen, portalWindow, updatePosition]);
 
   // Reset last applied state on open/close.
   React.useLayoutEffect(() => {
@@ -317,7 +326,7 @@ export const Popover: React.FC<PopoverProps> = ({
 
   // Handle clicks outside
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !portalDocument || !portalWindow) return;
 
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
@@ -326,7 +335,7 @@ export const Popover: React.FC<PopoverProps> = ({
       if (!triggerEl || !popoverEl) return;
       if (triggerEl.contains(target)) return;
       if (popoverEl.contains(target)) return;
-      if (target instanceof Element && target.closest("[data-popover]")) return;
+      if (target instanceof portalWindow.Element && target.closest("[data-popover]")) return;
       setIsOpen(false);
     };
 
@@ -336,16 +345,14 @@ export const Popover: React.FC<PopoverProps> = ({
       }
     };
 
-    if (typeof document !== "undefined") {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleEscape);
+    portalDocument.addEventListener("mousedown", handleClickOutside);
+    portalDocument.addEventListener("keydown", handleEscape);
 
-      return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
-        document.removeEventListener("keydown", handleEscape);
-      };
-    }
-  }, [isOpen, setIsOpen]);
+    return () => {
+      portalDocument.removeEventListener("mousedown", handleClickOutside);
+      portalDocument.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, portalDocument, portalWindow, setIsOpen]);
 
   const handleTriggerClick = () => {
     if (!disabled) {
@@ -354,7 +361,7 @@ export const Popover: React.FC<PopoverProps> = ({
   };
 
   const popoverContent =
-    isOpen && typeof window !== "undefined"
+    isOpen && portalContainer
       ? createPortal(
           <div
             ref={positionerRef}
@@ -401,7 +408,7 @@ export const Popover: React.FC<PopoverProps> = ({
               </div>
             </div>
           </div>,
-          document.body,
+          portalContainer,
         )
       : null;
 

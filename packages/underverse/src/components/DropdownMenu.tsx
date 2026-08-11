@@ -9,6 +9,7 @@ import { ChevronRight } from "lucide-react";
 import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import { formControlFixedClass, formControlOutlineClass, formControlSizeStyles, formControlValueClass, type FormControlSize } from "../constants/form-control-size";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./UEditor/portal-context";
 
 type DropdownMenuContextValue = {
   closeMenu: () => void;
@@ -96,6 +97,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
   const [activeIndex, setActiveIndex] = useResettingIndex(open);
   const parentMenu = React.useContext(DropdownMenuContext);
   const hoverCloseTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const getPortalContainer = useUEditorPortalContainerGetter();
 
   const cancelHoverClose = React.useCallback(() => {
     if (hoverCloseTimeoutRef.current === null) return;
@@ -147,9 +149,9 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     if (!open) return;
 
     const handleKeyNav = (e: KeyboardEvent) => {
-      const active = document.activeElement as Node | null;
       const triggerEl = triggerRef.current;
       const menuEl = menuRef.current;
+      const active = menuEl?.ownerDocument.activeElement as Node | null;
       if (!active || !triggerEl || !menuEl) return;
       const isInMenu = menuEl.contains(active);
       const isOnTrigger = triggerEl.contains(active);
@@ -179,9 +181,11 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
       }
     };
 
-    document.addEventListener("keydown", handleKeyNav, true);
+    const menuDocument = menuRef.current?.ownerDocument;
+    if (!menuDocument) return;
+    menuDocument.addEventListener("keydown", handleKeyNav, true);
     return () => {
-      document.removeEventListener("keydown", handleKeyNav, true);
+      menuDocument.removeEventListener("keydown", handleKeyNav, true);
     };
   }, [open, activeIndex, closeMenu, focusMenuItem, getEnabledMenuItems]);
 
@@ -269,15 +273,17 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     triggerRef.current = node;
   }, [childRef]);
   const handleTriggerKeyDown = React.useCallback((event: React.KeyboardEvent<HTMLElement>) => {
+    const portalWindow = resolveUEditorPortalContainer(getPortalContainer)?.ownerDocument.defaultView;
+    const scheduleFrame = portalWindow?.requestAnimationFrame.bind(portalWindow) ?? requestAnimationFrame;
     if (!disabled) {
       if (event.key === "ArrowDown") {
         event.preventDefault();
         setOpen(true);
-        requestAnimationFrame(() => focusMenuItem(0));
+        scheduleFrame(() => focusMenuItem(0));
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
         setOpen(true);
-        requestAnimationFrame(() => {
+        scheduleFrame(() => {
           const enabled = getEnabledMenuItems();
           focusMenuItem(enabled.length - 1);
         });
@@ -287,7 +293,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
       }
     }
     triggerOnKeyDown?.(event);
-  }, [disabled, focusMenuItem, getEnabledMenuItems, setOpen, triggerOnKeyDown]);
+  }, [disabled, focusMenuItem, getEnabledMenuItems, getPortalContainer, setOpen, triggerOnKeyDown]);
   const handleTriggerClick = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
     if (openOnHover && !disabled) {
       cancelHoverClose();
