@@ -11994,7 +11994,7 @@
         {
           "name": "DataTable",
           "kind": "component",
-          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, enableHeaderAutoFit, labels, columnColorGroups, borderMode, }: DataTableProps<T>) => JSX.Element",
+          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, columnColorGroups, borderMode, }: DataTableProps<T>) => JSX.Element",
           "source": "packages/underverse/src/components/DataTable/DataTable.tsx",
           "props": [
             {
@@ -12246,12 +12246,20 @@
               "source": "packages/underverse/src/components/DataTable/types.ts:165"
             },
             {
+              "name": "paginationRange",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "Number of page buttons pinned at each end. Defaults to 3 below 14 pages, otherwise 5.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:167"
+            },
+            {
               "name": "enableHeaderAutoFit",
               "type": "boolean",
               "required": false,
               "default": "true",
               "description": "Double-click leaf headers to auto-fit column width based on visible content. Default: true",
-              "source": "packages/underverse/src/components/DataTable/types.ts:167"
+              "source": "packages/underverse/src/components/DataTable/types.ts:169"
             },
             {
               "name": "labels",
@@ -12259,7 +12267,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:168"
+              "source": "packages/underverse/src/components/DataTable/types.ts:170"
             },
             {
               "name": "borderMode",
@@ -12267,7 +12275,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:169"
+              "source": "packages/underverse/src/components/DataTable/types.ts:171"
             }
           ]
         }
