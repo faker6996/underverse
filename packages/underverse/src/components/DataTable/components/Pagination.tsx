@@ -32,6 +32,7 @@ export function DataTablePagination({
     const edgeCount = Math.max(1, Math.floor(paginationRange ?? (totalPages < 14 ? 3 : 5)));
     if (totalPages <= edgeCount * 2 + 3) return Array.from({ length: totalPages }, (_, index) => index + 1);
 
+    
     const pageNumbers = new Set<number>();
     for (let page = 1; page <= edgeCount; page += 1) pageNumbers.add(page);
     for (let page = totalPages - edgeCount + 1; page <= totalPages; page += 1) pageNumbers.add(page);
