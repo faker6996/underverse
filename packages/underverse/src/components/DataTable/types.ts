@@ -163,6 +163,8 @@ export interface DataTableProps<T> {
   overscan?: number;
   /** Alignment of the page navigation controls. Default: "right" */
   paginationAlign?: DataTablePaginationAlign;
+  /** Number of page buttons pinned at each end. Defaults to 3 below 14 pages, otherwise 5. */
+  paginationRange?: number;
   /** Double-click leaf headers to auto-fit column width based on visible content. Default: true */
   enableHeaderAutoFit?: boolean;
   labels?: DataTableLabels;

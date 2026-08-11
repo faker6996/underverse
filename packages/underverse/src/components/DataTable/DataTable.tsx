@@ -130,6 +130,7 @@ export function DataTable<T extends Record<string, any>>({
   estimatedRowHeight,
   overscan = 8,
   paginationAlign = "right",
+  paginationRange,
   enableHeaderAutoFit = true,
   labels,
   columnColorGroups,
@@ -398,6 +399,7 @@ export function DataTable<T extends Record<string, any>>({
         setCurPageSize={setCurPageSize}
         size={size}
         align={paginationAlign}
+        paginationRange={paginationRange}
       />
     </div>
   );

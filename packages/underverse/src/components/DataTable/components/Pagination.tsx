@@ -15,6 +15,7 @@ export function DataTablePagination({
   setCurPageSize,
   size,
   align,
+  paginationRange,
 }: {
   totalItems: number;
   curPage: number;
@@ -24,28 +25,22 @@ export function DataTablePagination({
   setCurPageSize: React.Dispatch<React.SetStateAction<number>>;
   size: DataTableSize;
   align: DataTablePaginationAlign;
+  paginationRange?: number;
 }) {
   const totalPages = Math.ceil(totalItems / curPageSize);
   const pages = React.useMemo(() => {
-    const result: (number | "...")[] = [];
+    const edgeCount = Math.max(1, Math.floor(paginationRange ?? (totalPages < 14 ? 3 : 5)));
+    if (totalPages <= edgeCount * 2 + 3) return Array.from({ length: totalPages }, (_, index) => index + 1);
 
-    if (totalPages <= 5) {
-      for (let i = 1; i <= totalPages; i++) result.push(i);
-      return result;
-    }
+    const pageNumbers = new Set<number>();
+    for (let page = 1; page <= edgeCount; page += 1) pageNumbers.add(page);
+    for (let page = totalPages - edgeCount + 1; page <= totalPages; page += 1) pageNumbers.add(page);
+    for (let page = Math.max(1, curPage - 1); page <= Math.min(totalPages, curPage + 1); page += 1) pageNumbers.add(page);
 
-    result.push(1);
-    if (curPage > 3) result.push("...");
-
-    const start = Math.max(2, curPage - 1);
-    const end = Math.min(totalPages - 1, curPage + 1);
-    for (let i = start; i <= end; i++) result.push(i);
-
-    if (curPage < totalPages - 2) result.push("...");
-    result.push(totalPages);
-
-    return result;
-  }, [curPage, totalPages]);
+    return Array.from(pageNumbers)
+      .sort((a, b) => a - b)
+      .flatMap((page, index, sortedPages) => (index > 0 && page - sortedPages[index - 1] > 1 ? ["...", page] : [page]));
+  }, [curPage, paginationRange, totalPages]);
 
   if (totalItems === 0) return null;
 

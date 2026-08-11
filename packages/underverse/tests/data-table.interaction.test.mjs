@@ -101,6 +101,36 @@ test("DataTable keeps page size selector visible when the current page size fits
   });
 });
 
+test("DataTable expands pagination edges by default and accepts paginationRange", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "DataTable/index.ts"));
+  const DataTable = mod.default;
+  const rows = Array.from({ length: 200 }, (_, index) => ({ id: String(index + 1), name: `Item ${index + 1}` }));
+  const props = {
+    columns: [{ key: "name", title: "Name", dataIndex: "name" }],
+    data: rows,
+    rowKey: "id",
+    pageSize: 10,
+    stickyHeader: false,
+  };
+
+  const view = render(React.createElement(DataTable, props));
+  const body = within(window.document.body);
+
+  assert.ok(body.getByRole("button", { name: "5" }));
+  assert.ok(body.getByRole("button", { name: "16" }));
+  assert.equal(body.queryByRole("button", { name: "6" }), null);
+
+  view.rerender(React.createElement(DataTable, { ...props, paginationRange: 2 }));
+  assert.ok(body.getByRole("button", { name: "2" }));
+  assert.ok(body.getByRole("button", { name: "19" }));
+  assert.equal(body.queryByRole("button", { name: "3" }), null);
+
+  view.rerender(React.createElement(DataTable, { ...props, data: rows.slice(0, 100) }));
+  assert.ok(body.getByRole("button", { name: "3" }));
+  assert.ok(body.getByRole("button", { name: "8" }));
+  assert.equal(body.queryByRole("button", { name: "4" }), null);
+});
+
 test("DataTable hides the toolbar row when showToolbar is false", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "DataTable/index.ts"));
   const DataTable = mod.default;

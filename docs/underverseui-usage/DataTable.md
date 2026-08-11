@@ -91,6 +91,7 @@ interface DataTableProps<T> {
   pageSize?: number;
   pageSizeOptions?: number[]; // show page size selector if provided
   paginationAlign?: "left" | "center" | "right";
+  paginationRange?: number; // số trang hiển thị ở mỗi đầu, mặc định 3 nếu <14 trang, còn lại 5
   onQueryChange?: (q: DataTableQuery) => void; // server-side
   caption?: React.ReactNode;
   toolbar?: React.ReactNode;

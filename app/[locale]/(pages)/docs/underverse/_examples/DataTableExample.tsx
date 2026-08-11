@@ -483,6 +483,7 @@ const groupedColumns: DataTableColumn<User>[] = [
                     { property: "striped", description: td("props.dataTable.striped"), type: "boolean", default: "true" },
                     { property: "columnDividers", description: td("props.dataTable.columnDividers"), type: "boolean", default: "false" },
                     { property: "paginationAlign", description: "Căn vị trí cụm nút chuyển trang", type: '"left" | "center" | "right"', default: '"right"' },
+                    { property: "paginationRange", description: "Số trang hiển thị ở mỗi đầu phân trang", type: "number", default: "3 (<14 trang), 5 (còn lại)" },
                     { property: "horizontalMode", description: 'Chiến lược layout ngang của bảng: "auto" = fit trước rồi mới overflow, "scroll" = ép cuộn ngang, "fit" = khóa cuộn ngang', type: '"auto" | "scroll" | "fit"', default: '"auto"' },
                     { property: "useOverlayScrollbar", description: "Enable OverlayScrollbars for table viewport", type: "boolean", default: "false" },
                     { property: "enableDensityToggle", description: td("props.dataTable.enableDensityToggle"), type: "boolean", default: "true" },
