@@ -39,7 +39,7 @@ export function DataTablePagination({
 
     return Array.from(pageNumbers)
       .sort((a, b) => a - b)
-      .flatMap((page, index, sortedPages) => (index > 0 && page - sortedPages[index - 1] > 1 ? ["...", page] : [page]));
+      .flatMap<number | "...">((page, index, sortedPages) => (index > 0 && page - sortedPages[index - 1] > 1 ? ["...", page] : [page]));
   }, [curPage, paginationRange, totalPages]);
 
   if (totalItems === 0) return null;
