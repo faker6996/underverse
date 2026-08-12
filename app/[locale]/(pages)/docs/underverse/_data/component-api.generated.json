@@ -8386,12 +8386,20 @@
               "source": "packages/underverse/src/components/Combobox.tsx:41"
             },
             {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the dropdown portal.",
+              "source": "packages/underverse/src/components/Combobox.tsx:43"
+            },
+            {
               "name": "label",
               "type": "string",
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:42"
+              "source": "packages/underverse/src/components/Combobox.tsx:44"
             },
             {
               "name": "labelClassName",
@@ -8399,7 +8407,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/Combobox.tsx:44"
+              "source": "packages/underverse/src/components/Combobox.tsx:46"
             },
             {
               "name": "required",
@@ -8407,7 +8415,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:45"
+              "source": "packages/underverse/src/components/Combobox.tsx:47"
             },
             {
               "name": "fontBold",
@@ -8415,7 +8423,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:46"
+              "source": "packages/underverse/src/components/Combobox.tsx:48"
             },
             {
               "name": "loading",
@@ -8423,7 +8431,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:47"
+              "source": "packages/underverse/src/components/Combobox.tsx:49"
             },
             {
               "name": "loadingText",
@@ -8431,7 +8439,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:48"
+              "source": "packages/underverse/src/components/Combobox.tsx:50"
             },
             {
               "name": "borderMode",
@@ -8439,7 +8447,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:50"
+              "source": "packages/underverse/src/components/Combobox.tsx:52"
             },
             {
               "name": "showSelectedIcon",
@@ -8447,7 +8455,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:51"
+              "source": "packages/underverse/src/components/Combobox.tsx:53"
             },
             {
               "name": "maxHeight",
@@ -8455,7 +8463,7 @@
               "required": false,
               "default": "280",
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:52"
+              "source": "packages/underverse/src/components/Combobox.tsx:54"
             },
             {
               "name": "groupBy",
@@ -8463,7 +8471,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:53"
+              "source": "packages/underverse/src/components/Combobox.tsx:55"
             },
             {
               "name": "renderOption",
@@ -8471,7 +8479,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:54"
+              "source": "packages/underverse/src/components/Combobox.tsx:56"
             },
             {
               "name": "renderValue",
@@ -8479,7 +8487,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:55"
+              "source": "packages/underverse/src/components/Combobox.tsx:57"
             },
             {
               "name": "selectedOption",
@@ -8487,7 +8495,7 @@
               "required": false,
               "default": null,
               "description": "Selected option fallback for manual/server search when options does not contain the current value.",
-              "source": "packages/underverse/src/components/Combobox.tsx:57"
+              "source": "packages/underverse/src/components/Combobox.tsx:59"
             },
             {
               "name": "error",
@@ -8495,7 +8503,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:58"
+              "source": "packages/underverse/src/components/Combobox.tsx:60"
             },
             {
               "name": "helperText",
@@ -8503,7 +8511,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Combobox.tsx:59"
+              "source": "packages/underverse/src/components/Combobox.tsx:61"
             },
             {
               "name": "useOverlayScrollbar",
@@ -8511,7 +8519,7 @@
               "required": false,
               "default": "true",
               "description": "Enable OverlayScrollbars on dropdown options list. Default: true when not virtualized",
-              "source": "packages/underverse/src/components/Combobox.tsx:61"
+              "source": "packages/underverse/src/components/Combobox.tsx:63"
             },
             {
               "name": "virtualized",
@@ -8519,7 +8527,7 @@
               "required": false,
               "default": "false",
               "description": "Virtualize large flat option lists. Grouped lists fall back to normal rendering. Default: false",
-              "source": "packages/underverse/src/components/Combobox.tsx:63"
+              "source": "packages/underverse/src/components/Combobox.tsx:65"
             },
             {
               "name": "estimatedItemHeight",
@@ -8527,7 +8535,7 @@
               "required": false,
               "default": "44",
               "description": "Estimated option row height used by virtualized rendering. Default: 44",
-              "source": "packages/underverse/src/components/Combobox.tsx:65"
+              "source": "packages/underverse/src/components/Combobox.tsx:67"
             },
             {
               "name": "overscan",
@@ -8535,7 +8543,7 @@
               "required": false,
               "default": "8",
               "description": "Number of extra rows rendered above and below the visible range. Default: 8",
-              "source": "packages/underverse/src/components/Combobox.tsx:67"
+              "source": "packages/underverse/src/components/Combobox.tsx:69"
             },
             {
               "name": "searchMode",
@@ -8543,7 +8551,7 @@
               "required": false,
               "default": "\"auto\"",
               "description": "Use \"manual\" to let callers provide server-filtered options via onSearchChange. Default: \"auto\"",
-              "source": "packages/underverse/src/components/Combobox.tsx:69"
+              "source": "packages/underverse/src/components/Combobox.tsx:71"
             },
             {
               "name": "onSearchChange",
@@ -8551,7 +8559,7 @@
               "required": false,
               "default": null,
               "description": "Called whenever the search query changes. Required for manual/server search.",
-              "source": "packages/underverse/src/components/Combobox.tsx:71"
+              "source": "packages/underverse/src/components/Combobox.tsx:73"
             },
             {
               "name": "searchDebounceMs",
@@ -8559,7 +8567,7 @@
               "required": false,
               "default": "0",
               "description": "Debounce delay for onSearchChange. Default: 0",
-              "source": "packages/underverse/src/components/Combobox.tsx:73"
+              "source": "packages/underverse/src/components/Combobox.tsx:75"
             },
             {
               "name": "minSearchLength",
@@ -8567,7 +8575,7 @@
               "required": false,
               "default": "0",
               "description": "Minimum query length before showing options in manual/search-prompt mode. Default: 0",
-              "source": "packages/underverse/src/components/Combobox.tsx:75"
+              "source": "packages/underverse/src/components/Combobox.tsx:77"
             },
             {
               "name": "maxInitialOptions",
@@ -8575,7 +8583,7 @@
               "required": false,
               "default": null,
               "description": "Limit the number of rendered options before the user types a query.",
-              "source": "packages/underverse/src/components/Combobox.tsx:77"
+              "source": "packages/underverse/src/components/Combobox.tsx:79"
             },
             {
               "name": "showSearchPromptWhenEmptyQuery",
@@ -8583,7 +8591,7 @@
               "required": false,
               "default": "false",
               "description": "Show a prompt instead of options while the query is shorter than minSearchLength. Default: false",
-              "source": "packages/underverse/src/components/Combobox.tsx:79"
+              "source": "packages/underverse/src/components/Combobox.tsx:81"
             },
             {
               "name": "matchTriggerBackground",
@@ -8591,7 +8599,7 @@
               "required": false,
               "default": "false",
               "description": "Match dropdown background to the computed background of the combobox trigger. Default: false",
-              "source": "packages/underverse/src/components/Combobox.tsx:81"
+              "source": "packages/underverse/src/components/Combobox.tsx:83"
             }
           ]
         }
@@ -9800,6 +9808,22 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/Popover.tsx:31"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the portal.",
+              "source": "packages/underverse/src/components/Popover.tsx:33"
+            },
+            {
+              "name": "constrainToAvailableHeight",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Constrain vertical placement and height to the largest available viewport side.",
+              "source": "packages/underverse/src/components/Popover.tsx:35"
             }
           ]
         }

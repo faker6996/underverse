@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/publish-package.yml"
+      - "app/**/docs/underverse/_data/component-api.generated.json"
       - "components/ui/**"
       - "packages/underverse/**"
       - "lib/**"
