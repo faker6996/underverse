@@ -1,6 +1,6 @@
 {
   "package": "@underverse-ui/underverse",
-  "version": "2.0.17",
+  "version": "2.0.18",
   "sourceEntry": "src/index.ts",
   "totalExports": 259,
   "exports": [
