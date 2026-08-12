@@ -38,7 +38,7 @@ export default function ToastExample() {
     `  addToast({ type: 'info', message: 'Unclipped toast', overflowHidden: false })\n` +
     `}\n\n` +
     `// Wrap app with ToastProvider\n` +
-    `<ToastProvider position="top-right" maxToasts={5}>\n` +
+    `<ToastProvider position="top-right" maxToasts={5} viewportClassName={styles.toastViewport}>\n` +
     `  <Demo />\n` +
     `</ToastProvider>`;
 
@@ -150,9 +150,10 @@ export default function ToastExample() {
     { property: "useToast", description: t("props.toast.useToast"), type: "() => { addToast: (opts) => void }", default: "—" },
     { property: "position", description: t("props.toast.position"), type: '"top-left" | "top-right" | "bottom-left" | "bottom-right"', default: '"top-right"' },
     { property: "maxToasts", description: t("props.toast.maxToasts"), type: "number", default: "5" },
+    { property: "viewportClassName", description: "Additional className for the fixed toast viewport", type: "string", default: "—" },
     { property: "addToast(...).overflowHidden", description: t("props.toast.overflowHidden"), type: "boolean", default: "true" },
   ];
-  const order = ["ToastProvider", "useToast", "position", "maxToasts", "addToast(...).overflowHidden"];
+  const order = ["ToastProvider", "useToast", "position", "maxToasts", "viewportClassName", "addToast(...).overflowHidden"];
   const docs = <PropsDocsTable rows={rows} order={order} markdownFile="Toast.md" />;
 
   return (
@@ -167,4 +168,3 @@ export default function ToastExample() {
     />
   );
 }
-

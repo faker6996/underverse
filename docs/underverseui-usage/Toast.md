@@ -60,6 +60,7 @@ interface ToastProviderProps {
   children: React.ReactNode;
   position?: ToastPosition;
   maxToasts?: number;
+  viewportClassName?: string;
 }
 ```
 

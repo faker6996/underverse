@@ -39,13 +39,19 @@ export const useToast = () => {
 };
 
 /** Public props for the `ToastProvider` component. */
-interface ToastProviderProps {
+export interface ToastProviderProps {
   children: React.ReactNode;
   position?: ToastPosition;
   maxToasts?: number;
+  viewportClassName?: string;
 }
 
-export const ToastProvider: React.FC<ToastProviderProps> = ({ children, position = "top-right", maxToasts = 5 }) => {
+export const ToastProvider: React.FC<ToastProviderProps> = ({
+  children,
+  position = "top-right",
+  maxToasts = 5,
+  viewportClassName,
+}) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const idRef = useRef(0);
 
@@ -80,7 +86,11 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children, position
   return (
     <ToastContext.Provider value={{ addToast, removeToast, toasts }}>
       {children}
-      <div className={cn("fixed z-99999 flex flex-col gap-2 pointer-events-none", positionClasses[position])} aria-live="polite" aria-atomic>
+      <div
+        className={cn("fixed z-99999 flex flex-col gap-2 pointer-events-none", positionClasses[position], viewportClassName)}
+        aria-live="polite"
+        aria-atomic
+      >
         {toasts.map((toast) => (
           <ToastComponent key={toast.id} toast={toast} onRemove={removeToast} />
         ))}
@@ -168,6 +178,7 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove }) => {
         isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-full",
       )}
       role="status"
+      data-variant={toast.type}
       aria-live={toast.type === "error" ? "assertive" : "polite"}
       onMouseEnter={() => {
         if (toast.duration === 0) return;
