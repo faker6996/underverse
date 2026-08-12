@@ -16,7 +16,36 @@ pipeline {
   stages {
     stage('Checkout') {
       steps {
-        checkout scm
+        retry(3) {
+          timeout(time: 30, unit: 'MINUTES') {
+            // The repository contains large source sticker PNGs that are not
+            // needed by the documentation image. Fetch blobs lazily and only
+            // materialize the paths required by this deployment.
+            deleteDir()
+            sh '''
+              set -eu
+
+              git init .
+              git remote add origin https://github.com/faker6996/underverse.git
+              git config remote.origin.promisor true
+              git config remote.origin.partialclonefilter blob:none
+
+              git sparse-checkout init --no-cone
+              git sparse-checkout set --no-cone \
+                '/*' \
+                '!/output/' \
+                '!/packages/underverse/stickers/' \
+                '!/public/music/*.mp3'
+
+              git -c protocol.version=2 fetch \
+                --depth=1 \
+                --no-tags \
+                --filter=blob:none \
+                origin main
+              GIT_LFS_SKIP_SMUDGE=1 git checkout -B main FETCH_HEAD
+            '''
+          }
+        }
       }
     }
 
