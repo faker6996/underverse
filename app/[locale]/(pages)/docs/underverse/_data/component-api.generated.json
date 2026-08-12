@@ -9497,6 +9497,14 @@
               "default": "5",
               "description": null,
               "source": "packages/underverse/src/components/Toast.tsx:45"
+            },
+            {
+              "name": "viewportClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:46"
             }
           ]
         },

@@ -8,6 +8,7 @@ import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 type ToastType = "success" | "error" | "warning" | "info";
 type ToastPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "top-center" | "bottom-center";
 
+
 interface Toast {
   id: string;
   type: ToastType;
