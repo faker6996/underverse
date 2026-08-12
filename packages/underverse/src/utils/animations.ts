@@ -194,30 +194,32 @@ export const shadcnAnimationStyles = `
  * }
  * ```
  */
-function ensureAnimationStylesInjected(): void {
-  if (typeof document !== "undefined") {
+function ensureAnimationStylesInjected(targetDocument?: Document): void {
+  const resolvedDocument = targetDocument ?? (typeof document !== "undefined" ? document : undefined);
+  if (resolvedDocument) {
     const styleId = "shadcn-animations";
-    if (!document.getElementById(styleId)) {
-      const styleElement = document.createElement("style");
+    if (!resolvedDocument.getElementById(styleId)) {
+      const styleElement = resolvedDocument.createElement("style");
       styleElement.id = styleId;
       styleElement.textContent = shadcnAnimationStyles;
-      document.head.appendChild(styleElement);
+      resolvedDocument.head.appendChild(styleElement);
     }
   }
 }
 
-export function useShadCNAnimations(): void {
+export function useShadCNAnimations(targetDocument?: Document | null): void {
   useEffect(() => {
-    ensureAnimationStylesInjected();
-  }, []);
+    if (targetDocument === null) return;
+    ensureAnimationStylesInjected(targetDocument);
+  }, [targetDocument]);
 }
 
 /**
  * Manually inject animation styles.
  * Useful for non-React environments or SSR.
  */
-export function injectAnimationStyles(): void {
-  ensureAnimationStylesInjected();
+export function injectAnimationStyles(targetDocument?: Document): void {
+  ensureAnimationStylesInjected(targetDocument);
 }
 
 /**

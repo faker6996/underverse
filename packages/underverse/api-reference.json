@@ -2,7 +2,7 @@
   "package": "@underverse-ui/underverse",
   "version": "2.0.17",
   "sourceEntry": "src/index.ts",
-  "totalExports": 257,
+  "totalExports": 259,
   "exports": [
     {
       "name": "*",
@@ -1110,6 +1110,20 @@
     {
       "name": "Popover",
       "kind": "value",
+      "source": "./components/Popover",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "PopoverPlacement",
+      "kind": "type",
+      "source": "./components/Popover",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "PopoverProps",
+      "kind": "type",
       "source": "./components/Popover",
       "reexport": true,
       "local": false

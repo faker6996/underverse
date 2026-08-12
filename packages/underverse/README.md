@@ -282,6 +282,24 @@ import {
 </OverlayScrollbarProvider>;
 ```
 
+When a `Combobox` is rendered inside a secondary browser window, point its
+portal at that window's document. Existing usages can omit this prop and keep
+using the current document body.
+
+```tsx
+const popupContainerRef = useRef<HTMLDivElement>(null);
+
+<Combobox
+  usePortal
+  getPortalContainer={() =>
+    popupContainerRef.current?.ownerDocument.body ?? null
+  }
+  value={value}
+  options={options}
+  onChange={setValue}
+/>;
+```
+
 ## Component families
 
 | Area | Components |

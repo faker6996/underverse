@@ -7,7 +7,7 @@ import { cn } from "../utils/cn";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { ChevronDown, Search, SearchX, Check, X } from "lucide-react";
-import { useShadCNAnimations } from "../utils/animations";
+import { injectAnimationStyles } from "../utils/animations";
 import { Popover } from "./Popover";
 import { useOverlayScrollbarTarget } from "./OverlayScrollbarProvider";
 import { getBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
@@ -39,6 +39,8 @@ export interface ComboboxProps {
   searchPlaceholder?: string;
   emptyText?: string;
   usePortal?: boolean;
+  /** Resolve the document element that should receive the dropdown portal. */
+  getPortalContainer?: () => HTMLElement | null;
   label?: string;
   /** Custom class for label */
   labelClassName?: string;
@@ -136,6 +138,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   variant = "default",
   allowClear = false,
   usePortal = true,
+  getPortalContainer,
   label,
   labelClassName,
   required,
@@ -177,9 +180,6 @@ export const Combobox: React.FC<ComboboxProps> = ({
   const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
   const [localRequiredError, setLocalRequiredError] = React.useState<string | undefined>();
   const [triggerBackgroundColor, setTriggerBackgroundColor] = React.useState<string>();
-
-  // Inject ShadCN animations
-  useShadCNAnimations();
 
   const inputRef = React.useRef<HTMLInputElement>(null);
   const optionsViewportRef = React.useRef<HTMLDivElement>(null);
@@ -233,10 +233,17 @@ export const Combobox: React.FC<ComboboxProps> = ({
 
   const triggerRef = React.useRef<HTMLButtonElement>(null);
 
+  React.useEffect(() => {
+    const triggerDocument = triggerRef.current?.ownerDocument;
+    if (triggerDocument) injectAnimationStyles(triggerDocument);
+  }, []);
+
   const updateTriggerBackgroundColor = React.useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger) return;
-    const backgroundColor = window.getComputedStyle(trigger).backgroundColor;
+    const triggerWindow = trigger.ownerDocument.defaultView;
+    if (!triggerWindow) return;
+    const backgroundColor = triggerWindow.getComputedStyle(trigger).backgroundColor;
     setTriggerBackgroundColor((current) => (current === backgroundColor ? current : backgroundColor));
   }, []);
 
@@ -289,16 +296,22 @@ export const Combobox: React.FC<ComboboxProps> = ({
       setActiveIndex(null);
       scrollVirtualListToStart();
     } else if (enableSearch) {
-      setTimeout(() => {
+      const triggerWindow = triggerRef.current?.ownerDocument.defaultView;
+      if (!triggerWindow) return undefined;
+      const timeoutId = triggerWindow.setTimeout(() => {
         inputRef.current?.focus();
       }, 100);
+      return () => triggerWindow.clearTimeout(timeoutId);
     }
+    return undefined;
   }, [enableSearch, open, scrollVirtualListToStart]);
 
   React.useEffect(() => {
     if (!onSearchChange) return undefined;
-    const timeoutId = window.setTimeout(() => onSearchChange(query), searchDebounceMs);
-    return () => window.clearTimeout(timeoutId);
+    const triggerWindow = triggerRef.current?.ownerDocument.defaultView;
+    if (!triggerWindow) return undefined;
+    const timeoutId = triggerWindow.setTimeout(() => onSearchChange(query), searchDebounceMs);
+    return () => triggerWindow.clearTimeout(timeoutId);
   }, [onSearchChange, query, searchDebounceMs]);
 
   React.useEffect(() => {
@@ -321,14 +334,16 @@ export const Combobox: React.FC<ComboboxProps> = ({
       return undefined;
     }
 
+    const triggerWindow = triggerRef.current?.ownerDocument.defaultView;
+    if (!triggerWindow) return undefined;
     let raf = 0;
     const tick = () => {
       updateTriggerBackgroundColor();
-      raf = window.requestAnimationFrame(tick);
+      raf = triggerWindow.requestAnimationFrame(tick);
     };
     tick();
 
-    return () => window.cancelAnimationFrame(raf);
+    return () => triggerWindow.cancelAnimationFrame(raf);
   }, [matchTriggerBackground, open, updateTriggerBackgroundColor]);
 
   // Get display values
@@ -464,11 +479,12 @@ export const Combobox: React.FC<ComboboxProps> = ({
     <div
       data-combobox-dropdown
       data-state={open ? "open" : "closed"}
-      className={cn("w-full overflow-hidden", getPanelBorderRadiusClass(resolvedBorderMode))}
+      style={usePortal ? { maxHeight: "var(--underverse-popover-available-height)" } : undefined}
+      className={cn("w-full overflow-hidden", usePortal && "flex min-h-0 flex-col", getPanelBorderRadiusClass(resolvedBorderMode))}
     >
       {/* Search Input (only when many options) */}
       {enableSearch && (
-        <div className={cn("relative border-b border-border/30", size === "xs" ? "p-1.5" : size === "sm" ? "p-2" : size === "lg" ? "p-3" : size === "xl" ? "p-3.5" : "p-2.5")}>
+        <div className={cn("relative shrink-0 border-b border-border/30", size === "xs" ? "p-1.5" : size === "sm" ? "p-2" : size === "lg" ? "p-3" : size === "xl" ? "p-3.5" : "p-2.5")}>
           <div className="relative">
             <Search
               className={cn(
@@ -535,7 +551,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
         role="listbox"
         aria-labelledby={labelId}
         data-os-ignore={virtualized ? "" : undefined}
-        className={cn("overflow-y-auto overscroll-contain", (!useOverlayScrollbar || virtualized) && comboboxScrollClassName)}
+        className={cn("overflow-y-auto overscroll-contain", usePortal && "min-h-0", (!useOverlayScrollbar || virtualized) && comboboxScrollClassName)}
         style={{ maxHeight }}
       >
         <div className={cn(size === "xs" ? "p-1" : size === "sm" ? "p-1" : size === "lg" || size === "xl" ? "p-2" : "p-1.5")}>
@@ -783,6 +799,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
           matchTriggerWidth
           className="z-50"
           borderMode={resolvedBorderMode}
+          getPortalContainer={getPortalContainer}
+          constrainToAvailableHeight
           contentClassName="p-0 overflow-hidden"
           contentProps={{ style: dropdownBackgroundStyle }}
         >

@@ -70,6 +70,8 @@ export { default as ToastProvider, useToast } from "./components/Toast";
 export { Tooltip } from "./components/Tooltip";
 /** Popover overlay anchored to a trigger element. */
 export { Popover } from "./components/Popover";
+/** Public placement and props types for the `Popover` component. */
+export type { PopoverPlacement, PopoverProps } from "./components/Popover";
 /** Sheet-style overlay panels for side, bottom, and drawer interactions. */
 export { Sheet, Drawer, SlideOver, BottomSheet, SidebarSheet } from "./components/Sheet";
 /** Public props for sheet-style overlay panels. */

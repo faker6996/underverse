@@ -25,12 +25,17 @@ export function useUEditorPortalContainerGetter() {
 }
 
 /** Resolve lazily while an overlay is opening. Never call this during SSR. */
-export function resolveUEditorPortalContainer(getPortalContainer?: UEditorPortalContainerGetter) {
+export function resolveUEditorPortalContainer(
+  getPortalContainer?: UEditorPortalContainerGetter,
+  fallbackGetPortalContainer?: UEditorPortalContainerGetter,
+) {
   if (typeof document === "undefined") return null;
 
-  if (getPortalContainer) {
+  const getters = [getPortalContainer, fallbackGetPortalContainer];
+  for (const getter of getters) {
+    if (!getter) continue;
     try {
-      const container = getPortalContainer();
+      const container = getter();
       if (container) return container;
     } catch {
       // A popup may have been closed between the interaction and this render.

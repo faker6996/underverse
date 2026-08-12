@@ -11,10 +11,10 @@ import { getBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./UEditor/portal-context";
 
-type PopoverPlacement = "top" | "bottom" | "left" | "right" | "top-start" | "bottom-start" | "top-end" | "bottom-end";
+export type PopoverPlacement = "top" | "bottom" | "left" | "right" | "top-start" | "bottom-start" | "top-end" | "bottom-end";
 
 /** Public props for the `Popover` component. */
-interface PopoverProps {
+export interface PopoverProps {
   trigger: React.ReactElement;
   children: React.ReactNode;
   className?: string;
@@ -29,6 +29,10 @@ interface PopoverProps {
   matchTriggerWidth?: boolean;
   contentWidth?: number; // optional fixed width
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the portal. */
+  getPortalContainer?: () => HTMLElement | null;
+  /** Constrain vertical placement and height to the largest available viewport side. */
+  constrainToAvailableHeight?: boolean;
 }
 
 type Side = "top" | "bottom" | "left" | "right";
@@ -75,23 +79,36 @@ function computePopoverPosition(args: {
   offset: number;
   padding: number;
   viewport: { width: number; height: number };
-}): { top: number; left: number; side: Side; align: Align } {
-  const { triggerRect, contentSize, placement, offset, padding, viewport } = args;
+  constrainToAvailableHeight: boolean;
+}): { top: number; left: number; side: Side; align: Align; availableHeight: number } {
+  const { triggerRect, contentSize, placement, offset, padding, viewport, constrainToAvailableHeight } = args;
   let { side, align } = normalizePlacement(placement);
 
-  // Flip side if the preferred side doesn't fit.
+  const availableBelow = Math.max(0, viewport.height - padding - triggerRect.bottom - offset);
+  const availableAbove = Math.max(0, triggerRect.top - padding - offset);
+
+  // Keep the preferred vertical side whenever its full content fits. If neither
+  // side fits, choose the side with more usable popup-window viewport space.
   if (side === "bottom") {
-    const bottomTop = triggerRect.bottom + offset;
-    const overflowsBottom = bottomTop + contentSize.height > viewport.height - padding;
-    const topTop = triggerRect.top - offset - contentSize.height;
-    const fitsTop = topTop >= padding;
-    if (overflowsBottom && fitsTop) side = "top";
+    if (constrainToAvailableHeight) {
+      if (contentSize.height > availableBelow && availableAbove > availableBelow) side = "top";
+    } else {
+      const bottomTop = triggerRect.bottom + offset;
+      const overflowsBottom = bottomTop + contentSize.height > viewport.height - padding;
+      const topTop = triggerRect.top - offset - contentSize.height;
+      const fitsTop = topTop >= padding;
+      if (overflowsBottom && fitsTop) side = "top";
+    }
   } else if (side === "top") {
-    const topTop = triggerRect.top - offset - contentSize.height;
-    const overflowsTop = topTop < padding;
-    const bottomTop = triggerRect.bottom + offset;
-    const fitsBottom = bottomTop + contentSize.height <= viewport.height - padding;
-    if (overflowsTop && fitsBottom) side = "bottom";
+    if (constrainToAvailableHeight) {
+      if (contentSize.height > availableAbove && availableBelow > availableAbove) side = "bottom";
+    } else {
+      const topTop = triggerRect.top - offset - contentSize.height;
+      const overflowsTop = topTop < padding;
+      const bottomTop = triggerRect.bottom + offset;
+      const fitsBottom = bottomTop + contentSize.height <= viewport.height - padding;
+      if (overflowsTop && fitsBottom) side = "bottom";
+    }
   } else if (side === "right") {
     const rightLeft = triggerRect.right + offset;
     const overflowsRight = rightLeft + contentSize.width > viewport.width - padding;
@@ -120,12 +137,16 @@ function computePopoverPosition(args: {
     if (align === "end" && endOverflow > 0 && startOverflow < endOverflow) align = "start";
 
     left = align === "end" ? leftEnd : leftStart;
-    top = side === "top" ? triggerRect.top - offset - contentSize.height : triggerRect.bottom + offset;
+    const availableHeight = side === "top" ? availableAbove : availableBelow;
+    const renderedHeight = constrainToAvailableHeight
+      ? Math.min(contentSize.height, availableHeight)
+      : contentSize.height;
+    top = side === "top" ? triggerRect.top - offset - renderedHeight : triggerRect.bottom + offset;
 
     left = clamp(left, padding, viewport.width - contentSize.width - padding);
-    top = clamp(top, padding, viewport.height - contentSize.height - padding);
+    top = clamp(top, padding, viewport.height - renderedHeight - padding);
 
-    return { top, left, side, align };
+    return { top, left, side, align, availableHeight };
   }
 
   // Left/right placements: align to trigger top by default and clamp to viewport.
@@ -134,7 +155,7 @@ function computePopoverPosition(args: {
   left = clamp(left, padding, viewport.width - contentSize.width - padding);
   top = clamp(top, padding, viewport.height - contentSize.height - padding);
 
-  return { top, left, side, align };
+  return { top, left, side, align, availableHeight: Math.max(0, viewport.height - padding * 2) };
 }
 
 export const Popover: React.FC<PopoverProps> = ({
@@ -152,6 +173,8 @@ export const Popover: React.FC<PopoverProps> = ({
   matchTriggerWidth = false,
   contentWidth,
   borderMode,
+  getPortalContainer,
+  constrainToAvailableHeight = false,
 }) => {
   const isControlled = open !== undefined;
   const [internalOpen, setInternalOpen] = React.useState(false);
@@ -164,19 +187,22 @@ export const Popover: React.FC<PopoverProps> = ({
     side: Side;
     align: Align;
     width?: number;
+    availableHeight: number;
   } | null>(null);
-
-  // Inject ShadCN animations
-  useShadCNAnimations();
   
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.popover?.borderMode ?? globalConfig.borderMode;
 
   const isOpen = isControlled ? (open as boolean) : internalOpen;
-  const getPortalContainer = useUEditorPortalContainerGetter();
-  const portalContainer = isOpen ? resolveUEditorPortalContainer(getPortalContainer) : null;
+  const contextGetPortalContainer = useUEditorPortalContainerGetter();
+  const portalContainer = isOpen
+    ? resolveUEditorPortalContainer(getPortalContainer, contextGetPortalContainer)
+    : null;
   const portalDocument = portalContainer?.ownerDocument ?? null;
   const portalWindow = portalDocument?.defaultView ?? null;
+
+  // Inject animations into the document that actually renders the overlay.
+  useShadCNAnimations(portalDocument);
   const setIsOpen = React.useCallback(
     (next: boolean) => {
       if (!isControlled) setInternalOpen(next);
@@ -187,23 +213,15 @@ export const Popover: React.FC<PopoverProps> = ({
 
   const offset = 4;
   const padding = 8;
-  const triggerSelector = React.useId();
-
   const initialPlacement = React.useMemo(() => normalizePlacement(placement), [placement]);
-
-  React.useLayoutEffect(() => {
-    if (typeof document === "undefined") return;
-    const triggerEl = document.querySelector<HTMLElement>(`[data-underverse-popover-trigger="${triggerSelector}"]`);
-    if (triggerEl) {
-      triggerRef.current = triggerEl;
-    }
-  }, [triggerSelector, trigger]);
 
   const updatePosition = React.useCallback(() => {
     const triggerEl = triggerRef.current;
     const positionerEl = positionerRef.current;
     const panelEl = panelRef.current;
-    if (!triggerEl || !positionerEl || !panelEl) return;
+    if (!triggerEl || !positionerEl || !panelEl || !portalWindow) return;
+    const contentEl = panelEl.firstElementChild as HTMLElement | null;
+    if (!contentEl) return;
 
     const triggerRect = triggerEl.getBoundingClientRect();
 
@@ -222,7 +240,7 @@ export const Popover: React.FC<PopoverProps> = ({
     const measuredHeight = positionerEl.offsetHeight;
     const contentRect = positionerEl.getBoundingClientRect();
     const contentBoxWidth = measuredWidth || contentRect.width;
-    const contentBoxHeight = measuredHeight || contentRect.height;
+    const contentBoxHeight = Math.max(measuredHeight, contentRect.height, contentEl.scrollHeight);
 
     const next = computePopoverPosition({
       triggerRect,
@@ -231,9 +249,10 @@ export const Popover: React.FC<PopoverProps> = ({
       offset,
       padding,
       viewport: {
-        width: portalWindow?.innerWidth ?? window.innerWidth,
-        height: portalWindow?.innerHeight ?? window.innerHeight,
+        width: portalWindow.innerWidth,
+        height: portalWindow.innerHeight,
       },
+      constrainToAvailableHeight,
     });
 
     const top = Math.round(next.top);
@@ -245,16 +264,27 @@ export const Popover: React.FC<PopoverProps> = ({
       Math.abs(prevApplied.left - left) < 0.5 &&
       prevApplied.side === next.side &&
       prevApplied.align === next.align &&
-      prevApplied.width === widthPx;
+      prevApplied.width === widthPx &&
+      prevApplied.availableHeight === next.availableHeight;
     if (applied) return;
 
-    lastAppliedRef.current = { top, left, side: next.side, align: next.align, width: widthPx };
+    lastAppliedRef.current = {
+      top,
+      left,
+      side: next.side,
+      align: next.align,
+      width: widthPx,
+      availableHeight: next.availableHeight,
+    };
 
     positionerEl.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    positionerEl.style.setProperty("--underverse-popover-available-height", `${next.availableHeight}px`);
+    positionerEl.dataset.side = next.side;
+    positionerEl.dataset.align = next.align;
     panelEl.style.transformOrigin = getTransformOrigin(next.side, next.align);
     if (positionerEl.style.visibility !== "visible") positionerEl.style.visibility = "visible";
     if (positionerEl.style.pointerEvents !== "auto") positionerEl.style.pointerEvents = "auto";
-  }, [placement, matchTriggerWidth, contentWidth, portalWindow]);
+  }, [placement, matchTriggerWidth, contentWidth, portalWindow, constrainToAvailableHeight]);
 
   // Compute a stable position before the first paint when opening.
   React.useLayoutEffect(() => {
@@ -426,7 +456,6 @@ export const Popover: React.FC<PopoverProps> = ({
           ref: mergeRefs<HTMLElement>(childRef, (node) => {
             triggerRef.current = node;
           }),
-          "data-underverse-popover-trigger": triggerSelector,
           onClick: chainEventHandlers<React.MouseEvent<HTMLElement>>(
             (e) => {
               triggerRef.current = e.currentTarget as HTMLElement;

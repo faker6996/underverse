@@ -7,7 +7,10 @@ const packageRoot = path.resolve(import.meta.dirname, "..");
 const apiReferencePath = path.join(packageRoot, "api-reference.json");
 const sourceEntryPath = path.join(packageRoot, "src/index.ts");
 const ueditorTypesPath = path.join(packageRoot, "src/components/UEditor/types.ts");
+const comboboxSourcePath = path.join(packageRoot, "src/components/Combobox.tsx");
+const popoverSourcePath = path.join(packageRoot, "src/components/Popover.tsx");
 const builtUEditorTypesPath = path.join(packageRoot, "dist/ueditor.d.ts");
+const builtRootTypesPath = path.join(packageRoot, "dist/index.d.ts");
 const apiReference = JSON.parse(fs.readFileSync(apiReferencePath, "utf8"));
 const sourceEntry = fs.readFileSync(sourceEntryPath, "utf8");
 const ueditorTypes = fs.readFileSync(ueditorTypesPath, "utf8");
@@ -33,5 +36,18 @@ test("UEditor public TypeScript API exposes the per-instance portal container ge
 
   if (fs.existsSync(builtUEditorTypesPath)) {
     assert.match(fs.readFileSync(builtUEditorTypesPath, "utf8"), signature);
+  }
+});
+
+test("Combobox and Popover public APIs expose the optional portal container getter", () => {
+  const signature = /getPortalContainer\?: \(\) => HTMLElement \| null;/;
+  assert.match(fs.readFileSync(comboboxSourcePath, "utf8"), signature);
+  assert.match(fs.readFileSync(popoverSourcePath, "utf8"), signature);
+  assert.match(sourceEntry, /export type \{ PopoverPlacement, PopoverProps \}/);
+
+  if (fs.existsSync(builtRootTypesPath)) {
+    const builtTypes = fs.readFileSync(builtRootTypesPath, "utf8");
+    assert.match(builtTypes, signature);
+    assert.match(builtTypes, /PopoverProps/);
   }
 });
