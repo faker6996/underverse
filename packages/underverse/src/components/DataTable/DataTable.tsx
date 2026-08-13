@@ -400,6 +400,7 @@ export function DataTable<T extends Record<string, any>>({
         size={size}
         align={paginationAlign}
         paginationRange={paginationRange}
+        borderMode={resolvedBorderMode}
       />
     </div>
   );
