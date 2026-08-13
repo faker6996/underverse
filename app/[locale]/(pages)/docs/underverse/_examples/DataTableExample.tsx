@@ -12,7 +12,7 @@ import { PropsDocsTable, type PropsRow } from "./PropsDocsTabPattern";
 
 type Row = { id: number; name: string; email: string; role: string; department: string; amount: number; status: string; created_at: string };
 
-const ALL: Row[] = Array.from({ length: 50 }).map((_, i) => ({
+const ALL: Row[] = Array.from({ length: 500 }).map((_, i) => ({
   id: i + 1,
   name: `User ${i + 1}`,
   email: `user${i + 1}.platform.audit+review@example-enterprise.com`,
@@ -27,114 +27,291 @@ export default function DataTableExample() {
   const t = useTranslations("Common");
   const td = useTranslations("DocsUnderverse");
 
-  const [rows, setRows] = React.useState<Row[]>([]);
-  const [total, setTotal] = React.useState(0);
-  const [loading, setLoading] = React.useState(false);
-  const [query, setQuery] = React.useState<DataTableQuery>({ filters: {}, page: 1, pageSize: 20 });
-  const [selected, setSelected] = React.useState<Set<number>>(new Set());
+  const createColumns = (rows: Row[], selected: Set<number>, setSelected: (s: Set<number>) => void): DataTableColumn<Row>[] => {
+    const allPageSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+    return [
+      {
+        key: "select",
+        title: (
+          <Checkbox
+            checked={allPageSelected}
+            onChange={(e) => {
+              const next = new Set(selected);
+              if (e.target.checked) rows.forEach((r) => next.add(r.id));
+              else rows.forEach((r) => next.delete(r.id));
+              setSelected(next);
+            }}
+            aria-label="Select all"
+          />
+        ),
+        width: 48,
+        fixed: "left",
+        colorTag: "#19386e",
+        render: (_value: unknown, record: Row) => (
+          <Checkbox
+            checked={selected.has(record.id)}
+            onChange={(e) => {
+              const next = new Set(selected);
+              if (e.target.checked) next.add(record.id);
+              else next.delete(record.id);
+              setSelected(next);
+            }}
+          />
+        ),
+      },
+      { key: "name", title: "Name", dataIndex: "name", sortable: true, filter: { type: "text" }, width: 150, colorTag: "#19386e", iconPosition: "end" },
+      { key: "email", title: "Email", dataIndex: "email", sortable: true, filter: { type: "text" }, width: 160, colorTag: "#0f766e", iconPosition: "end" },
+      { key: "role", title: "Role", dataIndex: "role", filter: { type: "select", options: ["Admin", "Editor", "User"] }, width: 100, colorTag: "#315a8fff" },
+      {
+        key: "department",
+        title: "Department",
+        dataIndex: "department",
+        filter: { type: "select", options: ["Engineering", "Marketing", "Sales", "HR", "Finance"] },
+        width: 130,
+        colorTag: "#315a8fff"
+      },
+      { key: "amount", title: "Amount", dataIndex: "amount", sortable: true, width: 100, colorTag: "#a16207" },
+      { key: "status", title: "Status", dataIndex: "status", width: 100 },
+      { key: "created_at", title: "Created", dataIndex: "created_at", filter: { type: "date" }, width: 120, visible: false },
+      {
+        key: "actions",
+        title: "Actions",
+        width: 140,
+        fixed: "right",
+        render: (_value: unknown, record: Row) => (
+          <div className="flex gap-1 justify-center">
+            <Button size="smx" variant="outline" onClick={() => alert(`View ${record.name}`)}>
+              View
+            </Button>
+            <Button size="smx" variant="ghost" onClick={() => alert(`Edit ${record.name}`)}>
+              Edit
+            </Button>
+          </div>
+        ),
+      },
+    ];
+  };
 
-  const allPageSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+  const createGroupedColumns = (rows: Row[], selected: Set<number>, setSelected: (s: Set<number>) => void): DataTableColumn<Row>[] => {
+    const allPageSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+    return [
+      {
+        key: "select",
+        title: (
+          <Checkbox
+            checked={allPageSelected}
+            onChange={(e) => {
+              const next = new Set(selected);
+              if (e.target.checked) rows.forEach((r) => next.add(r.id));
+              else rows.forEach((r) => next.delete(r.id));
+              setSelected(next);
+            }}
+            aria-label="Select all"
+          />
+        ),
+        width: 48,
+        fixed: "left",
+        render: (_: unknown, record: Row) => (
+          <Checkbox
+            checked={selected.has(record.id)}
+            onChange={(e) => {
+              const next = new Set(selected);
+              if (e.target.checked) next.add(record.id);
+              else next.delete(record.id);
+              setSelected(next);
+            }}
+          />
+        ),
+      },
+      {
+        key: "personal-info",
+        title: "Personal Information",
+        children: [
+          { key: "name", title: "Name", dataIndex: "name", sortable: true, filter: { type: "text" }, width: 150 },
+          { key: "email", title: "Email", dataIndex: "email", width: 160 },
+        ],
+      },
+      {
+        key: "work-info",
+        title: "Work Information",
+        children: [
+          { key: "role", title: "Role", dataIndex: "role", filter: { type: "select", options: ["Admin", "Editor", "User"] }, width: 100 },
+          {
+            key: "department",
+            title: "Department",
+            dataIndex: "department",
+            filter: { type: "select", options: ["Engineering", "Marketing", "Sales", "HR", "Finance"] },
+            width: 130,
+          },
+        ],
+      },
+      {
+        key: "metrics",
+        title: "Metrics",
+        children: [
+          { key: "amount", title: "Amount", dataIndex: "amount", sortable: true, width: 100 },
+          { key: "status", title: "Status", dataIndex: "status", width: 100 },
+          { key: "created_at", title: "Created", dataIndex: "created_at", filter: { type: "date" }, width: 120 },
+        ],
+      },
+      {
+        key: "actions",
+        title: "Actions",
+        width: 140,
+        fixed: "right",
+        render: (_value: unknown, record: Row) => (
+          <div className="flex gap-1 justify-center">
+            <Button size="smx" variant="outline" onClick={() => alert(`View ${record.name}`)}>
+              View
+            </Button>
+            <Button size="smx" variant="ghost" onClick={() => alert(`Edit ${record.name}`)}>
+              Edit
+            </Button>
+          </div>
+        ),
+      },
+    ];
+  };
 
-  const columns: DataTableColumn<Row>[] = [
-    {
-      key: "select",
-      title: (
-        <Checkbox
-          checked={allPageSelected}
-          onChange={(e) => {
-            const next = new Set(selected);
-            if (e.target.checked) rows.forEach((r) => next.add(r.id));
-            else rows.forEach((r) => next.delete(r.id));
-            setSelected(next);
+  const DemoTable = ({ columnFactory, title, description, tableProps }: { columnFactory: any, title?: string, description?: React.ReactNode, tableProps?: any }) => {
+    const [rows, setRows] = React.useState<Row[]>([]);
+    const [total, setTotal] = React.useState(0);
+    const [loading, setLoading] = React.useState(false);
+    const [query, setQuery] = React.useState<DataTableQuery>({ filters: {}, page: 1, pageSize: 20 });
+    const [selected, setSelected] = React.useState<Set<number>>(new Set());
+
+    const fetchData = React.useCallback((q: DataTableQuery) => {
+      setLoading(true);
+      setQuery(q);
+      setTimeout(() => {
+        let data = [...ALL];
+        if (q.filters?.name) data = data.filter((d) => d.name.toLowerCase().includes(String(q.filters.name).toLowerCase()));
+        if (q.filters?.role) data = data.filter((d) => d.role === q.filters.role);
+        if (q.sort) {
+          const { key, order } = q.sort;
+          data.sort((a: any, b: any) => {
+            const va = a[key];
+            const vb = b[key];
+            return (va > vb ? 1 : va < vb ? -1 : 0) * (order === "asc" ? 1 : -1);
+          });
+        }
+        const start = (q.page - 1) * q.pageSize;
+        setRows(data.slice(start, start + q.pageSize));
+        setTotal(data.length);
+        setLoading(false);
+      }, 300);
+    }, []);
+
+    React.useEffect(() => {
+      fetchData({ filters: {}, page: 1, pageSize: 20 });
+    }, [fetchData]);
+
+    const toolbar = (
+      <Button
+        variant="destructive"
+        size="sm"
+        disabled={selected.size === 0}
+        onClick={() => {
+          alert(`Delete ${selected.size} items`);
+          setSelected(new Set());
+        }}
+      >
+        Delete ({selected.size})
+      </Button>
+    );
+
+    const activeColumns = React.useMemo(() => columnFactory(rows, selected, setSelected), [rows, selected, columnFactory]);
+
+    return (
+      <div className="space-y-4">
+        {(title || description) && (
+          <div className="rounded-lg border border-border/50 bg-muted/40 p-4">
+            {title && <h3 className="text-sm font-semibold">{title}</h3>}
+            {description && <div className="mt-1 text-xs text-muted-foreground">{description}</div>}
+          </div>
+        )}
+        <DataTable<Row>
+          columns={activeColumns}
+          data={rows}
+          rowKey="id"
+          loading={loading}
+          total={total}
+          page={query.page}
+          pageSize={query.pageSize}
+          pageSizeOptions={[5, 10, 20, 50]}
+          onQueryChange={fetchData}
+          toolbar={toolbar}
+          striped
+          columnDividers
+          stickyHeader
+          maxHeight={400}
+          useOverlayScrollbar
+          labels={{
+            density: t("density"),
+            columns: t("columns"),
+            compact: t("compact"),
+            normal: t("normal"),
+            comfortable: t("comfortable"),
+            headerAlign: t("headerAlign"),
+            alignLeft: t("alignLeft"),
+            alignCenter: t("alignCenter"),
+            alignRight: t("alignRight"),
           }}
-          aria-label="Select all"
-        />
-      ),
-      width: 48,
-      fixed: "left",
-      colorTag: "#19386e",
-      render: (_value: unknown, record: Row) => (
-        <Checkbox
-          checked={selected.has(record.id)}
-          onChange={(e) => {
-            const next = new Set(selected);
-            if (e.target.checked) next.add(record.id);
-            else next.delete(record.id);
-            setSelected(next);
+          columnColorGroups={{
+            "#19386e": { label: "Personal", headerTextColor: "white" },
+            "#315a8fff": { label: "Work", headerTextColor: "white" },
+            "#0f766e": { label: "Contact", headerTextColor: "white" },
+            "#a16207": { label: "Finance", headerTextColor: "white" }
           }}
+          {...tableProps}
         />
-      ),
-    },
-    { key: "name", title: "Name", dataIndex: "name", sortable: true, filter: { type: "text" }, width: 150, colorTag: "#19386e", iconPosition: "end" },
-    { key: "email", title: "Email", dataIndex: "email", sortable: true, filter: { type: "text" }, width: 160, colorTag: "#0f766e", iconPosition: "end" },
-    { key: "role", title: "Role", dataIndex: "role", filter: { type: "select", options: ["Admin", "Editor", "User"] }, width: 100, colorTag: "#315a8fff" },
-    {
-      key: "department",
-      title: "Department",
-      dataIndex: "department",
-      filter: { type: "select", options: ["Engineering", "Marketing", "Sales", "HR", "Finance"] },
-      width: 130,
-      colorTag: "#315a8fff"
-    },
-    { key: "amount", title: "Amount", dataIndex: "amount", sortable: true, width: 100, colorTag: "#a16207" },
-    { key: "status", title: "Status", dataIndex: "status", width: 100 },
-    { key: "created_at", title: "Created", dataIndex: "created_at", filter: { type: "date" }, width: 120, visible: false },
-    {
-      key: "actions",
-      title: "Actions",
-      width: 140,
-      fixed: "right",
-      render: (_value: unknown, record: Row) => (
-        <div className="flex gap-1 justify-center">
-          <Button size="smx" variant="outline" onClick={() => alert(`View ${record.name}`)}>
-            View
-          </Button>
-          <Button size="smx" variant="ghost" onClick={() => alert(`Edit ${record.name}`)}>
-            Edit
-          </Button>
-        </div>
-      ),
-    },
-  ];
+      </div>
+    );
+  };
 
-  const fetchData = React.useCallback((q: DataTableQuery) => {
-    setLoading(true);
-    setQuery(q);
-    setTimeout(() => {
-      let data = [...ALL];
-      if (q.filters?.name) data = data.filter((d) => d.name.toLowerCase().includes(String(q.filters.name).toLowerCase()));
-      if (q.filters?.role) data = data.filter((d) => d.role === q.filters.role);
-      if (q.sort) {
-        const { key, order } = q.sort;
-        data.sort((a: any, b: any) => {
-          const va = a[key];
-          const vb = b[key];
-          return (va > vb ? 1 : va < vb ? -1 : 0) * (order === "asc" ? 1 : -1);
-        });
-      }
-      const start = (q.page - 1) * q.pageSize;
-      setRows(data.slice(start, start + q.pageSize));
-      setTotal(data.length);
-      setLoading(false);
-    }, 300);
-  }, []);
-
-  React.useEffect(() => {
-    fetchData({ filters: {}, page: 1, pageSize: 20 });
-  }, [fetchData]);
-
-  const toolbar = (
-    <Button
-      variant="destructive"
-      size="sm"
-      disabled={selected.size === 0}
-      onClick={() => {
-        alert(`Delete ${selected.size} items`);
-        setSelected(new Set());
+  const demo = (
+    <DemoTable
+      columnFactory={createColumns}
+      tableProps={{
+        enableHeaderAlignToggle: true,
+        storageKey: "example-table"
       }}
-    >
-      Delete ({selected.size})
-    </Button>
+    />
+  );
+
+  const demoClassic = (
+    <DemoTable
+      columnFactory={createColumns}
+      title="Classic Pagination Variant"
+      description={
+        <p>
+          Sử dụng <code className="mx-1 rounded bg-background px-1 py-0.5">paginationVariant=&quot;classic&quot;</code>
+          để hiển thị phân trang theo khối 10 trang thay vì dạng rút gọn với dấu <code className="mx-1 rounded bg-background px-1 py-0.5">...</code>. 
+          Các nút điều hướng ở chế độ này bao gồm: Next/Prev block 10 trang và nút nhảy đến trang Đầu/Cuối.
+        </p>
+      }
+      tableProps={{
+        storageKey: "example-table-classic",
+        paginationVariant: "classic"
+      }}
+    />
+  );
+
+  const demoGrouped = (
+    <DemoTable
+      columnFactory={createGroupedColumns}
+      description={
+        <p>
+          Group related columns with the{" "}
+          <code className="rounded bg-background px-1 py-0.5">children</code>{" "}
+          property. Leaf columns retain sorting and filtering.
+        </p>
+      }
+      tableProps={{
+        horizontalMode: "scroll",
+        storageKey: "example-table-grouped"
+      }}
+    />
   );
 
   const code = `import { DataTable, Checkbox, Button } from '@underverse-ui/underverse'
@@ -177,84 +354,6 @@ const columns = [
   }}
 />`;
 
-  // Example with multi-row headers (grouped columns)
-  const groupedColumns: DataTableColumn<Row>[] = [
-    {
-      key: "select",
-      title: (
-        <Checkbox
-          checked={allPageSelected}
-          onChange={(e) => {
-            const next = new Set(selected);
-            if (e.target.checked) rows.forEach((r) => next.add(r.id));
-            else rows.forEach((r) => next.delete(r.id));
-            setSelected(next);
-          }}
-          aria-label="Select all"
-        />
-      ),
-      width: 48,
-      fixed: "left",
-      render: (_: unknown, record: Row) => (
-        <Checkbox
-          checked={selected.has(record.id)}
-          onChange={(e) => {
-            const next = new Set(selected);
-            if (e.target.checked) next.add(record.id);
-            else next.delete(record.id);
-            setSelected(next);
-          }}
-        />
-      ),
-    },
-    {
-      key: "personal-info",
-      title: "Personal Information",
-      children: [
-        { key: "name", title: "Name", dataIndex: "name", sortable: true, filter: { type: "text" }, width: 150 },
-        { key: "email", title: "Email", dataIndex: "email", width: 160 },
-      ],
-    },
-    {
-      key: "work-info",
-      title: "Work Information",
-      children: [
-        { key: "role", title: "Role", dataIndex: "role", filter: { type: "select", options: ["Admin", "Editor", "User"] }, width: 100 },
-        {
-          key: "department",
-          title: "Department",
-          dataIndex: "department",
-          filter: { type: "select", options: ["Engineering", "Marketing", "Sales", "HR", "Finance"] },
-          width: 130,
-        },
-      ],
-    },
-    {
-      key: "metrics",
-      title: "Metrics",
-      children: [
-        { key: "amount", title: "Amount", dataIndex: "amount", sortable: true, width: 100 },
-        { key: "status", title: "Status", dataIndex: "status", width: 100 },
-        { key: "created_at", title: "Created", dataIndex: "created_at", filter: { type: "date" }, width: 120 },
-      ],
-    },
-    {
-      key: "actions",
-      title: "Actions",
-      width: 140,
-      fixed: "right",
-      render: (_value: unknown, record: Row) => (
-        <div className="flex gap-1 justify-center">
-          <Button size="smx" variant="outline" onClick={() => alert(`View ${record.name}`)}>
-            View
-          </Button>
-          <Button size="smx" variant="ghost" onClick={() => alert(`Edit ${record.name}`)}>
-            Edit
-          </Button>
-        </div>
-      ),
-    },
-  ];
 
   const verticalOnlyColumns: DataTableColumn<Row>[] = [
     { key: "name", title: "Name", dataIndex: "name", sortable: true },
@@ -262,74 +361,6 @@ const columns = [
     { key: "status", title: "Status", dataIndex: "status" },
     { key: "created_at", title: "Created", dataIndex: "created_at" },
   ];
-
-  const demo = (
-    <DataTable<Row>
-      columns={columns}
-      data={rows}
-      rowKey="id"
-      loading={loading}
-      total={total}
-      page={query.page}
-      pageSize={query.pageSize}
-      pageSizeOptions={[5, 10, 20, 50]}
-      onQueryChange={fetchData}
-      toolbar={toolbar}
-      striped
-      columnDividers
-      enableHeaderAlignToggle
-      storageKey="example-table"
-      stickyHeader
-      maxHeight={400}
-      useOverlayScrollbar
-      labels={{
-        density: t("density"),
-        columns: t("columns"),
-        compact: t("compact"),
-        normal: t("normal"),
-        comfortable: t("comfortable"),
-        headerAlign: t("headerAlign"),
-        alignLeft: t("alignLeft"),
-        alignCenter: t("alignCenter"),
-        alignRight: t("alignRight"),
-      }}
-      columnColorGroups={{
-        "#19386e": { label: "Personal", headerTextColor: "white" },
-        "#315a8fff": { label: "Work", headerTextColor: "white" },
-        "#0f766e": { label: "Contact", headerTextColor: "white" },
-        "#a16207": { label: "Finance", headerTextColor: "white" }
-      }}
-    />
-  );
-
-  const demoGrouped = (
-    <DataTable<Row>
-      columns={groupedColumns}
-      data={rows}
-      rowKey="id"
-      loading={loading}
-      total={total}
-      page={query.page}
-      pageSize={query.pageSize}
-      pageSizeOptions={[5, 10, 20, 50]}
-      onQueryChange={fetchData}
-      toolbar={toolbar}
-      striped
-      columnDividers
-      horizontalMode="scroll"
-      storageKey="example-table-grouped"
-      stickyHeader
-      maxHeight={400}
-      useOverlayScrollbar
-      labels={{
-        density: t("density"),
-        columns: t("columns"),
-        compact: t("compact"),
-        normal: t("normal"),
-        comfortable: t("comfortable"),
-      }}
-    />
-  );
 
   const demoVerticalOnly = (
     <div className="space-y-4">
@@ -434,8 +465,11 @@ const groupedColumns: DataTableColumn<User>[] = [
             content: (
               <div className="space-y-10">
                 <div className="space-y-3" data-doc-preview="plain">
-                  <h3 className="text-sm font-semibold">Server-side Data</h3>
+                  <h3 className="text-sm font-semibold">Default Pagination</h3>
                   {demo}
+                </div>
+                <div className="space-y-3" data-doc-preview="plain">
+                  {demoClassic}
                 </div>
                 <div className="space-y-3" data-doc-preview="plain">
                   <h3 className="text-sm font-semibold">Vertical Only</h3>
@@ -485,6 +519,7 @@ const groupedColumns: DataTableColumn<User>[] = [
                     { property: "paginationAlign", description: "Căn vị trí cụm nút chuyển trang", type: '"left" | "center" | "right"', default: '"right"' },
                     { property: "paginationRange", description: "Số trang hiển thị ở mỗi đầu phân trang", type: "number", default: "3 (<14 trang), 5 (còn lại)" },
                     { property: "horizontalMode", description: 'Chiến lược layout ngang của bảng: "auto" = fit trước rồi mới overflow, "scroll" = ép cuộn ngang, "fit" = khóa cuộn ngang', type: '"auto" | "scroll" | "fit"', default: '"auto"' },
+                    { property: "paginationVariant", description: 'Kiểu hiển thị phân trang: "default" (rút gọn với dấu ...) hoặc "classic" (hiển thị khối 10 trang kèm các nút next/prev block).', type: '"default" | "classic"', default: '"default"' },
                     { property: "useOverlayScrollbar", description: "Enable OverlayScrollbars for table viewport", type: "boolean", default: "false" },
                     { property: "enableDensityToggle", description: td("props.dataTable.enableDensityToggle"), type: "boolean", default: "true" },
                     {

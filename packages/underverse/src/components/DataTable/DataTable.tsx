@@ -135,6 +135,7 @@ export function DataTable<T extends Record<string, any>>({
   labels,
   columnColorGroups,
   borderMode,
+  paginationVariant = "default",
 }: DataTableProps<T>) {
   const t = useSmartTranslations("Common");
   const globalConfig = useUnderverseUIConfig();
@@ -401,6 +402,7 @@ export function DataTable<T extends Record<string, any>>({
         align={paginationAlign}
         paginationRange={paginationRange}
         borderMode={resolvedBorderMode}
+        variant={paginationVariant}
       />
     </div>
   );

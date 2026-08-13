@@ -169,4 +169,6 @@ export interface DataTableProps<T> {
   enableHeaderAutoFit?: boolean;
   labels?: DataTableLabels;
   borderMode?: BorderMode;
+  /** Pagination variant: "default" (ellipsis) or "classic" (blocks of 10 with fast forward/backward) */
+  paginationVariant?: "default" | "classic";
 }
