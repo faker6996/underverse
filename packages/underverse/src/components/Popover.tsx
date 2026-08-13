@@ -72,6 +72,33 @@ function overflowAmount(left: number, width: number, viewportWidth: number, padd
   return overflowLeft + overflowRight;
 }
 
+function getScrollAncestors(trigger: HTMLElement, ownerWindow: Window) {
+  const ancestors: HTMLElement[] = [];
+  let current = trigger.parentElement;
+
+  while (current) {
+    try {
+      const style = ownerWindow.getComputedStyle(current);
+      const overflow = `${style.overflow} ${style.overflowX} ${style.overflowY}`;
+      // Include hidden because those elements can still be scrolled programmatically.
+      if (/(auto|scroll|overlay|hidden)/.test(overflow)) ancestors.push(current);
+    } catch {
+      // A detached/cross-realm node will be handled by the guarded position update.
+    }
+    current = current.parentElement;
+  }
+
+  return ancestors;
+}
+
+function isFiniteRect(rect: DOMRect) {
+  return [rect.top, rect.right, rect.bottom, rect.left, rect.width, rect.height].every(Number.isFinite);
+}
+
+function isFullyOutsideViewport(rect: DOMRect, viewportWidth: number, viewportHeight: number) {
+  return rect.bottom < 0 || rect.right < 0 || rect.top > viewportHeight || rect.left > viewportWidth;
+}
+
 function computePopoverPosition(args: {
   triggerRect: DOMRect;
   contentSize: { width: number; height: number };
@@ -179,9 +206,13 @@ export const Popover: React.FC<PopoverProps> = ({
   const isControlled = open !== undefined;
   const [internalOpen, setInternalOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLElement>(null);
+  const [triggerDocument, setTriggerDocument] = React.useState<Document | null>(null);
   const positionerRef = React.useRef<HTMLDivElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
+  const pendingFrameRef = React.useRef<{ ownerWindow: Window; frameId: number } | null>(null);
+  const closeRequestedRef = React.useRef(false);
   const lastAppliedRef = React.useRef<{
+    positioner: HTMLDivElement;
     top: number;
     left: number;
     side: Side;
@@ -195,14 +226,17 @@ export const Popover: React.FC<PopoverProps> = ({
 
   const isOpen = isControlled ? (open as boolean) : internalOpen;
   const contextGetPortalContainer = useUEditorPortalContainerGetter();
-  const portalContainer = isOpen
-    ? resolveUEditorPortalContainer(getPortalContainer, contextGetPortalContainer)
+  const requestedPortalContainer = isOpen && triggerDocument
+    ? resolveUEditorPortalContainer(getPortalContainer, contextGetPortalContainer, triggerDocument)
     : null;
-  const portalDocument = portalContainer?.ownerDocument ?? null;
-  const portalWindow = portalDocument?.defaultView ?? null;
+  // Fixed-position coordinates only share a coordinate system inside the trigger's document.
+  // If a stale getter points at the opener document, fall back to the trigger document instead.
+  const portalContainer = requestedPortalContainer?.ownerDocument === triggerDocument
+    ? requestedPortalContainer
+    : triggerDocument?.body ?? null;
 
   // Inject animations into the document that actually renders the overlay.
-  useShadCNAnimations(portalDocument);
+  useShadCNAnimations(isOpen ? triggerDocument : null);
   const setIsOpen = React.useCallback(
     (next: boolean) => {
       if (!isControlled) setInternalOpen(next);
@@ -215,157 +249,267 @@ export const Popover: React.FC<PopoverProps> = ({
   const padding = 8;
   const initialPlacement = React.useMemo(() => normalizePlacement(placement), [placement]);
 
+  const cancelScheduledPositionUpdate = React.useCallback(() => {
+    const pending = pendingFrameRef.current;
+    if (!pending) return;
+    pendingFrameRef.current = null;
+    try {
+      pending.ownerWindow.cancelAnimationFrame(pending.frameId);
+    } catch {
+      // The popup window may have closed before React cleanup ran.
+    }
+  }, []);
+
+  const closeWhenPositioningIsUnsafe = React.useCallback(() => {
+    const positionerEl = positionerRef.current;
+    if (positionerEl) {
+      positionerEl.style.visibility = "hidden";
+      positionerEl.style.pointerEvents = "none";
+    }
+    if (closeRequestedRef.current) return;
+    closeRequestedRef.current = true;
+    setIsOpen(false);
+  }, [setIsOpen]);
+
   const updatePosition = React.useCallback(() => {
     const triggerEl = triggerRef.current;
     const positionerEl = positionerRef.current;
     const panelEl = panelRef.current;
-    if (!triggerEl || !positionerEl || !panelEl || !portalWindow) return;
-    const contentEl = panelEl.firstElementChild as HTMLElement | null;
-    if (!contentEl) return;
+    if (!triggerEl || !positionerEl || !panelEl) return;
 
-    const triggerRect = triggerEl.getBoundingClientRect();
-
-    const widthWanted = matchTriggerWidth ? triggerRect.width : contentWidth;
-    const widthPx = widthWanted == null ? undefined : Math.max(0, Math.round(widthWanted));
-
-    if (widthPx == null) {
-      if (positionerEl.style.width) positionerEl.style.width = "";
-    } else if (positionerEl.style.width !== `${widthPx}px`) {
-      positionerEl.style.width = `${widthPx}px`;
+    const ownerDocument = triggerEl.ownerDocument;
+    const ownerWindow = ownerDocument.defaultView;
+    if (
+      !ownerWindow ||
+      ownerWindow.closed ||
+      !triggerEl.isConnected ||
+      !positionerEl.isConnected ||
+      positionerEl.ownerDocument !== ownerDocument ||
+      panelEl.ownerDocument !== ownerDocument
+    ) {
+      closeWhenPositioningIsUnsafe();
+      return;
     }
 
-    // Use offset sizes to avoid transform-based measurement jitter during open animations.
-    const prevApplied = lastAppliedRef.current;
-    const measuredWidth = positionerEl.offsetWidth;
-    const measuredHeight = positionerEl.offsetHeight;
-    const contentRect = positionerEl.getBoundingClientRect();
-    const contentBoxWidth = measuredWidth || contentRect.width;
-    const contentBoxHeight = Math.max(measuredHeight, contentRect.height, contentEl.scrollHeight);
+    const contentEl = panelEl.firstElementChild as HTMLElement | null;
+    if (!contentEl) {
+      closeWhenPositioningIsUnsafe();
+      return;
+    }
 
-    const next = computePopoverPosition({
-      triggerRect,
-      contentSize: { width: contentBoxWidth, height: contentBoxHeight },
-      placement,
-      offset,
-      padding,
-      viewport: {
-        width: portalWindow.innerWidth,
-        height: portalWindow.innerHeight,
-      },
-      constrainToAvailableHeight,
-    });
+    try {
+      // For position: fixed, getBoundingClientRect() is already in viewport coordinates.
+      // Do not add pageXOffset/pageYOffset; doing so breaks nested scrolling and CSS zoom.
+      const triggerRect = triggerEl.getBoundingClientRect();
+      const viewportWidth = ownerWindow.innerWidth;
+      const viewportHeight = ownerWindow.innerHeight;
+      if (
+        !isFiniteRect(triggerRect) ||
+        !Number.isFinite(viewportWidth) ||
+        !Number.isFinite(viewportHeight) ||
+        viewportWidth <= 0 ||
+        viewportHeight <= 0 ||
+        isFullyOutsideViewport(triggerRect, viewportWidth, viewportHeight)
+      ) {
+        closeWhenPositioningIsUnsafe();
+        return;
+      }
 
-    const top = Math.round(next.top);
-    const left = Math.round(next.left);
+      const widthWanted = matchTriggerWidth ? triggerRect.width : contentWidth;
+      const widthPx = widthWanted == null ? undefined : Math.max(0, Math.round(widthWanted));
 
-    const applied =
-      prevApplied &&
-      Math.abs(prevApplied.top - top) < 0.5 &&
-      Math.abs(prevApplied.left - left) < 0.5 &&
-      prevApplied.side === next.side &&
-      prevApplied.align === next.align &&
-      prevApplied.width === widthPx &&
-      prevApplied.availableHeight === next.availableHeight;
-    if (applied) return;
+      if (widthPx == null) {
+        if (positionerEl.style.width) positionerEl.style.width = "";
+      } else if (positionerEl.style.width !== `${widthPx}px`) {
+        positionerEl.style.width = `${widthPx}px`;
+      }
 
-    lastAppliedRef.current = {
-      top,
-      left,
-      side: next.side,
-      align: next.align,
-      width: widthPx,
-      availableHeight: next.availableHeight,
-    };
+      // Use offset sizes to avoid transform-based measurement jitter during open animations.
+      const prevApplied = lastAppliedRef.current;
+      const measuredWidth = positionerEl.offsetWidth;
+      const measuredHeight = positionerEl.offsetHeight;
+      const contentRect = positionerEl.getBoundingClientRect();
+      const contentBoxWidth = measuredWidth || contentRect.width;
+      const contentBoxHeight = Math.max(measuredHeight, contentRect.height, contentEl.scrollHeight);
 
-    positionerEl.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-    positionerEl.style.setProperty("--underverse-popover-available-height", `${next.availableHeight}px`);
-    positionerEl.dataset.side = next.side;
-    positionerEl.dataset.align = next.align;
-    panelEl.style.transformOrigin = getTransformOrigin(next.side, next.align);
-    if (positionerEl.style.visibility !== "visible") positionerEl.style.visibility = "visible";
-    if (positionerEl.style.pointerEvents !== "auto") positionerEl.style.pointerEvents = "auto";
-  }, [placement, matchTriggerWidth, contentWidth, portalWindow, constrainToAvailableHeight]);
+      const next = computePopoverPosition({
+        triggerRect,
+        contentSize: { width: contentBoxWidth, height: contentBoxHeight },
+        placement,
+        offset,
+        padding,
+        viewport: {
+          width: viewportWidth,
+          height: viewportHeight,
+        },
+        constrainToAvailableHeight,
+      });
+
+      const top = Math.round(next.top);
+      const left = Math.round(next.left);
+
+      const applied =
+        prevApplied &&
+        prevApplied.positioner === positionerEl &&
+        Math.abs(prevApplied.top - top) < 0.5 &&
+        Math.abs(prevApplied.left - left) < 0.5 &&
+        prevApplied.side === next.side &&
+        prevApplied.align === next.align &&
+        prevApplied.width === widthPx &&
+        prevApplied.availableHeight === next.availableHeight;
+      if (applied) return;
+
+      lastAppliedRef.current = {
+        positioner: positionerEl,
+        top,
+        left,
+        side: next.side,
+        align: next.align,
+        width: widthPx,
+        availableHeight: next.availableHeight,
+      };
+
+      positionerEl.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      positionerEl.style.setProperty("--underverse-popover-available-height", `${next.availableHeight}px`);
+      positionerEl.dataset.side = next.side;
+      positionerEl.dataset.align = next.align;
+      panelEl.style.transformOrigin = getTransformOrigin(next.side, next.align);
+      if (positionerEl.style.visibility !== "visible") positionerEl.style.visibility = "visible";
+      if (positionerEl.style.pointerEvents !== "auto") positionerEl.style.pointerEvents = "auto";
+    } catch {
+      closeWhenPositioningIsUnsafe();
+    }
+  }, [placement, matchTriggerWidth, contentWidth, constrainToAvailableHeight, closeWhenPositioningIsUnsafe]);
+
+  const schedulePositionUpdate = React.useCallback(() => {
+    if (pendingFrameRef.current) return;
+    const triggerEl = triggerRef.current;
+    const ownerWindow = triggerEl?.ownerDocument.defaultView;
+    if (!triggerEl || !ownerWindow || ownerWindow.closed) {
+      closeWhenPositioningIsUnsafe();
+      return;
+    }
+
+    try {
+      const frameId = ownerWindow.requestAnimationFrame(() => {
+        pendingFrameRef.current = null;
+        updatePosition();
+      });
+      pendingFrameRef.current = { ownerWindow, frameId };
+    } catch {
+      closeWhenPositioningIsUnsafe();
+    }
+  }, [closeWhenPositioningIsUnsafe, updatePosition]);
+
+  // Reset transient positioning state before open effects subscribe.
+  React.useLayoutEffect(() => {
+    if (isOpen) {
+      closeRequestedRef.current = false;
+      return;
+    }
+    lastAppliedRef.current = null;
+    cancelScheduledPositionUpdate();
+  }, [cancelScheduledPositionUpdate, isOpen]);
 
   // Compute a stable position before the first paint when opening.
   React.useLayoutEffect(() => {
-    if (!isOpen || !portalWindow) return;
+    if (!isOpen || !portalContainer) return;
     updatePosition();
-    let raf1 = 0;
-    let raf2 = 0;
-    raf1 = portalWindow.requestAnimationFrame(() => {
-      updatePosition();
-      raf2 = portalWindow.requestAnimationFrame(() => updatePosition());
-    });
-    return () => {
-      portalWindow.cancelAnimationFrame(raf1);
-      portalWindow.cancelAnimationFrame(raf2);
-    };
-  }, [isOpen, portalWindow, updatePosition]);
+    schedulePositionUpdate();
+    return cancelScheduledPositionUpdate;
+  }, [cancelScheduledPositionUpdate, isOpen, portalContainer, schedulePositionUpdate, updatePosition]);
 
-  // Follow trigger movement even when the page uses transform-based scrolling (no scroll events).
+  // Use one owner-window RAF for every scroll/resize/observer notification.
   React.useEffect(() => {
-    if (!isOpen || !portalWindow) return;
-    let raf = 0;
-    const tick = () => {
-      updatePosition();
-      raf = portalWindow.requestAnimationFrame(tick);
-    };
-    raf = portalWindow.requestAnimationFrame(tick);
-    return () => portalWindow.cancelAnimationFrame(raf);
-  }, [isOpen, portalWindow, updatePosition]);
+    const triggerEl = triggerRef.current;
+    const positionerEl = positionerRef.current;
+    if (!isOpen || !triggerEl || !positionerEl || !portalContainer) return;
 
-  // Reposition on resize/scroll while open
-  React.useEffect(() => {
-    if (!isOpen || !portalDocument || !portalWindow) return;
-    let raf = 0;
-    const handler = () => {
-      portalWindow.cancelAnimationFrame(raf);
-      raf = portalWindow.requestAnimationFrame(() => updatePosition());
-    };
-    handler();
-    portalWindow.addEventListener("resize", handler);
-    // Listen to scroll in capture phase to support both window scrolling and nested scrolling containers.
-    portalWindow.addEventListener("scroll", handler, true);
-    portalDocument.addEventListener("scroll", handler, true);
-    return () => {
-      portalWindow.cancelAnimationFrame(raf);
-      portalWindow.removeEventListener("resize", handler);
-      portalWindow.removeEventListener("scroll", handler, true);
-      portalDocument.removeEventListener("scroll", handler, true);
-    };
-  }, [isOpen, portalDocument, portalWindow, updatePosition]);
-
-  // Track content size changes to avoid late "jump" after first render.
-  React.useEffect(() => {
-    if (!isOpen || !portalWindow) return;
-    const ResizeObserverCtor = portalWindow.ResizeObserver;
-    if (!ResizeObserverCtor) return;
-    const ro = new ResizeObserverCtor(() => updatePosition());
-    if (positionerRef.current) ro.observe(positionerRef.current);
-    if (triggerRef.current) ro.observe(triggerRef.current);
-    return () => ro.disconnect();
-  }, [isOpen, portalWindow, updatePosition]);
-
-  // Reset last applied state on open/close.
-  React.useLayoutEffect(() => {
-    if (!isOpen) {
-      lastAppliedRef.current = null;
+    const ownerDocument = triggerEl.ownerDocument;
+    const ownerWindow = ownerDocument.defaultView;
+    if (!ownerWindow || ownerWindow.closed || portalContainer.ownerDocument !== ownerDocument) {
+      closeWhenPositioningIsUnsafe();
       return;
     }
-  }, [isOpen]);
+
+    const scrollAncestors = getScrollAncestors(triggerEl, ownerWindow);
+    const passiveOptions: AddEventListenerOptions = { passive: true };
+    for (const ancestor of scrollAncestors) {
+      ancestor.addEventListener("scroll", schedulePositionUpdate, passiveOptions);
+    }
+    ownerWindow.addEventListener("scroll", schedulePositionUpdate, passiveOptions);
+    ownerWindow.addEventListener("resize", schedulePositionUpdate);
+    // Capture is a safety net for scrollable ancestors whose overflow changes while open.
+    ownerDocument.addEventListener("scroll", schedulePositionUpdate, { capture: true, passive: true });
+
+    const visualViewport = ownerWindow.visualViewport;
+    visualViewport?.addEventListener("scroll", schedulePositionUpdate, passiveOptions);
+    visualViewport?.addEventListener("resize", schedulePositionUpdate);
+
+    const ResizeObserverCtor = ownerWindow.ResizeObserver;
+    const resizeObserver = ResizeObserverCtor
+      ? new ResizeObserverCtor(schedulePositionUpdate)
+      : null;
+    resizeObserver?.observe(triggerEl);
+    resizeObserver?.observe(positionerEl);
+    const contentEl = panelRef.current?.firstElementChild;
+    if (contentEl) resizeObserver?.observe(contentEl);
+
+    const MutationObserverCtor = ownerWindow.MutationObserver;
+    const mutationObserver = MutationObserverCtor
+      ? new MutationObserverCtor(() => {
+          const currentTrigger = triggerRef.current;
+          if (!currentTrigger || !currentTrigger.isConnected || currentTrigger.ownerDocument !== ownerDocument) {
+            closeWhenPositioningIsUnsafe();
+          }
+        })
+      : null;
+    if (mutationObserver && ownerDocument.documentElement) {
+      mutationObserver.observe(ownerDocument.documentElement, { childList: true, subtree: true });
+    }
+
+    schedulePositionUpdate();
+
+    return () => {
+      for (const ancestor of scrollAncestors) {
+        ancestor.removeEventListener("scroll", schedulePositionUpdate);
+      }
+      ownerWindow.removeEventListener("scroll", schedulePositionUpdate);
+      ownerWindow.removeEventListener("resize", schedulePositionUpdate);
+      ownerDocument.removeEventListener("scroll", schedulePositionUpdate, true);
+      visualViewport?.removeEventListener("scroll", schedulePositionUpdate);
+      visualViewport?.removeEventListener("resize", schedulePositionUpdate);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+      cancelScheduledPositionUpdate();
+    };
+  }, [
+    cancelScheduledPositionUpdate,
+    closeWhenPositioningIsUnsafe,
+    isOpen,
+    portalContainer,
+    schedulePositionUpdate,
+  ]);
 
   // Handle clicks outside
   React.useEffect(() => {
-    if (!isOpen || !portalDocument || !portalWindow) return;
+    const triggerEl = triggerRef.current;
+    if (!isOpen || !triggerEl || !portalContainer) return;
+    const ownerDocument = triggerEl.ownerDocument;
+    const ownerWindow = ownerDocument.defaultView;
+    if (!ownerWindow || portalContainer.ownerDocument !== ownerDocument) {
+      closeWhenPositioningIsUnsafe();
+      return;
+    }
 
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      const triggerEl = triggerRef.current;
+      const currentTrigger = triggerRef.current;
       const popoverEl = positionerRef.current;
-      if (!triggerEl || !popoverEl) return;
-      if (triggerEl.contains(target)) return;
+      if (!currentTrigger || !popoverEl) return;
+      if (currentTrigger.contains(target)) return;
       if (popoverEl.contains(target)) return;
-      if (target instanceof portalWindow.Element && target.closest("[data-popover]")) return;
+      if (target instanceof ownerWindow.Element && target.closest("[data-popover]")) return;
       setIsOpen(false);
     };
 
@@ -375,20 +519,36 @@ export const Popover: React.FC<PopoverProps> = ({
       }
     };
 
-    portalDocument.addEventListener("mousedown", handleClickOutside);
-    portalDocument.addEventListener("keydown", handleEscape);
+    ownerDocument.addEventListener("mousedown", handleClickOutside);
+    ownerDocument.addEventListener("keydown", handleEscape);
 
     return () => {
-      portalDocument.removeEventListener("mousedown", handleClickOutside);
-      portalDocument.removeEventListener("keydown", handleEscape);
+      ownerDocument.removeEventListener("mousedown", handleClickOutside);
+      ownerDocument.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen, portalDocument, portalWindow, setIsOpen]);
+  }, [closeWhenPositioningIsUnsafe, isOpen, portalContainer, setIsOpen]);
 
   const handleTriggerClick = () => {
     if (!disabled) {
       setIsOpen(!isOpen);
     }
   };
+
+  const triggerProps = trigger.props as React.HTMLAttributes<HTMLElement> & {
+    ref?: React.Ref<HTMLElement>;
+    "aria-haspopup"?: React.AriaAttributes["aria-haspopup"];
+  };
+  const childRef = triggerProps.ref;
+  const setTriggerNode = React.useCallback((node: HTMLElement | null) => {
+    triggerRef.current = node;
+    if (node) {
+      setTriggerDocument((currentDocument) => currentDocument === node.ownerDocument ? currentDocument : node.ownerDocument);
+    }
+  }, []);
+  const composedTriggerRef = React.useMemo(
+    () => mergeRefs<HTMLElement>(childRef, setTriggerNode),
+    [childRef, setTriggerNode],
+  );
 
   const popoverContent =
     isOpen && portalContainer
@@ -445,17 +605,9 @@ export const Popover: React.FC<PopoverProps> = ({
   return (
     <>
       {(() => {
-        const triggerProps = trigger.props as React.HTMLAttributes<HTMLElement> & {
-          ref?: React.Ref<HTMLElement>;
-          "aria-haspopup"?: React.AriaAttributes["aria-haspopup"];
-        };
-        const childRef = triggerProps.ref;
-
         return React.cloneElement(trigger as React.ReactElement<any>, {
           ...triggerProps,
-          ref: mergeRefs<HTMLElement>(childRef, (node) => {
-            triggerRef.current = node;
-          }),
+          ref: composedTriggerRef,
           onClick: chainEventHandlers<React.MouseEvent<HTMLElement>>(
             (e) => {
               triggerRef.current = e.currentTarget as HTMLElement;

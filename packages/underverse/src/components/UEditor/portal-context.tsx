@@ -28,9 +28,8 @@ export function useUEditorPortalContainerGetter() {
 export function resolveUEditorPortalContainer(
   getPortalContainer?: UEditorPortalContainerGetter,
   fallbackGetPortalContainer?: UEditorPortalContainerGetter,
+  fallbackDocument?: Document | null,
 ) {
-  if (typeof document === "undefined") return null;
-
   const getters = [getPortalContainer, fallbackGetPortalContainer];
   for (const getter of getters) {
     if (!getter) continue;
@@ -42,5 +41,6 @@ export function resolveUEditorPortalContainer(
     }
   }
 
-  return document.body;
+  if (fallbackDocument) return fallbackDocument.body;
+  return typeof document !== "undefined" ? document.body : null;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "../utils/cn";
-import { useShadCNAnimations } from "../utils/animations";
 import React, { useState } from "react";
 import { setRefValue } from "../utils/react-compose";
 import { Popover } from "./Popover";
@@ -9,7 +8,6 @@ import { ChevronRight } from "lucide-react";
 import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import { formControlFixedClass, formControlOutlineClass, formControlSizeStyles, formControlValueClass, type FormControlSize } from "../constants/form-control-size";
-import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./UEditor/portal-context";
 
 type DropdownMenuContextValue = {
   closeMenu: () => void;
@@ -97,7 +95,6 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
   const [activeIndex, setActiveIndex] = useResettingIndex(open);
   const parentMenu = React.useContext(DropdownMenuContext);
   const hoverCloseTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const getPortalContainer = useUEditorPortalContainerGetter();
 
   const cancelHoverClose = React.useCallback(() => {
     if (hoverCloseTimeoutRef.current === null) return;
@@ -137,9 +134,6 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     item.focus();
     item.scrollIntoView({ block: "nearest" });
   }, [getEnabledMenuItems, setActiveIndex]);
-
-  // Inject ShadCN animations
-  useShadCNAnimations();
 
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.dropdownMenu?.borderMode ?? globalConfig.borderMode;
@@ -273,8 +267,11 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     triggerRef.current = node;
   }, [childRef]);
   const handleTriggerKeyDown = React.useCallback((event: React.KeyboardEvent<HTMLElement>) => {
-    const portalWindow = resolveUEditorPortalContainer(getPortalContainer)?.ownerDocument.defaultView;
-    const scheduleFrame = portalWindow?.requestAnimationFrame.bind(portalWindow) ?? requestAnimationFrame;
+    const triggerWindow = event.currentTarget.ownerDocument.defaultView;
+    const scheduleFrame = (callback: FrameRequestCallback) => {
+      if (triggerWindow) triggerWindow.requestAnimationFrame(callback);
+      else callback(0);
+    };
     if (!disabled) {
       if (event.key === "ArrowDown") {
         event.preventDefault();
@@ -293,7 +290,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
       }
     }
     triggerOnKeyDown?.(event);
-  }, [disabled, focusMenuItem, getEnabledMenuItems, getPortalContainer, setOpen, triggerOnKeyDown]);
+  }, [disabled, focusMenuItem, getEnabledMenuItems, setOpen, triggerOnKeyDown]);
   const handleTriggerClick = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
     if (openOnHover && !disabled) {
       cancelHoverClose();
