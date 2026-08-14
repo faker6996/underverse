@@ -31,13 +31,17 @@
 
 ## Installation
 
-> `@underverse-ui/underverse` is a private, internal package. It is not available for public installation or public publishing. Authorized consumers need access to the `@underverse-ui` scope on the configured npm registry and must authenticate through their organization-approved method.
+> The repository version of `@underverse-ui/underverse` is frozen against publishing. The already-published `2.0.23` version remains publicly available under the terms that accompanied it; this change does not revoke those rights.
 
 ```bash
 npm install @underverse-ui/underverse
 ```
 
 The package declares its framework and feature integrations as peer dependencies. Use React 18 or newer and Tailwind CSS 4 in the consuming application.
+
+## Underverse Pro
+
+New paid functionality belongs in the separate `@underverse-ui/pro` package. It is configured as a restricted npm package and uses Stripe-backed license verification; only approved npm organization/team members can download it. See the [Pro distribution runbook](docs/PRO_DISTRIBUTION.md) for owner setup, publishing, access lifecycle, and legal limitations.
 
 ## Quick start
 
@@ -296,4 +300,4 @@ Repository setup, test commands, and pull-request rules live in [CONTRIBUTING.md
 
 ## Licensing status
 
-The repository still contains legacy MIT license files at `LICENSE` and `packages/underverse/LICENSE`. They remain unchanged pending an explicit owner/legal decision. Package metadata for future versions no longer declares MIT, and automated publishing is disabled.
+The repository still contains legacy MIT license files at `LICENSE` and `packages/underverse/LICENSE`. They remain unchanged pending an explicit owner/legal decision. Package metadata for future versions of `@underverse-ui/underverse` no longer declares MIT, and publishing that package is blocked. The separate `@underverse-ui/pro` package is marked `UNLICENSED` until approved commercial terms exist and is publishable only with restricted npm access.

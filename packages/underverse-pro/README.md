@@ -1,0 +1,55 @@
+# @underverse-ui/pro
+
+Restricted-access package for Underverse UI Pro components and entitlement gates.
+
+This package is **UNLICENSED** and is not offered under MIT. Installation and use require both an active paid subscription and separately approved commercial terms. No commercial license terms are created by this repository configuration.
+
+The existing public `@underverse-ui/underverse@2.0.23` release remains governed by the license that accompanied that release. Publishing this package cannot retroactively change those rights.
+
+## Install
+
+The npm user must be an approved member of the `@underverse-ui:pro-customers` team. Authentication stays in the user's local or CI npm configuration and must never be committed:
+
+```ini
+@underverse-ui:registry=https://registry.npmjs.org/
+//registry.npmjs.org/:_authToken=${NPM_TOKEN}
+```
+
+```bash
+npm install @underverse-ui/pro
+```
+
+## Runtime entitlement gate
+
+```tsx
+import { ProLicense } from "@underverse-ui/pro";
+
+export function App({ licenseKey }: { licenseKey: string }) {
+  return (
+    <ProLicense.Provider
+      licenseKey={licenseKey}
+      endpoint="https://underverse-ui.com/api/pro/license/verify"
+    >
+      <ProLicense.Feature feature="data-grid-pro" pending="Checking…" fallback="Upgrade required">
+        <YourProComponent />
+      </ProLicense.Feature>
+    </ProLicense.Provider>
+  );
+}
+```
+
+Only origins listed in the server's `PRO_ALLOWED_ORIGINS` may call a cross-origin verification endpoint.
+
+## Owner operations
+
+Run these only after the npm organization, paid private-package capability, customer membership, and commercial agreement are confirmed:
+
+```bash
+npm run access -- setup --dry-run
+npm run access -- grant customer-npm-username --dry-run
+npm run access -- revoke customer-npm-username --dry-run
+```
+
+Remove `--dry-run` to change npm team access. A customer generally must first accept an invitation to the npm organization before they can be added to its team.
+
+Publishing is manual through the protected `Publish Underverse Pro Package` GitHub Actions workflow. It always uses restricted access and contains no hard-coded npm token.

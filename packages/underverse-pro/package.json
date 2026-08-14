@@ -1,0 +1,64 @@
+{
+  "name": "@underverse-ui/pro",
+  "version": "0.1.0",
+  "description": "Restricted-access React package for Underverse UI Pro entitlements and components",
+  "type": "module",
+  "author": "Tran Van Bach",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/faker6996/underverse.git",
+    "directory": "packages/underverse-pro"
+  },
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit --incremental false",
+    "build": "npm run typecheck && tsup --config tsup.config.ts",
+    "test": "npm run build && node --test ./tests/*.test.mjs",
+    "verify:restricted": "node ./scripts/verify-restricted-package.mjs",
+    "access": "node ./scripts/manage-access.mjs",
+    "prepublishOnly": "npm run verify:restricted && npm test"
+  },
+  "peerDependencies": {
+    "@underverse-ui/underverse": ">=2.0.23",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "@underverse-ui/underverse": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "rimraf": "^6.0.1",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
+  }
+}
