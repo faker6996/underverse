@@ -41,16 +41,12 @@ export default function DocsHeader({ onMobileMenuToggle, onSearchOpen }: DocsHea
           </span>
         </Link>
 
-        <a
-          href="https://www.npmjs.com/package/@underverse-ui/underverse"
-          target="_blank"
-          rel="noopener noreferrer"
+        <span
           className="hidden h-8 items-center gap-1.5 rounded-md border border-border/70 bg-muted/35 px-2 text-xs font-medium tabular-nums text-muted-foreground transition-colors hover:border-primary/35 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
-          aria-label={t("openPackage", { version: packageJson.version })}
         >
           <Package className="h-3.5 w-3.5" aria-hidden="true" />
           <span translate="no">v{packageJson.version}</span>
-        </a>
+        </span>
 
         <button
           type="button"

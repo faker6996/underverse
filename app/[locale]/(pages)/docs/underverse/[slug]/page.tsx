@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ArrowRight, ExternalLink, Github, Package } from "lucide-react";
+import { ArrowRight, ExternalLink, Github } from "lucide-react";
 import CodeBlock from "../_components/CodeBlock";
 import ComponentApiReference from "../_components/ComponentApiReference";
 import ComponentExample from "../_components/ComponentExample";
@@ -132,15 +132,6 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
                 <Github className="h-4 w-4" aria-hidden="true" />
                 {t("docs.source")}
                 <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-              </a>
-              <a
-                href="https://www.npmjs.com/package/@underverse-ui/underverse"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Package className="h-4 w-4" aria-hidden="true" />
-                {t("docs.package")}
               </a>
             </div>
           </div>

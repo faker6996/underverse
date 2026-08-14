@@ -1,90 +1,45 @@
-# Hướng dẫn build & publish `underverse` lên npm
+# Chính sách đóng gói private cho `@underverse-ui/underverse`
 
-Tài liệu này mô tả chi tiết cách đóng gói và xuất bản gói UI `underverse`.
+Package này là thư viện private/internal. Repository không còn quy trình tự động hoặc script cục bộ để phát hành package mới.
 
-## 1) Yêu cầu môi trường
-- Node.js >= 18
-- Tài khoản npm có quyền publish
-- Thiết lập 2FA (khuyến nghị) cho npm
+## Trạng thái bảo vệ hiện tại
 
-## 2) Cấu trúc & tooling
-- Bundler: `tsup` (ESM + CJS + d.ts)
-- Entry: `src/index.ts`
-- Output: `dist/`
-- `prepublishOnly` tự build trước khi publish
+- `package.json` đặt `private: true`, vì vậy npm sẽ từ chối mọi lệnh phát hành.
+- Lifecycle `prepublishOnly` chủ động dừng lệnh phát hành trước khi upload.
+- Package vẫn dùng scope `@underverse-ui`.
+- `publishConfig.access` và `.npmrc` đều đặt `restricted` cho registry hiện tại là `https://registry.npmjs.org/`.
+- GitHub Actions chỉ build, kiểm tra metadata private và xem trước nội dung package; workflow không có quyền ghi repository, quyền OIDC hay bước phát hành.
+- Không lưu token hoặc thông tin xác thực trong repository.
 
-## 3) Chuẩn bị một lần
+`publishConfig` và `.npmrc` là lớp bảo vệ cho một quy trình private có thể được chủ sở hữu phê duyệt trong tương lai. Khi `private: true` còn tồn tại, package không được phát hành tới bất kỳ registry nào.
+
+## Build và kiểm tra local
+
 ```bash
 cd packages/underverse
-npm i
-npm login   # đăng nhập tài khoản npm
-```
-
-Kiểm tra tên gói đã bị chiếm chưa (nếu cần):
-```bash
-npm view @underverse-ui/underverse version   # nếu trả kết quả nghĩa là tên đã có trên npm
-```
-- Nếu tên đã có, đổi `name` trong `packages/underverse/package.json`, ví dụ đổi sang `@your-scope/underverse` và publish theo scope của bạn (cần tạo scope và cấp quyền).
-
-## 4) Build local để kiểm tra
-```bash
-cd packages/underverse
-npm run clean
+npm ci
+npm run verify:private
 npm run build
-ls dist   # xác nhận có file .js, .cjs, .d.ts
-```
-Tạo gói thử để cài đặt nội bộ:
-```bash
-npm pack
-```
-Lệnh này tạo file `underverse-ui-underverse-x.y.z.tgz`. Bạn có thể thử cài đặt vào một dự án khác:
-```bash
-npm i ../path/to/underverse-ui-underverse-x.y.z.tgz
+npm run test:smoke
+npm pack --dry-run --ignore-scripts
 ```
 
-## 5) Tăng version (SemVer)
-```bash
-# Chọn một trong các mức: patch | minor | major
-npm version patch
-# hoặc: npm version minor
-# hoặc: npm version major
-```
-Lệnh trên cập nhật `version` trong package.json và tạo Git tag (nếu repo đã init Git). Bạn có thể commit/push tag theo quy trình của mình.
+`npm pack --dry-run` chỉ hiển thị metadata và danh sách file dự kiến; lệnh này không tạo version mới và không upload dữ liệu.
 
-## 6) Publish
-```bash
-# Public package (không scoped) hoặc scoped-public
-npm publish --access public
-```
-Publish với dist-tag (ví dụ beta):
-```bash
-npm publish --access public --tag beta
-```
-Cập nhật dist-tag `latest` sang một version cụ thể:
-```bash
-npm dist-tag add @underverse-ui/underverse@1.2.3 latest
-```
+## Nếu cần phát hành private trong tương lai
 
-## 7) Xử lý lỗi thường gặp
-- 403/Forbidden: tài khoản không có quyền publish hoặc tên gói đã bị chiếm.
-- Thiếu file trong `dist/`: kiểm tra `files` trong `package.json` (đã bao gồm `dist`) và đảm bảo build thành công.
-- Lỗi ESM/CJS khi dùng: đảm bảo app tiêu thụ theo export chuẩn; gói này cung cấp cả `module` (ESM) và `main` (CJS) + `types`.
-- Thiếu peer deps: cài `react`, `react-dom`, `next`, `next-intl` trong app sử dụng.
-- Tailwind màu thiếu: cấu hình theme/tokens (primary, secondary, destructive, …) trong dự án sử dụng.
+Chỉ mở lại quy trình phát hành sau khi chủ sở hữu hoàn tất tất cả quyết định sau:
 
-## 8) Quy trình đề xuất
-1. Hoàn tất thay đổi -> cập nhật `CHANGELOG` (nếu có)
-2. `npm version patch`
-3. `npm publish --access public`
-4. Tạo PR/Tag/Releases trong Git (tùy quy trình)
+1. Xác nhận registry và scope private được phép sử dụng.
+2. Xác nhận tài khoản/tổ chức npm có quyền dùng private scoped packages.
+3. Chọn và phê duyệt điều khoản license/IP cho version mới. Không tự động tái sử dụng hai file MIT hiện có.
+4. Chọn cơ chế xác thực của tổ chức (OIDC trusted publishing hoặc secret giới hạn phạm vi). Không ghi token vào `.npmrc`, workflow hay source code.
+5. Thực hiện thay đổi rõ ràng, được review để cho phép private publishing; tuyệt đối không đổi quyền truy cập thành public.
 
-## 9) Gỡ/hủy (không khuyến khích)
-- `npm unpublish` có giới hạn thời gian và ràng buộc. Thay vào đó, nên `npm deprecate` nếu cần ngừng hỗ trợ:
-```bash
-npm deprecate @underverse-ui/underverse@<version> "Deprecated message"
-```
+## Version đã tồn tại trên npm
 
-## 10) Ghi chú khác
-- `prepublishOnly` đã cấu hình để tự chạy `clean` và `build` mỗi khi bạn `npm publish`.
-- Nếu publish theo scope: cần `npm publish --access public` cho scoped package public.
-- Kiểm tra Node version: `node -v` (>=18) để đồng bộ với `engines`.
+Version công khai đã phát hành trước đây không bị thay đổi bởi cấu hình này. Repository không tự unpublish, deprecate, xóa version, đổi ownership hoặc revoke token. Các thao tác đó cần quyết định riêng của chủ sở hữu và phải được thực hiện trực tiếp trên npm/GitHub theo chính sách của tổ chức.
+
+## License hiện có
+
+`LICENSE` ở root repository và `packages/underverse/LICENSE` hiện vẫn chứa MIT License. Hai file được giữ nguyên để tránh tự ý thay đổi quyền pháp lý. Trước khi cho phép bất kỳ version mới nào được phát hành, chủ sở hữu/cố vấn pháp lý cần quyết định có giữ, thay thế hay xử lý các thông báo license này như thế nào.

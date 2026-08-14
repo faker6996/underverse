@@ -9,16 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@underverse-ui/underverse"><img src="https://img.shields.io/npm/v/@underverse-ui/underverse?style=flat-square&label=npm" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@underverse-ui/underverse"><img src="https://img.shields.io/npm/dm/@underverse-ui/underverse?style=flat-square&label=downloads" alt="npm downloads" /></a>
   <a href="https://github.com/faker6996/underverse/actions/workflows/quality.yml"><img src="https://github.com/faker6996/underverse/actions/workflows/quality.yml/badge.svg" alt="quality checks" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT license" /></a>
 </p>
 
 <p align="center">
   <a href="https://underverse.infiniq.com.vn/vi/docs/underverse">Documentation</a>
-  ·
-  <a href="https://www.npmjs.com/package/@underverse-ui/underverse">npm</a>
   ·
   <a href="packages/underverse/CHANGELOG.md">Changelog</a>
   ·
@@ -35,6 +30,8 @@
 - Public API metadata and bundle budgets verified before package publishing.
 
 ## Installation
+
+> `@underverse-ui/underverse` is a private, internal package. It is not available for public installation or public publishing. Authorized consumers need access to the `@underverse-ui` scope on the configured npm registry and must authenticate through their organization-approved method.
 
 ```bash
 npm install @underverse-ui/underverse
@@ -297,6 +294,6 @@ Browse every component, example, and generated API contract in the [live documen
 
 Repository setup, test commands, and pull-request rules live in [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities through the process in [SECURITY.md](SECURITY.md), not through a public issue.
 
-## License
+## Licensing status
 
-[MIT](LICENSE) © Tran Van Bach
+The repository still contains legacy MIT license files at `LICENSE` and `packages/underverse/LICENSE`. They remain unchanged pending an explicit owner/legal decision. Package metadata for future versions no longer declares MIT, and automated publishing is disabled.
