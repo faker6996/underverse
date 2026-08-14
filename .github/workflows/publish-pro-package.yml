@@ -26,8 +26,7 @@ jobs:
           node-version: "24"
           registry-url: https://registry.npmjs.org/
           scope: "@underverse-ui"
-          cache: npm
-          cache-dependency-path: packages/underverse-pro/package-lock.json
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -37,6 +36,6 @@ jobs:
         run: npm test && npm run verify:restricted
         working-directory: packages/underverse-pro
 
-      - name: Publish restricted package with provenance
-        run: npm publish --access restricted --provenance
+      - name: Publish restricted package
+        run: npm publish --access restricted
         working-directory: packages/underverse-pro

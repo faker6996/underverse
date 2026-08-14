@@ -7,7 +7,7 @@
 - Creates Stripe Checkout subscriptions and issues HMAC-signed bearer license keys only for paid, active Pro subscriptions.
 - Rechecks the Stripe subscription whenever a client verifies a license, so canceled, unpaid, or inactive subscriptions fail verification.
 - Provides a React provider and feature gate without coupling package consumers directly to Stripe.
-- Publishes only from a manually triggered, protected GitHub Actions environment using npm trusted publishing/provenance. No npm token is stored in the repository.
+- Publishes only from a manually triggered, protected GitHub Actions environment using npm trusted publishing. No npm token is stored in the repository.
 
 ## Required owner setup
 
@@ -16,16 +16,19 @@
 3. In Stripe, create a recurring Pro Price and set its ID as `STRIPE_PRO_PRICE_ID` in the deployment environment.
 4. Generate a random secret of at least 32 characters for `PRO_LICENSE_SIGNING_SECRET`; keep it only in encrypted deployment secrets.
 5. Configure `STRIPE_SECRET_KEY`, `PRO_PUBLIC_APP_URL`, `PRO_ALLOWED_ORIGINS`, `PRO_FEATURES`, and optionally `PRO_LICENSE_TTL_SECONDS` in the deployed server.
-6. Configure npm Trusted Publisher for this repository and the `publish-pro-package.yml` workflow.
-7. Protect the GitHub environment `npm-pro-production` with required reviewers.
-8. Create the `@underverse-ui:pro-customers` npm team and grant it read-only package access. Run the access script with `--dry-run` first.
-9. Invite each paying customer's npm user to the organization, then add that accepted member to the Pro team.
+6. Perform the first publish manually from `packages/underverse-pro` with `npm publish --access restricted` and account 2FA. npm requires a package to exist before Trusted Publisher can be configured; this owner action is intentionally not automated.
+7. Configure npm Trusted Publisher for GitHub owner `faker6996`, repository `underverse`, workflow file `publish-pro-package.yml`, environment `npm-pro-production`, and permission `npm publish`.
+8. Protect the GitHub environment `npm-pro-production` with required reviewers.
+9. Create the `@underverse-ui:pro-customers` npm team and grant it read-only package access. Run the access script with `--dry-run` first.
+10. Invite each paying customer's npm user to the organization, then add that accepted member to the Pro team.
 
 ## Billing and access lifecycle
 
 Stripe payment and npm download access are intentionally separate controls. After a successful payment, the license endpoint returns the npm username collected by Checkout. An owner must approve the customer and grant npm team access. When a subscription ends, revoke that user's team membership after confirming which seats/users belong to the subscription.
 
 The repository does not automatically invite npm users or revoke npm access from a Stripe webhook. Automating those ownership-changing operations requires a reviewed customer/account model, secure persistent storage, audit logs, and an explicit owner decision.
+
+npm provenance is intentionally disabled because npm does not currently support provenance for private repositories/private packages. Trusted publishing still uses short-lived OIDC credentials.
 
 ## Security limitations
 

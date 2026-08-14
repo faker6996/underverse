@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/faker6996/underverse.git",
+    "url": "https://github.com/faker6996/underverse",
     "directory": "packages/underverse-pro"
   },
   "main": "dist/index.cjs",
@@ -58,7 +58,6 @@
   },
   "publishConfig": {
     "access": "restricted",
-    "registry": "https://registry.npmjs.org/",
-    "provenance": true
+    "registry": "https://registry.npmjs.org/"
   }
 }

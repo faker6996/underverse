@@ -52,4 +52,4 @@ npm run access -- revoke customer-npm-username --dry-run
 
 Remove `--dry-run` to change npm team access. A customer generally must first accept an invitation to the npm organization before they can be added to its team.
 
-Publishing is manual through the protected `Publish Underverse Pro Package` GitHub Actions workflow. It always uses restricted access and contains no hard-coded npm token.
+The first restricted publish must be performed manually by an owner with 2FA because npm can configure Trusted Publisher only after the package exists. Future publishing is manual through the protected `Publish Underverse Pro Package` GitHub Actions workflow. It always uses restricted access and contains no hard-coded npm token.
