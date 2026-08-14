@@ -330,7 +330,7 @@ export const Popover: React.FC<PopoverProps> = ({
       const measuredHeight = positionerEl.offsetHeight;
       const contentRect = positionerEl.getBoundingClientRect();
       const contentBoxWidth = measuredWidth || contentRect.width;
-      const contentBoxHeight = Math.max(measuredHeight, contentRect.height, contentEl.scrollHeight);
+      const contentBoxHeight = Math.max(measuredHeight, contentRect.height);
 
       const next = computePopoverPosition({
         triggerRect,
