@@ -18,6 +18,23 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: underverse
+          POSTGRES_PASSWORD: underverse
+          POSTGRES_DB: underverse_pro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U underverse -d underverse_pro"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PRO_DATABASE_URL: postgresql://underverse:underverse@127.0.0.1:5432/underverse_pro
+      PRO_RATE_LIMIT_PEPPER: ci-only-rate-limit-pepper-that-is-long-enough
 
     steps:
       - name: Checkout code
@@ -44,15 +61,18 @@ jobs:
         run: npm ci
         working-directory: packages/underverse-pro
 
+      - name: Build package artifacts required by smoke tests
+        run: npm run build
+        working-directory: packages/underverse
+
       - name: Run lint, types, docs, i18n, and interaction tests
         run: npm run check
 
+      - name: Migrate and test Pro entitlement database
+        run: npm run db:migrate:pro && npm run test:pro-entitlements:integration
+
       - name: Build documentation application
         run: npm run build
-
-      - name: Build and verify package exports
-        run: npm run build
-        working-directory: packages/underverse
 
       - name: Inspect restricted Pro package without publishing
         run: npm pack --dry-run --ignore-scripts

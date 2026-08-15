@@ -1,11 +1,24 @@
 import { NextResponse } from "next/server";
 
-import { verifyProLicense } from "@/lib/pro-license/token";
 import {
+  findProSubscription,
+  isLicenseIssuanceActive,
+  syncProSubscription,
+  type ProSubscriptionRecord,
+} from "@/lib/pro-license/entitlements";
+import { enforceProRateLimit, getRateLimitHeaders } from "@/lib/pro-license/rate-limit";
+import {
+  fingerprintProLicense,
+  getProLicenseSigningSecrets,
+  ProLicenseError,
+  verifyProLicenseWithSecrets,
+} from "@/lib/pro-license/token";
+import {
+  getEntitlementMaxStalenessInSeconds,
   getStripe,
-  isActiveProSubscription,
-  requireServerEnv,
-  toProEntitlement,
+  isActiveStoredProSubscription,
+  mapStripeSubscription,
+  toStoredProEntitlement,
 } from "@/lib/pro-license/stripe";
 
 export const runtime = "nodejs";
@@ -66,36 +79,120 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as { licenseKey?: unknown };
-    if (typeof body.licenseKey !== "string") {
+    const rateLimit = await enforceProRateLimit(request, "license-verify");
+    const rateLimitHeaders = getRateLimitHeaders(rateLimit);
+    if (!rateLimit.allowed) {
       return NextResponse.json(
-        { valid: false, error: "License key is required." },
-        { status: 400, headers: corsHeaders },
+        { valid: false, error: "Too many verification requests." },
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            ...rateLimitHeaders,
+            "Cache-Control": "no-store",
+            "Retry-After": String(Math.max(1, Math.ceil((rateLimit.resetAt.getTime() - Date.now()) / 1000))),
+          },
+        },
       );
     }
 
-    const claims = verifyProLicense(
-      body.licenseKey,
-      requireServerEnv("PRO_LICENSE_SIGNING_SECRET"),
-    );
-    const subscription = await getStripe().subscriptions.retrieve(claims.subscriptionId);
-    const customerId =
-      typeof subscription.customer === "string"
-        ? subscription.customer
-        : subscription.customer.id;
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, "utf8") > 8192) {
+      return NextResponse.json(
+        { valid: false, error: "Request body is too large." },
+        { status: 413, headers: { ...corsHeaders, ...rateLimitHeaders } },
+      );
+    }
+    let body: { licenseKey?: unknown };
+    try {
+      body = JSON.parse(rawBody) as { licenseKey?: unknown };
+    } catch {
+      return NextResponse.json(
+        { valid: false, error: "Request body must be valid JSON." },
+        {
+          status: 400,
+          headers: { ...corsHeaders, ...rateLimitHeaders, "Cache-Control": "no-store" },
+        },
+      );
+    }
+    if (typeof body.licenseKey !== "string") {
+      return NextResponse.json(
+        { valid: false, error: "License key is required." },
+        { status: 400, headers: { ...corsHeaders, ...rateLimitHeaders } },
+      );
+    }
 
-    if (customerId !== claims.customerId || !isActiveProSubscription(subscription)) {
+    const claims = verifyProLicenseWithSecrets(
+      body.licenseKey,
+      getProLicenseSigningSecrets(),
+    );
+    const now = new Date();
+    const [issuanceIsActive, storedSubscription] = await Promise.all([
+      isLicenseIssuanceActive({
+        licenseId: claims.licenseId,
+        licenseFingerprint: fingerprintProLicense(body.licenseKey),
+        subscriptionId: claims.subscriptionId,
+        now,
+      }),
+      findProSubscription(claims.subscriptionId),
+    ]);
+
+    if (!issuanceIsActive || !storedSubscription) {
+      return NextResponse.json(
+        { valid: false, error: "The Pro license is inactive." },
+        {
+          status: 403,
+          headers: { ...corsHeaders, ...rateLimitHeaders, "Cache-Control": "no-store" },
+        },
+      );
+    }
+
+    let subscription: ProSubscriptionRecord = storedSubscription;
+    const staleAfter = getEntitlementMaxStalenessInSeconds() * 1000;
+    if (now.getTime() - subscription.lastSyncedAt.getTime() >= staleAfter) {
+      const stripeSubscription = await getStripe().subscriptions.retrieve(claims.subscriptionId);
+      const syncInput = mapStripeSubscription(stripeSubscription, {
+        stripeEventCreated: Math.floor(now.getTime() / 1000),
+      });
+      if (!syncInput) {
+        return NextResponse.json(
+          { valid: false, error: "The Pro subscription is inactive." },
+          {
+            status: 403,
+            headers: { ...corsHeaders, ...rateLimitHeaders, "Cache-Control": "no-store" },
+          },
+        );
+      }
+      subscription = await syncProSubscription(syncInput);
+    }
+
+    if (
+      subscription.customerId !== claims.customerId ||
+      subscription.npmUsername !== claims.npmUsername ||
+      !claims.features.every((feature) => subscription.features.includes(feature)) ||
+      !isActiveStoredProSubscription(subscription, now)
+    ) {
       return NextResponse.json(
         { valid: false, error: "The Pro subscription is not active." },
-        { status: 403, headers: { ...corsHeaders, "Cache-Control": "no-store" } },
+        {
+          status: 403,
+          headers: { ...corsHeaders, ...rateLimitHeaders, "Cache-Control": "no-store" },
+        },
       );
     }
 
     return NextResponse.json(
-      { valid: true, entitlement: toProEntitlement(claims, subscription) },
-      { headers: { ...corsHeaders, "Cache-Control": "no-store" } },
+      { valid: true, entitlement: toStoredProEntitlement(claims, subscription) },
+      { headers: { ...corsHeaders, ...rateLimitHeaders, "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    if (!(error instanceof ProLicenseError)) {
+      console.error("Unable to verify an Underverse Pro license:", error);
+      return NextResponse.json(
+        { valid: false, error: "License verification is temporarily unavailable." },
+        { status: 503, headers: { ...corsHeaders, "Cache-Control": "no-store" } },
+      );
+    }
     return NextResponse.json(
       { valid: false, error: "The Pro license is invalid." },
       { status: 401, headers: { ...corsHeaders, "Cache-Control": "no-store" } },

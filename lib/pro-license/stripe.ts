@@ -1,8 +1,12 @@
 import Stripe from "stripe";
 
-import { PRO_PRODUCT_METADATA_VALUE, type ProEntitlement, type ProLicenseClaims } from "./types";
-
-const ACTIVE_SUBSCRIPTION_STATUSES = new Set<Stripe.Subscription.Status>(["active", "trialing"]);
+import type { ProSubscriptionRecord, ProSubscriptionSyncInput } from "./entitlements.ts";
+import {
+  ACTIVE_PRO_SUBSCRIPTION_STATUSES,
+  PRO_PRODUCT_METADATA_VALUE,
+  type ProEntitlement,
+  type ProLicenseClaims,
+} from "./types.ts";
 
 let stripeClient: Stripe | undefined;
 
@@ -25,8 +29,19 @@ export function getStripe(): Stripe {
 
 export function isActiveProSubscription(subscription: Stripe.Subscription): boolean {
   return (
-    ACTIVE_SUBSCRIPTION_STATUSES.has(subscription.status) &&
+    ACTIVE_PRO_SUBSCRIPTION_STATUSES.has(subscription.status) &&
     subscription.metadata.underverse_product === PRO_PRODUCT_METADATA_VALUE
+  );
+}
+
+export function isActiveStoredProSubscription(
+  subscription: ProSubscriptionRecord,
+  now = new Date(),
+): boolean {
+  return (
+    ACTIVE_PRO_SUBSCRIPTION_STATUSES.has(subscription.status) &&
+    subscription.currentPeriodEnd.getTime() > now.getTime() &&
+    Boolean(subscription.npmUsername)
   );
 }
 
@@ -99,4 +114,63 @@ export function toProEntitlement(
       getSubscriptionCurrentPeriodEnd(subscription) * 1000,
     ).toISOString(),
   };
+}
+
+export function toStoredProEntitlement(
+  claims: ProLicenseClaims,
+  subscription: ProSubscriptionRecord,
+): ProEntitlement {
+  if (!subscription.npmUsername) {
+    throw new Error("The Pro subscription does not have an npm username.");
+  }
+  return {
+    npmUsername: subscription.npmUsername,
+    subscriptionId: subscription.subscriptionId,
+    features: subscription.features,
+    expiresAt: new Date(claims.expiresAt * 1000).toISOString(),
+    subscriptionCurrentPeriodEnd: subscription.currentPeriodEnd.toISOString(),
+  };
+}
+
+function getStripeCustomerId(subscription: Stripe.Subscription): string {
+  return typeof subscription.customer === "string"
+    ? subscription.customer
+    : subscription.customer.id;
+}
+
+export function mapStripeSubscription(
+  subscription: Stripe.Subscription,
+  context: {
+    stripeEventCreated: number;
+    stripeEventId?: string | null;
+    checkoutSessionId?: string | null;
+    npmUsername?: string | null;
+    customerEmail?: string | null;
+  },
+): ProSubscriptionSyncInput | null {
+  if (subscription.metadata.underverse_product !== PRO_PRODUCT_METADATA_VALUE) return null;
+
+  return {
+    subscriptionId: subscription.id,
+    customerId: getStripeCustomerId(subscription),
+    customerEmail: context.customerEmail,
+    checkoutSessionId: context.checkoutSessionId,
+    npmUsername: context.npmUsername,
+    status: subscription.status,
+    features: getProFeatures(),
+    currentPeriodEnd: new Date(getSubscriptionCurrentPeriodEnd(subscription) * 1000),
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    stripeEventId: context.stripeEventId,
+    stripeEventCreated: context.stripeEventCreated,
+  };
+}
+
+export function getEntitlementMaxStalenessInSeconds(): number {
+  const configured = Number(process.env.PRO_ENTITLEMENT_MAX_STALENESS_SECONDS ?? 300);
+  if (!Number.isInteger(configured) || configured < 30 || configured > 86_400) {
+    throw new Error(
+      "PRO_ENTITLEMENT_MAX_STALENESS_SECONDS must be an integer between 30 and 86400.",
+    );
+  }
+  return configured;
 }

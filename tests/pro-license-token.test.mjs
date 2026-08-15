@@ -7,6 +7,7 @@ const secret = "test-only-signing-secret-that-is-long-enough";
 const now = 1_800_000_000;
 const claims = {
   version: 1,
+  licenseId: "lic_1234567890abcdefghijklmnop",
   customerId: "cus_test",
   subscriptionId: "sub_test",
   npmUsername: "customer",
@@ -32,4 +33,24 @@ test("rejects tampered and expired Pro licenses", () => {
 
 test("rejects weak signing secrets", () => {
   assert.throws(() => issueProLicense(claims, "too-short"), ProLicenseError);
+});
+
+test("supports signing-secret rotation and stable fingerprints", async () => {
+  const previousSecret = "previous-test-signing-secret-that-is-long-enough";
+  const licenseKey = issueProLicense(claims, previousSecret);
+  const {
+    fingerprintProLicense,
+    verifyProLicenseWithSecrets,
+  } = await import("../lib/pro-license/token.ts");
+
+  assert.deepEqual(
+    verifyProLicenseWithSecrets(
+      licenseKey,
+      ["current-test-signing-secret-that-is-long-enough", previousSecret],
+      now,
+    ),
+    claims,
+  );
+  assert.match(fingerprintProLicense(licenseKey), /^[a-f0-9]{64}$/);
+  assert.equal(fingerprintProLicense(licenseKey), fingerprintProLicense(licenseKey));
 });

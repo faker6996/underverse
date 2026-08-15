@@ -41,7 +41,7 @@ The package declares its framework and feature integrations as peer dependencies
 
 ## Underverse Pro
 
-New paid functionality belongs in the separate `@underverse-ui/pro` package. It is configured as a restricted npm package and uses Stripe-backed license verification; only approved npm organization/team members can download it. See the [Pro distribution runbook](docs/PRO_DISTRIBUTION.md) for owner setup, publishing, access lifecycle, and legal limitations.
+New paid functionality belongs in the separate `@underverse-ui/pro` package. It is configured as a restricted npm package and uses Stripe-backed license verification; only approved npm organization/team members can download it. See the [Pro distribution runbook](docs/PRO_DISTRIBUTION.md) and [production plan](docs/PRO_PRODUCTION_PLAN.md) for owner setup, release gates, publishing, access lifecycle, and legal limitations.
 
 ## Quick start
 

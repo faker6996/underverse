@@ -1,0 +1,20 @@
+services:
+  pro-postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: underverse
+      POSTGRES_PASSWORD: underverse
+      POSTGRES_DB: underverse_pro
+    ports:
+      - "54329:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U underverse -d underverse_pro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - underverse-pro-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  underverse-pro-postgres-data:

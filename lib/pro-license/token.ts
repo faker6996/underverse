@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 import type { ProLicenseClaims } from "./types";
 
@@ -48,6 +48,8 @@ function parseClaims(payload: string): ProLicenseClaims {
   const claims = value as Record<string, unknown>;
   if (
     claims.version !== 1 ||
+    typeof claims.licenseId !== "string" ||
+    !/^lic_[A-Za-z0-9_-]{16,128}$/.test(claims.licenseId) ||
     typeof claims.customerId !== "string" ||
     typeof claims.subscriptionId !== "string" ||
     typeof claims.npmUsername !== "string" ||
@@ -102,4 +104,35 @@ export function verifyProLicense(
   }
 
   return claims;
+}
+
+export function fingerprintProLicense(licenseKey: string): string {
+  return createHash("sha256").update(licenseKey).digest("hex");
+}
+
+export function getProLicenseSigningSecrets(): [string, ...string[]] {
+  const current = process.env.PRO_LICENSE_SIGNING_SECRET?.trim();
+  if (!current) throw new ProLicenseError("PRO_LICENSE_SIGNING_SECRET is not configured.");
+
+  const previous = (process.env.PRO_LICENSE_PREVIOUS_SIGNING_SECRETS ?? "")
+    .split(",")
+    .map((secret) => secret.trim())
+    .filter(Boolean);
+  return [current, ...previous];
+}
+
+export function verifyProLicenseWithSecrets(
+  licenseKey: string,
+  secrets: readonly string[],
+  nowInSeconds = Math.floor(Date.now() / 1000),
+): ProLicenseClaims {
+  let lastError: unknown;
+  for (const secret of secrets) {
+    try {
+      return verifyProLicense(licenseKey, secret, nowInSeconds);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new ProLicenseError("The Pro license is invalid.");
 }
