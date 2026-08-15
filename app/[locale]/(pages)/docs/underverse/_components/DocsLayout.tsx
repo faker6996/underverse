@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowUp, Search } from "lucide-react";
+import { ArrowUp, LockKeyhole, Search } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -53,19 +53,37 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
         <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           {t("tocGroups.gettingStarted")}
         </p>
-        <Link
-          href={`/${locale}/docs/underverse`}
-          onClick={() => setMobileMenuOpen(false)}
-          aria-current={pathname === `/${locale}/docs/underverse` ? "page" : undefined}
-          className={cn(
-            "block rounded-lg px-2.5 py-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            pathname === `/${locale}/docs/underverse`
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-          )}
-        >
-          {t("docs.overview")}
-        </Link>
+        <div className="space-y-0.5">
+          <Link
+            href={`/${locale}/docs/underverse`}
+            onClick={() => setMobileMenuOpen(false)}
+            aria-current={pathname === `/${locale}/docs/underverse` ? "page" : undefined}
+            className={cn(
+              "block rounded-lg px-2.5 py-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              pathname === `/${locale}/docs/underverse`
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+            )}
+          >
+            {t("docs.overview")}
+          </Link>
+          <Link
+            href={`/${locale}/docs/underverse/pro`}
+            onClick={() => setMobileMenuOpen(false)}
+            aria-current={pathname === `/${locale}/docs/underverse/pro` ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-2 rounded-lg px-2.5 py-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              pathname === `/${locale}/docs/underverse/pro`
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <LockKeyhole className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t("docs.proGuideNav")}</span>
+            </span>
+          </Link>
+        </div>
       </div>
 
       {DOCS_CATEGORIES.map((category) => {

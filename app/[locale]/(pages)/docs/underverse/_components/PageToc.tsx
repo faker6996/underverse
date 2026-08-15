@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bug, Edit3, Heart, List, ThumbsDown, ThumbsUp } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -19,6 +19,7 @@ export default function PageToc() {
   const [activeId, setActiveId] = React.useState("");
   const [feedbackGiven, setFeedbackGiven] = React.useState(false);
   const params = useParams();
+  const pathname = usePathname();
   const slug = (params?.slug as string) || "";
   const t = useTranslations("DocsUnderverse.docs");
 
@@ -68,11 +69,14 @@ export default function PageToc() {
     };
   }, []);
 
-  const editGithubUrl = slug
-    ? `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/%5Bslug%5D/page.tsx`
-    : `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/page.tsx`;
+  const page = pathname.endsWith("/pro") ? "pro" : slug || "overview";
+  const editGithubUrl = page === "pro"
+    ? `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/pro/page.tsx`
+    : slug
+      ? `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/%5Bslug%5D/page.tsx`
+      : `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/page.tsx`;
   const reportIssueUrl = `${REPOSITORY}/issues/new?labels=documentation&title=${encodeURIComponent(
-    `Docs: ${slug || "overview"}`,
+    `Docs: ${page}`,
   )}`;
 
   return (
