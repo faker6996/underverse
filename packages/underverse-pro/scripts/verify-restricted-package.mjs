@@ -25,6 +25,9 @@ if (packageJson.publishConfig?.access !== "restricted") {
 if (packageJson.publishConfig?.registry !== "https://registry.npmjs.org/") {
   errors.push("publishConfig.registry must target the approved npm registry.");
 }
+for (const subpath of ["./calendar-timeline", "./data-table", "./license", "./ueditor"]) {
+  if (!packageJson.exports?.[subpath]) errors.push(`Missing required Pro export ${subpath}.`);
+}
 if (!npmrc.includes("access=restricted")) {
   errors.push(".npmrc must default to restricted access.");
 }

@@ -10,7 +10,7 @@ const claims = {
   customerId: "cus_test",
   subscriptionId: "sub_test",
   npmUsername: "customer",
-  features: ["pro", "data-grid-pro"],
+  features: ["pro", "data-table-pro"],
   issuedAt: now - 60,
   expiresAt: now + 3600,
 };

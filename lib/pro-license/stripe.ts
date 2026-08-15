@@ -43,7 +43,9 @@ export function getSubscriptionCurrentPeriodEnd(subscription: Stripe.Subscriptio
 }
 
 export function getProFeatures(): string[] {
-  const configured = process.env.PRO_FEATURES ?? "pro";
+  const configured =
+    process.env.PRO_FEATURES ??
+    "pro,data-table-pro,ueditor-pro,calendar-timeline-pro";
   const features = [
     ...new Set(
       configured

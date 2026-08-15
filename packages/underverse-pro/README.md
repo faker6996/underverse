@@ -30,7 +30,7 @@ export function App({ licenseKey }: { licenseKey: string }) {
       licenseKey={licenseKey}
       endpoint="https://underverse-ui.com/api/pro/license/verify"
     >
-      <ProLicense.Feature feature="data-grid-pro" pending="Checking…" fallback="Upgrade required">
+      <ProLicense.Feature feature="data-table-pro" pending="Checking…" fallback="Upgrade required">
         <YourProComponent />
       </ProLicense.Feature>
     </ProLicense.Provider>
@@ -39,6 +39,78 @@ export function App({ licenseKey }: { licenseKey: string }) {
 ```
 
 Only origins listed in the server's `PRO_ALLOWED_ORIGINS` may call a cross-origin verification endpoint.
+
+## Pro modules
+
+Existing MIT functionality remains in `@underverse-ui/underverse`. These new modules compose with it without removing or changing the Free APIs.
+
+### DataTable Pro
+
+```tsx
+import { DataTable } from "@underverse-ui/underverse";
+import { ProDataTable, useProDataTable } from "@underverse-ui/pro/data-table";
+
+function OrdersTable() {
+  const { state, actions } = useProDataTable<Order>();
+  return <DataTable data={state.rows} total={state.total} columns={columns} onQueryChange={actions.setQuery} />;
+}
+
+<ProDataTable.Provider
+  dataSource={(query, { signal }) => fetchOrders(query, signal)}
+  groupBy={[{ key: "region", getValue: (order) => order.region }]}
+>
+  <OrdersTable />
+</ProDataTable.Provider>;
+```
+
+The module also exports `groupDataTableRows`, `createDataTableCsv`, and `downloadDataTableCsv`. CSV formula injection protection is enabled by default.
+
+### UEditor Pro
+
+```tsx
+import UEditor from "@underverse-ui/underverse/ueditor";
+import {
+  createBroadcastChannelCollaborationAdapter,
+  createMemoryUEditorVersionStore,
+  ProUEditor,
+  useProUEditor,
+} from "@underverse-ui/pro/ueditor";
+
+const versionStore = createMemoryUEditorVersionStore();
+const collaboration = createBroadcastChannelCollaborationAdapter({
+  collaborator: { name: "Demo user" },
+});
+
+function CollaborativeEditor() {
+  const { meta } = useProUEditor();
+  return <UEditor {...meta.binding} />;
+}
+
+<ProUEditor.Provider
+  documentId="proposal-42"
+  versionStore={versionStore}
+  collaboration={collaboration}
+>
+  <CollaborativeEditor />
+</ProUEditor.Provider>;
+```
+
+Mount it inside `ProUEditor.Provider` with a production `versionStore` and `collaboration` adapter. `createMemoryUEditorVersionStore` and `createBroadcastChannelCollaborationAdapter` are provided for tests, demos, and same-origin browser tabs; they are not a persistent multi-user backend.
+
+### CalendarTimeline Pro
+
+`analyzeResourcePlan` calculates capacity utilization, over-capacity resources, conflicts, and events assigned to unknown resources. `recommendResources` filters disabled/unavailable/full resources and ranks the remaining candidates. `ProCalendarTimeline.Provider` exposes the same analysis through a compound context API.
+
+```ts
+import { analyzeResourcePlan } from "@underverse-ui/pro/calendar-timeline";
+
+const plan = analyzeResourcePlan({
+  resources,
+  events,
+  capacities: [{ resourceId: "designer-1", capacityMinutes: 480, maxConcurrent: 1 }],
+  range: { start: rangeStart, end: rangeEnd },
+});
+```
 
 ## Owner operations
 

@@ -7,6 +7,7 @@
 - Creates Stripe Checkout subscriptions and issues HMAC-signed bearer license keys only for paid, active Pro subscriptions.
 - Rechecks the Stripe subscription whenever a client verifies a license, so canceled, unpaid, or inactive subscriptions fail verification.
 - Provides a React provider and feature gate without coupling package consumers directly to Stripe.
+- Adds newly authored Pro modules for DataTable query orchestration/grouping/CSV export, UEditor collaboration/version adapters, and CalendarTimeline capacity/conflict/resource planning.
 - Publishes only from a manually triggered, protected GitHub Actions environment using npm trusted publishing. No npm token is stored in the repository.
 
 ## Required owner setup
@@ -27,6 +28,8 @@
 Stripe payment and npm download access are intentionally separate controls. After a successful payment, the license endpoint returns the npm username collected by Checkout. An owner must approve the customer and grant npm team access. When a subscription ends, revoke that user's team membership after confirming which seats/users belong to the subscription.
 
 The repository does not automatically invite npm users or revoke npm access from a Stripe webhook. Automating those ownership-changing operations requires a reviewed customer/account model, secure persistent storage, audit logs, and an explicit owner decision.
+
+UEditor collaboration is adapter-based. Production deployment still needs an authenticated realtime service and persistent version store; the included memory/BroadcastChannel adapters are only development primitives.
 
 npm provenance is intentionally disabled because npm does not currently support provenance for private repositories/private packages. Trusted publishing still uses short-lived OIDC credentials.
 

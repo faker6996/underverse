@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/faker6996/underverse",
+    "url": "git+https://github.com/faker6996/underverse.git",
     "directory": "packages/underverse-pro"
   },
   "main": "dist/index.cjs",
@@ -18,6 +18,26 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./calendar-timeline": {
+      "types": "./dist/calendar-timeline.d.ts",
+      "import": "./dist/calendar-timeline.js",
+      "require": "./dist/calendar-timeline.cjs"
+    },
+    "./data-table": {
+      "types": "./dist/data-table.d.ts",
+      "import": "./dist/data-table.js",
+      "require": "./dist/data-table.cjs"
+    },
+    "./license": {
+      "types": "./dist/license.d.ts",
+      "import": "./dist/license.js",
+      "require": "./dist/license.cjs"
+    },
+    "./ueditor": {
+      "types": "./dist/ueditor.d.ts",
+      "import": "./dist/ueditor.js",
+      "require": "./dist/ueditor.cjs"
     }
   },
   "files": [

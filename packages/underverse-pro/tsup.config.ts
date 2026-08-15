@@ -1,7 +1,13 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: { index: "src/index.ts" },
+  entry: {
+    index: "src/index.ts",
+    "calendar-timeline": "src/calendar-timeline/index.ts",
+    "data-table": "src/data-table/index.ts",
+    license: "src/license.ts",
+    ueditor: "src/ueditor/index.ts",
+  },
   format: ["esm", "cjs"],
   dts: true,
   sourcemap: true,

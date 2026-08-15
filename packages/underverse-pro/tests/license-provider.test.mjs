@@ -8,13 +8,13 @@ import { hasProFeature, ProFeature, ProLicenseProvider } from "../dist/index.js"
 const entitlement = {
   npmUsername: "customer",
   subscriptionId: "sub_test",
-  features: ["pro", "data-grid-pro"],
+  features: ["pro", "data-table-pro"],
   expiresAt: "2030-01-01T00:00:00.000Z",
   subscriptionCurrentPeriodEnd: "2030-01-01T00:00:00.000Z",
 };
 
 test("checks feature membership without mutating entitlement", () => {
-  assert.equal(hasProFeature(entitlement, "data-grid-pro"), true);
+  assert.equal(hasProFeature(entitlement, "data-table-pro"), true);
   assert.equal(hasProFeature(entitlement, "editor-pro"), false);
   assert.equal(hasProFeature(null, "pro"), false);
 });
