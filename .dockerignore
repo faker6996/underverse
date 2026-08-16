@@ -1,0 +1,11 @@
+.git
+.github
+.next
+node_modules
+output
+coverage
+playwright-report
+test-results
+packages/underverse/stickers
+public/music/*.mp3
+*.log

@@ -20,8 +20,8 @@ pipeline {
           timeout(time: 30, unit: 'MINUTES') {
             // The repository contains large source sticker PNGs that are not
             // needed by the documentation image. Fetch blobs lazily and only
-            // materialize the paths required by this deployment.
-            deleteDir()
+            // materialize the paths required by this deployment. Keep the Git
+            // object database between builds so later checkouts are incremental.
             withCredentials([gitUsernamePassword(
               credentialsId: 'bachtv_github',
               gitToolName: 'Default'
@@ -29,13 +29,25 @@ pipeline {
               sh '''
                 set -eu
 
-                git init .
-                git remote add origin https://github.com/faker6996/underverse.git
+                if [ ! -d .git ]; then
+                  git init .
+                else
+                  # Remove generated/untracked files while preserving .git and
+                  # its downloaded objects from the previous successful build.
+                  git reset --hard HEAD
+                  git clean -fdx
+                fi
+
+                if git remote get-url origin >/dev/null 2>&1; then
+                  git remote set-url origin https://github.com/faker6996/underverse.git
+                else
+                  git remote add origin https://github.com/faker6996/underverse.git
+                fi
                 # GitHub's HTTP/2 connection has intermittently reset while
                 # the partial clone downloads blobs during checkout.
                 git config http.version HTTP/1.1
-                # This workspace is deleted after every build, so background
-                # auto-packing only delays retries after a network failure.
+                # Jenkins owns workspace cleanup; background auto-packing only
+                # delays retry handling after an interrupted network request.
                 git config gc.auto 0
                 git config remote.origin.promisor true
                 git config remote.origin.partialclonefilter blob:none
@@ -128,9 +140,6 @@ pipeline {
     failure {
       echo "❌ Deployment failed!"
       sh "docker logs --tail=100 ${CONTAINER_NAME} || true"
-    }
-    always {
-      cleanWs()
     }
   }
 }
