@@ -13,6 +13,9 @@ export type DocsCategoryKey =
 
 export type DocsStatus = "stable" | "new" | "updated" | "beta";
 
+export const UNDERVERSE_NPM_PACKAGE_URL =
+  "https://www.npmjs.com/package/@underverse-ui/underverse";
+
 export interface ComponentDocItem {
   slug: string;
   translationKey: string;

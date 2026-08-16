@@ -43,11 +43,7 @@ export default function FormExample() {
   };
 
   const code =
-    `import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@underverse-ui/underverse'\n` +
-    `import Input from '@underverse-ui/underverse'\n` +
-    `import Button from '@underverse-ui/underverse'\n` +
-    `import { Checkbox } from '@underverse-ui/underverse'\n` +
-    `import { useToast } from '@underverse-ui/underverse'\n\n` +
+    `import { Button, Checkbox, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, useToast } from '@underverse-ui/underverse'\n\n` +
     `interface LoginFormData { email: string; password: string; rememberMe: boolean }\n` +
     `const { addToast } = useToast()\n` +
     `const [loading, setLoading] = useState(false)\n\n` +

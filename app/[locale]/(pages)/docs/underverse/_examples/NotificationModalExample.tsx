@@ -36,8 +36,7 @@ export default function NotificationModalExample() {
   };
 
   const code =
-    `import NotificationModal from '@underverse-ui/underverse'\n` +
-    `import Button from '@underverse-ui/underverse'\n\n` +
+    `import { Button, NotificationModal } from '@underverse-ui/underverse'\n\n` +
     `const [open1, setOpen1] = useState(false)\n` +
     `const [open2, setOpen2] = useState(false)\n` +
     `const [open3, setOpen3] = useState(false)\n\n` +

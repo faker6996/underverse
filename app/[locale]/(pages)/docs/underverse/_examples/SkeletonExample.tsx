@@ -94,7 +94,7 @@ export default function SkeletonExample() {
   );
 
   const code =
-    `import Skeleton, { SkeletonAvatar, SkeletonButton, SkeletonText, SkeletonCard, SkeletonPost, SkeletonMessage, SkeletonList, SkeletonTable } from '@underverse-ui/underverse'\n\n` +
+    `import { Skeleton, SkeletonAvatar, SkeletonButton, SkeletonText, SkeletonCard, SkeletonPost, SkeletonMessage, SkeletonList, SkeletonTable } from '@underverse-ui/underverse'\n\n` +
     `// Variants\n` +
     `<Skeleton variant='rectangular' className='w-24 h-10'/>\n` +
     `<Skeleton variant='rounded' className='w-24 h-10'/>\n` +

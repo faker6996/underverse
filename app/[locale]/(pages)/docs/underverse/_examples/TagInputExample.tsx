@@ -32,7 +32,7 @@ export default function TagInputExample() {
     "item-123",
   ]);
 
-  const code = `import TagInput from '@underverse-ui/underverse'
+  const code = `import { TagInput } from '@underverse-ui/underverse'
 
 // Basic usage with two-state pattern
 const [tags, setTags] = useState<string[]>([])

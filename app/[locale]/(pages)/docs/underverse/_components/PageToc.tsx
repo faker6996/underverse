@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import { useParams, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Bug, Edit3, Heart, List, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Heart, List, Package, ThumbsDown, ThumbsUp } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import packageJson from "@/packages/underverse/package.json";
+import { UNDERVERSE_NPM_PACKAGE_URL } from "../_data/docs-registry";
 
 interface HeadingItem {
   id: string;
@@ -12,15 +13,10 @@ interface HeadingItem {
   level: 2 | 3;
 }
 
-const REPOSITORY = "https://github.com/faker6996/underverse";
-
 export default function PageToc() {
   const [headings, setHeadings] = React.useState<HeadingItem[]>([]);
   const [activeId, setActiveId] = React.useState("");
   const [feedbackGiven, setFeedbackGiven] = React.useState(false);
-  const params = useParams();
-  const pathname = usePathname();
-  const slug = (params?.slug as string) || "";
   const t = useTranslations("DocsUnderverse.docs");
 
   React.useEffect(() => {
@@ -69,16 +65,6 @@ export default function PageToc() {
     };
   }, []);
 
-  const page = pathname.endsWith("/pro") ? "pro" : slug || "overview";
-  const editGithubUrl = page === "pro"
-    ? `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/pro/page.tsx`
-    : slug
-      ? `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/%5Bslug%5D/page.tsx`
-      : `${REPOSITORY}/edit/main/app/%5Blocale%5D/(pages)/docs/underverse/page.tsx`;
-  const reportIssueUrl = `${REPOSITORY}/issues/new?labels=documentation&title=${encodeURIComponent(
-    `Docs: ${page}`,
-  )}`;
-
   return (
     <div className="space-y-7 text-sm">
       {headings.length > 0 ? (
@@ -108,28 +94,20 @@ export default function PageToc() {
         </section>
       ) : null}
 
-      <section className="border-t border-border/60 pt-5" aria-labelledby="community-title">
-        <h2 id="community-title" className="text-xs font-semibold text-foreground">
-          {t("community")}
+      <section className="border-t border-border/60 pt-5" aria-labelledby="npm-package-title">
+        <h2 id="npm-package-title" className="text-xs font-semibold text-foreground" translate="no">
+          npm
         </h2>
-        <div className="mt-3 space-y-2">
+        <div className="mt-3">
           <a
-            href={editGithubUrl}
+            href={UNDERVERSE_NPM_PACKAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t("openPackage", { version: packageJson.version })}
           >
-            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("editPage")}
-          </a>
-          <a
-            href={reportIssueUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Bug className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("reportIssue")}
+            <Package className="h-3.5 w-3.5" aria-hidden="true" />
+            <span translate="no">@underverse-ui/underverse</span>
           </a>
         </div>
       </section>

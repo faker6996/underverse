@@ -21,7 +21,7 @@ export default function InputExample() {
   const [, setLastSearch] = React.useState("");
 
   const code =
-    `import Input, { PasswordInput, NumberInput, SearchInput } from '@underverse-ui/underverse'\n` +
+    `import { Input, PasswordInput, NumberInput, SearchInput } from '@underverse-ui/underverse'\n` +
     `import { Mail, Search } from 'lucide-react'\n\n` +
     `const [name, setName] = useState("")\n` +
     `const [email, setEmail] = useState("")\n` +

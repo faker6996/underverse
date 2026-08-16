@@ -15,8 +15,7 @@ export default function DropdownMenuExample() {
   const [openControlled, setOpenControlled] = React.useState(false);
 
   const code =
-    `import DropdownMenu, { DropdownMenuItem, DropdownMenuSeparator, SelectDropdown } from '@underverse-ui/underverse'\n` +
-    `import Button from '@underverse-ui/underverse'\n` +
+    `import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, SelectDropdown } from '@underverse-ui/underverse'\n` +
     `import { Edit, Trash2, Settings, User } from 'lucide-react'\n\n` +
     `// 1) Items API (with icons, disabled, destructive)\n` +
     `<DropdownMenu\n` +

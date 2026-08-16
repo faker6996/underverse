@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Github, Menu, Package, Search } from "lucide-react";
+import { Menu, Package, Search } from "lucide-react";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import UnderverseLogo from "@/components/ui/UnderverseLogo";
 import packageJson from "@/packages/underverse/package.json";
+import { UNDERVERSE_NPM_PACKAGE_URL } from "../_data/docs-registry";
 
 interface DocsHeaderProps {
   onMobileMenuToggle: () => void;
@@ -65,13 +66,13 @@ export default function DocsHeader({ onMobileMenuToggle, onSearchOpen }: DocsHea
 
         <nav className="ml-auto flex items-center gap-1" aria-label={t("headerActions")}> 
           <a
-            href="https://github.com/faker6996/underverse"
+            href={UNDERVERSE_NPM_PACKAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={t("openGithub")}
+            aria-label={t("openPackage", { version: packageJson.version })}
           >
-            <Github className="h-4.5 w-4.5" aria-hidden="true" />
+            <Package className="h-4.5 w-4.5" aria-hidden="true" />
           </a>
           <ThemeToggle />
           <LanguageSwitcher />

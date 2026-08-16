@@ -93,7 +93,7 @@ export default function ProgressExample() {
   );
 
   const code =
-    `import Progress, { Progress as LinearProgress, CircularProgress, StepProgress, MiniProgress, BatteryProgress, SegmentedProgress, LoadingProgress } from '@underverse-ui/underverse'\n` +
+    `import { Progress as LinearProgress, CircularProgress, StepProgress, MiniProgress, BatteryProgress, SegmentedProgress, LoadingProgress } from '@underverse-ui/underverse'\n` +
     `import { useState } from 'react'\n\n` +
     `const [v, setV] = useState(40)\n` +
     `\n` +
@@ -207,4 +207,3 @@ export default function ProgressExample() {
     />
   );
 }
-

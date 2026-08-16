@@ -158,49 +158,41 @@ export function CustomPlaylistExample() {
     },
   ];
 
-  const tabs = [
-    {
-      value: "preview",
-      label: t("preview"),
-      content: demo,
-    },
-    {
-      value: "code",
-      label: t("code"),
-      content: (
-        <div className="space-y-4">
-          <div>
-            <p className="text-sm font-medium mb-2">Basic Usage</p>
-            <CodeBlock code={usage} />
-          </div>
-          <div>
-            <p className="text-sm font-medium mb-2">Custom Playlist</p>
-            <CodeBlock code={customPlaylistCode} />
-          </div>
-        </div>
-      ),
-    },
-    {
-      value: "props",
-      label: t("propsTab"),
-      content: (
-        <div className="space-y-6">
-          <div>
-            <p className="text-sm font-semibold mb-3">MusicPlayerProps</p>
-            <PropsDocsTable rows={propsData} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold mb-3">Song Interface</p>
-            <PropsDocsTable rows={songPropsData} />
-          </div>
-        </div>
-      ),
-    },
-  ];
+  const code = (
+    <div className="space-y-4">
+      <div>
+        <p className="mb-2 text-sm font-medium">Basic Usage</p>
+        <CodeBlock code={usage} />
+      </div>
+      <div>
+        <p className="mb-2 text-sm font-medium">Custom Playlist</p>
+        <CodeBlock code={customPlaylistCode} />
+      </div>
+    </div>
+  );
+  const docs = (
+    <div className="space-y-6">
+      <div>
+        <p className="mb-3 text-sm font-semibold">MusicPlayerProps</p>
+        <PropsDocsTable rows={propsData} />
+      </div>
+      <div>
+        <p className="mb-3 text-sm font-semibold">Song Interface</p>
+        <PropsDocsTable rows={songPropsData} />
+      </div>
+    </div>
+  );
 
   return (
-    <div className="space-y-4">
-      <Tabs id="music-player-tabs" tabs={tabs} />
-    </div>
+    <Tabs
+      id="music-player-tabs"
+      tabs={[
+        { value: "preview", label: t("tabs.preview"), content: <div className="p-1">{demo}</div> },
+        { value: "code", label: t("tabs.code"), content: code },
+        { value: "docs", label: t("tabs.document"), content: <div className="p-1">{docs}</div> },
+      ]}
+      variant="underline"
+      size="sm"
+    />
   );
 }

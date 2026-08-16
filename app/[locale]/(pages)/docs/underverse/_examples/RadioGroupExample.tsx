@@ -18,7 +18,7 @@ import { BORDER_MODE_DOCS_TYPE } from "@/components/ui/radius";
 export default function RadioGroupExample() {
   const t = useTranslations("DocsUnderverse");
   const code =
-    `import RadioGroup, { RadioGroupItem, SimpleRadioGroup, RadioButtonGroup, SegmentedControl, ToggleGroup } from '@underverse-ui/underverse'\n` +
+    `import { RadioGroup, RadioGroupItem, SimpleRadioGroup, RadioButtonGroup, SegmentedControl, ToggleGroup } from '@underverse-ui/underverse'\n` +
     `import { Home, Settings, User } from 'lucide-react'\n\n` +
     `// 1) Basic (vertical)\n` +
     `<RadioGroup name=\"basic\" defaultValue=\"a\">\n` +

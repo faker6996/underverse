@@ -12,7 +12,7 @@ export default function ImageUploadExample() {
   const [lastUploaded, setLastUploaded] = React.useState<string>("");
 
   const code =
-    `import ImageUpload from '@underverse-ui/underverse'\n\n` +
+    `import { ImageUpload } from '@underverse-ui/underverse'\n\n` +
     `// 1) Basic (5MB max, custom texts)\n` +
     `<ImageUpload\n` +
     `  dragDropText='Kéo & thả ảnh vào đây'\n` +

@@ -58,7 +58,7 @@ export default function FallingIconsExample() {
 
   const code =
     `import { Star } from 'lucide-react'\n` +
-    `import FallingIcons from '@underverse-ui/underverse'\n` +
+    `import { FallingIcons } from '@underverse-ui/underverse'\n` +
     `import { useState } from 'react'\n\n` +
     `export default function Example() {\n` +
     `  const [active, setActive] = useState(true)\n` +

@@ -13,8 +13,7 @@ import { PropsDocsTable, type PropsRow } from "./PropsDocsTabPattern";
 export default function AlertExample() {
   const t = useTranslations("DocsUnderverse");
   const code =
-    `import { Alert } from '@underverse-ui/underverse'\n` +
-    `import Button from '@underverse-ui/underverse'\n` +
+    `import { Alert, Button } from '@underverse-ui/underverse'\n` +
     `import { Info, Rocket } from 'lucide-react'\n\n` +
     `// Variants\n` +
     `<Alert title="Default" description="Default alert message" />\n` +

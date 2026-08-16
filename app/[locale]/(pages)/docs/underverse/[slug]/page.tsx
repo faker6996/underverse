@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ArrowRight, ExternalLink, Github } from "lucide-react";
+import { ArrowRight, ExternalLink, Package } from "lucide-react";
 import CodeBlock from "../_components/CodeBlock";
 import ComponentApiReference from "../_components/ComponentApiReference";
 import ComponentExample from "../_components/ComponentExample";
@@ -10,12 +10,12 @@ import DocsFooterNav from "../_components/DocsFooterNav";
 import DocsLayout from "../_components/DocsLayout";
 import {
   DOCS_REGISTRY,
+  UNDERVERSE_NPM_PACKAGE_URL,
   getComponentDocBySlug,
   getComponentImportCode,
 } from "../_data/docs-registry";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://underverse-ui.com";
-const GITHUB_REPOSITORY = "https://github.com/faker6996/underverse";
 
 type ComponentDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -84,7 +84,6 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
   const category = t(translationPath(`tocGroups.${doc.category}`));
   const description = t("docs.componentDescription", { name: title, category });
   const propMessages = t.raw("props") as unknown;
-  const sourceUrl = `${GITHUB_REPOSITORY}/blob/main/${doc.sourcePath}`;
   const categoryGuidanceKey = `docs.categoryUse.${doc.category}` as "docs.categoryUse.core";
   const related = DOCS_REGISTRY.filter(
     (item) => item.category === doc.category && item.slug !== doc.slug,
@@ -124,13 +123,13 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <a
-                href={sourceUrl}
+                href={UNDERVERSE_NPM_PACKAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Github className="h-4 w-4" aria-hidden="true" />
-                {t("docs.source")}
+                <Package className="h-4 w-4" aria-hidden="true" />
+                <span translate="no">npm</span>
                 <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
               </a>
             </div>

@@ -1,8 +1,11 @@
-import React, { useState } from "react";
+"use client";
+
+import { useState } from "react";
 import { UnderverseConfigProvider, Button, Input, Combobox, Card, Table, TableHeader, TableRow, TableHead, TableBody, TableCell, DropdownMenu, DropdownMenuItem, ColorPicker, Modal, DateTimePicker, CategoryTreeSelect, RadioGroup, RadioGroupItem } from "@underverse-ui/underverse";
 import CodeBlock from "../_components/CodeBlock";
 import { Tabs } from "@/components/ui/Tab";
 import { useTranslations } from "next-intl";
+import { PropsDocsTable, type PropsRow } from "./PropsDocsTabPattern";
 
 export default function ConfigProviderExample() {
   const t = useTranslations("DocsUnderverse");
@@ -65,6 +68,9 @@ function App() {
 
   const demo = (
     <div className="space-y-4">
+      <p className="text-muted-foreground">
+        Use <code>UnderverseConfigProvider</code> to set default UI styles and behaviors across all components without passing props to each one.
+      </p>
       <UnderverseConfigProvider
         config={{
           borderMode: "xl",
@@ -188,33 +194,35 @@ function App() {
     </div>
   );
 
-  return (
-    <div className="space-y-6">
-      <p className="text-muted-foreground">
-        Use <code>UnderverseConfigProvider</code> to set default UI styles and behaviors across all components without passing props to each one.
-      </p>
+  const rows: PropsRow[] = [
+    {
+      property: "children",
+      description: "Underverse components that receive the shared configuration.",
+      type: "React.ReactNode",
+      default: "—",
+    },
+    {
+      property: "config",
+      description: "Global defaults and component-specific border mode overrides.",
+      type: "UnderverseUIConfig",
+      default: "undefined",
+    },
+  ];
+  const order = ["children", "config"];
+  const docs = (
+    <PropsDocsTable rows={rows} order={order} />
+  );
 
-      <Tabs 
-        id="config-provider-tabs"
-        tabs={[
-          { 
-            value: "preview", 
-            label: t("tabs.preview"), 
-            content: (
-              <div className="rounded-xl border border-border/50 bg-muted/10 p-6 md:p-8 mt-4">
-                {demo}
-              </div>
-            ) 
-          },
-          { 
-            value: "code", 
-            label: t("tabs.code"), 
-            content: <div className="mt-4"><CodeBlock code={code} /></div>
-          },
-        ]}
-        variant="underline"
-        size="sm"
-      />
-    </div>
+  return (
+    <Tabs
+      id="config-provider-tabs"
+      tabs={[
+        { value: "preview", label: t("tabs.preview"), content: <div className="p-1">{demo}</div> },
+        { value: "code", label: t("tabs.code"), content: <CodeBlock code={code} /> },
+        { value: "docs", label: t("tabs.document"), content: <div className="p-1">{docs}</div> },
+      ]}
+      variant="underline"
+      size="sm"
+    />
   );
 }
