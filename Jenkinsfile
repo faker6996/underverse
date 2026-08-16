@@ -31,6 +31,12 @@ pipeline {
 
                 git init .
                 git remote add origin https://github.com/faker6996/underverse.git
+                # GitHub's HTTP/2 connection has intermittently reset while
+                # the partial clone downloads blobs during checkout.
+                git config http.version HTTP/1.1
+                # This workspace is deleted after every build, so background
+                # auto-packing only delays retries after a network failure.
+                git config gc.auto 0
                 git config remote.origin.promisor true
                 git config remote.origin.partialclonefilter blob:none
 
