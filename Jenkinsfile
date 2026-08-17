@@ -11,6 +11,7 @@ pipeline {
     DOCKER_IMAGE   = "${APP_NAME}:${IMAGE_TAG}"
     DEPLOY_PORT    = "3007"
     CONTAINER_NAME = "${APP_NAME}"
+    DOCKER_NETWORK = "${APP_NAME}-net"
   }
 
   stages {
@@ -142,10 +143,13 @@ pipeline {
           sh '''
             set -eu
 
+            docker network inspect "$DOCKER_NETWORK" >/dev/null
+
             # Run forward migrations before replacing the healthy container.
             # The migration runner uses an advisory lock and records applied
             # files, so retries and concurrent deploys are safe.
             docker run --rm \
+              --network "$DOCKER_NETWORK" \
               --add-host host.docker.internal:host-gateway \
               --env-file "$PRO_ENV_FILE" \
               "$DOCKER_IMAGE" \
@@ -168,6 +172,7 @@ pipeline {
             docker run -d \
               --name "$CONTAINER_NAME" \
               --restart unless-stopped \
+              --network "$DOCKER_NETWORK" \
               --add-host host.docker.internal:host-gateway \
               --env-file "$PRO_ENV_FILE" \
               -p "$DEPLOY_PORT":3000 \

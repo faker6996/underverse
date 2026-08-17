@@ -46,6 +46,12 @@ Use a PostgreSQL hostname reachable from a Docker container. Do not use
 Docker-network service name, or `host.docker.internal` when PostgreSQL is
 published by the deployment host.
 
+The `ai_dev` deployment uses the private Docker network `underverse-net` and
+the database service hostname `underverse-pro-postgres`. Its Jenkins database
+URL therefore has the form
+`postgresql://underverse_pro:<password>@underverse-pro-postgres:5432/underverse_pro`;
+PostgreSQL does not publish a host or LAN port.
+
 Each deployment validates the secret file and then runs
 `scripts/migrate-pro-database.mjs` from the newly built application image. The
 migration stage completes before Jenkins stops the currently healthy
