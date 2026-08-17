@@ -27,6 +27,33 @@
 11. Create the `@underverse-ui:pro-customers` npm team and grant it read-only package access. Run the access script with `--dry-run` first.
 12. Invite each paying customer's npm user to the organization, then add that accepted member to the Pro team.
 
+## Jenkins deployment
+
+The Jenkins pipeline expects one **Secret file** credential with ID
+`underverse_pro_env`. Its content uses the same `KEY=value` format documented
+in `.env.example`; at minimum it must define:
+
+- `PRO_DATABASE_URL`
+- `PRO_LICENSE_SIGNING_SECRET`
+- `PRO_PUBLIC_APP_URL`
+- `PRO_RATE_LIMIT_PEPPER`
+- `STRIPE_PRO_PRICE_ID`
+- `STRIPE_PRO_WEBHOOK_SECRET`
+- `STRIPE_SECRET_KEY`
+
+Use a PostgreSQL hostname reachable from a Docker container. Do not use
+`127.0.0.1`, `localhost`, or `::1`; use a managed database hostname, a shared
+Docker-network service name, or `host.docker.internal` when PostgreSQL is
+published by the deployment host.
+
+Each deployment validates the secret file and then runs
+`scripts/migrate-pro-database.mjs` from the newly built application image. The
+migration stage completes before Jenkins stops the currently healthy
+container. Migrations use a PostgreSQL advisory lock and the
+`pro_schema_migrations` ledger, so a repeated deploy is a no-op for migrations
+that have already been applied. The same Secret file is loaded into the new
+application container without printing its values to the Jenkins log.
+
 ## Billing and access lifecycle
 
 Stripe payment and npm download access are intentionally separate controls. Stripe webhooks now update the durable runtime entitlement automatically. After a successful payment, the license endpoint returns the npm username collected by Checkout. An owner must still approve the customer and grant npm team access. When a subscription ends, revoke that user's team membership after confirming which seats/users belong to the subscription.
