@@ -190,7 +190,7 @@ function buildLogicalColumnMetrics({
       const cellMapRect = map.findCell(relativeCellPos);
       const cellRect = tableCell.getBoundingClientRect();
       const cellStart = cellRect.width > 0
-        ? cellRect.left - surfaceRect.left + surface.scrollLeft
+        ? cellRect.left - surfaceRect.left - surface.clientLeft + surface.scrollLeft
         : tableLeft + cellMapRect.left * fallbackWidth;
       const size = metricOrFallback(cellRect.width, fallbackWidth * Math.max(1, cellMapRect.right - cellMapRect.left));
 
@@ -266,7 +266,7 @@ function buildLogicalRowMetrics({
     if (tableCell) {
       const cellRect = tableCell.getBoundingClientRect();
       const start = cellRect.height > 0
-        ? cellRect.top - surfaceRect.top + surface.scrollTop
+      ? cellRect.top - surfaceRect.top - surface.clientTop + surface.scrollTop
         : tableTop + cellMapRect.top * fallbackHeight;
       const size = metricOrFallback(cellRect.height, fallbackHeight * Math.max(1, cellMapRect.bottom - cellMapRect.top));
 
@@ -288,7 +288,7 @@ function buildLogicalRowMetrics({
     const rowRect = tableRow.getBoundingClientRect();
     const anchorCell = tableRow.cells.item(0) ?? cornerCell;
     const start = rowRect.height > 0
-      ? rowRect.top - surfaceRect.top + surface.scrollTop
+      ? rowRect.top - surfaceRect.top - surface.clientTop + surface.scrollTop
       : tableTop + index * fallbackHeight;
     const size = metricOrFallback(rowRect.height, fallbackHeight);
 
@@ -348,6 +348,11 @@ export function buildTableControlLayout(editor: Editor, surface: HTMLDivElement,
 
   const map = TableMap.get(tableInfo.node);
   const surfaceRect = surface.getBoundingClientRect();
+  // Absolute controls are positioned against the surface padding box, not its
+  // viewport border edge. Keep rect measurements and CSS coordinates in sync
+  // when a popup/editor surface has a border or its own scroll offset.
+  const surfaceOriginLeft = surfaceRect.left + surface.clientLeft;
+  const surfaceOriginTop = surfaceRect.top + surface.clientTop;
   const tableRect = table.getBoundingClientRect();
   const explicitColumnWidths = Array.from(table.querySelectorAll<HTMLTableColElement>("colgroup > col"))
     .slice(0, map.width)
@@ -366,14 +371,14 @@ export function buildTableControlLayout(editor: Editor, surface: HTMLDivElement,
   const wrapperElement = table.closest(".tableWrapper");
   const wrapper = isHTMLElement(wrapperElement) ? wrapperElement : null;
   const wrapperRect = wrapper?.getBoundingClientRect() ?? tableRect;
-  const tableLeft = tableRect.left - surfaceRect.left + surface.scrollLeft;
-  const tableTop = tableRect.top - surfaceRect.top + surface.scrollTop;
+  const tableLeft = tableRect.left - surfaceOriginLeft + surface.scrollLeft;
+  const tableTop = tableRect.top - surfaceOriginTop + surface.scrollTop;
   const tableWidth = metricOrFallback(tableRect.width, explicitTableWidth ?? FALLBACK_TABLE_COLUMN_WIDTH * map.width);
   const tableHeight = metricOrFallback(tableRect.height, explicitTableHeight ?? FALLBACK_TABLE_ROW_HEIGHT * rows.length);
   const avgRowHeight = metricOrFallback(tableHeight / rows.length, FALLBACK_TABLE_ROW_HEIGHT);
   const avgColumnWidth = metricOrFallback(tableWidth / map.width, FALLBACK_TABLE_COLUMN_WIDTH);
-  const wrapperLeft = wrapperRect.left - surfaceRect.left + surface.scrollLeft;
-  const wrapperTop = wrapperRect.top - surfaceRect.top + surface.scrollTop;
+  const wrapperLeft = wrapperRect.left - surfaceOriginLeft + surface.scrollLeft;
+  const wrapperTop = wrapperRect.top - surfaceOriginTop + surface.scrollTop;
   const wrapperWidth = metricOrFallback(wrapperRect.width, tableWidth);
   const wrapperHeight = metricOrFallback(wrapperRect.height, tableHeight);
   const viewportWidth = metricOrFallback(wrapper?.clientWidth ?? wrapperRect.width, tableWidth);
