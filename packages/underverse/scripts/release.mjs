@@ -1,35 +1,60 @@
 #!/usr/bin/env node
+
+import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import process from "node:process";
 
-const packageDirectory = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const packageJson = JSON.parse(fs.readFileSync(path.join(packageDirectory, "package.json"), "utf8"));
-
-const errors = [];
-
-if (packageJson.private !== true) {
-  errors.push('package.json must contain "private": true');
+function run(command, options = {}) {
+  console.log(`$ ${command}`);
+  return execSync(command, { stdio: "inherit", ...options });
 }
 
-if (Object.hasOwn(packageJson, "license")) {
-  errors.push("package.json must not declare a license until the owner approves one");
+function parseArgs(argv) {
+  const result = { bump: "patch", tag: null };
+  for (const argument of argv.slice(2)) {
+    if (["patch", "minor", "major", "prerelease", "prepatch", "preminor", "premajor"].includes(argument)) {
+      result.bump = argument;
+    } else if (argument.startsWith("--tag=")) {
+      result.tag = argument.slice("--tag=".length);
+    }
+  }
+  return result;
 }
 
-if (packageJson.publishConfig?.access !== "restricted") {
-  errors.push('publishConfig.access must be "restricted"');
+function removeTarballs(packageDirectory) {
+  for (const filename of fs.readdirSync(packageDirectory)) {
+    if (filename.endsWith(".tgz")) {
+      fs.unlinkSync(path.join(packageDirectory, filename));
+      console.log(`Removed tarball: ${filename}`);
+    }
+  }
 }
 
-if (packageJson.publishConfig?.registry !== "https://registry.npmjs.org/") {
-  errors.push("publishConfig.registry must target the approved scoped registry");
+async function main() {
+  const packageDirectory = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+  process.chdir(packageDirectory);
+
+  const { bump, tag } = parseArgs(process.argv);
+  console.log(`Release starting in ${packageDirectory}`);
+
+  try {
+    run("npm whoami");
+  } catch {
+    console.error("Not logged in to npm. Run `npm login` before releasing locally.");
+    process.exit(1);
+  }
+
+  removeTarballs(packageDirectory);
+  run(`npm version ${bump} --no-git-tag-version`);
+  run("npm run build");
+  run(`npm publish --access public${tag ? ` --tag ${tag}` : ""}`);
+  removeTarballs(packageDirectory);
+
+  console.log("Release completed.");
 }
 
-if (packageJson.scripts?.prepublishOnly !== "node ./scripts/block-publish.mjs") {
-  errors.push("prepublishOnly must keep the local publish blocker enabled");
-}
-
-if (errors.length > 0) {
-  console.error(`Private package verification failed:\n- ${errors.join("\n- ")}`);
+main().catch((error) => {
+  console.error(error);
   process.exit(1);
-}
-
-console.log("Private package metadata verified. Automated publishing is disabled.");
+});

@@ -9,7 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@underverse-ui/underverse"><img src="https://img.shields.io/npm/v/@underverse-ui/underverse?style=flat-square&label=npm" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@underverse-ui/underverse"><img src="https://img.shields.io/npm/dm/@underverse-ui/underverse?style=flat-square&label=downloads" alt="npm downloads" /></a>
   <a href="https://github.com/faker6996/underverse/actions/workflows/quality.yml"><img src="https://github.com/faker6996/underverse/actions/workflows/quality.yml/badge.svg" alt="quality checks" /></a>
+  <a href="https://github.com/faker6996/underverse/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT license" /></a>
 </p>
 
 <p align="center">
@@ -32,8 +35,6 @@
 - Public API metadata and bundle budgets verified before publishing.
 
 ## Installation
-
-> This is a private, internal package. It is not available for public installation or public publishing. Authorized consumers need access to the `@underverse-ui` scope on the configured npm registry and must authenticate through their organization-approved method.
 
 ```bash
 npm install @underverse-ui/underverse
@@ -340,6 +341,6 @@ The npm package also ships:
 - [Security policy](https://github.com/faker6996/underverse/blob/main/SECURITY.md)
 - [Contributing guide](https://github.com/faker6996/underverse/blob/main/CONTRIBUTING.md)
 
-## Licensing status
+## License
 
-The repository still contains legacy MIT license files at the repository root and in this package directory. They remain unchanged pending an explicit owner/legal decision. Package metadata for future versions no longer declares MIT, and automated publishing is disabled.
+[MIT](https://github.com/faker6996/underverse/blob/main/LICENSE) © Tran Van Bach

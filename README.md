@@ -9,11 +9,16 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@underverse-ui/underverse"><img src="https://img.shields.io/npm/v/@underverse-ui/underverse?style=flat-square&label=npm" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@underverse-ui/underverse"><img src="https://img.shields.io/npm/dm/@underverse-ui/underverse?style=flat-square&label=downloads" alt="npm downloads" /></a>
   <a href="https://github.com/faker6996/underverse/actions/workflows/quality.yml"><img src="https://github.com/faker6996/underverse/actions/workflows/quality.yml/badge.svg" alt="quality checks" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT license" /></a>
 </p>
 
 <p align="center">
   <a href="https://underverse.infiniq.com.vn/vi/docs/underverse">Documentation</a>
+  ·
+  <a href="https://www.npmjs.com/package/@underverse-ui/underverse">npm</a>
   ·
   <a href="packages/underverse/CHANGELOG.md">Changelog</a>
   ·
@@ -30,8 +35,6 @@
 - Public API metadata and bundle budgets verified before package publishing.
 
 ## Installation
-
-> The repository version of `@underverse-ui/underverse` is frozen against publishing. The already-published `2.0.23` version remains publicly available under the terms that accompanied it; this change does not revoke those rights.
 
 ```bash
 npm install @underverse-ui/underverse
@@ -298,6 +301,6 @@ Browse every component, example, and generated API contract in the [live documen
 
 Repository setup, test commands, and pull-request rules live in [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities through the process in [SECURITY.md](SECURITY.md), not through a public issue.
 
-## Licensing status
+## License
 
-The repository still contains legacy MIT license files at `LICENSE` and `packages/underverse/LICENSE`. They remain unchanged pending an explicit owner/legal decision. Package metadata for future versions of `@underverse-ui/underverse` no longer declares MIT, and publishing that package is blocked. The separate `@underverse-ui/pro` package is marked `UNLICENSED` until approved commercial terms exist and is publishable only with restricted npm access.
+[MIT](LICENSE) © Tran Van Bach. The separate `@underverse-ui/pro` package remains restricted and is not covered by the public package metadata.

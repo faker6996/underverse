@@ -5,8 +5,8 @@ This file is for coding agents and automation tools that need to use `@undervers
 ## Package Summary
 
 - Package: `@underverse-ui/underverse`
-- Visibility: private/internal; authorized registry access is required
-- Publishing: disabled while `private: true` is set
+- Visibility: public on npm
+- License: MIT
 - Runtime: React 18+ (supports Next.js and standalone React)
 - Main entry: `@underverse-ui/underverse`
 - Type definitions: `dist/index.d.ts`
@@ -15,8 +15,6 @@ This file is for coding agents and automation tools that need to use `@undervers
 - Task recipes: `agent-recipes.json`
 
 ## Install
-
-Authenticate with the organization-approved npm account or CI identity before installing.
 
 ```bash
 npm i @underverse-ui/underverse

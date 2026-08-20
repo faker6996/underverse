@@ -4,6 +4,7 @@
  */
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://underverse-ui.com";
+const NPM_PACKAGE = process.env.NEXT_PUBLIC_NPM_PACKAGE || "@underverse-ui/underverse";
 const NPM_VERSION = process.env.NEXT_PUBLIC_NPM_VERSION || "0.1.7";
 
 /**
@@ -17,7 +18,7 @@ export function getOrganizationSchema() {
     url: SITE_URL,
     logo: `${SITE_URL}/og-image.png`,
     description: "Modern React component library for building beautiful user interfaces",
-    sameAs: ["https://github.com/faker6996/underverse"],
+    sameAs: [`https://www.npmjs.com/package/${NPM_PACKAGE}`, "https://github.com/faker6996/underverse"],
   };
 }
 
@@ -31,10 +32,16 @@ export function getSoftwareApplicationSchema() {
     name: "Underverse UI",
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Web",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
     description:
-      "A private internal React component library with accessible, customizable UI components built with TypeScript, Tailwind CSS, and Next.js.",
+      "A comprehensive React component library with accessible, customizable UI components built with TypeScript, Tailwind CSS, and Next.js.",
     softwareVersion: NPM_VERSION,
     url: SITE_URL,
+    downloadUrl: `https://www.npmjs.com/package/${NPM_PACKAGE}`,
     screenshot: `${SITE_URL}/og-image.png`,
     author: {
       "@type": "Organization",
