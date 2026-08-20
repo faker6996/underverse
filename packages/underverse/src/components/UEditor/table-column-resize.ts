@@ -46,13 +46,15 @@ function setColumnStyle(column: HTMLTableColElement, width: number | null) {
 }
 
 function isTableColumnElement(node: ChildNode | null): node is HTMLTableColElement {
-  return node instanceof HTMLElement && node.tagName.toLowerCase() === "col";
+  const realm = node?.ownerDocument?.defaultView;
+  return Boolean(realm && node instanceof realm.HTMLTableColElement && node.tagName.toLowerCase() === "col");
 }
 
 function updateDynamicColumns(
   node: ProseMirrorNode,
   colgroup: HTMLTableColElement,
   table: HTMLTableElement,
+  ownerDocument: Document,
   overrideCol?: number,
   overrideValue?: number,
 ) {
@@ -71,7 +73,7 @@ function updateDynamicColumns(
 
         const colElement = isTableColumnElement(nextDOM)
           ? nextDOM
-          : colgroup.appendChild(document.createElement("col"));
+          : colgroup.appendChild(ownerDocument.createElement("col"));
         setColumnStyle(colElement, width);
         nextDOM = colElement.nextSibling;
       }
@@ -104,27 +106,29 @@ class UEditorTableView implements NodeView {
 
   contentDOM: HTMLTableSectionElement;
 
-  constructor(node: ProseMirrorNode) {
+  constructor(node: ProseMirrorNode, _defaultColumnWidth: number | EditorView, maybeView?: EditorView) {
     this.node = node;
-    this.dom = document.createElement("div");
+    const view = maybeView ?? _defaultColumnWidth as EditorView;
+    const ownerDocument = view.dom.ownerDocument;
+    this.dom = ownerDocument.createElement("div");
     this.dom.className = "tableWrapper";
-    this.table = this.dom.appendChild(document.createElement("table"));
+    this.table = this.dom.appendChild(ownerDocument.createElement("table"));
 
     if (node.attrs.style) {
       this.table.style.cssText = node.attrs.style;
     }
     this.table.style.tableLayout = "fixed";
 
-    this.colgroup = this.table.appendChild(document.createElement("colgroup"));
-    updateDynamicColumns(node, this.colgroup, this.table);
-    this.contentDOM = this.table.appendChild(document.createElement("tbody"));
+    this.colgroup = this.table.appendChild(ownerDocument.createElement("colgroup"));
+    updateDynamicColumns(node, this.colgroup, this.table, ownerDocument);
+    this.contentDOM = this.table.appendChild(ownerDocument.createElement("tbody"));
   }
 
   update(node: ProseMirrorNode) {
     if (node.type !== this.node.type) return false;
 
     this.node = node;
-    updateDynamicColumns(node, this.colgroup, this.table);
+    updateDynamicColumns(node, this.colgroup, this.table, this.dom.ownerDocument);
     return true;
   }
 
@@ -156,7 +160,8 @@ function getCurrentColWidth(
 
   const dom = view.domAtPos(cellPos);
   const cellElement = dom.node.childNodes[dom.offset];
-  let domWidth = cellElement instanceof HTMLElement ? cellElement.offsetWidth : 0;
+  const realm = view.dom.ownerDocument.defaultView;
+  let domWidth = realm && cellElement instanceof realm.HTMLElement ? cellElement.offsetWidth : 0;
   let parts = Math.max(1, colspan);
 
   if (colwidth) {
@@ -172,16 +177,17 @@ function getCurrentColWidth(
   return domWidth / Math.max(1, parts);
 }
 
-function domCellAround(target: EventTarget | null) {
-  let node = target instanceof Node ? target : null;
+function domCellAround(view: EditorView, target: EventTarget | null) {
+  const realm = view.dom.ownerDocument.defaultView;
+  let node = realm && target instanceof realm.Node ? target : null;
 
   while (node && node.nodeName !== "TD" && node.nodeName !== "TH") {
-    const element = node instanceof Element ? node : null;
+    const element = realm && node instanceof realm.Element ? node : null;
     if (element?.classList.contains("ProseMirror")) return null;
     node = node.parentNode;
   }
 
-  return node instanceof HTMLElement ? node : null;
+  return realm && node instanceof realm.HTMLElement ? node : null;
 }
 
 function edgeCell(view: EditorView, event: MouseEvent, side: "left" | "right", handleWidth: number) {
@@ -203,13 +209,15 @@ function edgeCell(view: EditorView, event: MouseEvent, side: "left" | "right", h
 }
 
 let handleHoverTimer: number | null = null;
+let handleHoverWindow: Window | null = null;
 let pendingHandleCell = -1;
 
 function clearHandleHoverTimer() {
   if (handleHoverTimer !== null) {
-    window.clearTimeout(handleHoverTimer);
+    handleHoverWindow?.clearTimeout(handleHoverTimer);
     handleHoverTimer = null;
   }
+  handleHoverWindow = null;
   pendingHandleCell = -1;
 }
 
@@ -223,7 +231,7 @@ function handleMouseMove(view: EditorView, event: MouseEvent, handleWidth: numbe
   const pluginState = columnResizingPluginKey.getState(view.state);
   if (!pluginState || pluginState.dragging) return;
 
-  const target = domCellAround(event.target);
+  const target = domCellAround(view, event.target);
   let cell = -1;
 
   if (target) {
@@ -266,7 +274,10 @@ function handleMouseMove(view: EditorView, event: MouseEvent, handleWidth: numbe
 
   clearHandleHoverTimer();
   pendingHandleCell = cell;
-  handleHoverTimer = window.setTimeout(() => {
+  const ownerWindow = view.dom.ownerDocument.defaultView;
+  if (!ownerWindow) return;
+  handleHoverWindow = ownerWindow;
+  handleHoverTimer = ownerWindow.setTimeout(() => {
     handleHoverTimer = null;
     pendingHandleCell = -1;
     updateHandle(view, cell);
@@ -352,7 +363,8 @@ function getTableElementAtCell(view: EditorView, cell: number) {
   const $cell = view.state.doc.resolve(cell);
   let dom: Node | null = view.domAtPos($cell.start(-1)).node;
   while (dom && dom.nodeName !== "TABLE") dom = dom.parentNode;
-  return dom instanceof HTMLTableElement ? dom : null;
+  const realm = view.dom.ownerDocument.defaultView;
+  return realm && dom instanceof realm.HTMLTableElement ? dom : null;
 }
 
 function showColumnResizeGhost(view: EditorView, cell: number, dragging: DynamicColumnDragging, width: number) {
@@ -426,7 +438,8 @@ function handleMouseDown(
   return true;
 }
 
-function handleDecorations(state: EditorState, cell: number) {
+function handleDecorations(state: EditorState, cell: number, ownerDocument: Document | null) {
+  if (!ownerDocument) return DecorationSet.empty;
   const decorations = [];
   const $cell = state.doc.resolve(cell);
   const table = $cell.node(-1);
@@ -449,7 +462,7 @@ function handleDecorations(state: EditorState, cell: number) {
       if (!cellNode) continue;
 
       const pos = start + cellPos + cellNode.nodeSize - 1;
-      const dom = document.createElement("div");
+      const dom = ownerDocument.createElement("div");
       dom.className = "column-resize-handle";
 
       if (columnResizingPluginKey.getState(state)?.dragging) {
@@ -470,6 +483,7 @@ export function dynamicColumnResizing({
   View = UEditorTableView,
   lastColumnResizable = true,
 }: ColumnResizingOptions = {}) {
+  let ownerDocument: Document | null = null;
   const plugin = new Plugin({
     key: columnResizingPluginKey,
     state: {
@@ -477,7 +491,10 @@ export function dynamicColumnResizing({
         const nodeViews = plugin.spec.props?.nodeViews as Record<string, (node: ProseMirrorNode, view: EditorView) => NodeView> | undefined;
         const tableName = tableNodeTypes(state.schema).table.name;
         if (View && nodeViews) {
-          nodeViews[tableName] = (node, view) => new View(node, defaultCellMinWidth, view);
+          nodeViews[tableName] = (node, view) => {
+            ownerDocument = view.dom.ownerDocument;
+            return new View(node, defaultCellMinWidth, view);
+          };
         }
         return new ResizeState(-1, false);
       },
@@ -502,7 +519,7 @@ export function dynamicColumnResizing({
       decorations: (state) => {
         const pluginState = columnResizingPluginKey.getState(state);
         if (pluginState && pluginState.activeHandle > -1) {
-          return handleDecorations(state, pluginState.activeHandle);
+          return handleDecorations(state, pluginState.activeHandle, ownerDocument);
         }
         return undefined;
       },

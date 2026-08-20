@@ -4089,6 +4089,10 @@ test("UEditor resizes the whole table freely, locks Ctrl to one axis, and keeps 
     assert.ok(element);
     return element;
   });
+  assert.ok(view.container.querySelector("table"), "the real table remains rendered");
+  assert.equal(frame.getAttribute("data-resizing"), "false");
+  assert.match(frame.className, /border-transparent/);
+  assert.doesNotMatch(frame.className, /border-primary(?:\s|$)/);
   assert.equal(frame.style.width, "200px");
   assert.equal(frame.style.height, "50px");
 
@@ -4099,6 +4103,8 @@ test("UEditor resizes the whole table freely, locks Ctrl to one axis, and keeps 
 
     await waitFor(() => {
       assert.equal(frame.getAttribute("data-resizing"), "true");
+      assert.match(frame.className, /border-primary/);
+      assert.doesNotMatch(frame.className, /border-transparent/);
       assert.equal(frame.style.width, `${expectedWidth}px`);
       assert.equal(frame.style.height, `${expectedHeight}px`);
       assert.equal(body.getByRole("status").textContent?.trim(), `${expectedWidth} × ${expectedHeight}`);
@@ -4107,6 +4113,8 @@ test("UEditor resizes the whole table freely, locks Ctrl to one axis, and keeps 
     fireEvent.pointerUp(window, { pointerId, clientX: deltaX, clientY: deltaY, ctrlKey, shiftKey });
     await waitFor(() => {
       assert.equal(frame.getAttribute("data-resizing"), "false");
+      assert.match(frame.className, /border-transparent/);
+      assert.doesNotMatch(frame.className, /border-primary(?:\s|$)/);
     });
   };
 
@@ -4171,6 +4179,48 @@ test("UEditor resizes the whole table freely, locks Ctrl to one axis, and keeps 
   const result = await ref.current.prepareContentForSave();
   assert.match(result.html, /colwidth="225"/);
   assert.match(result.html, /data-row-height="75"/);
+
+  const cancelHandle = await body.findByRole("button", { name: "Resize Table" });
+  fireEvent.pointerDown(cancelHandle, { pointerId: 35, button: 0, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(window, { pointerId: 35, clientX: 40, clientY: 20 });
+  await waitFor(() => assert.equal(frame.getAttribute("data-resizing"), "true"));
+  fireEvent.pointerCancel(window, { pointerId: 35, clientX: 40, clientY: 20 });
+  await waitFor(() => {
+    assert.equal(frame.getAttribute("data-resizing"), "false");
+    assert.match(frame.className, /border-transparent/);
+    assert.doesNotMatch(frame.className, /border-primary(?:\s|$)/);
+  });
+});
+
+test("UEditor keeps the transparent table resize overlay in an iframe realm", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor/table-resize-handles.tsx"));
+  const { TableResizeHandles } = mod;
+  const iframe = window.document.createElement("iframe");
+  window.document.body.appendChild(iframe);
+  const iframeDocument = iframe.contentDocument;
+  assert.ok(iframeDocument);
+  const mountNode = iframeDocument.createElement("div");
+  iframeDocument.body.appendChild(mountNode);
+
+  try {
+    const frameRef = React.createRef();
+    const layout = { tableLeft: 12, tableTop: 20, tableWidth: 200, tableHeight: 50 };
+    const view = render(React.createElement(TableResizeHandles, {
+      active: false,
+      ctrlHint: "Hold Ctrl",
+      frameRef,
+      layout,
+      onStartResize: () => {},
+      resizeBothLabel: "Resize Table",
+    }), { container: mountNode, baseElement: iframeDocument.body });
+    const frame = view.container.querySelector("[data-table-resize-frame]");
+    assert.ok(frame);
+    assert.equal(frame.ownerDocument, iframeDocument);
+    assert.equal(frame.getAttribute("data-resizing"), "false");
+    assert.match(frame.className, /border-transparent/);
+  } finally {
+    iframe.remove();
+  }
 });
 
 test("UEditor keeps existing single-column and single-row resize behavior isolated", async () => {

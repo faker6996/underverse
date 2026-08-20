@@ -32,7 +32,7 @@ export function TableResizeHandles({
       data-table-resize-frame=""
       data-resizing={active ? "true" : "false"}
       className={cn(
-        "pointer-events-none absolute z-[38] box-border border border-primary/55",
+        "pointer-events-none absolute z-[38] box-border border border-transparent",
         active && "border-primary bg-primary/3",
       )}
       style={{
