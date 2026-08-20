@@ -6,6 +6,26 @@ import { DEFAULT_TABLE_ROW_HEIGHT, resolveEventElement } from "./table-dom-utils
 const FALLBACK_TABLE_ROW_HEIGHT = DEFAULT_TABLE_ROW_HEIGHT;
 const FALLBACK_TABLE_COLUMN_WIDTH = 160;
 
+function isTableCellElement(element: Element | null): element is HTMLTableCellElement {
+  const realm = element?.ownerDocument?.defaultView;
+  return Boolean(realm && element instanceof realm.HTMLTableCellElement);
+}
+
+function isTableRowElement(element: Element | null): element is HTMLTableRowElement {
+  const realm = element?.ownerDocument?.defaultView;
+  return Boolean(realm && element instanceof realm.HTMLTableRowElement);
+}
+
+function isTableElement(element: Element | null): element is HTMLTableElement {
+  const realm = element?.ownerDocument?.defaultView;
+  return Boolean(realm && element instanceof realm.HTMLTableElement);
+}
+
+function isHTMLElement(element: Element | null): element is HTMLElement {
+  const realm = element?.ownerDocument?.defaultView;
+  return Boolean(realm && element instanceof realm.HTMLElement);
+}
+
 export type TableAxisHandle = {
   index: number;
   cellPos: number;
@@ -74,14 +94,14 @@ function parsePixelMetric(value: string | null | undefined) {
 
 function getPrimaryCell(table: HTMLTableElement) {
   const cell = table.querySelector("th,td");
-  return cell instanceof HTMLTableCellElement ? cell : null;
+  return isTableCellElement(cell) ? cell : null;
 }
 
 function getLastCell(table: HTMLTableElement) {
   const lastRow = table.rows.item(table.rows.length - 1);
-  if (!(lastRow instanceof HTMLTableRowElement)) return null;
+  if (!isTableRowElement(lastRow)) return null;
   const cell = lastRow.cells.item(lastRow.cells.length - 1);
-  return cell instanceof HTMLTableCellElement ? cell : null;
+  return isTableCellElement(cell) ? cell : null;
 }
 
 export function getCellFromTarget(target: EventTarget | Node | null) {
@@ -89,12 +109,12 @@ export function getCellFromTarget(target: EventTarget | Node | null) {
   if (!element) return null;
 
   const directCell = element.closest("th,td");
-  if (directCell instanceof HTMLTableCellElement) {
+  if (isTableCellElement(directCell)) {
     return directCell;
   }
 
   const table = element.closest("table");
-  if (table instanceof HTMLTableElement) {
+  if (isTableElement(table)) {
     return getPrimaryCell(table);
   }
 
@@ -158,7 +178,7 @@ function buildLogicalColumnMetrics({
 
   if (firstRow) {
     for (const tableCell of Array.from(firstRow.cells)) {
-      if (!(tableCell instanceof HTMLTableCellElement)) continue;
+      if (!isTableCellElement(tableCell)) continue;
 
       const cellPos = editor.view.posAtDOM(tableCell, 0);
       const relativeCellPos = getCellRelativePosFromDomPos(map, tableInfo.start, cellPos);
@@ -237,7 +257,8 @@ function buildLogicalRowMetrics({
 
     const cellMapRect = map.findCell(relativeCellPos);
     const cellDom = editor.view.nodeDOM(tableInfo.start + relativeCellPos);
-    const tableCell = cellDom instanceof HTMLTableCellElement ? cellDom : null;
+    const cellCandidate = cellDom as Element | null;
+    const tableCell = isTableCellElement(cellCandidate) ? cellCandidate : null;
 
     if (tableCell) {
       const cellRect = tableCell.getBoundingClientRect();
@@ -310,15 +331,15 @@ export function getTableCellTextSelectionRange(editor: Editor, cellPos: number) 
 export function buildTableControlLayout(editor: Editor, surface: HTMLDivElement, cell: HTMLTableCellElement): TableControlLayout | null {
   const row = cell.closest("tr");
   const table = cell.closest("table");
-  if (!(row instanceof HTMLTableRowElement) || !(table instanceof HTMLTableElement)) {
+  if (!isTableRowElement(row) || !isTableElement(table)) {
     return null;
   }
 
-  const rows = Array.from(table.rows).filter((item): item is HTMLTableRowElement => item instanceof HTMLTableRowElement);
+  const rows = Array.from(table.rows).filter(isTableRowElement);
   const cornerCell = getLastCell(table);
   const cellPos = editor.view.posAtDOM(cell, 0);
   const tableInfo = findTableInfo(editor, cellPos);
-  if (rows.length === 0 || !tableInfo || !(cornerCell instanceof HTMLTableCellElement)) {
+  if (rows.length === 0 || !tableInfo || !isTableCellElement(cornerCell)) {
     return null;
   }
 
@@ -340,7 +361,7 @@ export function buildTableControlLayout(editor: Editor, surface: HTMLDivElement,
     ? explicitRowHeights.reduce((sum, height) => sum + height, 0)
     : null;
   const wrapperElement = table.closest(".tableWrapper");
-  const wrapper = wrapperElement instanceof HTMLElement ? wrapperElement : null;
+  const wrapper = isHTMLElement(wrapperElement) ? wrapperElement : null;
   const wrapperRect = wrapper?.getBoundingClientRect() ?? tableRect;
   const tableLeft = tableRect.left - surfaceRect.left + surface.scrollLeft;
   const tableTop = tableRect.top - surfaceRect.top + surface.scrollTop;

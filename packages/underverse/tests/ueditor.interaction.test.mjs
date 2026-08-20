@@ -1224,6 +1224,28 @@ test("UEditor overlay listeners, animation frames, positioning realm, and cleanu
   }
 });
 
+test("UEditor table controls work when the editor lives in an iframe realm", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor/table-layout-model.ts"));
+  const iframe = window.document.createElement("iframe");
+  window.document.body.appendChild(iframe);
+  const iframeDocument = iframe.contentDocument;
+  assert.ok(iframeDocument);
+  const table = iframeDocument.createElement("table");
+  const row = iframeDocument.createElement("tr");
+  const cell = iframeDocument.createElement("td");
+  cell.textContent = "iframe table";
+  row.appendChild(cell);
+  table.appendChild(row);
+  iframeDocument.body.appendChild(table);
+
+  try {
+    assert.equal(mod.getCellFromTarget(cell), cell);
+    assert.equal(mod.getCellFromTarget(cell.firstChild), cell);
+  } finally {
+    iframe.remove();
+  }
+});
+
 test("UEditor toolbar upload inserts a selected image file", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;

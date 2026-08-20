@@ -8,6 +8,11 @@ const ADD_COLUMN_HOVER_WIDTH = 24;
 const ADD_ROW_HOVER_HEIGHT = 24;
 const HANDLE_HOVER_RADIUS = 14;
 
+function isHTMLElement(element: Element | null | undefined): element is HTMLElement {
+  const realm = element?.ownerDocument?.defaultView;
+  return Boolean(realm && element instanceof realm.HTMLElement);
+}
+
 export type TableHoverState = {
   menuVisible: boolean;
   addColumnVisible: boolean;
@@ -59,10 +64,10 @@ export function buildTableHoverState({
   const directAddColumn = targetElement?.closest?.("[data-table-control='add-column']");
   const directAddRow = targetElement?.closest?.("[data-table-control='add-row']");
 
-  const directRowHandleIndex = directRowHandle instanceof HTMLElement && relativeX <= layout.tableLeft
+  const directRowHandleIndex = isHTMLElement(directRowHandle) && relativeX <= layout.tableLeft
     ? Number.parseInt(directRowHandle.dataset.rowHandleIndex ?? "", 10)
     : Number.NaN;
-  const directColumnHandleIndex = directColumnHandle instanceof HTMLElement && relativeY <= layout.tableTop
+  const directColumnHandleIndex = isHTMLElement(directColumnHandle) && relativeY <= layout.tableTop
     ? Number.parseInt(directColumnHandle.dataset.columnHandleIndex ?? "", 10)
     : Number.NaN;
   const visibleBounds = getVisibleTableBounds(layout);
