@@ -75,6 +75,8 @@ export interface TimePickerProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   /** Callback when popover closes */
   onClose?: () => void;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the picker portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 type Parts = { h: number; m: number; s: number; p?: "AM" | "PM" };
@@ -645,6 +647,7 @@ export default function TimePicker({
   onClose,
   className,
   borderMode,
+  getPortalContainer,
   ...rest
 }: TimePickerProps) {
   const size: PickerSize = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
@@ -1514,6 +1517,7 @@ export default function TimePicker({
       />
 
       <Popover
+        getPortalContainer={getPortalContainer}
         trigger={trigger!}
         open={open}
         onOpenChange={handleOpenChange}

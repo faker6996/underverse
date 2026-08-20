@@ -7,6 +7,7 @@ import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { X } from "lucide-react";
 import Button from "./Button";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
+import { resolveUEditorPortalContainer } from "./UEditor/portal-context";
 
 /** Public props for the `Sheet` component. */
 export interface SheetProps {
@@ -33,6 +34,8 @@ export interface SheetProps {
   maxSize?: number;
   /** Called with each width/height update while the user resizes the sheet. */
   onResize?: (size: number) => void;
+  /** Resolve the document element that should receive the sheet portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 type ResizeState = {
@@ -125,6 +128,7 @@ export const Sheet: React.FC<SheetProps> = ({
   minSize = 280,
   maxSize,
   onResize,
+  getPortalContainer,
 }) => {
   const gi18n = useGlobalI18n();
   const [mounted, setMounted] = React.useState(false);
@@ -134,6 +138,11 @@ export const Sheet: React.FC<SheetProps> = ({
   const [sheetSize, setSheetSize] = React.useState<number | null>(null);
   const sheetRef = React.useRef<HTMLDivElement | null>(null);
   const resizeStateRef = React.useRef<ResizeState | null>(null);
+  const portalContainer = mounted
+    ? resolveUEditorPortalContainer(getPortalContainer)
+    : null;
+  const portalDocument = portalContainer?.ownerDocument ?? null;
+  const portalWindow = portalDocument?.defaultView ?? null;
   const isHorizontalSheet = side === "left" || side === "right";
   const canResize = resizable && size !== "full";
 
@@ -151,22 +160,22 @@ export const Sheet: React.FC<SheetProps> = ({
       }
     };
 
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [open, closeOnEscape, onOpenChange]);
+    if (!portalDocument) return;
+    portalDocument.addEventListener("keydown", handleEscape);
+    return () => portalDocument.removeEventListener("keydown", handleEscape);
+  }, [open, closeOnEscape, onOpenChange, portalDocument]);
 
   // Prevent body scroll when sheet is open
   React.useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    if (!portalDocument || !open) return;
+    const body = portalDocument.body;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "unset";
+      body.style.overflow = previousOverflow;
     };
-  }, [open]);
+  }, [open, portalDocument]);
 
   // Animation handling
   React.useEffect(() => {
@@ -174,9 +183,8 @@ export const Sheet: React.FC<SheetProps> = ({
       setIsVisible(true);
       setIsAnimating(true);
       // Start animation on next frame to avoid flicker
-      requestAnimationFrame(() => {
-        setIsAnimating(false);
-      });
+      if (portalWindow) portalWindow.requestAnimationFrame(() => setIsAnimating(false));
+      else setIsAnimating(false);
     } else if (isVisible) {
       setIsAnimating(true);
       // Hide after animation completes
@@ -185,7 +193,7 @@ export const Sheet: React.FC<SheetProps> = ({
       }, 300);
       return () => clearTimeout(hideTimer);
     }
-  }, [open, isVisible]);
+  }, [open, isVisible, portalWindow]);
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (closeOnOutsideClick && e.target === e.currentTarget) {
@@ -198,18 +206,22 @@ export const Sheet: React.FC<SheetProps> = ({
   };
 
   const clampResizeSize = React.useCallback((nextSize: number) => {
-    const viewportSize = isHorizontalSheet ? window.innerWidth : window.innerHeight;
+    const viewportSize = portalWindow
+      ? isHorizontalSheet ? portalWindow.innerWidth : portalWindow.innerHeight
+      : nextSize;
     const resolvedMaxSize = maxSize ?? Math.round(viewportSize * 0.9);
     return Math.min(Math.max(nextSize, minSize), resolvedMaxSize);
-  }, [isHorizontalSheet, maxSize, minSize]);
+  }, [isHorizontalSheet, maxSize, minSize, portalWindow]);
 
   const endResize = React.useCallback(() => {
     if (!resizeStateRef.current) return;
     resizeStateRef.current = null;
     setIsResizing(false);
-    document.body.style.cursor = "";
-    document.body.style.userSelect = "";
-  }, []);
+    if (portalDocument) {
+      portalDocument.body.style.cursor = "";
+      portalDocument.body.style.userSelect = "";
+    }
+  }, [portalDocument]);
 
   const handleResizePointerMove = React.useCallback((event: PointerEvent) => {
     const resizeState = resizeStateRef.current;
@@ -237,16 +249,17 @@ export const Sheet: React.FC<SheetProps> = ({
   React.useEffect(() => {
     if (!isResizing) return undefined;
 
-    window.addEventListener("pointermove", handleResizePointerMove);
-    window.addEventListener("pointerup", handleResizePointerUp);
-    window.addEventListener("pointercancel", handleResizePointerUp);
+    if (!portalWindow) return;
+    portalWindow.addEventListener("pointermove", handleResizePointerMove);
+    portalWindow.addEventListener("pointerup", handleResizePointerUp);
+    portalWindow.addEventListener("pointercancel", handleResizePointerUp);
 
     return () => {
-      window.removeEventListener("pointermove", handleResizePointerMove);
-      window.removeEventListener("pointerup", handleResizePointerUp);
-      window.removeEventListener("pointercancel", handleResizePointerUp);
+      portalWindow.removeEventListener("pointermove", handleResizePointerMove);
+      portalWindow.removeEventListener("pointerup", handleResizePointerUp);
+      portalWindow.removeEventListener("pointercancel", handleResizePointerUp);
     };
-  }, [handleResizePointerMove, handleResizePointerUp, isResizing]);
+  }, [handleResizePointerMove, handleResizePointerUp, isResizing, portalWindow]);
 
   React.useEffect(() => {
     if (!open) endResize();
@@ -268,8 +281,10 @@ export const Sheet: React.FC<SheetProps> = ({
     setIsResizing(true);
 
     event.currentTarget.setPointerCapture(event.pointerId);
-    document.body.style.cursor = isHorizontalSheet ? "col-resize" : "row-resize";
-    document.body.style.userSelect = "none";
+    if (portalDocument) {
+      portalDocument.body.style.cursor = isHorizontalSheet ? "col-resize" : "row-resize";
+      portalDocument.body.style.userSelect = "none";
+    }
     event.preventDefault();
     event.stopPropagation();
   };
@@ -383,7 +398,7 @@ export const Sheet: React.FC<SheetProps> = ({
     </div>
   );
 
-  return typeof window !== "undefined" ? createPortal(sheetContent, document.body) : null;
+  return portalContainer ? createPortal(sheetContent, portalContainer) : null;
 };
 
 // Specialized Sheet components

@@ -63,6 +63,7 @@
     "test:combobox-portal": "node --test ./tests/combobox-portal.interaction.test.mjs",
     "test:dropdown-menu-positioning": "node --test ./tests/dropdown-menu-positioning.interaction.test.mjs",
     "test:popover": "node --test ./tests/popover-positioning.interaction.test.mjs",
+    "test:portal-controls": "node --test ./tests/portal-controls.interaction.test.mjs",
     "test:category-tree-select-ui": "node --test ./tests/category-tree-select.interaction.test.mjs",
     "test:calendar-timeline": "node --test --experimental-strip-types ./tests/calendar-timeline-model.test.mjs",
     "test:calendar-timeline-deep": "node --test --experimental-strip-types ./tests/calendar-timeline-date-layout.test.mjs",

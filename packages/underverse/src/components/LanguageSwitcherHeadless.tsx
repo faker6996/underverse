@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Globe } from "lucide-react";
 import Button from "./Button";
 import { cn } from "../utils/cn";
+import { resolveUEditorPortalContainer } from "./UEditor/portal-context";
 
 export interface LanguageOption {
   code: string;
@@ -19,6 +20,8 @@ export interface LanguageSwitcherHeadlessProps {
   onSwitch: (code: string) => void;
   labels?: { heading?: string };
   className?: string;
+  /** Resolve the document element that should receive the menu portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 export default function LanguageSwitcherHeadless({
@@ -27,18 +30,29 @@ export default function LanguageSwitcherHeadless({
   onSwitch,
   labels,
   className,
+  getPortalContainer,
 }: LanguageSwitcherHeadlessProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number } | null>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
 
   const currentLanguage = locales.find((l) => l.code === currentLocale) || locales[0];
+  const triggerDocument = triggerButtonRef.current?.ownerDocument ?? null;
+  const requestedPortalContainer = isOpen
+    ? resolveUEditorPortalContainer(getPortalContainer, undefined, triggerDocument)
+    : null;
+  const portalContainer = requestedPortalContainer?.ownerDocument === triggerDocument
+    ? requestedPortalContainer
+    : triggerDocument?.body ?? null;
 
   const calculatePosition = () => {
-    const rect = triggerButtonRef.current?.getBoundingClientRect();
-    if (!rect) return null;
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+    const trigger = triggerButtonRef.current;
+    const rect = trigger?.getBoundingClientRect();
+    const ownerDocument = trigger?.ownerDocument;
+    const ownerWindow = ownerDocument?.defaultView;
+    if (!rect || !ownerDocument || !ownerWindow) return null;
+    const scrollTop = ownerWindow.pageYOffset || ownerDocument.documentElement.scrollTop;
+    const scrollLeft = ownerWindow.pageXOffset || ownerDocument.documentElement.scrollLeft;
     const width = 192; // w-48
     const left = rect.right + scrollLeft - width;
     const top = rect.bottom + scrollTop + 8;
@@ -70,8 +84,8 @@ export default function LanguageSwitcherHeadless({
 
       {isOpen && (
         <>
-          {typeof window !== "undefined" && createPortal(<div className="fixed inset-0 z-[99998]" onClick={() => setIsOpen(false)} />, document.body)}
-          {typeof window !== "undefined" && dropdownPosition &&
+          {portalContainer && createPortal(<div className="fixed inset-0 z-[99998]" onClick={() => setIsOpen(false)} />, portalContainer)}
+          {portalContainer && dropdownPosition &&
             createPortal(
               <div
                 className="z-[99999] bg-card border border-border/50 rounded-lg shadow-lg overflow-hidden"
@@ -104,11 +118,10 @@ export default function LanguageSwitcherHeadless({
                   ))}
                 </div>
               </div>,
-              document.body
+              portalContainer
             )}
         </>
       )}
     </div>
   );
 }
-

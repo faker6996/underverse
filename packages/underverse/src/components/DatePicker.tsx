@@ -46,6 +46,8 @@ export interface DatePickerProps {
   /** Maximum selectable date (inclusive). Compared by day in local timezone. */
   maxDate?: Date;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the calendar portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 export const DatePicker: React.FC<DatePickerProps> = ({
@@ -66,6 +68,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   minDate,
   maxDate,
   borderMode,
+  getPortalContainer,
 }) => {
   const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const t = useSmartTranslations("DatePicker");
@@ -616,6 +619,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         className="pointer-events-none absolute h-0 w-0 opacity-0"
       />
       <Popover
+        getPortalContainer={getPortalContainer}
         open={isOpen}
         onOpenChange={setIsOpen}
         contentProps={{ id: panelId }}
@@ -761,6 +765,8 @@ export interface DateRangePickerProps {
   size?: FormControlSize;
   disabled?: boolean;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the calendar portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 export const DateRangePicker: React.FC<DateRangePickerProps> = ({
@@ -779,6 +785,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   size: requestedSize = "md",
   disabled = false,
   borderMode,
+  getPortalContainer,
 }) => {
   const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const locale = useSmartLocale();
@@ -1462,6 +1469,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         className="pointer-events-none absolute h-0 w-0 opacity-0"
       />
       <Popover
+        getPortalContainer={getPortalContainer}
         open={isOpen}
         onOpenChange={setIsOpen}
         contentProps={{ id: panelId }}
@@ -1555,7 +1563,8 @@ export const CompactDatePicker: React.FC<{
   value?: Date;
   onChange: (date?: Date) => void;
   className?: string;
-}> = ({ value, onChange, className }) => {
+  getPortalContainer?: () => HTMLElement | null;
+}> = ({ value, onChange, className, getPortalContainer }) => {
   return (
     <DatePicker
       value={value}
@@ -1563,6 +1572,7 @@ export const CompactDatePicker: React.FC<{
       size="sm"
       className={cn("max-w-56", className)}
       placeholder="Date"
+      getPortalContainer={getPortalContainer}
     />
   );
 };

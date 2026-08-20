@@ -23,7 +23,7 @@ export function useDropdownMenuClose() {
 }
 
 /** Public props for the `DropdownMenu` component. */
-interface DropdownMenuProps {
+export interface DropdownMenuProps {
   trigger: React.ReactElement;
   children?: React.ReactNode;
   className?: string;
@@ -44,6 +44,8 @@ interface DropdownMenuProps {
     destructive?: boolean;
   }>;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the menu portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 function useResettingIndex(resetToken: unknown) {
@@ -77,6 +79,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
   hoverCloseDelay = 120,
   items,
   borderMode,
+  getPortalContainer,
 }) => {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = isOpen !== undefined ? isOpen : internalOpen;
@@ -332,6 +335,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
       placement={placement}
       disabled={disabled}
       borderMode={resolvedBorderMode}
+      getPortalContainer={getPortalContainer}
       contentClassName={cn("p-1", contentClassName)}
     >
       {menuBody}
@@ -454,7 +458,7 @@ export const DropdownMenuSub: React.FC<{
   );
 };
 
-export const SelectDropdown: React.FC<{
+export interface SelectDropdownProps {
   options: string[];
   value?: string;
   onChange: (value: string) => void;
@@ -462,7 +466,20 @@ export const SelectDropdown: React.FC<{
   className?: string;
   borderMode?: BorderMode;
   size?: FormControlSize;
-}> = ({ options, value, onChange, placeholder = "Select...", className, borderMode, size = "md" }) => {
+  /** Resolve the document element that should receive the menu portal. */
+  getPortalContainer?: () => HTMLElement | null;
+}
+
+export const SelectDropdown: React.FC<SelectDropdownProps> = ({
+  options,
+  value,
+  onChange,
+  placeholder = "Select...",
+  className,
+  borderMode,
+  size = "md",
+  getPortalContainer,
+}) => {
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.dropdownMenu?.borderMode ?? globalConfig.borderMode;
   
@@ -491,6 +508,7 @@ export const SelectDropdown: React.FC<{
       onClick: () => onChange(option),
     }))}
     borderMode={resolvedBorderMode}
+    getPortalContainer={getPortalContainer}
   />
   );
 };

@@ -2,7 +2,7 @@
   "package": "@underverse-ui/underverse",
   "version": "2.0.24",
   "sourceEntry": "src/index.ts",
-  "totalExports": 260,
+  "totalExports": 263,
   "exports": [
     {
       "name": "*",
@@ -568,6 +568,20 @@
     {
       "name": "DropdownMenuItem",
       "kind": "value",
+      "source": "./components/DropdownMenu",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "DropdownMenuItemProps",
+      "kind": "type",
+      "source": "./components/DropdownMenu",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "DropdownMenuProps",
+      "kind": "type",
       "source": "./components/DropdownMenu",
       "reexport": true,
       "local": false
@@ -1209,6 +1223,13 @@
     {
       "name": "SelectDropdown",
       "kind": "value",
+      "source": "./components/DropdownMenu",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "SelectDropdownProps",
+      "kind": "type",
       "source": "./components/DropdownMenu",
       "reexport": true,
       "local": false

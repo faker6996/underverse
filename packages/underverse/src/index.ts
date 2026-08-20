@@ -90,6 +90,7 @@ export { Tabs, SimpleTabs, PillTabs, VerticalTabs } from "./components/Tab";
 /** Dropdown menu for action lists, context menus, and select-like popups. */
 export { default as DropdownMenu } from "./components/DropdownMenu";
 export { DropdownMenuItem, DropdownMenuSeparator, SelectDropdown } from "./components/DropdownMenu";
+export type { DropdownMenuProps, DropdownMenuItemProps, SelectDropdownProps } from "./components/DropdownMenu";
 /** Pagination components for standard, simple, and compact paging UIs. */
 export { Pagination, SimplePagination, CompactPagination } from "./components/Pagination";
 /** Public props for the pagination component family. */

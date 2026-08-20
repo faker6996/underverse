@@ -42,6 +42,8 @@ export interface DateTimePickerProps {
   /** Size variant */
   size?: FormControlSize;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the picker portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
@@ -61,6 +63,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   clearLabel,
   size: requestedSize = "md",
   borderMode,
+  getPortalContainer,
 }) => {
   const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const globalConfig = useUnderverseUIConfig();
@@ -279,6 +282,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
       />
 
       <Popover
+        getPortalContainer={getPortalContainer}
         open={open}
         onOpenChange={setOpen}
         contentProps={{ id: panelId }}

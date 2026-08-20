@@ -42,6 +42,8 @@ export interface LunarDatePickerProps {
   /** Maximum selectable date (inclusive). Compared by day in local timezone. */
   maxDate?: LunarPickerValue;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the calendar portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 function toSolarDate(value: LunarPickerValue | undefined): Date | null {
@@ -157,6 +159,7 @@ export const LunarDatePicker: React.FC<LunarDatePickerProps> = ({
   minDate,
   maxDate,
   borderMode,
+  getPortalContainer,
 }) => {
   const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const globalConfig = useUnderverseUIConfig();
@@ -749,6 +752,7 @@ export const LunarDatePicker: React.FC<LunarDatePickerProps> = ({
         className="pointer-events-none absolute h-0 w-0 opacity-0"
       />
       <Popover
+        getPortalContainer={getPortalContainer}
         open={isOpen}
         onOpenChange={setIsOpen}
         contentProps={{ id: panelId }}
@@ -894,6 +898,8 @@ export interface LunarDateRangePickerProps {
   size?: FormControlSize;
   disabled?: boolean;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the calendar portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
@@ -912,6 +918,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   size: requestedSize = "md",
   disabled = false,
   borderMode,
+  getPortalContainer,
 }) => {
   const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const locale = useSmartLocale();
@@ -1440,6 +1447,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
         className="pointer-events-none absolute h-0 w-0 opacity-0"
       />
       <Popover
+        getPortalContainer={getPortalContainer}
         open={isOpen}
         onOpenChange={setIsOpen}
         contentProps={{ id: panelId }}
