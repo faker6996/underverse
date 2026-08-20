@@ -16,6 +16,7 @@ import {
   tableNodeTypes,
   type ColumnResizingOptions,
 } from "@tiptap/pm/tables";
+import { isCrossRealmElement, isCrossRealmHTMLElement, isCrossRealmNode, isCrossRealmTable } from "./table-dom-utils";
 
 export const DEFAULT_TABLE_COLUMN_WIDTH = 100;
 export const MIN_RESIZED_TABLE_COLUMN_WIDTH = 25;
@@ -46,8 +47,7 @@ function setColumnStyle(column: HTMLTableColElement, width: number | null) {
 }
 
 function isTableColumnElement(node: ChildNode | null): node is HTMLTableColElement {
-  const realm = node?.ownerDocument?.defaultView;
-  return Boolean(realm && node instanceof realm.HTMLTableColElement && node.tagName.toLowerCase() === "col");
+  return isCrossRealmElement(node) && String(node.tagName).toUpperCase() === "COL";
 }
 
 function updateDynamicColumns(
@@ -160,8 +160,7 @@ function getCurrentColWidth(
 
   const dom = view.domAtPos(cellPos);
   const cellElement = dom.node.childNodes[dom.offset];
-  const realm = view.dom.ownerDocument.defaultView;
-  let domWidth = realm && cellElement instanceof realm.HTMLElement ? cellElement.offsetWidth : 0;
+  let domWidth = isCrossRealmHTMLElement(cellElement) ? cellElement.offsetWidth : 0;
   let parts = Math.max(1, colspan);
 
   if (colwidth) {
@@ -178,16 +177,15 @@ function getCurrentColWidth(
 }
 
 function domCellAround(view: EditorView, target: EventTarget | null) {
-  const realm = view.dom.ownerDocument.defaultView;
-  let node = realm && target instanceof realm.Node ? target : null;
+  let node = isCrossRealmNode(target) ? target : null;
 
   while (node && node.nodeName !== "TD" && node.nodeName !== "TH") {
-    const element = realm && node instanceof realm.Element ? node : null;
+    const element = isCrossRealmElement(node) ? node : null;
     if (element?.classList.contains("ProseMirror")) return null;
     node = node.parentNode;
   }
 
-  return realm && node instanceof realm.HTMLElement ? node : null;
+  return isCrossRealmHTMLElement(node) ? node : null;
 }
 
 function edgeCell(view: EditorView, event: MouseEvent, side: "left" | "right", handleWidth: number) {
@@ -363,8 +361,7 @@ function getTableElementAtCell(view: EditorView, cell: number) {
   const $cell = view.state.doc.resolve(cell);
   let dom: Node | null = view.domAtPos($cell.start(-1)).node;
   while (dom && dom.nodeName !== "TABLE") dom = dom.parentNode;
-  const realm = view.dom.ownerDocument.defaultView;
-  return realm && dom instanceof realm.HTMLTableElement ? dom : null;
+  return isCrossRealmTable(dom) ? dom : null;
 }
 
 function showColumnResizeGhost(view: EditorView, cell: number, dragging: DynamicColumnDragging, width: number) {

@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/core";
 import type { EditorState } from "@tiptap/pm/state";
 import type { Node as ProseMirrorNode, ResolvedPos } from "@tiptap/pm/model";
 import type { UEditorTableAlign } from "./table-align";
-import { resolveEventElement } from "./table-dom-utils";
+import { isCrossRealmHTMLElement, isCrossRealmTable, resolveEventElement } from "./table-dom-utils";
 
 type TableNodeInfo = {
   depth: number;
@@ -48,14 +48,14 @@ export function applyTableAlignment(editor: Editor, tableAlign: UEditorTableAlig
   const domAtTableElement = resolveEventElement(domAtTable);
   const tableDom = editor.view.nodeDOM(tableInfo.pos);
   const tableElement = domAtTableElement?.closest?.("table")
-    ?? (tableDom instanceof HTMLTableElement
+    ?? (isCrossRealmTable(tableDom)
       ? tableDom
-      : tableDom instanceof HTMLElement
+      : isCrossRealmHTMLElement(tableDom)
         ? tableDom.querySelector("table")
         : null)
     ?? (editor.view.dom.querySelectorAll("table").length === 1 ? editor.view.dom.querySelector("table") : null);
 
-  if (tableElement instanceof HTMLTableElement) {
+  if (isCrossRealmTable(tableElement)) {
     tableElement.style.tableLayout = "fixed";
     // Older alignment behavior used content-sized tables. Remove only those
     // legacy values so explicit widths from column/table resizing stay intact.

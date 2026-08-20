@@ -1230,13 +1230,13 @@ test("UEditor table controls work when the editor lives in an iframe realm", asy
   window.document.body.appendChild(iframe);
   const iframeDocument = iframe.contentDocument;
   assert.ok(iframeDocument);
-  const table = iframeDocument.createElement("table");
-  const row = iframeDocument.createElement("tr");
-  const cell = iframeDocument.createElement("td");
+  const table = window.document.createElement("table");
+  const row = window.document.createElement("tr");
+  const cell = window.document.createElement("td");
   cell.textContent = "iframe table";
   row.appendChild(cell);
   table.appendChild(row);
-  iframeDocument.body.appendChild(table);
+  iframeDocument.body.appendChild(iframeDocument.adoptNode(table));
 
   try {
     assert.equal(mod.getCellFromTarget(cell), cell);

@@ -9,6 +9,31 @@ export const UEDITOR_TABLE_LAYOUT_CHANGE_EVENT = "ueditor:table-layout-change";
 
 export const isRowResizingGlobal = { active: false };
 
+/** DOM guards intentionally use node shape/tag names so adopted nodes remain valid across realms. */
+export function isCrossRealmNode(value: unknown): value is Node {
+  return Boolean(value && typeof value === "object" && (value as Node).nodeType != null);
+}
+
+export function isCrossRealmElement(value: unknown): value is Element {
+  return isCrossRealmNode(value) && (value as Node).nodeType === 1 && typeof (value as Element).closest === "function";
+}
+
+export function isCrossRealmHTMLElement(value: unknown): value is HTMLElement {
+  return isCrossRealmElement(value) && typeof (value as HTMLElement).style === "object";
+}
+
+export function isCrossRealmTable(value: unknown): value is HTMLTableElement {
+  return isCrossRealmElement(value) && String((value as Element).tagName).toUpperCase() === "TABLE" && "rows" in value;
+}
+
+export function isCrossRealmTableRow(value: unknown): value is HTMLTableRowElement {
+  return isCrossRealmElement(value) && String((value as Element).tagName).toUpperCase() === "TR" && "cells" in value;
+}
+
+export function isCrossRealmTableCell(value: unknown): value is HTMLTableCellElement {
+  return isCrossRealmElement(value) && ["TD", "TH"].includes(String((value as Element).tagName).toUpperCase()) && "cellIndex" in value;
+}
+
 const TABLE_RESIZE_HIT_ZONE = 5;
 
 export function findTableRowNodeInfo(view: EditorView, rowElement: HTMLTableRowElement): { pos: number; node: ProseMirrorNode } | null {
@@ -32,10 +57,8 @@ export function findTableRowNodeInfo(view: EditorView, rowElement: HTMLTableRowE
 }
 
 export function resolveEventElement(target: EventTarget | null) {
-  const ownerDocument = (target as Node | null)?.ownerDocument;
-  const realm = ownerDocument?.defaultView;
-  if (realm && target instanceof realm.Element) return target;
-  if (realm && target instanceof realm.Node) return target.parentElement;
+  if (isCrossRealmElement(target)) return target;
+  if (isCrossRealmNode(target)) return target.parentElement;
   return null;
 }
 

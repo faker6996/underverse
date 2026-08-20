@@ -1,29 +1,32 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TableMap } from "prosemirror-tables";
-import { DEFAULT_TABLE_ROW_HEIGHT, resolveEventElement } from "./table-dom-utils";
+import {
+  DEFAULT_TABLE_ROW_HEIGHT,
+  isCrossRealmHTMLElement,
+  isCrossRealmTable,
+  isCrossRealmTableCell,
+  isCrossRealmTableRow,
+  resolveEventElement,
+} from "./table-dom-utils";
 
 const FALLBACK_TABLE_ROW_HEIGHT = DEFAULT_TABLE_ROW_HEIGHT;
 const FALLBACK_TABLE_COLUMN_WIDTH = 160;
 
 function isTableCellElement(element: Element | null): element is HTMLTableCellElement {
-  const realm = element?.ownerDocument?.defaultView;
-  return Boolean(realm && element instanceof realm.HTMLTableCellElement);
+  return isCrossRealmTableCell(element);
 }
 
 function isTableRowElement(element: Element | null): element is HTMLTableRowElement {
-  const realm = element?.ownerDocument?.defaultView;
-  return Boolean(realm && element instanceof realm.HTMLTableRowElement);
+  return isCrossRealmTableRow(element);
 }
 
 function isTableElement(element: Element | null): element is HTMLTableElement {
-  const realm = element?.ownerDocument?.defaultView;
-  return Boolean(realm && element instanceof realm.HTMLTableElement);
+  return isCrossRealmTable(element);
 }
 
 function isHTMLElement(element: Element | null): element is HTMLElement {
-  const realm = element?.ownerDocument?.defaultView;
-  return Boolean(realm && element instanceof realm.HTMLElement);
+  return isCrossRealmHTMLElement(element);
 }
 
 export type TableAxisHandle = {

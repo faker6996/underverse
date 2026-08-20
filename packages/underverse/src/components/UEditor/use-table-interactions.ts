@@ -15,6 +15,11 @@ import {
   resolveRowResizeTarget,
   ROW_RESIZE_LINE_THICKNESS,
   UEDITOR_TABLE_LAYOUT_CHANGE_EVENT,
+  isCrossRealmElement,
+  isCrossRealmHTMLElement,
+  isCrossRealmTable,
+  isCrossRealmTableCell,
+  isCrossRealmTableRow,
 } from "./table-dom-utils";
 import { useTableRowResize } from "./use-table-row-resize";
 import { subscribeSharedGlobalEvent } from "./shared-global-listeners";
@@ -254,13 +259,13 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
       }
 
       const target = resolveEventElement(event.target);
-      if (!(target instanceof editorWindow.Element)) {
+      if (!isCrossRealmElement(target)) {
         clearAllTableResizeHover();
         return;
       }
 
       const cell = target.closest("th,td");
-      if (!(cell instanceof editorWindow.HTMLElement)) {
+      if (!isCrossRealmHTMLElement(cell)) {
         clearHoveredTableCell();
         clearAllTableResizeHover();
         return;
@@ -270,7 +275,7 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
 
       const row = cell.closest("tr");
       const table = cell.closest("table");
-      if (!(row instanceof editorWindow.HTMLTableRowElement) || !(table instanceof editorWindow.HTMLTableElement)) {
+      if (!isCrossRealmTableRow(row) || !isCrossRealmTable(table)) {
         clearHoveredTableCell();
         clearAllTableResizeHover();
         return;
@@ -333,20 +338,20 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
       if (event.button !== 0) return;
 
       const target = resolveEventElement(event.target);
-      if (!(target instanceof editorWindow.Element)) {
+      if (!isCrossRealmElement(target)) {
         clearActiveTableCell();
         return;
       }
 
       const cell = target.closest("th,td");
-      if (!(cell instanceof editorWindow.HTMLTableCellElement)) {
+      if (!isCrossRealmTableCell(cell)) {
         clearActiveTableCell();
         return;
       }
 
       const row = cell.closest("tr");
       const table = cell.closest("table");
-      if (!(row instanceof editorWindow.HTMLTableRowElement) || !(table instanceof editorWindow.HTMLTableElement)) return;
+      if (!isCrossRealmTableRow(row) || !isCrossRealmTable(table)) return;
 
       const rowTarget = resolveRowResizeTarget(cell, event.clientX, event.clientY);
       if (rowTarget) {

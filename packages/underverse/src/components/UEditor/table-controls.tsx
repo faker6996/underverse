@@ -28,6 +28,7 @@ import {
 } from "./table-cell-commands";
 import {
   isPointOverRenderedText,
+  isCrossRealmTableCell,
   resolveEventElement,
   UEDITOR_TABLE_LAYOUT_CHANGE_EVENT,
 } from "./table-dom-utils";
@@ -113,7 +114,7 @@ function getSelectedCell(editor: Editor) {
   const browserSelection = editorWindow?.getSelection();
   const anchorElement = resolveEventElement(browserSelection?.anchorNode ?? null);
   const anchorCell = anchorElement?.closest?.("th,td");
-  if (editorWindow && anchorCell instanceof editorWindow.HTMLTableCellElement) {
+  if (isCrossRealmTableCell(anchorCell)) {
     return anchorCell;
   }
 

@@ -1,4 +1,4 @@
-import { resolveEventElement } from "./table-dom-utils";
+import { isCrossRealmHTMLElement, resolveEventElement } from "./table-dom-utils";
 import { getVisibleTableBounds, type TableControlLayout } from "./table-layout-model";
 
 const MENU_HOVER_PADDING = 18;
@@ -9,8 +9,7 @@ const ADD_ROW_HOVER_HEIGHT = 24;
 const HANDLE_HOVER_RADIUS = 14;
 
 function isHTMLElement(element: Element | null | undefined): element is HTMLElement {
-  const realm = element?.ownerDocument?.defaultView;
-  return Boolean(realm && element instanceof realm.HTMLElement);
+  return isCrossRealmHTMLElement(element);
 }
 
 export type TableHoverState = {
