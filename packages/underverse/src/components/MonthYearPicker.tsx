@@ -75,6 +75,8 @@ export interface MonthYearPickerProps extends Omit<React.HTMLAttributes<HTMLDivE
   /** Column labels */
   columnLabels?: { month?: string; year?: string };
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the picker portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 const DEFAULT_MONTH_NAMES = [
@@ -607,6 +609,7 @@ export default function MonthYearPicker({
   columnLabels = { month: "Month", year: "Year" },
   className,
   borderMode,
+  getPortalContainer,
   ...rest
 }: MonthYearPickerProps) {
   const size: PickerSize = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
@@ -1006,6 +1009,7 @@ export default function MonthYearPicker({
         className="pointer-events-none absolute h-0 w-0 opacity-0"
       />
       <Popover
+        getPortalContainer={getPortalContainer}
         trigger={trigger!}
         open={open}
         onOpenChange={handleOpenChange}

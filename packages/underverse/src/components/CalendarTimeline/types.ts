@@ -302,6 +302,8 @@ export interface CalendarTimelineProps<TResourceMeta = unknown, TEventMeta = unk
   workHours?: { startHour: number; endHour: number };
   maxLanesPerRow?: number;
   now?: Date;
+  /** Resolve the document element that should receive timeline dropdown portals. */
+  getPortalContainer?: () => HTMLElement | null;
 
   // rendering
   renderResource?: (resource: CalendarTimelineResource<TResourceMeta>) => React.ReactNode;

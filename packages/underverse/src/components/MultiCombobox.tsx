@@ -87,6 +87,8 @@ export interface MultiComboboxProps {
   maxInitialOptions?: number;
   /** Show a prompt instead of options while the query is shorter than minSearchLength. Default: false */
   showSearchPromptWhenEmptyQuery?: boolean;
+  /** Resolve the document element that should receive the options dropdown portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 const comboboxScrollClassName = [
@@ -147,6 +149,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
   minSearchLength = 0,
   maxInitialOptions,
   showSearchPromptWhenEmptyQuery = false,
+  getPortalContainer,
 }) => {
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.borderMode ?? "full";
@@ -802,6 +805,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       />
 
       <Popover
+        getPortalContainer={getPortalContainer}
         open={open}
         onOpenChange={setOpen}
         trigger={triggerButton}

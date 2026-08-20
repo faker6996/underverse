@@ -135,6 +135,7 @@ export function DataTable<T extends Record<string, any>>({
   labels,
   columnColorGroups,
   borderMode,
+  getPortalContainer,
   paginationVariant = "default",
 }: DataTableProps<T>) {
   const t = useSmartTranslations("Common");
@@ -319,6 +320,7 @@ export function DataTable<T extends Record<string, any>>({
           t={t}
           columnColorGroups={columnColorGroups}
           defaultVisibleKeys={defaultVisibleKeys}
+          getPortalContainer={getPortalContainer}
         />
       )}
 
@@ -367,6 +369,7 @@ export function DataTable<T extends Record<string, any>>({
                 sortByLabel={labels?.sortBy}
                 t={t}
                 columnColorGroups={columnColorGroups}
+                getPortalContainer={getPortalContainer}
               />
             </TableHeader>
             <DataTableBodyRows

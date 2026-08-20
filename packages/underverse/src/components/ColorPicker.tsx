@@ -36,6 +36,8 @@ export interface ColorPickerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   size?: ColorPickerSize;
   /** Visual variant of the picker */
   variant?: ColorPickerVariant;
+  /** Resolve the document element that should receive the picker portal. */
+  getPortalContainer?: () => HTMLElement | null;
   /** Show recent colors history */
   showRecent?: boolean;
   /** Show color harmony suggestions */
@@ -260,6 +262,7 @@ export default function ColorPicker({
   showHarmony = false,
   maxRecent = 8,
   borderMode,
+  getPortalContainer,
   ...rest
 }: ColorPickerProps) {
   const globalConfig = useUnderverseUIConfig();
@@ -410,6 +413,7 @@ export default function ColorPicker({
   return (
     <div className={cn("inline-block w-full", className)} {...rest}>
       <Popover
+        getPortalContainer={getPortalContainer}
         trigger={trigger}
         open={open}
         onOpenChange={setOpen}

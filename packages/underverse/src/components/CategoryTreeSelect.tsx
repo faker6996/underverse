@@ -173,6 +173,8 @@ export interface CategoryTreeSelectBaseProps {
   /** Show dashed vertical guide lines between parent and child levels. Default: `true`. */
   showTreeLines?: boolean;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive the tree dropdown portal. */
+  getPortalContainer?: () => HTMLElement | null;
 }
 
 /** Multi-select mode. This is the default when `singleSelect` is omitted. */
@@ -405,6 +407,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
     renderItemActions,
     singleSelect = false,
     borderMode,
+    getPortalContainer,
   } = props;
 
   const globalConfig = useUnderverseUIConfig();
@@ -1227,6 +1230,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
         className="pointer-events-none absolute h-0 w-0 opacity-0"
       />
       <Popover
+        getPortalContainer={getPortalContainer}
         open={isOpen}
         onOpenChange={handleOpenChange}
         disabled={disabled}

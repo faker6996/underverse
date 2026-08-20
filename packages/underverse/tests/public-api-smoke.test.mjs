@@ -14,6 +14,10 @@ const portalAwareComponentSources = [
   "DateTimePicker.tsx",
   "LunarDatePicker.tsx",
   "TimePicker.tsx",
+  "ColorPicker.tsx",
+  "CategoryTreeSelect.tsx",
+  "MultiCombobox.tsx",
+  "MonthYearPicker.tsx",
   "DropdownMenu.tsx",
   "LanguageSwitcherHeadless.tsx",
   "ThemeToggleHeadless.tsx",
@@ -80,6 +84,12 @@ test("overlay controls expose the optional portal container getter", () => {
       "LunarDatePickerProps",
       "LunarDateRangePickerProps",
       "TimePickerProps",
+      "ColorPickerProps",
+      "CategoryTreeSelectBaseProps",
+      "MultiComboboxProps",
+      "MonthYearPickerProps",
+      "CalendarTimelineProps",
+      "DataTableProps",
       "DropdownMenuProps",
       "SelectDropdownProps",
       "LanguageSwitcherHeadlessProps",
@@ -89,7 +99,7 @@ test("overlay controls expose the optional portal container getter", () => {
       const interfaceStart = builtTypes.indexOf(`interface ${interfaceName}`);
       assert.notEqual(interfaceStart, -1, `Built declarations should contain ${interfaceName}`);
       assert.match(
-        builtTypes.slice(interfaceStart, interfaceStart + 2500),
+        builtTypes.slice(interfaceStart, interfaceStart + 10000),
         signature,
         `${interfaceName} should expose getPortalContainer in built declarations`,
       );

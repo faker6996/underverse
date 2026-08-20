@@ -169,6 +169,8 @@ export interface DataTableProps<T> {
   enableHeaderAutoFit?: boolean;
   labels?: DataTableLabels;
   borderMode?: BorderMode;
+  /** Resolve the document element that should receive table dropdown portals. */
+  getPortalContainer?: () => HTMLElement | null;
   /** Pagination variant: "default" (ellipsis) or "classic" (blocks of 10 with fast forward/backward) */
   paginationVariant?: "default" | "classic";
 }

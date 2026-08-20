@@ -32,6 +32,7 @@ export function CalendarTimelineHeader(props: {
   sizeConfig: CalendarTimelineSizeConfig;
   navigate: (dir: -1 | 1) => void;
   now: Date;
+  getPortalContainer?: () => HTMLElement | null;
   onApplyDateTime: (date: Date) => void;
   setView: (view: CalendarTimelineView) => void;
   effectiveResourceColumnWidth: number | string;
@@ -53,6 +54,7 @@ export function CalendarTimelineHeader(props: {
     sizeConfig,
     navigate,
     now,
+    getPortalContainer,
     onApplyDateTime,
     setView,
     effectiveResourceColumnWidth,
@@ -154,6 +156,7 @@ export function CalendarTimelineHeader(props: {
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <Popover
+              getPortalContainer={getPortalContainer}
               open={todayOpen}
               onOpenChange={setTodayOpen}
               placement="bottom-start"
@@ -200,6 +203,7 @@ export function CalendarTimelineHeader(props: {
                       </Button>
                     </div>
                     <TimePicker
+                      getPortalContainer={getPortalContainer}
                       variant="inline"
                       value={getTimeString(tempDate)}
                       onChange={handleTimeChange}

@@ -24,6 +24,7 @@ export function DataTableToolbar<T>({
   t,
   columnColorGroups,
   defaultVisibleKeys,
+  getPortalContainer,
 }: {
   caption?: React.ReactNode;
   toolbar?: React.ReactNode;
@@ -41,6 +42,7 @@ export function DataTableToolbar<T>({
   t: (key: string) => string;
   columnColorGroups?: Record<string, ColumnColorGroup>;
   defaultVisibleKeys: string[];
+  getPortalContainer?: () => HTMLElement | null;
 }) {
   const controlButtonSize = size === "lg" ? "md" : "sm";
   const controlButtonClass = size === "sm" ? "h-7 px-2 text-xs" : size === "lg" ? "h-9 px-3 text-sm" : "h-8 px-2";
@@ -72,6 +74,7 @@ export function DataTableToolbar<T>({
               { label: (labels?.normal || t("normal")) as string, onClick: () => setDensity("normal") },
               { label: (labels?.comfortable || t("comfortable")) as string, onClick: () => setDensity("comfortable") },
             ]}
+            getPortalContainer={getPortalContainer}
           />
         )}
 
@@ -90,6 +93,7 @@ export function DataTableToolbar<T>({
                 {labels?.columns || t("columns")}
               </Button>
             }
+            getPortalContainer={getPortalContainer}
           >
             <div className="flex items-center gap-2 px-2 py-1.5 mb-1">
               <Button variant="outline" size="sm" className="h-7 text-xs flex-1" onClick={handleSelectAll}>
@@ -159,6 +163,7 @@ export function DataTableToolbar<T>({
               { label: (labels?.alignCenter || t("alignCenter")) as string, onClick: () => setHeaderAlign("center") },
               { label: (labels?.alignRight || t("alignRight")) as string, onClick: () => setHeaderAlign("right") },
             ]}
+            getPortalContainer={getPortalContainer}
           />
         )}
 

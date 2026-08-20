@@ -55,6 +55,7 @@ export function DataTableHeader<T extends Record<string, any>>({
   sortByLabel,
   t,
   columnColorGroups,
+  getPortalContainer,
 }: {
   headerRows: HeaderRow<T>[];
   headerAlign: "left" | "center" | "right";
@@ -76,6 +77,7 @@ export function DataTableHeader<T extends Record<string, any>>({
   sortByLabel?: string;
   t: (key: string) => string;
   columnColorGroups?: Record<string, ColumnColorGroup>;
+  getPortalContainer?: () => HTMLElement | null;
 }) {
   const gi18n = useGlobalI18n();
   const renderFilterControl = React.useCallback(
@@ -118,6 +120,7 @@ export function DataTableHeader<T extends Record<string, any>>({
       if (col.filter.type === "date") {
         return (
           <DatePicker
+            getPortalContainer={getPortalContainer}
             size={size}
             placeholder={col.filter.placeholder || `Select ${columnLabel}`}
             value={filters[key] || null}
@@ -131,7 +134,7 @@ export function DataTableHeader<T extends Record<string, any>>({
 
       return null;
     },
-    [filters, setCurPage, setFilters, size],
+    [filters, getPortalContainer, setCurPage, setFilters, size],
   );
 
   const renderHeaderContent = React.useCallback(
@@ -229,6 +232,7 @@ export function DataTableHeader<T extends Record<string, any>>({
 
       const filterContent = col.filter ? (
         <Popover
+          getPortalContainer={getPortalContainer}
           placement="bottom-start"
           trigger={
             <span className="inline-flex">
@@ -298,6 +302,7 @@ export function DataTableHeader<T extends Record<string, any>>({
     },
     [
       filters,
+      getPortalContainer,
       gi18n,
       headerAlign,
       headerMinHeightClass,

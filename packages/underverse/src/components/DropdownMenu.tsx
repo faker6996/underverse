@@ -425,8 +425,9 @@ export const DropdownMenuSub: React.FC<{
   icon?: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
   borderMode?: BorderMode;
+  getPortalContainer?: () => HTMLElement | null;
   children: React.ReactNode;
-}> = ({ label, icon: Icon, disabled, borderMode, children }) => {
+}> = ({ label, icon: Icon, disabled, borderMode, getPortalContainer, children }) => {
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.dropdownMenu?.borderMode ?? globalConfig.borderMode;
 
@@ -452,6 +453,7 @@ export const DropdownMenuSub: React.FC<{
     }
     placement="right"
     openOnHover
+    getPortalContainer={getPortalContainer}
   >
     {children}
   </DropdownMenu>

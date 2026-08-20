@@ -98,6 +98,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
   workHours,
   maxLanesPerRow = 3,
   now,
+  getPortalContainer,
   renderResource,
   renderGroup,
   renderEvent,
@@ -1315,6 +1316,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
       beginResizeColumn={beginResizeColumn}
       headerRef={headerRef}
       slotHeaderNodes={slotHeaderNodes}
+      getPortalContainer={getPortalContainer}
     />
   );
 
@@ -1675,6 +1677,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
           onOpenChange={setEventSheetOpen}
           side="right"
           size={eventSheetSize}
+          getPortalContainer={getPortalContainer}
           overlayOpacity={eventSheetOverlayOpacity}
           title={selectedEvent.title ?? "Event"}
           description={selectedTimeText || undefined}
@@ -1711,6 +1714,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
           onOpenChange={setCreateOpen}
           side="right"
           size="md"
+          getPortalContainer={getPortalContainer}
           title={l.createEventTitle}
           description={activeView === "day" ? l.day : activeView === "week" ? l.week : l.month}
         >
@@ -1722,17 +1726,18 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                 value={createResourceId}
                 onChange={(v) => setCreateResourceId(v as string)}
                 placeholder={l.resource}
+                getPortalContainer={getPortalContainer}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <div className="text-xs text-muted-foreground">{l.start}</div>
-                <Combobox options={createStartOptions} value={createStartIdx} onChange={(v) => setCreateStartIdx(Number(v))} placeholder={l.start} />
+                <Combobox options={createStartOptions} value={createStartIdx} onChange={(v) => setCreateStartIdx(Number(v))} placeholder={l.start} getPortalContainer={getPortalContainer} />
               </div>
               <div className="space-y-2">
                 <div className="text-xs text-muted-foreground">{l.end}</div>
-                <Combobox options={createEndOptions} value={createEndIdx} onChange={(v) => setCreateEndIdx(Number(v))} placeholder={l.end} />
+                <Combobox options={createEndOptions} value={createEndIdx} onChange={(v) => setCreateEndIdx(Number(v))} placeholder={l.end} getPortalContainer={getPortalContainer} />
               </div>
             </div>
 
