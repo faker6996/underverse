@@ -5624,13 +5624,21 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/DatePicker.tsx:48"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the calendar portal.",
+              "source": "packages/underverse/src/components/DatePicker.tsx:50"
             }
           ]
         },
         {
           "name": "CompactDatePicker",
           "kind": "component",
-          "signature": "React.FC<{ value?: Date; onChange: (date?: Date) => void; className?: string; }>",
+          "signature": "React.FC<{ value?: Date; onChange: (date?: Date) => void; className?: string; getPortalContainer?: () => HTMLElement | null; }>",
           "source": "packages/underverse/src/components/DatePicker.tsx",
           "props": [
             {
@@ -5639,7 +5647,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:1555"
+              "source": "packages/underverse/src/components/DatePicker.tsx:1563"
             },
             {
               "name": "onChange",
@@ -5647,7 +5655,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:1556"
+              "source": "packages/underverse/src/components/DatePicker.tsx:1564"
             },
             {
               "name": "className",
@@ -5655,7 +5663,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:1557"
+              "source": "packages/underverse/src/components/DatePicker.tsx:1565"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/DatePicker.tsx:1566"
             }
           ]
         },
@@ -5671,7 +5687,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:745"
+              "source": "packages/underverse/src/components/DatePicker.tsx:749"
             },
             {
               "name": "startDate",
@@ -5679,7 +5695,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:746"
+              "source": "packages/underverse/src/components/DatePicker.tsx:750"
             },
             {
               "name": "endDate",
@@ -5687,7 +5703,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:747"
+              "source": "packages/underverse/src/components/DatePicker.tsx:751"
             },
             {
               "name": "onChange",
@@ -5695,7 +5711,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:748"
+              "source": "packages/underverse/src/components/DatePicker.tsx:752"
             },
             {
               "name": "placeholder",
@@ -5703,7 +5719,7 @@
               "required": false,
               "default": "\"Select date range...\"",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:749"
+              "source": "packages/underverse/src/components/DatePicker.tsx:753"
             },
             {
               "name": "className",
@@ -5711,7 +5727,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:750"
+              "source": "packages/underverse/src/components/DatePicker.tsx:754"
             },
             {
               "name": "label",
@@ -5719,7 +5735,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:751"
+              "source": "packages/underverse/src/components/DatePicker.tsx:755"
             },
             {
               "name": "labelClassName",
@@ -5727,7 +5743,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:752"
+              "source": "packages/underverse/src/components/DatePicker.tsx:756"
             },
             {
               "name": "required",
@@ -5735,7 +5751,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:753"
+              "source": "packages/underverse/src/components/DatePicker.tsx:757"
             },
             {
               "name": "disablePastDates",
@@ -5743,7 +5759,7 @@
               "required": false,
               "default": "false",
               "description": "Disable selecting past dates (before today)",
-              "source": "packages/underverse/src/components/DatePicker.tsx:755"
+              "source": "packages/underverse/src/components/DatePicker.tsx:759"
             },
             {
               "name": "minDate",
@@ -5751,7 +5767,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:757"
+              "source": "packages/underverse/src/components/DatePicker.tsx:761"
             },
             {
               "name": "maxDate",
@@ -5759,7 +5775,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:759"
+              "source": "packages/underverse/src/components/DatePicker.tsx:763"
             },
             {
               "name": "size",
@@ -5767,7 +5783,7 @@
               "required": false,
               "default": "\"md\"",
               "description": "Size variant",
-              "source": "packages/underverse/src/components/DatePicker.tsx:761"
+              "source": "packages/underverse/src/components/DatePicker.tsx:765"
             },
             {
               "name": "disabled",
@@ -5775,7 +5791,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:762"
+              "source": "packages/underverse/src/components/DatePicker.tsx:766"
             },
             {
               "name": "borderMode",
@@ -5783,7 +5799,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:763"
+              "source": "packages/underverse/src/components/DatePicker.tsx:767"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the calendar portal.",
+              "source": "packages/underverse/src/components/DatePicker.tsx:769"
             }
           ]
         }
@@ -5936,6 +5960,14 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:44"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the calendar portal.",
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:46"
             }
           ]
         },
@@ -5951,7 +5983,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:882"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:886"
             },
             {
               "name": "startDate",
@@ -5959,7 +5991,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:883"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:887"
             },
             {
               "name": "endDate",
@@ -5967,7 +5999,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:884"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:888"
             },
             {
               "name": "onChange",
@@ -5975,7 +6007,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:885"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:889"
             },
             {
               "name": "placeholder",
@@ -5983,7 +6015,7 @@
               "required": false,
               "default": "\"Select lunar date range...\"",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:886"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:890"
             },
             {
               "name": "className",
@@ -5991,7 +6023,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:887"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:891"
             },
             {
               "name": "label",
@@ -5999,7 +6031,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:888"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:892"
             },
             {
               "name": "labelClassName",
@@ -6007,7 +6039,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:889"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:893"
             },
             {
               "name": "required",
@@ -6015,7 +6047,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:890"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:894"
             },
             {
               "name": "disablePastDates",
@@ -6023,7 +6055,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:891"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:895"
             },
             {
               "name": "minDate",
@@ -6031,7 +6063,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:892"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:896"
             },
             {
               "name": "maxDate",
@@ -6039,7 +6071,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:893"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:897"
             },
             {
               "name": "size",
@@ -6047,7 +6079,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:894"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:898"
             },
             {
               "name": "disabled",
@@ -6055,7 +6087,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:895"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:899"
             },
             {
               "name": "borderMode",
@@ -6063,7 +6095,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:896"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:900"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the calendar portal.",
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:902"
             }
           ]
         }
@@ -6078,7 +6118,7 @@
         {
           "name": "TimePicker",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, required, format, includeSeconds, minuteStep, secondStep, clearable, variant, matchTriggerWidth, showNow, showPresets, allowManualInput, customPresets, min, max, minTime, maxTime, disabledTimes, error, success, helperText, animate, onOpen, onClose, className, borderMode, ...rest }: TimePickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, required, format, includeSeconds, minuteStep, secondStep, clearable, variant, matchTriggerWidth, showNow, showPresets, allowManualInput, customPresets, min, max, minTime, maxTime, disabledTimes, error, success, helperText, animate, onOpen, onClose, className, borderMode, getPortalContainer, ...rest }: TimePickerProps) => JSX.Element",
           "source": "packages/underverse/src/components/TimePicker.tsx",
           "props": [
             {
@@ -6328,6 +6368,14 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/TimePicker.tsx:77"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the picker portal.",
+              "source": "packages/underverse/src/components/TimePicker.tsx:79"
             }
           ]
         }
@@ -6472,6 +6520,14 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/DateTimePicker.tsx:44"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the picker portal.",
+              "source": "packages/underverse/src/components/DateTimePicker.tsx:46"
             }
           ]
         }
@@ -6486,7 +6542,7 @@
         {
           "name": "MonthYearPicker",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, ...rest }: MonthYearPickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, getPortalContainer, ...rest }: MonthYearPickerProps) => JSX.Element",
           "source": "packages/underverse/src/components/MonthYearPicker.tsx",
           "props": [
             {
@@ -6704,13 +6760,21 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the picker portal.",
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:79"
             }
           ]
         },
         {
           "name": "MonthYearPickerBase",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, ...rest }: MonthYearPickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, getPortalContainer, ...rest }: MonthYearPickerProps) => JSX.Element",
           "source": "packages/underverse/src/components/MonthYearPicker.tsx",
           "props": [
             {
@@ -6928,6 +6992,14 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the picker portal.",
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:79"
             }
           ]
         }
@@ -7318,7 +7390,7 @@
         {
           "name": "CalendarTimeline",
           "kind": "component",
-          "signature": "<TResourceMeta = unknown, TEventMeta = unknown>({ resources, events, size, enableEventSheet, eventSheetSize, eventSheetOverlayOpacity, renderEventSheet, selectedEventId, defaultSelectedEventId, onSelectedEventIdChange, eventSheetOpen, defaultEventSheetOpen, onEventSheetOpenChange, onlyView, view, defaultView, onViewChange, dueDateSprint, date, defaultDate, onDateChange, weekStartsOn, locale, timeZone, labels, formatters, groups, groupCollapsed, defaultGroupCollapsed, onGroupCollapsedChange, hideResourceColumn, resourceColumnWidth, defaultResourceColumnWidth, onResourceColumnWidthChange, minResourceColumnWidth, maxResourceColumnWidth, rowHeight, defaultRowHeight, onRowHeightChange, minRowHeight, maxRowHeight, rowHeights, defaultRowHeights, onRowHeightsChange, autoRowHeight, enableLayoutResize, slotMinWidth, adaptiveSlotWidths, dayEventStyle, dayEventMaxWidth, monthEventStyle, monthEventMaxWidth, overflowHidden, dayTimeStepMinutes, enableEventTooltips, dayHeaderMode, daySlotCompression, columnVirtualization, dayRangeMode, workHours, maxLanesPerRow, now, renderResource, renderGroup, renderEvent, interactions, onRangeChange, onEventClick, onEventDoubleClick, onCreateEventClick, onCreateEvent, onEventMove, onEventResize, onEventDelete, onMoreClick, virtualization, className, ...rest }: CalendarTimelineProps<TResourceMeta, TEventMeta>) => JSX.Element",
+          "signature": "<TResourceMeta = unknown, TEventMeta = unknown>({ resources, events, size, enableEventSheet, eventSheetSize, eventSheetOverlayOpacity, renderEventSheet, selectedEventId, defaultSelectedEventId, onSelectedEventIdChange, eventSheetOpen, defaultEventSheetOpen, onEventSheetOpenChange, onlyView, view, defaultView, onViewChange, dueDateSprint, date, defaultDate, onDateChange, weekStartsOn, locale, timeZone, labels, formatters, groups, groupCollapsed, defaultGroupCollapsed, onGroupCollapsedChange, hideResourceColumn, resourceColumnWidth, defaultResourceColumnWidth, onResourceColumnWidthChange, minResourceColumnWidth, maxResourceColumnWidth, rowHeight, defaultRowHeight, onRowHeightChange, minRowHeight, maxRowHeight, rowHeights, defaultRowHeights, onRowHeightsChange, autoRowHeight, enableLayoutResize, slotMinWidth, adaptiveSlotWidths, dayEventStyle, dayEventMaxWidth, monthEventStyle, monthEventMaxWidth, overflowHidden, dayTimeStepMinutes, enableEventTooltips, dayHeaderMode, daySlotCompression, columnVirtualization, dayRangeMode, workHours, maxLanesPerRow, now, getPortalContainer, renderResource, renderGroup, renderEvent, interactions, onRangeChange, onEventClick, onEventDoubleClick, onCreateEventClick, onCreateEvent, onEventMove, onEventResize, onEventDelete, onMoreClick, virtualization, className, ...rest }: CalendarTimelineProps<TResourceMeta, TEventMeta>) => JSX.Element",
           "source": "packages/underverse/src/components/CalendarTimeline/CalendarTimeline.tsx",
           "props": [
             {
@@ -7818,12 +7890,20 @@
               "source": "packages/underverse/src/components/CalendarTimeline/types.ts:304"
             },
             {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive timeline dropdown portals.",
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:306"
+            },
+            {
               "name": "renderResource",
               "type": "(resource: CalendarTimelineResource<TResourceMeta>) => React.ReactNode",
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:307"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:309"
             },
             {
               "name": "renderGroup",
@@ -7831,7 +7911,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:308"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:310"
             },
             {
               "name": "renderEvent",
@@ -7839,7 +7919,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:309"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:311"
             },
             {
               "name": "interactions",
@@ -7847,7 +7927,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:315"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:317"
             },
             {
               "name": "onRangeChange",
@@ -7855,7 +7935,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:316"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:318"
             },
             {
               "name": "onEventClick",
@@ -7863,7 +7943,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:317"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:319"
             },
             {
               "name": "onEventDoubleClick",
@@ -7871,7 +7951,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:318"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:320"
             },
             {
               "name": "onCreateEventClick",
@@ -7879,7 +7959,7 @@
               "required": false,
               "default": null,
               "description": "Custom create flow: when `interactions.creatable` + `interactions.createMode=\"click\"`,\nclicking an empty cell calls this handler with the inferred range for that cell.",
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:323"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:325"
             },
             {
               "name": "onCreateEvent",
@@ -7887,7 +7967,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:332"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:334"
             },
             {
               "name": "onEventMove",
@@ -7895,7 +7975,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:333"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:335"
             },
             {
               "name": "onEventResize",
@@ -7903,7 +7983,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:334"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:336"
             },
             {
               "name": "onEventDelete",
@@ -7911,7 +7991,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:335"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:337"
             },
             {
               "name": "onMoreClick",
@@ -7919,7 +7999,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:336"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:338"
             },
             {
               "name": "virtualization",
@@ -7927,7 +8007,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:338"
+              "source": "packages/underverse/src/components/CalendarTimeline/types.ts:340"
             }
           ]
         }
@@ -7942,7 +8022,7 @@
         {
           "name": "ColorPicker",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, disabled, withAlpha, format, presets, className, triggerClassName, contentClassName, clearable, copyable, size, variant, showRecent, showHarmony, maxRecent, borderMode, ...rest }: ColorPickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, disabled, withAlpha, format, presets, className, triggerClassName, contentClassName, clearable, copyable, size, variant, showRecent, showHarmony, maxRecent, borderMode, getPortalContainer, ...rest }: ColorPickerProps) => JSX.Element",
           "source": "packages/underverse/src/components/ColorPicker.tsx",
           "props": [
             {
@@ -8050,12 +8130,20 @@
               "source": "packages/underverse/src/components/ColorPicker.tsx:38"
             },
             {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the picker portal.",
+              "source": "packages/underverse/src/components/ColorPicker.tsx:40"
+            },
+            {
               "name": "showRecent",
               "type": "boolean",
               "required": false,
               "default": "false",
               "description": "Show recent colors history",
-              "source": "packages/underverse/src/components/ColorPicker.tsx:40"
+              "source": "packages/underverse/src/components/ColorPicker.tsx:42"
             },
             {
               "name": "showHarmony",
@@ -8063,7 +8151,7 @@
               "required": false,
               "default": "false",
               "description": "Show color harmony suggestions",
-              "source": "packages/underverse/src/components/ColorPicker.tsx:42"
+              "source": "packages/underverse/src/components/ColorPicker.tsx:44"
             },
             {
               "name": "maxRecent",
@@ -8071,7 +8159,7 @@
               "required": false,
               "default": "8",
               "description": "Max recent colors to remember",
-              "source": "packages/underverse/src/components/ColorPicker.tsx:44"
+              "source": "packages/underverse/src/components/ColorPicker.tsx:46"
             },
             {
               "name": "borderMode",
@@ -8079,7 +8167,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ColorPicker.tsx:45"
+              "source": "packages/underverse/src/components/ColorPicker.tsx:47"
             }
           ]
         }
@@ -8952,6 +9040,14 @@
               "default": "false",
               "description": "Show a prompt instead of options while the query is shorter than minSearchLength. Default: false",
               "source": "packages/underverse/src/components/MultiCombobox.tsx:89"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the options dropdown portal.",
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:91"
             }
           ]
         }
@@ -8975,7 +9071,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:180"
+              "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:182"
             },
             {
               "name": "value",
@@ -8983,7 +9079,7 @@
               "required": false,
               "default": null,
               "description": "Selected category ids.\nSelected category id or `null` when nothing is selected.",
-              "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:182"
+              "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:184"
             },
             {
               "name": "onChange",
@@ -8991,7 +9087,7 @@
               "required": false,
               "default": null,
               "description": "Called with the full selected id list.\nCalled with the selected id or `null`.",
-              "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:184"
+              "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:186"
             },
             {
               "name": "id",
@@ -9304,6 +9400,14 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:175"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the tree dropdown portal.",
+              "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:177"
             }
           ]
         }
@@ -9855,7 +9959,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:13"
+              "source": "packages/underverse/src/components/Sheet.tsx:14"
             },
             {
               "name": "onOpenChange",
@@ -9863,7 +9967,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "side",
@@ -9871,7 +9975,7 @@
               "required": false,
               "default": "\"right\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:15"
+              "source": "packages/underverse/src/components/Sheet.tsx:16"
             },
             {
               "name": "size",
@@ -9879,7 +9983,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:16"
+              "source": "packages/underverse/src/components/Sheet.tsx:17"
             },
             {
               "name": "variant",
@@ -9887,7 +9991,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "children",
@@ -9895,7 +9999,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "title",
@@ -9903,7 +10007,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "description",
@@ -9911,7 +10015,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "className",
@@ -9919,7 +10023,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "showClose",
@@ -9927,7 +10031,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "closeOnOutsideClick",
@@ -9935,7 +10039,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnEscape",
@@ -9943,7 +10047,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "header",
@@ -9951,7 +10055,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "footer",
@@ -9959,7 +10063,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
             },
             {
               "name": "overlayOpacity",
@@ -9967,7 +10071,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "resizable",
@@ -9975,7 +10079,7 @@
               "required": false,
               "default": "false",
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:29"
+              "source": "packages/underverse/src/components/Sheet.tsx:30"
             },
             {
               "name": "minSize",
@@ -9983,7 +10087,7 @@
               "required": false,
               "default": "280",
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:31"
+              "source": "packages/underverse/src/components/Sheet.tsx:32"
             },
             {
               "name": "maxSize",
@@ -9991,7 +10095,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:33"
+              "source": "packages/underverse/src/components/Sheet.tsx:34"
             },
             {
               "name": "onResize",
@@ -9999,7 +10103,15 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:35"
+              "source": "packages/underverse/src/components/Sheet.tsx:36"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the sheet portal.",
+              "source": "packages/underverse/src/components/Sheet.tsx:38"
             }
           ]
         },
@@ -10015,7 +10127,7 @@
               "required": false,
               "default": "[\"25%\", \"50%\", \"90%\"]",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:408"
+              "source": "packages/underverse/src/components/Sheet.tsx:436"
             },
             {
               "name": "defaultSnap",
@@ -10023,7 +10135,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:409"
+              "source": "packages/underverse/src/components/Sheet.tsx:437"
             },
             {
               "name": "children",
@@ -10031,7 +10143,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "variant",
@@ -10039,7 +10151,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "size",
@@ -10047,7 +10159,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:16"
+              "source": "packages/underverse/src/components/Sheet.tsx:17"
             },
             {
               "name": "className",
@@ -10055,7 +10167,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "title",
@@ -10063,7 +10175,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "description",
@@ -10071,7 +10183,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "footer",
@@ -10079,7 +10191,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the sheet portal.",
+              "source": "packages/underverse/src/components/Sheet.tsx:38"
             },
             {
               "name": "open",
@@ -10087,7 +10207,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:13"
+              "source": "packages/underverse/src/components/Sheet.tsx:14"
             },
             {
               "name": "header",
@@ -10095,7 +10215,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "onOpenChange",
@@ -10103,7 +10223,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "showClose",
@@ -10111,7 +10231,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10119,7 +10239,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnEscape",
@@ -10127,7 +10247,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "overlayOpacity",
@@ -10135,7 +10255,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "resizable",
@@ -10143,7 +10263,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:29"
+              "source": "packages/underverse/src/components/Sheet.tsx:30"
             },
             {
               "name": "minSize",
@@ -10151,7 +10271,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:31"
+              "source": "packages/underverse/src/components/Sheet.tsx:32"
             },
             {
               "name": "maxSize",
@@ -10159,7 +10279,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:33"
+              "source": "packages/underverse/src/components/Sheet.tsx:34"
             },
             {
               "name": "onResize",
@@ -10167,7 +10287,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:35"
+              "source": "packages/underverse/src/components/Sheet.tsx:36"
             }
           ]
         },
@@ -10183,7 +10303,7 @@
               "required": false,
               "default": "\"right\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:392"
+              "source": "packages/underverse/src/components/Sheet.tsx:420"
             },
             {
               "name": "children",
@@ -10191,7 +10311,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "variant",
@@ -10199,7 +10319,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "size",
@@ -10207,7 +10327,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:16"
+              "source": "packages/underverse/src/components/Sheet.tsx:17"
             },
             {
               "name": "className",
@@ -10215,7 +10335,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "title",
@@ -10223,7 +10343,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "description",
@@ -10231,7 +10351,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "footer",
@@ -10239,7 +10359,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the sheet portal.",
+              "source": "packages/underverse/src/components/Sheet.tsx:38"
             },
             {
               "name": "open",
@@ -10247,7 +10375,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:13"
+              "source": "packages/underverse/src/components/Sheet.tsx:14"
             },
             {
               "name": "header",
@@ -10255,7 +10383,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "onOpenChange",
@@ -10263,7 +10391,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "showClose",
@@ -10271,7 +10399,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10279,7 +10407,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnEscape",
@@ -10287,7 +10415,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "overlayOpacity",
@@ -10295,7 +10423,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "resizable",
@@ -10303,7 +10431,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:29"
+              "source": "packages/underverse/src/components/Sheet.tsx:30"
             },
             {
               "name": "minSize",
@@ -10311,7 +10439,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:31"
+              "source": "packages/underverse/src/components/Sheet.tsx:32"
             },
             {
               "name": "maxSize",
@@ -10319,7 +10447,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:33"
+              "source": "packages/underverse/src/components/Sheet.tsx:34"
             },
             {
               "name": "onResize",
@@ -10327,7 +10455,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:35"
+              "source": "packages/underverse/src/components/Sheet.tsx:36"
             }
           ]
         },
@@ -10343,7 +10471,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:420"
+              "source": "packages/underverse/src/components/Sheet.tsx:448"
             },
             {
               "name": "children",
@@ -10351,7 +10479,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "size",
@@ -10359,7 +10487,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:16"
+              "source": "packages/underverse/src/components/Sheet.tsx:17"
             },
             {
               "name": "className",
@@ -10367,7 +10495,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "title",
@@ -10375,7 +10503,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "description",
@@ -10383,7 +10511,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "footer",
@@ -10391,7 +10519,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the sheet portal.",
+              "source": "packages/underverse/src/components/Sheet.tsx:38"
             },
             {
               "name": "open",
@@ -10399,7 +10535,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:13"
+              "source": "packages/underverse/src/components/Sheet.tsx:14"
             },
             {
               "name": "header",
@@ -10407,7 +10543,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "onOpenChange",
@@ -10415,7 +10551,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "showClose",
@@ -10423,7 +10559,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10431,7 +10567,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnEscape",
@@ -10439,7 +10575,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "overlayOpacity",
@@ -10447,7 +10583,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "resizable",
@@ -10455,7 +10591,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:29"
+              "source": "packages/underverse/src/components/Sheet.tsx:30"
             },
             {
               "name": "minSize",
@@ -10463,7 +10599,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:31"
+              "source": "packages/underverse/src/components/Sheet.tsx:32"
             },
             {
               "name": "maxSize",
@@ -10471,7 +10607,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:33"
+              "source": "packages/underverse/src/components/Sheet.tsx:34"
             },
             {
               "name": "onResize",
@@ -10479,7 +10615,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:35"
+              "source": "packages/underverse/src/components/Sheet.tsx:36"
             }
           ]
         },
@@ -10495,7 +10631,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "size",
@@ -10503,7 +10639,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:16"
+              "source": "packages/underverse/src/components/Sheet.tsx:17"
             },
             {
               "name": "className",
@@ -10511,7 +10647,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "title",
@@ -10519,7 +10655,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "description",
@@ -10527,7 +10663,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "footer",
@@ -10535,7 +10671,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the sheet portal.",
+              "source": "packages/underverse/src/components/Sheet.tsx:38"
             },
             {
               "name": "open",
@@ -10543,7 +10687,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:13"
+              "source": "packages/underverse/src/components/Sheet.tsx:14"
             },
             {
               "name": "header",
@@ -10551,7 +10695,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "onOpenChange",
@@ -10559,7 +10703,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "showClose",
@@ -10567,7 +10711,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10575,7 +10719,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnEscape",
@@ -10583,7 +10727,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "overlayOpacity",
@@ -10591,7 +10735,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "resizable",
@@ -10599,7 +10743,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:29"
+              "source": "packages/underverse/src/components/Sheet.tsx:30"
             },
             {
               "name": "minSize",
@@ -10607,7 +10751,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:31"
+              "source": "packages/underverse/src/components/Sheet.tsx:32"
             },
             {
               "name": "maxSize",
@@ -10615,7 +10759,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:33"
+              "source": "packages/underverse/src/components/Sheet.tsx:34"
             },
             {
               "name": "onResize",
@@ -10623,7 +10767,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:35"
+              "source": "packages/underverse/src/components/Sheet.tsx:36"
             }
           ]
         }
@@ -11394,6 +11538,14 @@
               "default": null,
               "description": null,
               "source": "packages/underverse/src/components/DropdownMenu.tsx:46"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:48"
             }
           ]
         },
@@ -11409,7 +11561,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:344"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:348"
             },
             {
               "name": "label",
@@ -11417,7 +11569,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:345"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:349"
             },
             {
               "name": "description",
@@ -11425,7 +11577,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:346"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:350"
             },
             {
               "name": "icon",
@@ -11433,7 +11585,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:347"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:351"
             },
             {
               "name": "onClick",
@@ -11441,7 +11593,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:348"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:352"
             },
             {
               "name": "disabled",
@@ -11449,7 +11601,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:349"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:353"
             },
             {
               "name": "destructive",
@@ -11457,7 +11609,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:350"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:354"
             },
             {
               "name": "active",
@@ -11465,7 +11617,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:351"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:355"
             },
             {
               "name": "shortcut",
@@ -11473,7 +11625,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:352"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:356"
             },
             {
               "name": "className",
@@ -11481,7 +11633,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:353"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:357"
             },
             {
               "name": "closeOnSelect",
@@ -11489,7 +11641,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:354"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:358"
             },
             {
               "name": "borderMode",
@@ -11497,7 +11649,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:355"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:359"
             }
           ]
         },
@@ -11513,14 +11665,14 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:417"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:421"
             }
           ]
         },
         {
           "name": "SelectDropdown",
           "kind": "component",
-          "signature": "React.FC<{ options: string[]; value?: string; onChange: (value: string) => void; placeholder?: string; className?: string; borderMode?: BorderMode; size?: FormControlSize; }>",
+          "signature": "React.FC<SelectDropdownProps>",
           "source": "packages/underverse/src/components/DropdownMenu.tsx",
           "props": [
             {
@@ -11529,7 +11681,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:458"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:464"
             },
             {
               "name": "value",
@@ -11537,7 +11689,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:459"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:465"
             },
             {
               "name": "onChange",
@@ -11545,7 +11697,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:460"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:466"
             },
             {
               "name": "placeholder",
@@ -11553,7 +11705,7 @@
               "required": false,
               "default": "\"Select...\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:461"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:467"
             },
             {
               "name": "className",
@@ -11561,7 +11713,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:462"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:468"
             },
             {
               "name": "borderMode",
@@ -11569,7 +11721,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:463"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:469"
             },
             {
               "name": "size",
@@ -11577,7 +11729,15 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:464"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:470"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:472"
             }
           ]
         }
@@ -12026,7 +12186,7 @@
         {
           "name": "DataTable",
           "kind": "component",
-          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, columnColorGroups, borderMode, paginationVariant, }: DataTableProps<T>) => JSX.Element",
+          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, columnColorGroups, borderMode, getPortalContainer, paginationVariant, }: DataTableProps<T>) => JSX.Element",
           "source": "packages/underverse/src/components/DataTable/DataTable.tsx",
           "props": [
             {
@@ -12310,12 +12470,20 @@
               "source": "packages/underverse/src/components/DataTable/types.ts:171"
             },
             {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive table dropdown portals.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:173"
+            },
+            {
               "name": "paginationVariant",
               "type": "\"default\" | \"classic\"",
               "required": false,
               "default": "\"default\"",
               "description": "Pagination variant: \"default\" (ellipsis) or \"classic\" (blocks of 10 with fast forward/backward)",
-              "source": "packages/underverse/src/components/DataTable/types.ts:173"
+              "source": "packages/underverse/src/components/DataTable/types.ts:175"
             }
           ]
         }
@@ -15226,7 +15394,7 @@
         {
           "name": "ThemeToggle",
           "kind": "component",
-          "signature": "({ theme, onChange, labels, className, }: ThemeToggleHeadlessProps) => JSX.Element",
+          "signature": "({ theme, onChange, labels, className, getPortalContainer, }: ThemeToggleHeadlessProps) => JSX.Element",
           "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx",
           "props": [
             {
@@ -15235,7 +15403,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:14"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
             },
             {
               "name": "onChange",
@@ -15243,7 +15411,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
             },
             {
               "name": "labels",
@@ -15251,7 +15419,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:17"
             },
             {
               "name": "className",
@@ -15259,14 +15427,22 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:22"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:23"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:25"
             }
           ]
         },
         {
           "name": "ThemeToggleHeadless",
           "kind": "component",
-          "signature": "({ theme, onChange, labels, className, }: ThemeToggleHeadlessProps) => JSX.Element",
+          "signature": "({ theme, onChange, labels, className, getPortalContainer, }: ThemeToggleHeadlessProps) => JSX.Element",
           "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx",
           "props": [
             {
@@ -15275,7 +15451,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:14"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
             },
             {
               "name": "onChange",
@@ -15283,7 +15459,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
             },
             {
               "name": "labels",
@@ -15291,7 +15467,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:17"
             },
             {
               "name": "className",
@@ -15299,7 +15475,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:22"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:23"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:25"
             }
           ]
         }
@@ -15314,7 +15498,7 @@
         {
           "name": "ThemeToggleHeadless",
           "kind": "component",
-          "signature": "({ theme, onChange, labels, className, }: ThemeToggleHeadlessProps) => JSX.Element",
+          "signature": "({ theme, onChange, labels, className, getPortalContainer, }: ThemeToggleHeadlessProps) => JSX.Element",
           "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx",
           "props": [
             {
@@ -15323,7 +15507,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:14"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
             },
             {
               "name": "onChange",
@@ -15331,7 +15515,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
             },
             {
               "name": "labels",
@@ -15339,7 +15523,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:17"
             },
             {
               "name": "className",
@@ -15347,14 +15531,22 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:22"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:23"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:25"
             }
           ]
         },
         {
           "name": "ThemeToggle",
           "kind": "component",
-          "signature": "({ theme, onChange, labels, className, }: ThemeToggleHeadlessProps) => JSX.Element",
+          "signature": "({ theme, onChange, labels, className, getPortalContainer, }: ThemeToggleHeadlessProps) => JSX.Element",
           "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx",
           "props": [
             {
@@ -15363,7 +15555,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:14"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
             },
             {
               "name": "onChange",
@@ -15371,7 +15563,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:15"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
             },
             {
               "name": "labels",
@@ -15379,7 +15571,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:16"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:17"
             },
             {
               "name": "className",
@@ -15387,7 +15579,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:22"
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:23"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/ThemeToggleHeadless.tsx:25"
             }
           ]
         }
@@ -15402,7 +15602,7 @@
         {
           "name": "LanguageSwitcherHeadless",
           "kind": "component",
-          "signature": "({ locales, currentLocale, onSwitch, labels, className, }: LanguageSwitcherHeadlessProps) => JSX.Element",
+          "signature": "({ locales, currentLocale, onSwitch, labels, className, getPortalContainer, }: LanguageSwitcherHeadlessProps) => JSX.Element",
           "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx",
           "props": [
             {
@@ -15411,7 +15611,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:17"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:18"
             },
             {
               "name": "currentLocale",
@@ -15419,7 +15619,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:18"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:19"
             },
             {
               "name": "onSwitch",
@@ -15427,7 +15627,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:19"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:20"
             },
             {
               "name": "labels",
@@ -15435,7 +15635,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:20"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:21"
             },
             {
               "name": "className",
@@ -15443,14 +15643,22 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:21"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:22"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:24"
             }
           ]
         },
         {
           "name": "LanguageSwitcher",
           "kind": "component",
-          "signature": "({ locales, currentLocale, onSwitch, labels, className, }: LanguageSwitcherHeadlessProps) => JSX.Element",
+          "signature": "({ locales, currentLocale, onSwitch, labels, className, getPortalContainer, }: LanguageSwitcherHeadlessProps) => JSX.Element",
           "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx",
           "props": [
             {
@@ -15459,7 +15667,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:17"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:18"
             },
             {
               "name": "currentLocale",
@@ -15467,7 +15675,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:18"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:19"
             },
             {
               "name": "onSwitch",
@@ -15475,7 +15683,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:19"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:20"
             },
             {
               "name": "labels",
@@ -15483,7 +15691,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:20"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:21"
             },
             {
               "name": "className",
@@ -15491,7 +15699,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:21"
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:22"
+            },
+            {
+              "name": "getPortalContainer",
+              "type": "() => HTMLElement | null",
+              "required": false,
+              "default": null,
+              "description": "Resolve the document element that should receive the menu portal.",
+              "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx:24"
             }
           ]
         }
