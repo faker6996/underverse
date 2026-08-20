@@ -3,7 +3,7 @@
 import { Moon, Sun, Monitor } from "lucide-react";
 import Button from "./Button";
 import { cn } from "../utils/cn";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useHydrated } from "../hooks/useHydrated";
 import { resolveUEditorPortalContainer } from "./UEditor/portal-context";
@@ -34,8 +34,8 @@ export default function ThemeToggleHeadless({
 }: ThemeToggleHeadlessProps) {
   const [isOpen, setIsOpen] = useState(false);
   const isHydrated = useHydrated();
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
 
   const themes = [
     { value: "light" as const, label: labels?.light ?? "Light", icon: Sun },
@@ -45,26 +45,21 @@ export default function ThemeToggleHeadless({
 
   const current = isHydrated ? themes.find((t) => t.value === theme) || themes[2] : themes[2];
   const CurrentIcon = current.icon;
-  const triggerDocument = triggerRef.current?.ownerDocument ?? null;
-  const requestedPortalContainer = isOpen
-    ? resolveUEditorPortalContainer(getPortalContainer, undefined, triggerDocument)
-    : null;
-  const portalContainer = requestedPortalContainer?.ownerDocument === triggerDocument
-    ? requestedPortalContainer
-    : triggerDocument?.body ?? null;
 
-  const calculatePosition = () => {
-    const trigger = triggerRef.current;
-    const rect = trigger?.getBoundingClientRect();
-    const ownerDocument = trigger?.ownerDocument;
+  const prepareOpen = (trigger: HTMLButtonElement) => {
+    const rect = trigger.getBoundingClientRect();
+    const ownerDocument = trigger.ownerDocument;
     const ownerWindow = ownerDocument?.defaultView;
-    if (!rect || !ownerDocument || !ownerWindow) return null;
+    if (!ownerWindow) return;
     const scrollTop = ownerWindow.pageYOffset || ownerDocument.documentElement.scrollTop;
     const scrollLeft = ownerWindow.pageXOffset || ownerDocument.documentElement.scrollLeft;
     const width = 192; // w-48
     const left = rect.right + scrollLeft - width;
     const top = rect.bottom + scrollTop + 8;
-    return { top, left, width };
+    const requestedContainer = resolveUEditorPortalContainer(getPortalContainer, undefined, ownerDocument);
+
+    setDropdownPosition({ top, left, width });
+    setPortalContainer(requestedContainer?.ownerDocument === ownerDocument ? requestedContainer : ownerDocument.body);
   };
 
   return (
@@ -72,13 +67,9 @@ export default function ThemeToggleHeadless({
       <Button
         variant="ghost"
         size="icon"
-        ref={triggerRef}
-        onClick={() => {
+        onClick={(event) => {
           const next = !isOpen;
-          if (next) {
-            const pos = calculatePosition();
-            if (pos) setDropdownPosition(pos);
-          }
+          if (next) prepareOpen(event.currentTarget);
           setIsOpen(next);
         }}
         className="bg-muted hover:bg-accent"

@@ -45,6 +45,13 @@ type ResizeState = {
   startSize: number;
 };
 
+function setDocumentBodyStyles(
+  ownerDocument: Document,
+  styles: Partial<Pick<CSSStyleDeclaration, "overflow" | "cursor" | "userSelect">>,
+) {
+  Object.assign(ownerDocument.body.style, styles);
+}
+
 const sizeStyles = {
   sm: {
     right: "w-75",
@@ -141,8 +148,6 @@ export const Sheet: React.FC<SheetProps> = ({
   const portalContainer = mounted
     ? resolveUEditorPortalContainer(getPortalContainer)
     : null;
-  const portalDocument = portalContainer?.ownerDocument ?? null;
-  const portalWindow = portalDocument?.defaultView ?? null;
   const isHorizontalSheet = side === "left" || side === "right";
   const canResize = resizable && size !== "full";
 
@@ -153,6 +158,7 @@ export const Sheet: React.FC<SheetProps> = ({
   // Handle escape key
   React.useEffect(() => {
     if (!closeOnEscape) return;
+    const portalDocument = portalContainer?.ownerDocument;
 
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) {
@@ -163,22 +169,24 @@ export const Sheet: React.FC<SheetProps> = ({
     if (!portalDocument) return;
     portalDocument.addEventListener("keydown", handleEscape);
     return () => portalDocument.removeEventListener("keydown", handleEscape);
-  }, [open, closeOnEscape, onOpenChange, portalDocument]);
+  }, [open, closeOnEscape, onOpenChange, portalContainer]);
 
   // Prevent body scroll when sheet is open
   React.useEffect(() => {
+    const portalDocument = portalContainer?.ownerDocument;
     if (!portalDocument || !open) return;
     const body = portalDocument.body;
     const previousOverflow = body.style.overflow;
-    body.style.overflow = "hidden";
+    setDocumentBodyStyles(portalDocument, { overflow: "hidden" });
 
     return () => {
-      body.style.overflow = previousOverflow;
+      setDocumentBodyStyles(portalDocument, { overflow: previousOverflow });
     };
-  }, [open, portalDocument]);
+  }, [open, portalContainer]);
 
   // Animation handling
   React.useEffect(() => {
+    const portalWindow = portalContainer?.ownerDocument.defaultView;
     if (open) {
       setIsVisible(true);
       setIsAnimating(true);
@@ -193,7 +201,7 @@ export const Sheet: React.FC<SheetProps> = ({
       }, 300);
       return () => clearTimeout(hideTimer);
     }
-  }, [open, isVisible, portalWindow]);
+  }, [open, isVisible, portalContainer]);
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (closeOnOutsideClick && e.target === e.currentTarget) {
@@ -206,22 +214,23 @@ export const Sheet: React.FC<SheetProps> = ({
   };
 
   const clampResizeSize = React.useCallback((nextSize: number) => {
+    const portalWindow = sheetRef.current?.ownerDocument.defaultView;
     const viewportSize = portalWindow
       ? isHorizontalSheet ? portalWindow.innerWidth : portalWindow.innerHeight
       : nextSize;
     const resolvedMaxSize = maxSize ?? Math.round(viewportSize * 0.9);
     return Math.min(Math.max(nextSize, minSize), resolvedMaxSize);
-  }, [isHorizontalSheet, maxSize, minSize, portalWindow]);
+  }, [isHorizontalSheet, maxSize, minSize]);
 
   const endResize = React.useCallback(() => {
     if (!resizeStateRef.current) return;
     resizeStateRef.current = null;
     setIsResizing(false);
+    const portalDocument = sheetRef.current?.ownerDocument;
     if (portalDocument) {
-      portalDocument.body.style.cursor = "";
-      portalDocument.body.style.userSelect = "";
+      setDocumentBodyStyles(portalDocument, { cursor: "", userSelect: "" });
     }
-  }, [portalDocument]);
+  }, []);
 
   const handleResizePointerMove = React.useCallback((event: PointerEvent) => {
     const resizeState = resizeStateRef.current;
@@ -248,6 +257,7 @@ export const Sheet: React.FC<SheetProps> = ({
 
   React.useEffect(() => {
     if (!isResizing) return undefined;
+    const portalWindow = sheetRef.current?.ownerDocument.defaultView;
 
     if (!portalWindow) return;
     portalWindow.addEventListener("pointermove", handleResizePointerMove);
@@ -259,7 +269,7 @@ export const Sheet: React.FC<SheetProps> = ({
       portalWindow.removeEventListener("pointerup", handleResizePointerUp);
       portalWindow.removeEventListener("pointercancel", handleResizePointerUp);
     };
-  }, [handleResizePointerMove, handleResizePointerUp, isResizing, portalWindow]);
+  }, [handleResizePointerMove, handleResizePointerUp, isResizing]);
 
   React.useEffect(() => {
     if (!open) endResize();
@@ -281,9 +291,12 @@ export const Sheet: React.FC<SheetProps> = ({
     setIsResizing(true);
 
     event.currentTarget.setPointerCapture(event.pointerId);
+    const portalDocument = event.currentTarget.ownerDocument;
     if (portalDocument) {
-      portalDocument.body.style.cursor = isHorizontalSheet ? "col-resize" : "row-resize";
-      portalDocument.body.style.userSelect = "none";
+      setDocumentBodyStyles(portalDocument, {
+        cursor: isHorizontalSheet ? "col-resize" : "row-resize",
+        userSelect: "none",
+      });
     }
     event.preventDefault();
     event.stopPropagation();

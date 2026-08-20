@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Globe } from "lucide-react";
 import Button from "./Button";
@@ -34,29 +34,24 @@ export default function LanguageSwitcherHeadless({
 }: LanguageSwitcherHeadlessProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number } | null>(null);
-  const triggerButtonRef = useRef<HTMLButtonElement>(null);
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
 
   const currentLanguage = locales.find((l) => l.code === currentLocale) || locales[0];
-  const triggerDocument = triggerButtonRef.current?.ownerDocument ?? null;
-  const requestedPortalContainer = isOpen
-    ? resolveUEditorPortalContainer(getPortalContainer, undefined, triggerDocument)
-    : null;
-  const portalContainer = requestedPortalContainer?.ownerDocument === triggerDocument
-    ? requestedPortalContainer
-    : triggerDocument?.body ?? null;
 
-  const calculatePosition = () => {
-    const trigger = triggerButtonRef.current;
-    const rect = trigger?.getBoundingClientRect();
-    const ownerDocument = trigger?.ownerDocument;
+  const prepareOpen = (trigger: HTMLButtonElement) => {
+    const rect = trigger.getBoundingClientRect();
+    const ownerDocument = trigger.ownerDocument;
     const ownerWindow = ownerDocument?.defaultView;
-    if (!rect || !ownerDocument || !ownerWindow) return null;
+    if (!ownerWindow) return;
     const scrollTop = ownerWindow.pageYOffset || ownerDocument.documentElement.scrollTop;
     const scrollLeft = ownerWindow.pageXOffset || ownerDocument.documentElement.scrollLeft;
     const width = 192; // w-48
     const left = rect.right + scrollLeft - width;
     const top = rect.bottom + scrollTop + 8;
-    return { top, left, width };
+    const requestedContainer = resolveUEditorPortalContainer(getPortalContainer, undefined, ownerDocument);
+
+    setDropdownPosition({ top, left, width });
+    setPortalContainer(requestedContainer?.ownerDocument === ownerDocument ? requestedContainer : ownerDocument.body);
   };
 
   return (
@@ -64,13 +59,9 @@ export default function LanguageSwitcherHeadless({
       <Button
         variant="ghost"
         size="icon"
-        ref={triggerButtonRef}
-        onClick={() => {
+        onClick={(event) => {
           const next = !isOpen;
-          if (next) {
-            const pos = calculatePosition();
-            if (pos) setDropdownPosition(pos);
-          }
+          if (next) prepareOpen(event.currentTarget);
           setIsOpen(next);
         }}
         className="bg-muted hover:bg-accent"

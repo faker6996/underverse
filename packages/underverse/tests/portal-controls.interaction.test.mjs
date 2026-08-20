@@ -49,8 +49,7 @@ test("Sheet portals and handles Escape in the configured secondary document", as
     open: true,
     onOpenChange: (open) => { closeRequested = !open; },
     getPortalContainer: () => popup.window.document.body,
-    children: "Popup sheet content",
-  }));
+  }, "Popup sheet content"));
 
   await waitFor(() => assert.ok(within(popup.window.document.body).getByText("Popup sheet content")));
   assert.equal(document.body.textContent.includes("Popup sheet content"), false);
@@ -78,8 +77,8 @@ for (const control of [
   },
 ]) {
   test(`${control.name} portals its menu into the trigger window`, async () => {
-    const module = await importTsModule(path.join(componentsRoot, control.module));
-    const Component = module.default;
+    const importedModule = await importTsModule(path.join(componentsRoot, control.module));
+    const Component = importedModule.default;
     const { popup, container } = createPopupRoot();
     let getterCalls = 0;
 
