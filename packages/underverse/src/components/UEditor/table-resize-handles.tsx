@@ -11,11 +11,18 @@ const HANDLE_BASE_CLASS = cn(
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 );
 
+const EDGE_HANDLE_CLASS = cn(
+  "pointer-events-auto absolute top-0 z-10 h-full w-2 touch-none cursor-col-resize bg-transparent p-0",
+  "border-transparent transition-colors duration-150 hover:border-primary",
+  "focus-visible:border-primary focus-visible:outline-none",
+);
+
 export function TableResizeHandles({
   active,
   ctrlHint,
   frameRef,
   layout,
+  onFitWidth,
   onStartResize,
   resizeBothLabel,
 }: {
@@ -23,7 +30,8 @@ export function TableResizeHandles({
   ctrlHint: string;
   frameRef: React.RefObject<HTMLDivElement | null>;
   layout: TableControlLayout;
-  onStartResize: (event: React.PointerEvent<HTMLButtonElement>) => void;
+  onFitWidth: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onStartResize: (event: React.PointerEvent<HTMLButtonElement>, edge: "both" | "left" | "right") => void;
   resizeBothLabel: string;
 }) {
   return (
@@ -42,6 +50,32 @@ export function TableResizeHandles({
         height: layout.tableHeight,
       }}
     >
+      {layout.widthMode === "responsive" ? (
+        <>
+          <button
+            type="button"
+            aria-label={`${resizeBothLabel} — ←`}
+            title={resizeBothLabel}
+            data-table-resize-handle="left"
+            className={cn(
+              EDGE_HANDLE_CLASS,
+              "left-0 border-l-2",
+            )}
+            onPointerDown={(event) => onStartResize(event, "left")}
+          />
+          <button
+            type="button"
+            aria-label={`${resizeBothLabel} — →`}
+            title={resizeBothLabel}
+            data-table-resize-handle="right"
+            className={cn(
+              EDGE_HANDLE_CLASS,
+              "right-0 border-r-2",
+            )}
+            onPointerDown={(event) => onStartResize(event, "right")}
+          />
+        </>
+      ) : null}
       <button
         type="button"
         aria-label={resizeBothLabel}
@@ -52,7 +86,8 @@ export function TableResizeHandles({
           "bottom-[-28px] right-[-30px] h-6 w-6 cursor-nwse-resize",
           active && "bg-primary text-primary-foreground shadow-md",
         )}
-        onPointerDown={onStartResize}
+        onDoubleClick={onFitWidth}
+        onPointerDown={(event) => onStartResize(event, "both")}
       >
         <MoveDiagonal2 aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.25} />
       </button>

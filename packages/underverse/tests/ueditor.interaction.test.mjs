@@ -399,6 +399,38 @@ test("UEditor avoids full-document descendant scans while typing outside tables 
   assert.equal(descendantCalls, 0);
 });
 
+test("UEditor table column commands safely return false when the selection is outside a table", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  render(
+    React.createElement(UEditor, {
+      ref,
+      content: [
+        "<p>Outside table</p>",
+        '<table data-table-width-mode="responsive" data-table-column-ratios="5000,5000" style="width:100%">',
+        "<tbody><tr><td>A</td><td>B</td></tr></tbody></table>",
+      ].join(""),
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  const editor = ref.current.editor;
+  editor.commands.setTextSelection(findTextPosition(editor, "Outside table") + 1);
+
+  assert.equal(editor.can().addColumnBefore(), false);
+  assert.equal(editor.can().addColumnAfter(), false);
+  assert.equal(editor.can().deleteColumn(), false);
+  assert.equal(editor.commands.addColumnBefore(), false);
+  assert.equal(editor.commands.addColumnAfter(), false);
+  assert.equal(editor.commands.deleteColumn(), false);
+});
+
 test("UEditor keeps typing outside a newly applied link", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;
@@ -3650,6 +3682,43 @@ test("UEditor preview table HTML keeps empty rows and columns at editor size", a
   assert.deepEqual(cells.map((cell) => cell.style.height), ["25px", "25px", "25px", "25px", "25px", "25px"]);
 });
 
+test("UEditor preview preserves responsive full-width tables", async () => {
+  const previewMod = await importTsModule(path.join(componentsRoot, "UEditor/preview-html.ts"));
+  const html = previewMod.prepareUEditorPreviewHtml(
+    '<table data-table-width-mode="full"><tbody><tr><td colwidth="400">A</td><td colwidth="240">B</td></tr></tbody></table>',
+  );
+
+  const container = window.document.createElement("div");
+  container.innerHTML = html;
+
+  const table = container.querySelector("table");
+  assert.ok(table);
+  assert.equal(table.style.width, "100%");
+  assert.deepEqual(
+    Array.from(container.querySelectorAll("td"), (cell) => cell.style.width),
+    ["62.5%", "37.5%"],
+  );
+});
+
+test("UEditor preview preserves responsive table widths above 100%", async () => {
+  const previewMod = await importTsModule(path.join(componentsRoot, "UEditor/preview-html.ts"));
+  const html = previewMod.prepareUEditorPreviewHtml(
+    '<table data-table-width-mode="responsive" data-table-width-bp="15000" data-table-offset-bp="0" data-table-column-ratios="3333,3333,3334"><tbody><tr><td>A</td><td>B</td><td>C</td></tr></tbody></table>',
+  );
+
+  const container = window.document.createElement("div");
+  container.innerHTML = html;
+
+  const table = container.querySelector("table");
+  assert.ok(table);
+  assert.equal(table.style.width, "150%");
+  assert.equal(table.style.marginLeft, "0%");
+  assert.deepEqual(
+    Array.from(container.querySelectorAll("td"), (cell) => cell.style.width),
+    ["33.33%", "33.33%", "33.34%"],
+  );
+});
+
 test("UEditor menu bar eye button opens preview directly", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;
@@ -3778,6 +3847,17 @@ test("UEditor table toolbar inserts a custom-sized table from the grid picker", 
     assert.equal(rows.length, 4);
     const firstRowCells = rows[0]?.querySelectorAll("th,td") ?? [];
     assert.equal(firstRowCells.length, 5);
+    const table = view.container.querySelector("table");
+    assert.ok(table);
+    assert.equal(table.getAttribute("data-table-width-mode"), "responsive");
+    assert.equal(table.style.width, "100%");
+    assert.equal(table.getAttribute("data-table-width-bp"), "10000");
+    assert.equal(table.getAttribute("data-table-offset-bp"), "0");
+    assert.equal(table.getAttribute("data-table-column-ratios"), "2000,2000,2000,2000,2000");
+    assert.deepEqual(
+      Array.from(table.querySelectorAll("col"), (column) => column.style.width),
+      ["20%", "20%", "20%", "20%", "20%"],
+    );
   });
 });
 
@@ -3821,6 +3901,42 @@ test("UEditor contextual table controls apply table alignment and preserve it in
     assert.match(htmlUpdates.at(-1) ?? "", /width:\s*200px/i);
     assert.doesNotMatch(htmlUpdates.at(-1) ?? "", /width:\s*max-content/i);
   });
+});
+
+test("UEditor table alignment updates the percentage offset of responsive tables", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: '<table data-table-width-mode="responsive" data-table-width-bp="6000" data-table-offset-bp="0" data-table-column-ratios="5000,5000" style="width:60%"><tbody><tr><td>A</td><td>B</td></tr></tbody></table>',
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  const firstCell = await waitFor(() => {
+    const element = view.container.querySelector("td");
+    assert.ok(element);
+    return element;
+  });
+  activateTableCell(firstCell);
+  hoverTableMenuZone(view);
+  fireEvent.click(await view.findByRole("button", { name: "Open Table Controls" }));
+  fireEvent.click(await within(window.document.body).findByRole("menuitem", { name: "Align Table Center" }));
+
+  await waitFor(() => {
+    const table = view.container.querySelector("table");
+    assert.equal(table?.getAttribute("data-table-offset-bp"), "2000");
+    assert.equal(table?.style.width, "60%");
+    assert.equal(table?.style.marginLeft, "20%");
+  });
+
+  const result = await ref.current.prepareContentForSave();
+  assert.match(result.html, /data-table-width-bp="6000"/);
+  assert.match(result.html, /data-table-offset-bp="2000"/);
 });
 
 test("UEditor wraps long table text by default and toggles wrapping for a cell range", async () => {
@@ -4002,10 +4118,12 @@ test("UEditor shows contextual table controls and applies table actions near the
   const UEditor = mod.default;
   const user = userEvent.setup({ document: window.document });
   const body = within(window.document.body);
+  const ref = React.createRef();
 
   const view = render(
     React.createElement(UEditor, {
-      content: "<table><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>",
+      ref,
+      content: '<table data-table-width-mode="responsive" data-table-column-ratios="5000,5000" style="width:100%"><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>',
       showToolbar: false,
       showBubbleMenu: false,
       showFloatingMenu: false,
@@ -4056,7 +4174,18 @@ test("UEditor shows contextual table controls and applies table actions near the
   await waitFor(() => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
     assert.equal(firstRowCells.length, 3);
+    const ratios = (view.container.querySelector("table")?.getAttribute("data-table-column-ratios") ?? "")
+      .split(",")
+      .map(Number);
+    assert.equal(ratios.length, 3);
+    assert.equal(ratios.reduce((sum, ratio) => sum + ratio, 0), 10000);
+    assert.equal(view.container.querySelector("table")?.getAttribute("data-table-width-bp"), "15000");
+    assert.equal(view.container.querySelector("table")?.style.width, "150%");
   });
+
+  const saved = await ref.current.prepareContentForSave();
+  assert.match(saved.html, /data-table-width-bp="15000"/);
+  assert.match(saved.html, /width:\s*150%/);
 });
 
 test("UEditor resizes the whole table freely, locks Ctrl to one axis, and keeps Ctrl+Shift proportional", async () => {
@@ -4090,6 +4219,10 @@ test("UEditor resizes the whole table freely, locks Ctrl to one axis, and keeps 
     return element;
   });
   assert.ok(view.container.querySelector("table"), "the real table remains rendered");
+  assert.equal(view.container.querySelector("table")?.getAttribute("data-table-width-mode"), null);
+  assert.equal(view.container.querySelector("table")?.style.width, "200px");
+  assert.equal(view.container.querySelector('[data-table-resize-handle="left"]'), null);
+  assert.equal(view.container.querySelector('[data-table-resize-handle="right"]'), null);
   assert.equal(frame.getAttribute("data-resizing"), "false");
   assert.match(frame.className, /border-transparent/);
   assert.doesNotMatch(frame.className, /border-primary(?:\s|$)/);
@@ -4210,6 +4343,7 @@ test("UEditor keeps the transparent table resize overlay in an iframe realm", as
       ctrlHint: "Hold Ctrl",
       frameRef,
       layout,
+      onFitWidth: () => {},
       onStartResize: () => {},
       resizeBothLabel: "Resize Table",
     }), { container: mountNode, baseElement: iframeDocument.body });
@@ -4221,6 +4355,249 @@ test("UEditor keeps the transparent table resize overlay in an iframe realm", as
   } finally {
     iframe.remove();
   }
+});
+
+test("UEditor fits a table to the editor width on resize handle double click", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const body = within(window.document.body);
+  const ref = React.createRef();
+
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: "<table><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>",
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  const firstCell = await waitFor(() => {
+    const element = view.container.querySelector("td");
+    assert.ok(element);
+    return element;
+  });
+  await waitFor(() => assert.ok(ref.current?.editor));
+
+  const wrapper = view.container.querySelector(".tableWrapper");
+  assert.ok(wrapper);
+  Object.defineProperty(wrapper, "clientWidth", { configurable: true, value: 640 });
+  activateTableCell(firstCell);
+
+  const handle = await body.findByRole("button", { name: "Resize Table" });
+  fireEvent.doubleClick(handle, { button: 0 });
+
+  await waitFor(() => {
+    const table = view.container.querySelector("table");
+    assert.ok(table);
+    assert.equal(table.getAttribute("data-table-width-mode"), "responsive");
+    assert.equal(table.style.width, "100%");
+    assert.deepEqual(
+      Array.from(view.container.querySelectorAll("td"), (cell) => cell.getAttribute("colwidth")),
+      ["320", "320", "320", "320"],
+    );
+  });
+
+  const rect = (width, height, left = 0, top = 0) => ({
+    width,
+    height,
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON() {},
+  });
+  const table = view.container.querySelector("table");
+  assert.ok(table);
+  table.getBoundingClientRect = () => rect(640, 50);
+  Array.from(view.container.querySelectorAll("td")).forEach((cell, index) => {
+    const columnIndex = index % 2;
+    const rowIndex = Math.floor(index / 2);
+    cell.getBoundingClientRect = () => rect(320, 25, columnIndex * 320, rowIndex * 25);
+  });
+
+  const cellPositions = [];
+  ref.current.editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === "tableCell") {
+      cellPositions.push(pos);
+    }
+    return true;
+  });
+  const firstCellPos = cellPositions[0];
+  const lastColumnCellPos = cellPositions[1];
+  assert.equal(typeof firstCellPos, "number");
+  assert.equal(typeof lastColumnCellPos, "number");
+
+  const { columnResizingPluginKey } = await import("@tiptap/pm/tables");
+  ref.current.editor.view.dispatch(
+    ref.current.editor.state.tr.setMeta(columnResizingPluginKey, { setHandle: lastColumnCellPos }),
+  );
+  assert.equal(view.container.querySelector(".column-resize-handle"), null);
+
+  ref.current.editor.view.dispatch(
+    ref.current.editor.state.tr.setMeta(columnResizingPluginKey, { setHandle: firstCellPos }),
+  );
+  const resizedFirstCell = view.container.querySelector("td");
+  assert.ok(resizedFirstCell);
+  fireEvent.mouseDown(resizedFirstCell, { button: 0, clientX: 320, clientY: 12 });
+  fireEvent.mouseMove(window, { clientX: 400, clientY: 12, buttons: 1 });
+  fireEvent.mouseUp(window, { clientX: 400, clientY: 12 });
+
+  await waitFor(() => {
+    assert.equal(table.getAttribute("data-table-width-mode"), "responsive");
+    assert.equal(table.style.width, "100%");
+    assert.equal(table.getAttribute("data-table-column-ratios"), "6250,3750");
+    assert.deepEqual(
+      Array.from(view.container.querySelectorAll("td"), (cell) => cell.getAttribute("colwidth")),
+      ["400", "240", "400", "240"],
+    );
+  });
+
+  const result = await ref.current.prepareContentForSave();
+  assert.match(result.html, /data-table-width-mode="responsive"/);
+  assert.match(result.html, /data-table-column-ratios="6250,3750"/);
+  assert.match(result.html, /width:\s*100%/);
+  assert.match(result.html, /colwidth="400"/);
+  assert.match(result.html, /colwidth="240"/);
+
+  view.unmount();
+  const reloadedView = render(
+    React.createElement(UEditor, {
+      content: result.html,
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+  await waitFor(() => {
+    const reloadedTable = reloadedView.container.querySelector("table");
+    assert.ok(reloadedTable);
+    assert.equal(reloadedTable.getAttribute("data-table-width-mode"), "responsive");
+    assert.equal(reloadedTable.style.width, "100%");
+  });
+});
+
+test("UEditor resizes both outer edges of a responsive table while keeping percentage metadata", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: [
+        '<table data-table-width-mode="responsive" data-table-width-bp="10000" data-table-offset-bp="0"',
+        ' data-table-column-ratios="5000,5000" style="width: 100%; margin-left: 0%">',
+        "<tbody><tr><td>A</td><td>B</td></tr></tbody></table>",
+      ].join(""),
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  const table = view.container.querySelector("table");
+  const wrapper = view.container.querySelector(".tableWrapper");
+  const cells = Array.from(view.container.querySelectorAll("td"));
+  assert.ok(table);
+  assert.ok(wrapper);
+  assert.equal(cells.length, 2);
+
+  let tableWidth = 640;
+  let tableLeft = 0;
+  const rect = (width, height, left = 0, top = 0) => ({
+    width,
+    height,
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON() {},
+  });
+  Object.defineProperty(wrapper, "clientWidth", { configurable: true, value: 640 });
+  table.getBoundingClientRect = () => rect(tableWidth, 25, tableLeft, 0);
+  cells.forEach((cell, index) => {
+    cell.getBoundingClientRect = () => rect(tableWidth / 2, 25, tableLeft + index * tableWidth / 2, 0);
+  });
+  activateTableCell(cells[0]);
+
+  const rightHandle = await waitFor(() => {
+    const element = view.container.querySelector('[data-table-resize-handle="right"]');
+    assert.ok(element);
+    return element;
+  });
+  const leftEdgeHandle = view.container.querySelector('[data-table-resize-handle="left"]');
+  assert.ok(leftEdgeHandle);
+  assert.equal(leftEdgeHandle.querySelector("svg"), null);
+  assert.equal(rightHandle.querySelector("svg"), null);
+  assert.match(leftEdgeHandle.className, /h-full/);
+  assert.match(rightHandle.className, /h-full/);
+  assert.doesNotMatch(leftEdgeHandle.className, /rounded-full/);
+  assert.doesNotMatch(rightHandle.className, /rounded-full/);
+  fireEvent.pointerDown(rightHandle, { pointerId: 70, button: 0, clientX: 640, clientY: 12 });
+  fireEvent.pointerMove(window, { pointerId: 70, clientX: 800, clientY: 12 });
+  fireEvent.pointerUp(window, { pointerId: 70, clientX: 800, clientY: 12 });
+
+  await waitFor(() => {
+    assert.equal(table.getAttribute("data-table-width-bp"), "12500");
+    assert.equal(table.getAttribute("data-table-offset-bp"), "0");
+    assert.equal(table.style.width, "125%");
+  });
+
+  tableWidth = 800;
+  table.dispatchEvent(new CustomEvent("ueditor:table-layout-change", { bubbles: true }));
+  const expandedRightHandle = await waitFor(() => {
+    const element = view.container.querySelector('[data-table-resize-handle="right"]');
+    assert.ok(element);
+    return element;
+  });
+  fireEvent.pointerDown(expandedRightHandle, { pointerId: 71, button: 0, clientX: 800, clientY: 12 });
+  fireEvent.pointerMove(window, { pointerId: 71, clientX: 480, clientY: 12 });
+  fireEvent.pointerUp(window, { pointerId: 71, clientX: 480, clientY: 12 });
+
+  await waitFor(() => {
+    assert.equal(table.getAttribute("data-table-width-bp"), "7500");
+    assert.equal(table.getAttribute("data-table-offset-bp"), "0");
+    assert.equal(table.style.width, "75%");
+    assert.equal(table.style.marginLeft, "0%");
+  });
+
+  tableWidth = 480;
+  tableLeft = 0;
+  table.dispatchEvent(new CustomEvent("ueditor:table-layout-change", { bubbles: true }));
+  await waitFor(() => {
+    const frame = view.container.querySelector("[data-table-resize-frame]");
+    assert.equal(frame?.style.width, "480px");
+  });
+  const leftHandle = await waitFor(() => {
+    const element = view.container.querySelector('[data-table-resize-handle="left"]');
+    assert.ok(element);
+    return element;
+  });
+  fireEvent.pointerDown(leftHandle, { pointerId: 72, button: 0, clientX: 0, clientY: 12 });
+  fireEvent.pointerMove(window, { pointerId: 72, clientX: 96, clientY: 12 });
+  fireEvent.pointerUp(window, { pointerId: 72, clientX: 96, clientY: 12 });
+
+  await waitFor(() => {
+    assert.equal(table.getAttribute("data-table-width-bp"), "6000");
+    assert.equal(table.getAttribute("data-table-offset-bp"), "1500");
+    assert.equal(table.style.width, "60%");
+    assert.equal(table.style.marginLeft, "15%");
+    assert.equal(table.getAttribute("data-table-column-ratios"), "5000,5000");
+  });
+
+  const result = await ref.current.prepareContentForSave();
+  assert.match(result.html, /data-table-width-bp="6000"/);
+  assert.match(result.html, /data-table-offset-bp="1500"/);
+  assert.match(result.html, /data-table-column-ratios="5000,5000"/);
 });
 
 test("UEditor keeps existing single-column and single-row resize behavior isolated", async () => {
@@ -4531,7 +4908,7 @@ test("UEditor table context menu applies header column and structural actions", 
 
   const view = render(
     React.createElement(UEditor, {
-      content: "<table><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>",
+      content: '<table data-table-width-mode="responsive" data-table-column-ratios="5000,5000" style="width:100%"><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>',
       showToolbar: false,
       showBubbleMenu: false,
       showFloatingMenu: false,
@@ -4575,6 +4952,8 @@ test("UEditor table context menu applies header column and structural actions", 
   await waitFor(() => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
     assert.equal(firstRowCells.length, 3);
+    assert.equal(view.container.querySelector("table")?.getAttribute("data-table-column-ratios"), "3333,3333,3334");
+    assert.equal(view.container.querySelector("table")?.getAttribute("data-table-width-bp"), "15000");
   });
 
   activateTableCell(view.container.querySelectorAll("tr")[1]?.querySelectorAll("th,td")[1]);
@@ -4594,6 +4973,12 @@ test("UEditor table context menu applies header column and structural actions", 
   await waitFor(() => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
     assert.equal(firstRowCells.length, 2);
+    const ratios = (view.container.querySelector("table")?.getAttribute("data-table-column-ratios") ?? "")
+      .split(",")
+      .map(Number);
+    assert.equal(ratios.length, 2);
+    assert.equal(ratios.reduce((sum, ratio) => sum + ratio, 0), 10000);
+    assert.equal(view.container.querySelector("table")?.getAttribute("data-table-width-bp"), "10000");
   });
 });
 
@@ -4605,7 +4990,7 @@ test("UEditor row and column handle menus expose notion-like structural actions"
 
   const view = render(
     React.createElement(UEditor, {
-      content: "<table><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>",
+      content: '<table data-table-width-mode="responsive" data-table-column-ratios="5000,5000" style="width:100%"><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>',
       showToolbar: false,
       showBubbleMenu: false,
       showFloatingMenu: false,
@@ -4635,6 +5020,8 @@ test("UEditor row and column handle menus expose notion-like structural actions"
     assert.equal(firstRowCells.length, 3);
     assert.equal(firstRowCells[0]?.textContent?.trim(), "A1");
     assert.equal(firstRowCells[1]?.textContent?.trim(), "A1");
+    assert.equal(view.container.querySelector("table")?.getAttribute("data-table-column-ratios"), "3333,3333,3334");
+    assert.equal(view.container.querySelector("table")?.getAttribute("data-table-width-bp"), "15000");
   });
 
   activateTableCell(view.container.querySelector("td"));
@@ -5085,7 +5472,7 @@ test("UEditor column drag handle reorders table columns", async () => {
 
   const view = render(
     React.createElement(UEditor, {
-      content: "<table><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>",
+      content: '<table data-table-width-mode="responsive" data-table-column-ratios="3000,7000" style="width:100%"><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>',
       showToolbar: false,
       showBubbleMenu: false,
       showFloatingMenu: false,
@@ -5116,6 +5503,7 @@ test("UEditor column drag handle reorders table columns", async () => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
     assert.equal(firstRowCells[0]?.textContent?.trim(), "B1");
     assert.equal(firstRowCells[1]?.textContent?.trim(), "A1");
+    assert.equal(view.container.querySelector("table")?.getAttribute("data-table-column-ratios"), "7000,3000");
   });
 });
 

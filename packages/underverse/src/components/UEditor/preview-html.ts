@@ -1,4 +1,13 @@
 import { DEFAULT_TABLE_ROW_HEIGHT, MIN_TABLE_ROW_HEIGHT } from "./table-dom-utils";
+import {
+  clampResponsiveTableWidthBp,
+  formatBasisPointsAsPercentage,
+  normalizeColumnRatios,
+  parseColumnRatios,
+  parsePercentageToBasisPoints,
+  resolveResponsiveTableOffsetBp,
+  TABLE_WIDTH_BASIS_POINTS,
+} from "./table-width-model";
 
 const DEFAULT_TABLE_COLUMN_WIDTH = 100;
 const TIPTAP_TABLE_MIN_COLUMN_WIDTH = 25;
@@ -115,6 +124,27 @@ function normalizePreviewRowHeight(row: HTMLTableRowElement) {
 function normalizePreviewTable(table: HTMLTableElement) {
   const widths = resolveColumnWidths(table);
   if (widths.length === 0) return;
+  const storedMode = table.getAttribute("data-table-width-mode");
+  const responsive = storedMode === "responsive"
+    || storedMode === "full"
+    || parsePercentageToBasisPoints(table.style.width) !== null;
+  const storedRatios = parseColumnRatios(table.getAttribute("data-table-column-ratios"));
+  const columnRatios = normalizeColumnRatios(
+    storedRatios?.length === widths.length ? storedRatios : widths,
+    widths.length,
+  );
+  const widthBp = responsive
+    ? Number(table.getAttribute("data-table-width-bp"))
+      || parsePercentageToBasisPoints(table.getAttribute("data-table-width") ?? table.style.width)
+      || TABLE_WIDTH_BASIS_POINTS
+    : TABLE_WIDTH_BASIS_POINTS;
+  const safeWidthBp = clampResponsiveTableWidthBp(widthBp);
+  const offsetBp = responsive
+    ? Number(table.getAttribute("data-table-offset-bp"))
+      || parsePercentageToBasisPoints(table.getAttribute("data-table-offset") ?? table.style.marginLeft)
+      || 0
+    : 0;
+  const safeOffsetBp = resolveResponsiveTableOffsetBp(safeWidthBp, null, offsetBp);
 
   let colgroup = table.querySelector("colgroup");
   if (!colgroup) {
@@ -126,6 +156,7 @@ function normalizePreviewTable(table: HTMLTableElement) {
     colgroup.appendChild(document.createElement("col"));
   }
 
+  const tableWidth = widths.reduce((sum, width) => sum + width, 0);
   Array.from(colgroup.children).forEach((child, index) => {
     if (child.tagName.toLowerCase() !== "col") return;
     const col = child as HTMLTableColElement;
@@ -133,15 +164,22 @@ function normalizePreviewTable(table: HTMLTableElement) {
       child.remove();
       return;
     }
-    col.style.width = `${widths[index]}px`;
-    col.style.minWidth = `${widths[index]}px`;
+    col.style.width = responsive ? formatBasisPointsAsPercentage(columnRatios[index]) : `${widths[index]}px`;
+    col.style.minWidth = responsive ? "" : `${widths[index]}px`;
     col.setAttribute("width", String(widths[index]));
   });
 
-  const tableWidth = widths.reduce((sum, width) => sum + width, 0);
-  setStyleProperty(table, "width", `${tableWidth}px`);
-  setStyleProperty(table, "min-width", `${tableWidth}px`);
+  setStyleProperty(table, "width", responsive ? formatBasisPointsAsPercentage(safeWidthBp) : `${tableWidth}px`);
+  setStyleProperty(table, "min-width", responsive ? `${widths.length * TIPTAP_TABLE_MIN_COLUMN_WIDTH}px` : `${tableWidth}px`);
   setStyleProperty(table, "table-layout", "fixed");
+  if (responsive) {
+    table.setAttribute("data-table-width-mode", "responsive");
+    table.setAttribute("data-table-width-bp", String(safeWidthBp));
+    table.setAttribute("data-table-offset-bp", String(safeOffsetBp));
+    table.setAttribute("data-table-column-ratios", columnRatios.join(","));
+    setStyleProperty(table, "margin-left", formatBasisPointsAsPercentage(safeOffsetBp));
+    setStyleProperty(table, "margin-right", "auto");
+  }
 
   Array.from(table.rows).forEach((row) => {
     let columnIndex = 0;
@@ -150,9 +188,10 @@ function normalizePreviewTable(table: HTMLTableElement) {
     Array.from(row.cells).forEach((cell) => {
       const colspan = getCellColspan(cell);
       const cellWidth = widths.slice(columnIndex, columnIndex + colspan).reduce((sum, width) => sum + width, 0);
+      const cellRatio = columnRatios.slice(columnIndex, columnIndex + colspan).reduce((sum, ratio) => sum + ratio, 0);
       if (cellWidth > 0) {
-        cell.style.width = `${cellWidth}px`;
-        cell.style.minWidth = `${cellWidth}px`;
+        cell.style.width = responsive ? formatBasisPointsAsPercentage(cellRatio) : `${cellWidth}px`;
+        cell.style.minWidth = responsive ? "" : `${cellWidth}px`;
       }
       columnIndex += colspan;
     });

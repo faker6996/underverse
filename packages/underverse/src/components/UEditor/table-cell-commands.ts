@@ -3,6 +3,13 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 import { selectedRect, TableMap } from "@tiptap/pm/tables";
 import { UEDITOR_TABLE_LAYOUT_CHANGE_EVENT } from "./table-dom-utils";
+import {
+  getResponsiveTableWidthBp,
+  getTableColumnRatios,
+  insertResponsiveColumnLayout,
+  normalizeTableWidthMode,
+  resolveResponsiveTableOffsetBp,
+} from "./table-width-model";
 
 type TableRectInfo = ReturnType<typeof selectedRect>;
 
@@ -327,7 +334,29 @@ export function duplicateTableColumnAt(editor: Editor, columnIndex: number, cell
       return rowInfo.node.type.create(rowInfo.node.attrs, cells);
     });
 
-    return tableNode.type.create(tableNode.attrs, rows);
+    const responsiveLayout = normalizeTableWidthMode(tableNode.attrs.widthMode) === "responsive"
+      ? insertResponsiveColumnLayout(
+          getResponsiveTableWidthBp(tableNode),
+          getTableColumnRatios(tableNode),
+          columnIndex + 1,
+          columnIndex,
+        )
+      : null;
+    const tableAttrs = responsiveLayout
+      ? {
+          ...tableNode.attrs,
+          widthMode: "responsive",
+          widthBp: responsiveLayout.widthBp,
+          offsetBp: resolveResponsiveTableOffsetBp(
+            responsiveLayout.widthBp,
+            tableNode.attrs.textAlign,
+            tableNode.attrs.offsetBp,
+          ),
+          columnRatios: responsiveLayout.columnRatios,
+        }
+      : tableNode.attrs;
+
+    return tableNode.type.create(tableAttrs, rows);
   });
 }
 

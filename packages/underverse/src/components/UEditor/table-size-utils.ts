@@ -4,6 +4,17 @@ import { TableMap } from "prosemirror-tables";
 import { MIN_RESIZED_TABLE_COLUMN_WIDTH } from "./table-column-resize";
 import { MIN_TABLE_ROW_HEIGHT } from "./table-dom-utils";
 import { findTableInfo } from "./table-layout-model";
+import {
+  clampResponsiveTableWidthBp,
+  getResponsiveTableOffsetBp,
+  getResponsiveTableWidthBp,
+  getTableColumnRatios,
+  normalizeColumnRatios,
+  normalizeTableWidthMode,
+  resolveResponsiveTableOffsetBp,
+  TABLE_WIDTH_BASIS_POINTS,
+  type UEditorTableWidthMode,
+} from "./table-width-model";
 
 const MAX_TABLE_DIMENSION = 8192;
 
@@ -16,12 +27,22 @@ export type TableSizeSnapshot = {
   rowHeights: number[];
   minWidth: number;
   minHeight: number;
+  containerWidth: number;
+  widthMode: UEditorTableWidthMode;
+  widthBp: number;
+  offsetBp: number;
+  columnRatios: number[];
 };
 
 export type TableResizeDimensions = {
   width: number;
   height: number;
+  widthBp?: number;
+  offsetBp?: number;
+  leftDelta?: number;
 };
+
+export type TableResizeEdge = "both" | "left" | "right";
 
 function positiveMetric(value: unknown, fallback: number) {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback;
@@ -79,6 +100,7 @@ export function createTableSizeSnapshot(
   anchorPos: number,
   startWidth: number,
   startHeight: number,
+  containerWidth = startWidth,
 ): TableSizeSnapshot | null {
   const tableInfo = findTableInfo(editor, anchorPos);
   if (!tableInfo) return null;
@@ -90,6 +112,11 @@ export function createTableSizeSnapshot(
   const safeHeight = Math.max(tableMap.height * MIN_TABLE_ROW_HEIGHT, Math.round(startHeight));
   const fallbackColumnWidth = safeWidth / tableMap.width;
   const fallbackRowHeight = safeHeight / tableMap.height;
+  const widthMode = normalizeTableWidthMode(tableInfo.node.attrs.widthMode);
+  const safeContainerWidth = Math.max(1, Math.round(containerWidth));
+  const columnWeights = widthMode === "responsive"
+    ? getTableColumnRatios(tableInfo.node)
+    : getLogicalColumnWidths(tableInfo.node, tableMap, fallbackColumnWidth);
 
   return {
     anchorPos,
@@ -97,7 +124,7 @@ export function createTableSizeSnapshot(
     startWidth: safeWidth,
     startHeight: safeHeight,
     columnWidths: normalizeWeightsToTotal(
-      getLogicalColumnWidths(tableInfo.node, tableMap, fallbackColumnWidth),
+      columnWeights,
       safeWidth,
       MIN_RESIZED_TABLE_COLUMN_WIDTH,
     ),
@@ -108,6 +135,11 @@ export function createTableSizeSnapshot(
     ),
     minWidth: tableMap.width * MIN_RESIZED_TABLE_COLUMN_WIDTH,
     minHeight: tableMap.height * MIN_TABLE_ROW_HEIGHT,
+    containerWidth: safeContainerWidth,
+    widthMode,
+    widthBp: getResponsiveTableWidthBp(tableInfo.node),
+    offsetBp: getResponsiveTableOffsetBp(tableInfo.node),
+    columnRatios: getTableColumnRatios(tableInfo.node),
   };
 }
 
@@ -116,19 +148,22 @@ export function resolveTableResizeDimensions({
   deltaY,
   lockAxis,
   preserveRatio,
+  edge = "both",
   snapshot,
 }: {
   deltaX: number;
   deltaY: number;
   lockAxis: boolean;
   preserveRatio: boolean;
+  edge?: TableResizeEdge;
   snapshot: TableSizeSnapshot;
 }): TableResizeDimensions {
-  let width = snapshot.startWidth + deltaX;
-  let height = snapshot.startHeight + deltaY;
+  const horizontalDelta = edge === "left" ? -deltaX : deltaX;
+  let width = snapshot.startWidth + horizontalDelta;
+  let height = edge === "both" ? snapshot.startHeight + deltaY : snapshot.startHeight;
 
   if (preserveRatio) {
-    const horizontalDrag = Math.abs(deltaX) >= Math.abs(deltaY);
+    const horizontalDrag = edge !== "both" || Math.abs(deltaX) >= Math.abs(deltaY);
     const scale = horizontalDrag
       ? width / snapshot.startWidth
       : height / snapshot.startHeight;
@@ -144,7 +179,7 @@ export function resolveTableResizeDimensions({
     const safeScale = Math.min(Math.max(scale, minScale), maxScale);
     width = snapshot.startWidth * safeScale;
     height = snapshot.startHeight * safeScale;
-  } else if (lockAxis) {
+  } else if (lockAxis && edge === "both") {
     if (Math.abs(deltaX) >= Math.abs(deltaY)) {
       height = snapshot.startHeight;
     } else {
@@ -152,9 +187,41 @@ export function resolveTableResizeDimensions({
     }
   }
 
+  let nextWidth = Math.min(MAX_TABLE_DIMENSION, Math.max(snapshot.minWidth, Math.round(width)));
+  const nextHeight = Math.min(MAX_TABLE_DIMENSION, Math.max(snapshot.minHeight, Math.round(height)));
+
+  if (snapshot.widthMode !== "responsive") {
+    return { width: nextWidth, height: nextHeight };
+  }
+
+  const containerWidth = Math.max(1, snapshot.containerWidth);
+  const startOffset = (snapshot.offsetBp / TABLE_WIDTH_BASIS_POINTS) * containerWidth;
+  let nextOffset = startOffset;
+
+  if (edge === "left") {
+    const fixedRightEdge = startOffset + snapshot.startWidth;
+    nextOffset = Math.min(
+      fixedRightEdge - snapshot.minWidth,
+      Math.max(0, startOffset + deltaX),
+    );
+    nextWidth = fixedRightEdge - nextOffset;
+  }
+
+  const widthBp = clampResponsiveTableWidthBp(
+    (nextWidth / containerWidth) * TABLE_WIDTH_BASIS_POINTS,
+  );
+  const offsetBp = resolveResponsiveTableOffsetBp(
+    widthBp,
+    null,
+    (nextOffset / containerWidth) * TABLE_WIDTH_BASIS_POINTS,
+  );
+
   return {
-    width: Math.min(MAX_TABLE_DIMENSION, Math.max(snapshot.minWidth, Math.round(width))),
-    height: Math.min(MAX_TABLE_DIMENSION, Math.max(snapshot.minHeight, Math.round(height))),
+    width: Math.round((widthBp / TABLE_WIDTH_BASIS_POINTS) * containerWidth),
+    height: nextHeight,
+    widthBp,
+    offsetBp,
+    leftDelta: nextOffset - startOffset,
   };
 }
 
@@ -164,10 +231,19 @@ function arraysEqual(left: unknown, right: number[]) {
     && left.every((value, index) => value === right[index]);
 }
 
+function getResponsiveResizeAlignment(widthBp: number, offsetBp: number) {
+  const gap = Math.max(0, TABLE_WIDTH_BASIS_POINTS - widthBp);
+  if (offsetBp === 0) return "left";
+  if (offsetBp === gap) return "right";
+  if (Math.abs(offsetBp * 2 - gap) <= 1) return "center";
+  return null;
+}
+
 export function applyTableSize(
   editor: Editor,
   snapshot: TableSizeSnapshot,
   dimensions: TableResizeDimensions,
+  options: { widthMode?: UEditorTableWidthMode } = {},
 ) {
   const table = editor.state.doc.nodeAt(snapshot.tablePos);
   if (!table || table.type.name !== "table") return false;
@@ -179,10 +255,39 @@ export function applyTableSize(
 
   const resizeWidth = dimensions.width !== snapshot.startWidth;
   const resizeHeight = dimensions.height !== snapshot.startHeight;
-  if (!resizeWidth && !resizeHeight) return false;
+  const widthMode = options.widthMode ?? snapshot.widthMode;
+  const widthModeChanged = normalizeTableWidthMode(table.attrs.widthMode) !== widthMode
+    || (widthMode === "responsive" && table.attrs.widthMode !== "responsive");
+  const widthBp = dimensions.widthBp
+    ?? clampResponsiveTableWidthBp(
+      (dimensions.width / Math.max(1, snapshot.containerWidth)) * TABLE_WIDTH_BASIS_POINTS,
+    );
+  const offsetBp = resolveResponsiveTableOffsetBp(
+    widthBp,
+    null,
+    dimensions.offsetBp ?? snapshot.offsetBp,
+  );
+  const responsiveLayoutChanged = widthMode === "responsive"
+    && (table.attrs.widthBp !== widthBp || table.attrs.offsetBp !== offsetBp);
+  if (!resizeWidth && !resizeHeight && !widthModeChanged && !responsiveLayoutChanged) return false;
 
   const tableStart = snapshot.tablePos + 1;
   const transaction = editor.state.tr;
+
+  if (widthModeChanged || responsiveLayoutChanged) {
+    transaction.setNodeMarkup(snapshot.tablePos, undefined, {
+      ...table.attrs,
+      widthMode,
+      ...(widthMode === "responsive"
+        ? {
+            widthBp,
+            offsetBp,
+            columnRatios: normalizeColumnRatios(snapshot.columnRatios, tableMap.width),
+            textAlign: getResponsiveResizeAlignment(widthBp, offsetBp),
+          }
+        : null),
+    });
+  }
 
   if (resizeWidth) {
     const nextColumnWidths = normalizeWeightsToTotal(

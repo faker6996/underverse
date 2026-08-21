@@ -17,6 +17,15 @@ import {
   type ColumnResizingOptions,
 } from "@tiptap/pm/tables";
 import { isCrossRealmElement, isCrossRealmHTMLElement, isCrossRealmNode, isCrossRealmTable } from "./table-dom-utils";
+import {
+  formatBasisPointsAsPercentage,
+  getLegacyTableColumnWeights,
+  getResponsiveTableOffsetBp,
+  getResponsiveTableWidthBp,
+  getTableColumnRatios,
+  normalizeColumnRatios,
+  normalizeTableWidthMode,
+} from "./table-width-model";
 
 export const DEFAULT_TABLE_COLUMN_WIDTH = 100;
 export const MIN_RESIZED_TABLE_COLUMN_WIDTH = 25;
@@ -25,6 +34,9 @@ type DynamicColumnDragging = {
   startX: number;
   startWidth: number;
   minWidth: number;
+  columnIndex?: number;
+  responsiveColumnWidths?: number[];
+  neighborStartWidth?: number;
 };
 
 export function getColumnResizeMinWidth(configuredMinWidth: number) {
@@ -35,15 +47,16 @@ export function getColumnResizeMinWidth(configuredMinWidth: number) {
   return Math.max(MIN_RESIZED_TABLE_COLUMN_WIDTH, normalizedMinWidth);
 }
 
-function setColumnStyle(column: HTMLTableColElement, width: number | null) {
-  if (width == null) {
-    column.style.width = `${DEFAULT_TABLE_COLUMN_WIDTH}px`;
-    column.style.minWidth = `${DEFAULT_TABLE_COLUMN_WIDTH}px`;
-    return;
-  }
-
-  column.style.width = `${Math.max(width, MIN_RESIZED_TABLE_COLUMN_WIDTH)}px`;
-  column.style.minWidth = "";
+function setColumnStyle(
+  column: HTMLTableColElement,
+  width: number,
+  ratio: number,
+  explicit: boolean,
+  responsive: boolean,
+) {
+  column.style.width = responsive ? formatBasisPointsAsPercentage(ratio) : `${width}px`;
+  column.style.minWidth = responsive || explicit ? "" : `${width}px`;
+  column.setAttribute("width", String(width));
 }
 
 function isTableColumnElement(node: ChildNode | null): node is HTMLTableColElement {
@@ -61,6 +74,7 @@ function updateDynamicColumns(
   let totalWidth = 0;
   let nextDOM = colgroup.firstChild;
   const row = node.firstChild;
+  const columns: Array<{ element: HTMLTableColElement; explicit: boolean; width: number }> = [];
 
   if (row) {
     for (let rowCellIndex = 0, col = 0; rowCellIndex < row.childCount; rowCellIndex += 1) {
@@ -74,7 +88,11 @@ function updateDynamicColumns(
         const colElement = isTableColumnElement(nextDOM)
           ? nextDOM
           : colgroup.appendChild(ownerDocument.createElement("col"));
-        setColumnStyle(colElement, width);
+        columns.push({
+          element: colElement,
+          explicit: width !== null,
+          width: width ?? DEFAULT_TABLE_COLUMN_WIDTH,
+        });
         nextDOM = colElement.nextSibling;
       }
     }
@@ -86,13 +104,41 @@ function updateDynamicColumns(
     nextDOM = after;
   }
 
-  const hasUserWidth = typeof node.attrs.style === "string" && /\bwidth\s*:/i.test(node.attrs.style);
-  if (!hasUserWidth) {
+  const responsive = normalizeTableWidthMode(node.attrs.widthMode) === "responsive";
+  const columnRatios = getTableColumnRatios(node);
+  columns.forEach(({ element, explicit, width }, index) => {
+    setColumnStyle(element, width, columnRatios[index] ?? 1, explicit, responsive);
+  });
+
+  if (responsive) {
+    const widthBp = getResponsiveTableWidthBp(node);
+    const offsetBp = getResponsiveTableOffsetBp(node);
+    table.setAttribute("data-table-width-mode", "responsive");
+    table.setAttribute("data-table-width", formatBasisPointsAsPercentage(widthBp));
+    table.setAttribute("data-table-width-bp", String(widthBp));
+    table.setAttribute("data-table-offset", formatBasisPointsAsPercentage(offsetBp));
+    table.setAttribute("data-table-offset-bp", String(offsetBp));
+    table.setAttribute("data-table-column-ratios", columnRatios.join(","));
+    table.style.width = formatBasisPointsAsPercentage(widthBp);
+    table.style.marginLeft = formatBasisPointsAsPercentage(offsetBp);
+    table.style.marginRight = "auto";
+    table.style.minWidth = `${Math.max(1, colgroup.childElementCount) * MIN_RESIZED_TABLE_COLUMN_WIDTH}px`;
+  } else {
+    table.removeAttribute("data-table-width-mode");
+    table.removeAttribute("data-table-width");
+    table.removeAttribute("data-table-width-bp");
+    table.removeAttribute("data-table-offset");
+    table.removeAttribute("data-table-offset-bp");
+    table.removeAttribute("data-table-column-ratios");
     table.style.width = `${totalWidth}px`;
     table.style.minWidth = "";
-  } else {
-    table.style.minWidth = `${totalWidth}px`;
+    const tableAlign = node.attrs.textAlign;
+    table.style.marginLeft = tableAlign === "center" || tableAlign === "right" ? "auto" : "0px";
+    table.style.marginRight = tableAlign === "center" ? "auto" : tableAlign === "right" ? "0px" : "auto";
   }
+
+  if (node.attrs.textAlign) table.setAttribute("data-table-align", String(node.attrs.textAlign));
+  else table.removeAttribute("data-table-align");
 }
 
 class UEditorTableView implements NodeView {
@@ -147,7 +193,47 @@ class UEditorTableView implements NodeView {
 
 function getDraggedWidth(dragging: DynamicColumnDragging, event: MouseEvent) {
   const offset = event.clientX - dragging.startX;
-  return Math.max(dragging.minWidth, Math.round(dragging.startWidth + offset));
+  const maximum = dragging.neighborStartWidth === undefined
+    ? Number.POSITIVE_INFINITY
+    : dragging.startWidth + dragging.neighborStartWidth - dragging.minWidth;
+  return Math.min(maximum, Math.max(dragging.minWidth, Math.round(dragging.startWidth + offset)));
+}
+
+function normalizeColumnWidthsToTotal(values: number[], total: number, minimum: number) {
+  const safeTotal = Math.max(values.length * minimum, Math.round(total));
+  const weights = values.map((value) => Number.isFinite(value) && value > 0 ? value : DEFAULT_TABLE_COLUMN_WIDTH);
+  const weightSum = weights.reduce((sum, value) => sum + value, 0);
+  const widths = weights.map((value) => Math.max(minimum, Math.round((value / weightSum) * safeTotal)));
+  let difference = safeTotal - widths.reduce((sum, value) => sum + value, 0);
+
+  while (difference !== 0) {
+    let changed = false;
+    for (let index = widths.length - 1; index >= 0 && difference !== 0; index -= 1) {
+      if (difference < 0 && widths[index] <= minimum) continue;
+      widths[index] += difference > 0 ? 1 : -1;
+      difference += difference > 0 ? -1 : 1;
+      changed = true;
+    }
+    if (!changed) break;
+  }
+
+  return widths;
+}
+
+function getResizeColumnInfo(state: EditorState, cell: number) {
+  const $cell = state.doc.resolve(cell);
+  const table = $cell.node(-1);
+  const map = TableMap.get(table);
+  const start = $cell.start(-1);
+  const nodeAfter = $cell.nodeAfter;
+  if (!nodeAfter) return null;
+
+  return {
+    col: map.colCount($cell.pos - start) + nodeAfter.attrs.colspan - 1,
+    map,
+    start,
+    table,
+  };
 }
 
 function getCurrentColWidth(
@@ -238,6 +324,13 @@ function handleMouseMove(view: EditorView, event: MouseEvent, handleWidth: numbe
     else if (right - event.clientX <= handleWidth) cell = edgeCell(view, event, "right", handleWidth);
   }
 
+  if (cell !== -1) {
+    const info = getResizeColumnInfo(view.state, cell);
+    if (info && normalizeTableWidthMode(info.table.attrs.widthMode) === "responsive" && info.col === info.map.width - 1) {
+      cell = -1;
+    }
+  }
+
   if (cell === pluginState.activeHandle) {
     clearHandleHoverTimer();
     return;
@@ -292,38 +385,57 @@ function handleMouseLeave(view: EditorView) {
   }
 }
 
-function updateColumnWidth(view: EditorView, cell: number, width: number) {
-  const $cell = view.state.doc.resolve(cell);
-  const table = $cell.node(-1);
-  const map = TableMap.get(table);
-  const start = $cell.start(-1);
-  const nodeAfter = $cell.nodeAfter;
-  if (!nodeAfter) return;
-
-  const col = map.colCount($cell.pos - start) + nodeAfter.attrs.colspan - 1;
+function updateColumnWidths(
+  view: EditorView,
+  cell: number,
+  widthsByColumn: ReadonlyMap<number, number>,
+  columnRatios?: number[],
+) {
+  const info = getResizeColumnInfo(view.state, cell);
+  if (!info) return;
+  const { map, start, table } = info;
   const tr = view.state.tr;
+  const seenCellPositions = new Set<number>();
 
-  for (let row = 0; row < map.height; row += 1) {
-    const mapIndex = row * map.width + col;
-    if (row && map.map[mapIndex] === map.map[mapIndex - map.width]) continue;
-
-    const pos = map.map[mapIndex];
+  for (const pos of map.map) {
+    if (seenCellPositions.has(pos)) continue;
+    seenCellPositions.add(pos);
     const cellNode = table.nodeAt(pos);
     if (!cellNode) continue;
 
     const attrs = cellNode.attrs;
-    const index = attrs.colspan === 1 ? 0 : col - map.colCount(pos);
-    if (attrs.colwidth?.[index] === width) continue;
-
     const colwidth = attrs.colwidth ? attrs.colwidth.slice() : Array.from({ length: attrs.colspan }, () => 0);
-    colwidth[index] = width;
+    const cellStartColumn = map.colCount(pos);
+    let changed = false;
+    for (let index = 0; index < attrs.colspan; index += 1) {
+      const width = widthsByColumn.get(cellStartColumn + index);
+      if (width === undefined || colwidth[index] === width) continue;
+      colwidth[index] = width;
+      changed = true;
+    }
+    if (!changed) continue;
+
     tr.setNodeMarkup(start + pos, null, {
       ...attrs,
       colwidth,
     });
   }
 
+  if (columnRatios) {
+    tr.setNodeMarkup(start - 1, undefined, {
+      ...table.attrs,
+      widthMode: "responsive",
+      columnRatios: normalizeColumnRatios(columnRatios, map.width),
+    });
+  }
+
   if (tr.docChanged) view.dispatch(tr);
+}
+
+function updateColumnWidth(view: EditorView, cell: number, width: number) {
+  const info = getResizeColumnInfo(view.state, cell);
+  if (!info) return;
+  updateColumnWidths(view, cell, new Map([[info.col, width]]));
 }
 
 function getActiveDragging(state: EditorState): DynamicColumnDragging | null {
@@ -391,16 +503,42 @@ function handleMouseDown(
   const cell = view.state.doc.nodeAt(pluginState.activeHandle);
   if (!cell) return false;
 
+  const resizeInfo = getResizeColumnInfo(view.state, pluginState.activeHandle);
+  if (!resizeInfo) return false;
+
   const attrs = cell.attrs as { colspan?: number; colwidth?: number[] | null };
-  const width = getCurrentColWidth(view, pluginState.activeHandle, {
+  let width = getCurrentColWidth(view, pluginState.activeHandle, {
     colspan: attrs.colspan ?? 1,
     colwidth: attrs.colwidth,
   });
   const minWidth = getColumnResizeMinWidth(cellMinWidth);
+  let responsiveColumnWidths: number[] | undefined;
+  let neighborStartWidth: number | undefined;
+
+  if (normalizeTableWidthMode(resizeInfo.table.attrs.widthMode) === "responsive") {
+    if (resizeInfo.col >= resizeInfo.map.width - 1) return false;
+
+    const storedRatios = getTableColumnRatios(resizeInfo.table);
+    const legacyWidths = getLegacyTableColumnWeights(resizeInfo.table, DEFAULT_TABLE_COLUMN_WIDTH);
+    const storedTotal = legacyWidths.reduce((sum, value) => sum + value, 0);
+    const tableElement = getTableElementAtCell(view, pluginState.activeHandle);
+    const renderedWidth = tableElement?.getBoundingClientRect().width || storedTotal;
+    responsiveColumnWidths = normalizeColumnWidthsToTotal(storedRatios, renderedWidth, minWidth);
+    width = responsiveColumnWidths[resizeInfo.col];
+    neighborStartWidth = responsiveColumnWidths[resizeInfo.col + 1];
+  }
+
   const dragging: DynamicColumnDragging = {
     startX: event.clientX,
     startWidth: width,
     minWidth,
+    ...(responsiveColumnWidths
+      ? {
+          columnIndex: resizeInfo.col,
+          responsiveColumnWidths,
+          neighborStartWidth,
+        }
+      : null),
   };
 
   view.dispatch(view.state.tr.setMeta(columnResizingPluginKey, { setDragging: dragging }));
@@ -412,7 +550,26 @@ function handleMouseDown(
     const activeDragging = getActiveDragging(view.state);
     const activeHandle = columnResizingPluginKey.getState(view.state)?.activeHandle ?? -1;
     if (activeDragging && activeHandle > -1) {
-      updateColumnWidth(view, activeHandle, getDraggedWidth(activeDragging, nextEvent));
+      const nextWidth = getDraggedWidth(activeDragging, nextEvent);
+      if (
+        activeDragging.responsiveColumnWidths
+        && activeDragging.columnIndex !== undefined
+        && activeDragging.neighborStartWidth !== undefined
+      ) {
+        const nextColumnWidths = activeDragging.responsiveColumnWidths.slice();
+        nextColumnWidths[activeDragging.columnIndex] = nextWidth;
+        nextColumnWidths[activeDragging.columnIndex + 1] = (
+          activeDragging.startWidth + activeDragging.neighborStartWidth - nextWidth
+        );
+        updateColumnWidths(
+          view,
+          activeHandle,
+          new Map(nextColumnWidths.map((columnWidth, index) => [index, columnWidth])),
+          normalizeColumnRatios(nextColumnWidths, nextColumnWidths.length),
+        );
+      } else {
+        updateColumnWidth(view, activeHandle, nextWidth);
+      }
       view.dispatch(view.state.tr.setMeta(columnResizingPluginKey, { setDragging: null }));
     }
     hideColumnResizeGhost(view);
@@ -448,6 +605,13 @@ function handleDecorations(state: EditorState, cell: number, ownerDocument: Docu
   if (!nodeAfter) return DecorationSet.empty;
 
   const col = map.colCount($cell.pos - start) + nodeAfter.attrs.colspan - 1;
+  // A responsive table has no resizable outer-right column edge. Rendering the
+  // regular handle there would extend 5px beyond the table and make the
+  // overflow-auto wrapper show a horizontal scrollbar.
+  if (normalizeTableWidthMode(table.attrs.widthMode) === "responsive" && col === map.width - 1) {
+    return DecorationSet.empty;
+  }
+
   for (let row = 0; row < map.height; row += 1) {
     const index = col + row * map.width;
     if (

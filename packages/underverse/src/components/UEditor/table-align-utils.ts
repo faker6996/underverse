@@ -3,6 +3,12 @@ import type { EditorState } from "@tiptap/pm/state";
 import type { Node as ProseMirrorNode, ResolvedPos } from "@tiptap/pm/model";
 import type { UEditorTableAlign } from "./table-align";
 import { isCrossRealmHTMLElement, isCrossRealmTable, resolveEventElement } from "./table-dom-utils";
+import {
+  formatBasisPointsAsPercentage,
+  getResponsiveTableWidthBp,
+  normalizeTableWidthMode,
+  resolveResponsiveTableOffsetBp,
+} from "./table-width-model";
 
 type TableNodeInfo = {
   depth: number;
@@ -37,11 +43,15 @@ export function findTableNodeInfoFromState(state: EditorState, anchorPos?: numbe
 export function applyTableAlignment(editor: Editor, tableAlign: UEditorTableAlign | null, anchorPos?: number) {
   const tableInfo = findTableNodeInfoFromState(editor.state, anchorPos);
   if (!tableInfo) return false;
+  const responsive = normalizeTableWidthMode(tableInfo.node.attrs.widthMode) === "responsive";
+  const widthBp = getResponsiveTableWidthBp(tableInfo.node);
+  const offsetBp = resolveResponsiveTableOffsetBp(widthBp, tableAlign);
 
   editor.view.dispatch(
     editor.state.tr.setNodeMarkup(tableInfo.pos, tableInfo.node.type, {
       ...tableInfo.node.attrs,
       textAlign: tableAlign,
+      ...(responsive ? { offsetBp } : null),
     }),
   );
   const domAtTable = editor.view.domAtPos(Math.min(tableInfo.pos + 1, editor.state.doc.content.size)).node;
@@ -68,8 +78,12 @@ export function applyTableAlignment(editor: Editor, tableAlign: UEditorTableAlig
 
     if (tableAlign) {
       tableElement.setAttribute("data-table-align", tableAlign);
-      tableElement.style.marginLeft = tableAlign === "center" || tableAlign === "right" ? "auto" : "0";
-      tableElement.style.marginRight = tableAlign === "center" ? "auto" : tableAlign === "right" ? "0" : "auto";
+      tableElement.style.marginLeft = responsive
+        ? formatBasisPointsAsPercentage(offsetBp)
+        : tableAlign === "center" || tableAlign === "right" ? "auto" : "0";
+      tableElement.style.marginRight = responsive
+        ? "auto"
+        : tableAlign === "center" ? "auto" : tableAlign === "right" ? "0" : "auto";
     } else {
       tableElement.removeAttribute("data-table-align");
       tableElement.style.removeProperty("margin-left");

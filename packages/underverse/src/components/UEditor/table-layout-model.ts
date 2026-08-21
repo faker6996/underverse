@@ -9,6 +9,7 @@ import {
   isCrossRealmTableRow,
   resolveEventElement,
 } from "./table-dom-utils";
+import { normalizeTableWidthMode, type UEditorTableWidthMode } from "./table-width-model";
 
 const FALLBACK_TABLE_ROW_HEIGHT = DEFAULT_TABLE_ROW_HEIGHT;
 const FALLBACK_TABLE_COLUMN_WIDTH = 160;
@@ -58,6 +59,7 @@ export type TableControlLayout = {
   avgColumnWidth: number;
   rowHandles: TableAxisHandle[];
   columnHandles: TableAxisHandle[];
+  widthMode: UEditorTableWidthMode;
 };
 
 export type TableInfo = {
@@ -431,5 +433,6 @@ export function buildTableControlLayout(editor: Editor, surface: HTMLDivElement,
     avgColumnWidth,
     rowHandles,
     columnHandles,
+    widthMode: normalizeTableWidthMode(tableInfo.node.attrs.widthMode),
   };
 }

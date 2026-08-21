@@ -45,6 +45,7 @@ import { TableColumnHandles, TableRowHandles } from "./table-axis-handles";
 import { TableResizeHandles } from "./table-resize-handles";
 import {
   buildTableControlLayout,
+  findTableInfo,
   getCellFromTarget,
   getTableCellTextSelectionRange,
   type TableAxisHandle,
@@ -54,10 +55,17 @@ import {
   applyTableSize,
   createTableSizeSnapshot,
   resolveTableResizeDimensions,
+  type TableResizeEdge,
   type TableResizeDimensions,
   type TableSizeSnapshot,
 } from "./table-size-utils";
 import { subscribeSharedGlobalEvent } from "./shared-global-listeners";
+import {
+  getTableColumnRatios,
+  moveResponsiveColumnRatio,
+  normalizeTableWidthMode,
+  TABLE_WIDTH_BASIS_POINTS,
+} from "./table-width-model";
 
 const TABLE_MENU_TOP_OFFSET = 10;
 const AXIS_HANDLE_RADIUS = 12;
@@ -80,6 +88,7 @@ type DragState =
       pointerTarget: HTMLButtonElement;
       startX: number;
       startY: number;
+      edge: TableResizeEdge;
       snapshot: TableSizeSnapshot;
       pendingDimensions: TableResizeDimensions;
     };
@@ -217,6 +226,10 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
 
     frame.style.width = `${dimensions.width}px`;
     frame.style.height = `${dimensions.height}px`;
+    const activeLayout = layoutRef.current;
+    if (activeLayout) {
+      frame.style.left = `${activeLayout.tableLeft + (dimensions.leftDelta ?? 0)}px`;
+    }
     const dimensionsLabel = frame.querySelector<HTMLElement>("[data-table-resize-dimensions]");
     if (dimensionsLabel) {
       dimensionsLabel.textContent = `${dimensions.width} × ${dimensions.height}`;
@@ -229,6 +242,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     updateTableResizePreview({
       width: Math.round(activeLayout.tableWidth),
       height: Math.round(activeLayout.tableHeight),
+      leftDelta: 0,
     });
   }, [updateTableResizePreview]);
 
@@ -419,7 +433,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
   const canExpandTable = Boolean(layout);
   const controlsVisible = false;
   const tableMenuOpen = openMenuKey === "table";
-  const startTableResize = React.useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
+  const startTableResize = React.useCallback((event: React.PointerEvent<HTMLButtonElement>, edge: TableResizeEdge) => {
     if (event.button !== 0 || dragStateRef.current) return;
 
     const activeLayout = layoutRef.current;
@@ -430,6 +444,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       activeLayout.cellPos,
       activeLayout.tableWidth,
       activeLayout.tableHeight,
+      activeLayout.viewportWidth,
     );
     if (!snapshot) return;
 
@@ -452,12 +467,41 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       pointerTarget: event.currentTarget,
       startX: event.clientX,
       startY: event.clientY,
+      edge,
       snapshot,
       pendingDimensions,
     };
     updateTableResizePreview(pendingDimensions);
-    setDocumentCursor(editorDocument, "nwse-resize");
+    setDocumentCursor(editorDocument, edge === "both" ? "nwse-resize" : "ew-resize");
   }, [editor, editorDocument, updateTableResizePreview]);
+  const fitTableToEditorWidth = React.useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    if (event.button !== 0 || dragStateRef.current) return;
+
+    const activeLayout = layoutRef.current;
+    if (!activeLayout) return;
+
+    const snapshot = createTableSizeSnapshot(
+      editor,
+      activeLayout.cellPos,
+      activeLayout.tableWidth,
+      activeLayout.tableHeight,
+      activeLayout.viewportWidth,
+    );
+    if (!snapshot) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    const didResize = applyTableSize(editor, snapshot, {
+      width: Math.round(activeLayout.viewportWidth),
+      height: snapshot.startHeight,
+      widthBp: TABLE_WIDTH_BASIS_POINTS,
+      offsetBp: 0,
+      leftDelta: -((snapshot.offsetBp / TABLE_WIDTH_BASIS_POINTS) * snapshot.containerWidth),
+    }, { widthMode: "responsive" });
+    if (didResize) {
+      scheduleSyncFromSelection();
+    }
+  }, [editor, scheduleSyncFromSelection]);
   const startAddColumnDrag = React.useCallback(() => {
     setOpenMenuKey(null);
     dragStateRef.current = { kind: "add-column", previewCols: 1 };
@@ -582,12 +626,32 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       }
 
       if (dragState.kind === "column" && dragState.originIndex !== dragState.targetIndex) {
+        const tableInfo = findTableInfo(editor, dragState.anchorPos);
+        const responsiveRatios = tableInfo && normalizeTableWidthMode(tableInfo.node.attrs.widthMode) === "responsive"
+          ? moveResponsiveColumnRatio(
+              getTableColumnRatios(tableInfo.node),
+              dragState.originIndex,
+              dragState.targetIndex,
+            )
+          : null;
         moveTableColumn({
           from: dragState.originIndex,
           to: dragState.targetIndex,
           pos: dragState.anchorPos,
           select: true,
-        })(editor.state, editor.view.dispatch);
+        })(editor.state, (transaction) => {
+          if (tableInfo && responsiveRatios) {
+            const nextTable = transaction.doc.nodeAt(tableInfo.pos);
+            if (nextTable?.type.name === "table") {
+              transaction.setNodeMarkup(tableInfo.pos, undefined, {
+                ...nextTable.attrs,
+                widthMode: "responsive",
+                columnRatios: responsiveRatios,
+              });
+            }
+          }
+          editor.view.dispatch(transaction);
+        });
         scheduleSyncFromSelection();
       }
 
@@ -628,6 +692,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         deltaY: event.clientY - dragState.startY,
         lockAxis: event.ctrlKey && !event.shiftKey,
         preserveRatio: event.ctrlKey && event.shiftKey,
+        edge: dragState.edge,
         snapshot: dragState.snapshot,
       });
 
@@ -641,7 +706,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         });
       }
 
-      setDocumentCursor(editorDocument, "nwse-resize");
+      setDocumentCursor(editorDocument, dragState.edge === "both" ? "nwse-resize" : "ew-resize");
       if (event.cancelable) event.preventDefault();
     };
 
@@ -655,7 +720,12 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       }
       updateTableResizePreview(dragState.pendingDimensions);
 
-      if (commit && applyTableSize(editor, dragState.snapshot, dragState.pendingDimensions)) {
+      if (commit && applyTableSize(
+        editor,
+        dragState.snapshot,
+        dragState.pendingDimensions,
+        { widthMode: dragState.snapshot.widthMode },
+      )) {
         scheduleSyncFromSelection();
       }
       clearDrag();
@@ -905,6 +975,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
           ctrlHint={t("tableMenu.resizeCtrlHint")}
           frameRef={tableResizeFrameRef}
           layout={layout}
+          onFitWidth={fitTableToEditorWidth}
           onStartResize={startTableResize}
           resizeBothLabel={t("tableMenu.resizeBoth")}
         />

@@ -1,4 +1,12 @@
 import type { JSONContent } from "@tiptap/core";
+import {
+  clampResponsiveTableWidthBp,
+  DEFAULT_RESPONSIVE_TABLE_WIDTH_BP,
+  normalizeColumnRatios,
+  parseColumnRatios,
+  parsePercentageToBasisPoints,
+  resolveResponsiveTableOffsetBp,
+} from "./table-width-model.ts";
 
 type ClipboardDataLike = {
   getData: (type: string) => string;
@@ -39,6 +47,12 @@ type ClipboardTableRow = {
   attrs?: {
     rowHeight?: number;
   };
+};
+
+type ClipboardTableLayout = {
+  widthBp?: number;
+  offsetBp?: number;
+  columnRatios?: number[] | null;
 };
 
 const DEFAULT_HTML_TABLE_CELL_BACKGROUND_COLOR = "#ffffff";
@@ -903,15 +917,37 @@ function createTableContent(
   rows: ClipboardTableRow[],
   minColumnCount = 1,
   fillerCellAttrs?: ClipboardTableCellAttrs,
+  layout?: ClipboardTableLayout,
 ): JSONContent | null {
   const tableRows = rows.filter((row) => row.cells.length > 0);
   if (tableRows.length === 0) return null;
 
   const { positionedRows, columnCount } = normalizeTableRows(tableRows);
   if (columnCount < minColumnCount) return null;
+  const inferredColumnWeights = Array.from({ length: columnCount }, () => 100);
+  positionedRows.forEach((row) => {
+    row.cells.forEach(({ cell, colspan, startColumn }) => {
+      const width = colspan === 1 ? cell.attrs?.colwidth?.[0] : null;
+      if (typeof width === "number" && Number.isFinite(width) && width > 0) {
+        inferredColumnWeights[startColumn] = width;
+      }
+    });
+  });
+  const columnRatios = normalizeColumnRatios(
+    layout?.columnRatios?.length === columnCount ? layout.columnRatios : inferredColumnWeights,
+    columnCount,
+  );
+  const widthBp = clampResponsiveTableWidthBp(layout?.widthBp, DEFAULT_RESPONSIVE_TABLE_WIDTH_BP);
+  const offsetBp = resolveResponsiveTableOffsetBp(widthBp, null, layout?.offsetBp);
 
   return {
     type: "table",
+    attrs: {
+      widthMode: "responsive",
+      widthBp,
+      offsetBp,
+      columnRatios,
+    },
     content: positionedRows.map((row) => ({
       type: "tableRow",
       ...(row.attrs ? { attrs: row.attrs } : {}),
@@ -935,10 +971,29 @@ export function getClipboardTableContent(dataTransfer: ClipboardDataLike) {
 
   const table = tables[0];
   if (!(table instanceof HTMLTableElement)) return null;
+  const storedWidthValue = table.getAttribute("data-table-width-bp");
+  const storedOffsetValue = table.getAttribute("data-table-offset-bp");
+  const storedWidthBp = Number(storedWidthValue);
+  const storedOffsetBp = Number(storedOffsetValue);
+  const widthBp = storedWidthValue !== null && Number.isFinite(storedWidthBp) && storedWidthBp > 0
+    ? storedWidthBp
+    : parsePercentageToBasisPoints(table.getAttribute("data-table-width") ?? table.style.width)
+      ?? DEFAULT_RESPONSIVE_TABLE_WIDTH_BP;
+  const offsetBp = storedOffsetValue !== null && Number.isFinite(storedOffsetBp) && storedOffsetBp >= 0
+    ? storedOffsetBp
+    : parsePercentageToBasisPoints(table.getAttribute("data-table-offset") ?? table.style.marginLeft)
+      ?? 0;
 
-  return createTableContent(getHtmlTableRows(table, styleMap), 1, {
-    backgroundColor: DEFAULT_HTML_TABLE_CELL_BACKGROUND_COLOR,
-  });
+  return createTableContent(
+    getHtmlTableRows(table, styleMap),
+    1,
+    { backgroundColor: DEFAULT_HTML_TABLE_CELL_BACKGROUND_COLOR },
+    {
+      widthBp,
+      offsetBp,
+      columnRatios: parseColumnRatios(table.getAttribute("data-table-column-ratios")),
+    },
+  );
 }
 
 function parseClipboardTsvRows(text: string) {

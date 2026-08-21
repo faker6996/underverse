@@ -6,6 +6,15 @@ import {
   getClipboardTableContent,
   getClipboardTsvTableContent,
 } from "../src/components/UEditor/clipboard-tables.ts";
+import {
+  deleteResponsiveColumnLayout,
+  deleteResponsiveColumnRatio,
+  insertResponsiveColumnLayout,
+  insertResponsiveColumnRatio,
+  moveResponsiveColumnRatio,
+  normalizeColumnRatios,
+  normalizeTableWidthMode,
+} from "../src/components/UEditor/table-width-model.ts";
 
 function clipboardData({ html = "", text = "" } = {}) {
   return {
@@ -32,6 +41,24 @@ before(() => {
   globalThis.Node = dom.window.Node;
 });
 
+test("responsive table width helpers keep canonical ratios and preserve column size on insert/delete", () => {
+  assert.deepEqual(normalizeColumnRatios(null, 3), [3333, 3333, 3334]);
+  assert.deepEqual(insertResponsiveColumnRatio([3000, 7000], 1, 0), [2308, 2308, 5384]);
+  assert.deepEqual(deleteResponsiveColumnRatio([1500, 1500, 7000], 1), [1765, 8235]);
+  const inserted = insertResponsiveColumnLayout(10000, [3000, 7000], 1, 0);
+  assert.deepEqual(inserted, {
+    widthBp: 13000,
+    columnRatios: [2308, 2308, 5384],
+  });
+  const deleted = deleteResponsiveColumnLayout(inserted.widthBp, inserted.columnRatios, 1);
+  assert.equal(deleted.widthBp, 10000);
+  assert.equal(deleted.columnRatios.reduce((sum, ratio) => sum + ratio, 0), 10000);
+  assert.ok(Math.abs(deleted.columnRatios[0] - 3000) <= 1);
+  assert.deepEqual(moveResponsiveColumnRatio([3000, 7000], 0, 1), [7000, 3000]);
+  assert.equal(normalizeTableWidthMode("full"), "responsive");
+  assert.equal(normalizeTableWidthMode("fixed"), "fixed");
+});
+
 test("clipboard TSV parser creates schema-valid cells for sparse multiline spreadsheet data", () => {
   const emptyTail = "\t".repeat(32);
   const spreadsheetText = [
@@ -45,10 +72,15 @@ test("clipboard TSV parser creates schema-valid cells for sparse multiline sprea
   const table = getClipboardTsvTableContent(clipboardData({ text: spreadsheetText }));
   assert.equal(table?.type, "table");
   assert.equal(table.content?.length, 5);
+  assert.equal(table.attrs?.widthMode, "responsive");
+  assert.equal(table.attrs?.widthBp, 10000);
+  assert.equal(table.attrs?.offsetBp, 0);
 
   const firstRow = table.content?.[0]?.content ?? [];
   const uspRow = table.content?.[4]?.content ?? [];
   assert.ok(firstRow.length > 30);
+  assert.equal(table.attrs?.columnRatios?.length, firstRow.length);
+  assert.equal(table.attrs?.columnRatios?.reduce((sum, ratio) => sum + ratio, 0), 10000);
   assert.equal(cellText(firstRow[0]), "");
   assert.equal(cellText(firstRow[1]), "Tên minigame");
   assert.equal(cellText(firstRow[2]), "Pose to Hide: Tricky Puzzle");
@@ -150,9 +182,45 @@ test("clipboard HTML table parser preserves Excel class and inline cell styles",
     { type: "textStyle", attrs: { color: "#000000" } },
   ]);
   assert.deepEqual(bodyCells[0]?.attrs?.colwidth, [80]);
+  assert.deepEqual(table.attrs?.columnRatios, [2857, 3571, 3572]);
   assert.equal(bodyCells[2]?.attrs?.borderColor, "#00f");
   assert.equal(bodyCells[2]?.attrs?.borderStyle, "solid");
   assert.equal(bodyCells[2]?.attrs?.borderWidth, "1px");
+});
+
+test("clipboard HTML table parser preserves responsive UEditor table metadata", () => {
+  const table = getClipboardTableContent(
+    clipboardData({
+      html: [
+        "<!--StartFragment-->",
+        '<table data-table-width-mode="responsive" data-table-width-bp="6500" data-table-offset-bp="1750" data-table-column-ratios="3000,7000">',
+        "<tbody><tr><td>A</td><td>B</td></tr></tbody></table>",
+        "<!--EndFragment-->",
+      ].join(""),
+    }),
+  );
+
+  assert.equal(table?.attrs?.widthMode, "responsive");
+  assert.equal(table?.attrs?.widthBp, 6500);
+  assert.equal(table?.attrs?.offsetBp, 1750);
+  assert.deepEqual(table?.attrs?.columnRatios, [3000, 7000]);
+});
+
+test("clipboard HTML table parser preserves responsive widths above 100%", () => {
+  const table = getClipboardTableContent(
+    clipboardData({
+      html: [
+        "<!--StartFragment-->",
+        '<table data-table-width-mode="responsive" data-table-width-bp="15000" data-table-offset-bp="1200" data-table-column-ratios="3333,3333,3334">',
+        "<tbody><tr><td>A</td><td>B</td><td>C</td></tr></tbody></table>",
+        "<!--EndFragment-->",
+      ].join(""),
+    }),
+  );
+
+  assert.equal(table?.attrs?.widthBp, 15000);
+  assert.equal(table?.attrs?.offsetBp, 0);
+  assert.deepEqual(table?.attrs?.columnRatios, [3333, 3333, 3334]);
 });
 
 test("clipboard HTML table parser preserves UEditor formula metadata", () => {
