@@ -123,12 +123,13 @@ export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, 
     e.stopPropagation();
     if (!safeSrc) return;
 
-    const link = document.createElement("a");
+    const ownerDocument = editor.view.dom.ownerDocument;
+    const link = ownerDocument.createElement("a");
     link.href = safeSrc;
     link.download = fileName || "download";
-    document.body.appendChild(link);
+    ownerDocument.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    ownerDocument.body.removeChild(link);
   };
 
   const hasInlineUpload = safeSrc.startsWith("data:") && Boolean(uploadFn);
@@ -143,14 +144,15 @@ export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, 
   return (
     <NodeViewWrapper
       className={cn(
-        "my-4 flex items-center justify-between rounded-xl border border-border/60 bg-card p-4 hover:bg-muted/15 transition-all duration-200 cursor-pointer select-none",
+        "my-4 flex items-center justify-between rounded-xl border border-border/60 bg-card p-4 hover:bg-muted/15 transition-[background-color,border-color,box-shadow] duration-200 select-none",
         selected && "ring-2 ring-primary/45 border-primary/20 shadow-sm"
       )}
-      onClick={handleDownload}
+      role="group"
+      aria-label={fileName || t("fileCard.unnamed")}
     >
       <div className="flex items-center gap-3.5 min-w-0">
         <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary flex-shrink-0">
-          <FileIcon className="h-6 w-6" />
+          <FileIcon aria-hidden="true" className="h-6 w-6" />
         </div>
         <div className="min-w-0">
           <div className="text-sm font-semibold text-foreground truncate break-all">
@@ -159,7 +161,7 @@ export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, 
           <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
             {fileSize ? <span>{formatBytes(fileSize)}</span> : null}
             {hasInlineUpload && (
-              <span className={cn(
+              <span aria-live="polite" className={cn(
                 "font-medium truncate max-w-50",
                 uploadError ? "text-destructive" : "text-primary animate-pulse"
               )}>
@@ -172,7 +174,7 @@ export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, 
                 onClick={handleRetryUpload}
                 className="inline-flex items-center gap-1 rounded-md border border-destructive/30 px-1.5 py-0.5 text-[11px] font-medium text-destructive hover:bg-destructive/10"
               >
-                <RefreshCw className="h-3 w-3" />
+                <RefreshCw aria-hidden="true" className="h-3 w-3" />
                 {t("fileCard.retryUpload")}
               </button>
             )}
@@ -184,9 +186,10 @@ export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, 
         <button
           type="button"
           onClick={handleDownload}
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted active:scale-95 transition-all focus:outline-none"
+          aria-label={t("fileCard.download").replace("{name}", fileName || t("fileCard.unnamed"))}
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted active:scale-95 transition-[color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Download className="h-4 w-4" />
+          <Download aria-hidden="true" className="h-4 w-4" />
         </button>
       )}
     </NodeViewWrapper>

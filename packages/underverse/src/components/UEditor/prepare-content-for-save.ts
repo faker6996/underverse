@@ -86,9 +86,12 @@ function createFileFromDataImageUrl(dataUrl: string, index: number): File {
   return new File([bytes as unknown as BlobPart], name, { type: parsed.mime });
 }
 
-function normalizeUploadResult(result: UEditorUploadImageForSaveResult): { url: string; meta?: UEditorPrepareContentUploadMeta } {
+function normalizeUploadResult(
+  result: UEditorUploadImageForSaveResult,
+  kind: "image" | "file",
+): { url: string; meta?: UEditorPrepareContentUploadMeta } {
   if (typeof result === "string") {
-    const url = sanitizeUEditorUrl(result, "image");
+    const url = sanitizeUEditorUrl(result, kind);
     if (!url) throw new Error("Upload handler returned an empty URL.");
     return { url };
   }
@@ -97,7 +100,7 @@ function normalizeUploadResult(result: UEditorUploadImageForSaveResult): { url: 
     throw new Error("Upload handler returned invalid result.");
   }
 
-  const url = typeof result.url === "string" ? sanitizeUEditorUrl(result.url, "image") : "";
+  const url = typeof result.url === "string" ? sanitizeUEditorUrl(result.url, kind) : "";
   if (!url) throw new Error("Upload handler object result is missing `url`.");
 
   const { url: _ignoredUrl, ...rest } = result;
@@ -175,16 +178,18 @@ export function normalizeImageUrl(url: string): string {
 function replaceSrcInTag(match: ImgTagMatch, nextSrc: string): string {
   if (!match.srcAttr) return match.tag;
 
-  const { start, end, quote } = match.srcAttr;
-  const escaped =
-    quote === "\""
-      ? nextSrc.replace(/"/g, "&quot;")
-      : quote === "'"
-        ? nextSrc.replace(/'/g, "&#39;")
-        : nextSrc;
-
-  const srcAttr = quote ? `src=${quote}${escaped}${quote}` : `src=${escaped}`;
+  const { start, end } = match.srcAttr;
+  const srcAttr = `src="${escapeHtmlAttribute(nextSrc)}"`;
   return `${match.tag.slice(0, start)}${srcAttr}${match.tag.slice(end)}`;
+}
+
+function escapeHtmlAttribute(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function collectImgTagMatches(html: string): ImgTagMatch[] {
@@ -357,15 +362,16 @@ function collectFileCardMatches(html: string): FileTagMatch[] {
 
 function replaceFileCardAttrs(tag: string, nextUrl: string): string {
   let result = tag;
+  const escapedUrl = escapeHtmlAttribute(nextUrl);
 
   const hrefRegex = /(\bhref\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i;
   const dataSrcRegex = /(\bdata-src\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i;
 
   if (hrefRegex.test(result)) {
-    result = result.replace(hrefRegex, `$1"${nextUrl}"`);
+    result = result.replace(hrefRegex, `$1"${escapedUrl}"`);
   }
   if (dataSrcRegex.test(result)) {
-    result = result.replace(dataSrcRegex, `$1"${nextUrl}"`);
+    result = result.replace(dataSrcRegex, `$1"${escapedUrl}"`);
   }
 
   return result;
@@ -454,7 +460,7 @@ export async function prepareUEditorContentForSave({
           try {
             const file = createFileFromDataImageUrl(candidate.src, candidate.index);
             const uploadResult = await uploadImageForSave(file);
-            const normalized = normalizeUploadResult(uploadResult);
+            const normalized = normalizeUploadResult(uploadResult, "image");
             return { candidate, file, ...normalized };
           } catch (error) {
             return { candidate, error: getErrorReason(error) };
@@ -505,7 +511,7 @@ export async function prepareUEditorContentForSave({
           try {
             const file = createFileFromDataUrl(candidate.src, candidate.fileName);
             const uploadResult = await uploadFn(file);
-            const normalized = normalizeUploadResult(uploadResult);
+            const normalized = normalizeUploadResult(uploadResult, "file");
             return { candidate, file, ...normalized };
           } catch (error) {
             return { candidate, error: getErrorReason(error) };

@@ -115,6 +115,7 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
   const lastAppliedRef = React.useRef<{ top: number; left: number; side: Side } | null>(null);
   const openedByPointerRef = React.useRef(false);
   const triggerSelector = React.useId();
+  const tooltipId = React.useId();
   const getPortalContainer = useUEditorPortalContainerGetter();
   const portalContainer = isOpen ? resolveUEditorPortalContainer(getPortalContainer) : null;
   const portalDocument = portalContainer?.ownerDocument ?? null;
@@ -125,14 +126,6 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
 
   const offset = 8;
   const padding = 8;
-
-  React.useLayoutEffect(() => {
-    if (typeof document === "undefined") return;
-    const triggerEl = document.querySelector<HTMLElement>(`[data-underverse-tooltip-trigger="${triggerSelector}"]`);
-    if (triggerEl) {
-      triggerRef.current = triggerEl;
-    }
-  }, [children, triggerSelector]);
 
   const updatePosition = React.useCallback(() => {
     const triggerEl = triggerRef.current;
@@ -319,6 +312,9 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
     ...triggerPassthroughProps,
     ref: passthroughRef,
     "data-underverse-tooltip-trigger": triggerSelector,
+    "aria-describedby": isOpen
+      ? [childProps["aria-describedby"], triggerPassthroughProps["aria-describedby"], tooltipId].filter(Boolean).join(" ")
+      : childProps["aria-describedby"] ?? triggerPassthroughProps["aria-describedby"],
     onMouseEnter: chainEventHandlers<React.MouseEvent<HTMLElement>>(
       triggerPassthroughProps.onMouseEnter,
       childProps.onMouseEnter,
@@ -399,6 +395,7 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
           >
             <div
               ref={panelRef}
+              id={tooltipId}
               role="tooltip"
               style={{
                 opacity: 1,

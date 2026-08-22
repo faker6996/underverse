@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/core";
 import {
   AlignCenter,
@@ -44,7 +44,9 @@ import { TableInsertGrid, fileToDataUrl, getTableAnchorPos, useSharedEditorUiRen
 import { sanitizeUEditorUrl } from "./url-safety";
 import { DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE, DEFAULT_UEDITOR_IMAGE_MIME_TYPES } from "./clipboard-images";
 import { UEDITOR_PROSEMIRROR_CLASS_NAME } from "./editor-styles";
-import { prepareUEditorPreviewHtml } from "./preview-html";
+import { isSafeUEditorSourceHtml, prepareUEditorPreviewHtml } from "./preview-html";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./portal-context";
+import { trackEditorInsertionPosition } from "./async-insertion-position";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -152,13 +154,17 @@ function buildFileMenuItems(
         } else {
           // Default: download as HTML file
           const html = editor.getHTML();
-          const blob = new Blob([`<!DOCTYPE html><html><body>${html}</body></html>`], { type: "text/html" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
+          const editorDocument = editor.view.dom.ownerDocument;
+          const editorWindow = editorDocument.defaultView;
+          const BlobCtor = editorWindow?.Blob ?? Blob;
+          const URLApi = editorWindow?.URL ?? URL;
+          const blob = new BlobCtor([`<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${html}</body></html>`], { type: "text/html;charset=utf-8" });
+          const url = URLApi.createObjectURL(blob);
+          const a = editorDocument.createElement("a");
           a.href = url;
           a.download = "document.html";
           a.click();
-          URL.revokeObjectURL(url);
+          editorWindow?.setTimeout(() => URLApi.revokeObjectURL(url), 0);
         }
       },
     },
@@ -189,29 +195,31 @@ function buildEditMenuItems(t: (k: string) => string, editor: Editor): MenuItemD
       label: t("menubar.cut"),
       icon: Scissors,
       shortcut: t("menubar.cutShortcut"),
-      onClick: () => document.execCommand("cut"),
+      onClick: () => editor.view.dom.ownerDocument.execCommand("cut"),
     },
     {
       type: "action",
       label: t("menubar.copy"),
       shortcut: t("menubar.copyShortcut"),
-      onClick: () => document.execCommand("copy"),
+      onClick: () => editor.view.dom.ownerDocument.execCommand("copy"),
     },
     {
       type: "action",
       label: t("menubar.paste"),
       shortcut: t("menubar.pasteShortcut"),
-      onClick: () => document.execCommand("paste"),
+      onClick: () => editor.view.dom.ownerDocument.execCommand("paste"),
     },
     {
       type: "action",
       label: t("menubar.pasteAsText"),
       onClick: async () => {
         try {
-          const text = await navigator.clipboard.readText();
+          const clipboard = editor.view.dom.ownerDocument.defaultView?.navigator.clipboard;
+          if (!clipboard) throw new Error("Clipboard API is unavailable");
+          const text = await clipboard.readText();
           editor.chain().focus().insertContent(text).run();
         } catch {
-          document.execCommand("paste");
+          editor.view.dom.ownerDocument.execCommand("paste");
         }
       },
     },
@@ -227,6 +235,7 @@ function buildEditMenuItems(t: (k: string) => string, editor: Editor): MenuItemD
 
 function buildViewMenuItems(
   t: (k: string) => string,
+  editor: Editor,
   {
     containerRef,
     onSourceCode,
@@ -262,10 +271,11 @@ function buildViewMenuItems(
       onClick: () => {
         const el = containerRef.current;
         if (!el) return;
-        if (!document.fullscreenElement) {
+        const editorDocument = editor.view.dom.ownerDocument;
+        if (!editorDocument.fullscreenElement) {
           el.requestFullscreen?.();
         } else {
-          document.exitFullscreen?.();
+          editorDocument.exitFullscreen?.();
         }
       },
     },
@@ -555,6 +565,8 @@ export interface MenuBarProps {
   imageInsertMode?: "base64" | "upload";
   maxImageFileSize?: number;
   allowedImageMimeTypes?: string[];
+  onImageUploadError?: (error: Error, file: File) => void;
+  fallbackToDataUrl?: boolean;
   onSave?: () => void;
   onExport?: () => void;
   onSourceCode?: () => void;
@@ -569,6 +581,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   imageInsertMode = "base64",
   maxImageFileSize = DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE,
   allowedImageMimeTypes = DEFAULT_UEDITOR_IMAGE_MIME_TYPES,
+  onImageUploadError,
+  fallbackToDataUrl = true,
   onSave,
   onExport,
   onSourceCode,
@@ -577,29 +591,51 @@ export const MenuBar: React.FC<MenuBarProps> = ({
 }) => {
   const t = useSmartTranslations("UEditor");
   useSharedEditorUiRenderState(editor);
+  const getPortalContainer = useUEditorPortalContainerGetter();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const sourceTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [showImageInput, setShowImageInput] = useState(false);
   const [showLinkInput, setShowLinkInput] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
 
   // Built-in source code dialog state
   const [showSourceDialog, setShowSourceDialog] = useState(false);
   const [sourceHtml, setSourceHtml] = useState("");
+  const [sourceError, setSourceError] = useState("");
+  const sourceErrorId = React.useId();
 
   // Built-in preview dialog state
   const [showPreviewDialog, setShowPreviewDialog] = useState(false);
-  const previewHtml = useMemo(
-    () => (showPreviewDialog ? prepareUEditorPreviewHtml(editor.getHTML()) : ""),
-    [editor, showPreviewDialog],
+  const [previewHtml, setPreviewHtml] = useState("");
+  const modalPortalContainer = resolveUEditorPortalContainer(
+    getPortalContainer,
+    undefined,
+    editor.view.dom.ownerDocument,
   );
+  useEffect(() => {
+    if (!showPreviewDialog) return;
+    const updatePreview = () => {
+      if (!editor.isDestroyed) {
+        setPreviewHtml(prepareUEditorPreviewHtml(editor.getHTML(), editor.view.dom.ownerDocument));
+      }
+    };
+    updatePreview();
+    editor.on("update", updatePreview);
+    return () => {
+      editor.off("update", updatePreview);
+    };
+  }, [editor, showPreviewDialog]);
 
   const openSourceDialog = () => {
     setSourceHtml(editor.getHTML());
+    setSourceError("");
     setShowSourceDialog(true);
   };
 
   const openPreviewDialog = () => {
+    setPreviewHtml(prepareUEditorPreviewHtml(editor.getHTML(), editor.view.dom.ownerDocument));
     setShowPreviewDialog(true);
   };
 
@@ -609,14 +645,24 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   };
 
   const applySourceHtml = () => {
-    editor.chain().focus().setContent(sourceHtml).run();
-    setShowSourceDialog(false);
+    const nextSourceHtml = sourceTextareaRef.current?.value ?? sourceHtml;
+    try {
+      if (!isSafeUEditorSourceHtml(nextSourceHtml, editor.view.dom.ownerDocument)) {
+        throw new Error("Unsafe source HTML");
+      }
+      editor.chain().focus().setContent(nextSourceHtml, { errorOnInvalidContent: true }).run();
+      setSourceError("");
+      setShowSourceDialog(false);
+    } catch {
+      setSourceError(t("menubar.invalidSource"));
+    }
   };
 
   const closeInsertMenu = () => {
     setOpenMenuKey(null);
     setShowImageInput(false);
     setShowLinkInput(false);
+    setImageUploadError(null);
   };
 
   const handleImageUrl = (url: string, alt?: string) => {
@@ -628,21 +674,72 @@ export const MenuBar: React.FC<MenuBarProps> = ({
     closeInsertMenu();
   };
 
-  const handleImageFiles = async (files: FileList | null) => {
-    if (!files?.length) return;
-    for (const file of Array.from(files)) {
-      if (!file.type.startsWith("image/")) continue;
-      if (file.size > maxImageFileSize) continue;
-      if (allowedImageMimeTypes.length > 0 && !allowedImageMimeTypes.includes(file.type)) continue;
-      try {
-        const src = imageInsertMode === "upload" && uploadImage ? await uploadImage(file) : await fileToDataUrl(file);
-        const safe = sanitizeUEditorUrl(src, "image");
-        if (!safe) continue;
-        editor.chain().focus().setImage({ src: safe, alt: file.name }).run();
-        editor.commands.createParagraphNear();
-      } catch {}
+  const handleImageFiles = async (files: File[]) => {
+    if (files.length === 0) return;
+    setImageUploadError(null);
+    let hadError = false;
+    const validFiles = files.filter((file) => {
+      if (!file.type.startsWith("image/") || (allowedImageMimeTypes.length > 0 && !allowedImageMimeTypes.includes(file.type))) {
+        hadError = true;
+        onImageUploadError?.(new Error(`Unsupported image type: ${file.type || "unknown"}.`), file);
+        return false;
+      }
+      if (file.size > maxImageFileSize) {
+        hadError = true;
+        onImageUploadError?.(new Error(`Image exceeds the ${maxImageFileSize}-byte size limit.`), file);
+        return false;
+      }
+      return true;
+    });
+    const trackedPosition = trackEditorInsertionPosition(editor);
+    let resolvedImages: Array<{ file: File; src: string } | null>;
+    try {
+      resolvedImages = await Promise.all(validFiles.map(async (file) => {
+        try {
+          let src: string;
+          if (imageInsertMode === "upload") {
+            if (!uploadImage) {
+              if (!fallbackToDataUrl) throw new Error("Image upload handler is not configured.");
+              src = await fileToDataUrl(file);
+            } else {
+              try {
+                src = await uploadImage(file);
+              } catch (error) {
+                if (!fallbackToDataUrl) throw error;
+                src = await fileToDataUrl(file);
+              }
+            }
+          } else {
+            src = await fileToDataUrl(file);
+          }
+          let safe = sanitizeUEditorUrl(src, "image");
+          if (!safe && imageInsertMode === "upload" && fallbackToDataUrl) {
+            safe = sanitizeUEditorUrl(await fileToDataUrl(file), "image");
+          }
+          if (!safe) throw new Error("Image upload returned an invalid URL.");
+          return { file, src: safe };
+        } catch (error) {
+          hadError = true;
+          onImageUploadError?.(error instanceof Error ? error : new Error("Image upload failed."), file);
+          return null;
+        }
+      }));
+    } finally {
+      trackedPosition.stop();
     }
-    closeInsertMenu();
+    if (!editor.isDestroyed) {
+      const content = resolvedImages.flatMap((image) => image
+        ? [{ type: "image", attrs: { src: image.src, alt: image.file.name } }]
+        : []);
+      if (content.length > 0) {
+        editor.commands.insertContentAt(trackedPosition.current, content, { updateSelection: false });
+      }
+    }
+    if (hadError) {
+      setImageUploadError(t("imageInput.uploadError"));
+    } else {
+      closeInsertMenu();
+    }
   };
 
   const handleInsertTable = (rows: number, cols: number) => {
@@ -672,6 +769,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
               onClick={() => fileInputRef.current?.click()}
               closeOnSelect={false}
             />
+            {imageUploadError ? <DropdownMenuItem label={imageUploadError} disabled destructive /> : null}
           </>
         ),
     },
@@ -755,7 +853,13 @@ export const MenuBar: React.FC<MenuBarProps> = ({
     {
       key: "view",
       label: t("menubar.view"),
-      items: buildViewMenuItems(t, { containerRef, onSourceCode, openSourceDialog, onPreview: handlePreview, openPreviewDialog }),
+      items: buildViewMenuItems(t, editor, {
+        containerRef,
+        onSourceCode,
+        openSourceDialog,
+        onPreview: handlePreview,
+        openPreviewDialog,
+      }),
     },
     {
       key: "insert",
@@ -779,10 +883,14 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         accept={allowedImageMimeTypes.join(",")}
         multiple
         className="hidden"
-        onChange={(e) => handleImageFiles(e.target.files)}
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          e.target.value = "";
+          void handleImageFiles(files);
+        }}
       />
 
-      <div className="flex items-center gap-0.5 border-b border-border/35 bg-muted/20 px-1.5 py-0.5">
+      <nav aria-label={t("toolbar.showMenuBar")} className="flex items-center gap-0.5 border-b border-border/35 bg-muted/20 px-1.5 py-0.5">
         {menus.map(({ key, label, items }) => (
           <DropdownMenu
             key={key}
@@ -815,7 +923,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
             <Eye className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
-      </div>
+      </nav>
 
       {/* Built-in source code dialog */}
       <Modal
@@ -823,16 +931,30 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         onClose={() => setShowSourceDialog(false)}
         title={t("menubar.sourceCode")}
         size="lg"
+        portalContainer={modalPortalContainer}
       >
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">{t("menubar.sourceCodeHint")}</p>
           <textarea
+            ref={sourceTextareaRef}
             data-testid="source-code-textarea"
+            aria-label={t("menubar.sourceCode")}
+            name="ueditor-source-html"
             className="w-full h-64 font-mono text-xs p-3 bg-muted rounded-lg border border-border resize-y focus:outline-none focus:ring-2 focus:ring-primary/20"
             value={sourceHtml}
-            onChange={(e) => setSourceHtml(e.target.value)}
+            onChange={(e) => {
+              setSourceHtml(e.target.value);
+              if (sourceError) setSourceError("");
+            }}
+            aria-invalid={Boolean(sourceError)}
+            aria-describedby={sourceError ? sourceErrorId : undefined}
             spellCheck={false}
           />
+          {sourceError ? (
+            <p id={sourceErrorId} role="alert" className="text-xs text-destructive">
+              {sourceError}
+            </p>
+          ) : null}
           <div className="flex gap-2 justify-end">
             <button
               type="button"
@@ -857,6 +979,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         onClose={() => setShowPreviewDialog(false)}
         title={t("menubar.preview")}
         size="full"
+        portalContainer={modalPortalContainer}
         width="min(1180px, calc(100vw - 2rem))"
         height="min(860px, calc(100vh - 2rem))"
         className="flex flex-col overflow-hidden rounded-xl md:rounded-2xl"

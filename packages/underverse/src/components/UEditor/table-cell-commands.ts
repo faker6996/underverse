@@ -10,6 +10,10 @@ import {
   normalizeTableWidthMode,
   resolveResponsiveTableOffsetBp,
 } from "./table-width-model";
+import {
+  rewriteTableNodeFormulaReferencesForInsertion,
+  shiftCopiedTableNodeFormulaReferences,
+} from "./table-formula-references";
 
 type TableRectInfo = ReturnType<typeof selectedRect>;
 
@@ -68,7 +72,11 @@ function collectChildren(node: ProseMirrorNode) {
 }
 
 function createEmptyCellNode(cellNode: ProseMirrorNode) {
-  return cellNode.type.createAndFill(cellNode.attrs) ?? cellNode;
+  return cellNode.type.createAndFill({
+    ...cellNode.attrs,
+    formula: null,
+    computedValue: null,
+  }) ?? cellNode;
 }
 
 function createCellCopyForColumnDuplicate(cellNode: ProseMirrorNode) {
@@ -278,11 +286,16 @@ function replaceTableAtCellPos(editor: Editor, cellPos: number | null, updateTab
 
 export function duplicateTableRowAt(editor: Editor, rowIndex: number, cellPos: number | null) {
   return replaceTableAtCellPos(editor, cellPos, (tableNode) => {
-    const rows = collectChildren(tableNode);
+    const tableWithShiftedReferences = rewriteTableNodeFormulaReferencesForInsertion(
+      tableNode,
+      "row",
+      rowIndex + 1,
+    );
+    const rows = collectChildren(tableWithShiftedReferences);
     const rowNode = rows[rowIndex];
     if (!rowNode) return null;
-    rows.splice(rowIndex + 1, 0, rowNode.copy(rowNode.content));
-    return tableNode.type.create(tableNode.attrs, rows);
+    rows.splice(rowIndex + 1, 0, shiftCopiedTableNodeFormulaReferences(rowNode, "row", 1));
+    return tableWithShiftedReferences.type.create(tableWithShiftedReferences.attrs, rows);
   });
 }
 
@@ -309,10 +322,15 @@ export function clearTableRowAt(editor: Editor, rowIndex: number, cellPos: numbe
 
 export function duplicateTableColumnAt(editor: Editor, columnIndex: number, cellPos: number | null) {
   return replaceTableAtCellPos(editor, cellPos, (tableNode) => {
-    const map = TableMap.get(tableNode);
+    const tableWithShiftedReferences = rewriteTableNodeFormulaReferencesForInsertion(
+      tableNode,
+      "column",
+      columnIndex + 1,
+    );
+    const map = TableMap.get(tableWithShiftedReferences);
     if (columnIndex < 0 || columnIndex >= map.width) return null;
 
-    const rows = getTableRows(tableNode).map((rowInfo, rowIndex) => {
+    const rows = getTableRows(tableWithShiftedReferences).map((rowInfo, rowIndex) => {
       const cells = collectChildren(rowInfo.node);
       const sourceCell = rowInfo.cells.find((entry) => {
         const rect = safeFindCell(map, entry.relativePos);
@@ -330,33 +348,37 @@ export function duplicateTableColumnAt(editor: Editor, columnIndex: number, cell
         return rowInfo.node.type.create(rowInfo.node.attrs, cells);
       }
 
-      cells.splice(sourceCell.index + 1, 0, createCellCopyForColumnDuplicate(sourceCell.node));
+      cells.splice(
+        sourceCell.index + 1,
+        0,
+        shiftCopiedTableNodeFormulaReferences(createCellCopyForColumnDuplicate(sourceCell.node), "column", 1),
+      );
       return rowInfo.node.type.create(rowInfo.node.attrs, cells);
     });
 
-    const responsiveLayout = normalizeTableWidthMode(tableNode.attrs.widthMode) === "responsive"
+    const responsiveLayout = normalizeTableWidthMode(tableWithShiftedReferences.attrs.widthMode) === "responsive"
       ? insertResponsiveColumnLayout(
-          getResponsiveTableWidthBp(tableNode),
-          getTableColumnRatios(tableNode),
+          getResponsiveTableWidthBp(tableWithShiftedReferences),
+          getTableColumnRatios(tableWithShiftedReferences),
           columnIndex + 1,
           columnIndex,
         )
       : null;
     const tableAttrs = responsiveLayout
       ? {
-          ...tableNode.attrs,
+          ...tableWithShiftedReferences.attrs,
           widthMode: "responsive",
           widthBp: responsiveLayout.widthBp,
           offsetBp: resolveResponsiveTableOffsetBp(
             responsiveLayout.widthBp,
-            tableNode.attrs.textAlign,
-            tableNode.attrs.offsetBp,
+            tableWithShiftedReferences.attrs.textAlign,
+            tableWithShiftedReferences.attrs.offsetBp,
           ),
           columnRatios: responsiveLayout.columnRatios,
         }
-      : tableNode.attrs;
+      : tableWithShiftedReferences.attrs;
 
-    return tableNode.type.create(tableAttrs, rows);
+    return tableWithShiftedReferences.type.create(tableAttrs, rows);
   });
 }
 

@@ -61,6 +61,9 @@ function isDataFileUrl(value: string) {
 export function isSafeUEditorUrl(raw: string, kind: UEditorUrlKind): boolean {
   const value = normalizeUrlInput(raw);
   if (!value) return false;
+  // Attribute delimiters must be percent-encoded before a URL reaches the
+  // editor. Rejecting them here keeps every HTML serializer as defense in depth.
+  if (/[<>'"`]/.test(value)) return false;
 
   if (kind === "image" && isDataImageUrl(value)) return true;
   if (kind === "file" && isDataFileUrl(value)) return true;

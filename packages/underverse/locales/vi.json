@@ -116,6 +116,9 @@
     "loading": "Đang tải trình soạn thảo...",
     "words": "từ",
     "characters": "ký tự",
+    "accessibility": {
+      "editorLabel": "Trình soạn thảo văn bản"
+    },
     "colors": {
       "default": "Mặc định",
       "muted": "Mờ",
@@ -240,6 +243,7 @@
       "uploadTab": "Tải lên",
       "urlLabel": "URL hình ảnh",
       "urlPlaceholder": "https://example.com/image.jpg",
+      "invalid": "Nhập URL ảnh hợp lệ, ví dụ https://example.com/image.jpg.",
       "uploadLabel": "Chọn hình ảnh",
       "uploadPlaceholder": "Nhấn để tải ảnh lên",
       "uploading": "Đang tải lên...",
@@ -367,7 +371,8 @@
       "unnamed": "Tệp không tên",
       "uploading": "(Đang tải lên...)",
       "uploadFailed": "Tải lên thất bại",
-      "retryUpload": "Tải lại"
+      "retryUpload": "Tải lại",
+      "download": "Tải xuống {name}"
     },
     "menubar": {
       "file": "Tập tin",
@@ -447,7 +452,8 @@
       "copyHtml": "Sao chép HTML",
       "exportDefault": "Xuất HTML",
       "previewEmpty": "Không có nội dung để xem trước.",
-      "sourceCodeHint": "Chỉnh sửa HTML trực tiếp và nhấn Áp dụng để cập nhật nội dung."
+      "sourceCodeHint": "Chỉnh sửa HTML trực tiếp và nhấn Áp dụng để cập nhật nội dung.",
+      "invalidSource": "HTML chứa nội dung mà trình soạn thảo không thể đọc. Vui lòng sửa rồi thử lại."
     }
   }
 }

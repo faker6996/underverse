@@ -45,6 +45,7 @@ import { sanitizeUEditorUrl } from "./url-safety";
 import { TableFormulaBar } from "./table-formula-bar";
 import { useUEditorOutput } from "./use-editor-output";
 import { UEditorPortalProvider } from "./portal-context";
+import { useWideTableLayout } from "./use-wide-table-layout";
 
 const LazyMenuBar = React.lazy(async () => {
   const { MenuBar } = await import("./menu-bar");
@@ -65,7 +66,11 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   maxImageFileSize,
   allowedImageMimeTypes,
   fallbackToDataUrl,
+  onImageUploadError,
   placeholder,
+  ariaLabel,
+  ariaLabelledBy,
+  ariaDescribedBy,
   className,
   editable = true,
   autofocus = false,
@@ -77,6 +82,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   maxCharacters,
   minHeight = "200px",
   maxHeight = "auto",
+  expandWideTables = true,
   variant = "default",
   rounded = true,
   fontFamilies,
@@ -97,7 +103,10 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
 }: UEditorProps, ref) => {
   const t = useSmartTranslations("UEditor");
   const effectivePlaceholder = placeholder ?? t("placeholder");
-  const inFlightPrepareRef = useRef<Promise<UEditorPrepareContentForSaveResult> | null>(null);
+  const inFlightPrepareRef = useRef<{
+    html: string;
+    promise: Promise<UEditorPrepareContentForSaveResult>;
+  } | null>(null);
   const lastAppliedContentRef = useRef(content ?? "");
   const scheduledFormulaRecalculateRef = useRef(false);
   const pendingFormulaTextRecalculateRef = useRef(false);
@@ -106,6 +115,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   const formulaRangeSurfaceRef = useRef<HTMLDivElement | null>(null);
   const [formulaRangeHighlight, setFormulaRangeHighlight] = React.useState<FormulaRangePickHighlight | null>(null);
   const [isMenuBarVisible, setIsMenuBarVisible] = React.useState(showMenuBar);
+  const widthBoundaryRef = useRef<HTMLDivElement | null>(null);
+  const editorShellRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setIsMenuBarVisible(showMenuBar);
@@ -153,12 +164,13 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
         maxImageFileSize,
         allowedImageMimeTypes,
         fallbackToDataUrl,
+        onImageUploadError,
         editable,
         fetchMetadata,
       }),
       ...(extraExtensions ?? []),
     ],
-    [getPortalContainer, effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, editable, fetchMetadata, extraExtensions],
+    [getPortalContainer, effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, onImageUploadError, editable, fetchMetadata, extraExtensions],
   );
 
   const syncFormulaRangeHighlight = React.useCallback((pickState: FormulaRangePickState | null) => {
@@ -238,14 +250,6 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
             clearSelectedTableCellFormula(activeEditor);
             return true;
           }
-          if (
-            event.key === "ArrowLeft" ||
-            event.key === "ArrowRight" ||
-            event.key === "ArrowUp" ||
-            event.key === "ArrowDown"
-          ) {
-            event.stopPropagation();
-          }
           return false;
         },
         click: (view, event) => {
@@ -272,6 +276,12 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
       },
       attributes: {
         class: UEDITOR_PROSEMIRROR_CLASS_NAME,
+        role: editable ? "textbox" : "document",
+        ...(editable ? { "aria-multiline": "true" } : { "aria-readonly": "true" }),
+        ...(ariaLabelledBy
+          ? { "aria-labelledby": ariaLabelledBy }
+          : { "aria-label": ariaLabel ?? t("accessibility.editorLabel") }),
+        ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : null),
       },
     },
     onUpdate: ({ editor, transaction, appendedTransactions }) => {
@@ -324,25 +334,30 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     apply: t("tableMenu.apply"),
     cancel: t("imageInput.cancelBtn"),
   });
+  useWideTableLayout(editor, expandWideTables, widthBoundaryRef, editorShellRef, editorContentRef);
 
   useImperativeHandle(
     ref,
     () => ({
       editor,
       prepareContentForSave: async ({ throwOnError = false } = {}) => {
-        if (!inFlightPrepareRef.current) {
-          const htmlSnapshot = editor?.getHTML() ?? content ?? "";
-          inFlightPrepareRef.current = prepareUEditorContentForSave({
+        const htmlSnapshot = editor?.getHTML() ?? content ?? "";
+        if (!inFlightPrepareRef.current || inFlightPrepareRef.current.html !== htmlSnapshot) {
+          let trackedPromise: Promise<UEditorPrepareContentForSaveResult>;
+          trackedPromise = prepareUEditorContentForSave({
             html: htmlSnapshot,
             uploadImageForSave,
             uploadFileForSave,
             uploadConcurrency: uploadImageConcurrency,
           }).finally(() => {
-            inFlightPrepareRef.current = null;
+            if (inFlightPrepareRef.current?.promise === trackedPromise) {
+              inFlightPrepareRef.current = null;
+            }
           });
+          inFlightPrepareRef.current = { html: htmlSnapshot, promise: trackedPromise };
         }
 
-        const result = await inFlightPrepareRef.current;
+        const result = await inFlightPrepareRef.current.promise;
         if (throwOnError && result.errors.length > 0) {
           throw new UEditorPrepareContentForSaveError(result);
         }
@@ -388,6 +403,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     return (
       <UEditorPortalProvider getPortalContainer={getPortalContainer}>
         <div
+          role="status"
+          aria-live="polite"
           className={cn("w-full border bg-background flex items-center justify-center text-muted-foreground", className)}
           style={{ minHeight }}
         >
@@ -399,7 +416,9 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
 
   return (
     <UEditorPortalProvider getPortalContainer={getPortalContainer}>
+      <div ref={widthBoundaryRef} data-ueditor-width-boundary="" className="w-full">
       <div
+        ref={editorShellRef}
         className={cn(
         "group relative flex flex-col text-card-foreground",
         editable ? [
@@ -424,6 +443,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
                 imageInsertMode={imageInsertMode}
                 maxImageFileSize={maxImageFileSize}
                 allowedImageMimeTypes={allowedImageMimeTypes}
+                onImageUploadError={onImageUploadError}
+                fallbackToDataUrl={fallbackToDataUrl}
                 onSave={onSave}
                 onExport={onExport}
                 onSourceCode={onSourceCode}
@@ -442,6 +463,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
               imageInsertMode={imageInsertMode}
               maxImageFileSize={maxImageFileSize}
               allowedImageMimeTypes={allowedImageMimeTypes}
+              onImageUploadError={onImageUploadError}
+              fallbackToDataUrl={fallbackToDataUrl}
               fontFamilies={fontFamilies as UEditorFontFamilyOption[] | undefined}
               defaultFontFamily={defaultFontFamily}
               fontSizes={fontSizes as UEditorFontSizeOption[] | undefined}
@@ -467,7 +490,10 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           editorContentRef.current = node;
           formulaRangeSurfaceRef.current = node;
         }}
-        className="relative flex-1 overflow-y-auto"
+        className={cn(
+          "relative flex-1 overflow-y-auto",
+          expandWideTables && "[&_.tableWrapper]:!overflow-visible [&_.tableWrapper]:!pb-0",
+        )}
         style={{
           fontFamily: defaultFontFamily,
           minHeight: editable ? minHeight : undefined,
@@ -528,6 +554,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
       </div>
 
       {showFooter && showCharacterCount && <CharacterCountDisplay editor={editor} maxCharacters={maxCharacters} />}
+      </div>
       </div>
     </UEditorPortalProvider>
   );

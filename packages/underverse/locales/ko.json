@@ -116,6 +116,9 @@
     "loading": "에디터 로딩 중...",
     "words": "단어",
     "characters": "자",
+    "accessibility": {
+      "editorLabel": "서식 있는 텍스트 편집기"
+    },
     "colors": {
       "default": "기본",
       "muted": "흐림",
@@ -240,6 +243,7 @@
       "uploadTab": "업로드",
       "urlLabel": "이미지 URL",
       "urlPlaceholder": "https://example.com/image.jpg",
+      "invalid": "https://example.com/image.jpg와 같은 올바른 이미지 URL을 입력해 주세요.",
       "uploadLabel": "이미지 선택",
       "uploadPlaceholder": "클릭하여 이미지 업로드",
       "uploading": "업로드 중...",
@@ -367,7 +371,8 @@
       "unnamed": "이름 없는 파일",
       "uploading": "(업로드 중...)",
       "uploadFailed": "업로드에 실패했습니다.",
-      "retryUpload": "다시 업로드"
+      "retryUpload": "다시 업로드",
+      "download": "{name} 다운로드"
     },
     "menubar": {
       "file": "파일",
@@ -447,7 +452,8 @@
       "copyHtml": "HTML 복사",
       "exportDefault": "HTML 추출",
       "previewEmpty": "미리볼 내용이 없습니다.",
-      "sourceCodeHint": "HTML을 직접 편집하고 적용을 클릭하여 에디터를 업데이트하세요."
+      "sourceCodeHint": "HTML을 직접 편집하고 적용을 클릭하여 에디터를 업데이트하세요.",
+      "invalidSource": "편집기에서 읽을 수 없는 내용이 HTML에 포함되어 있습니다. 수정한 후 다시 시도해 주세요."
     }
   }
 }

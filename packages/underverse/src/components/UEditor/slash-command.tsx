@@ -359,7 +359,7 @@ export function buildSlashCommandItems({
       title: messages.formRadio,
       description: messages.formRadioDesc,
       command: run(({ editor, range }) => {
-        getCommandChain(editor, range).setFormRadio({ name: `radio-group-${Math.random().toString(36).substring(2, 6)}` }).run();
+        getCommandChain(editor, range).setFormRadio().run();
       }),
     },
   ].filter((item) => {
@@ -374,6 +374,7 @@ export function buildSlashCommandItems({
 export const SlashCommandList = forwardRef<SlashCommandListRef, SlashCommandListProps>((props, ref) => {
   const [selectedIndex, setSelectedIndex] = useResettingIndex(props.items);
   const listRef = useRef<HTMLDivElement>(null);
+  const listId = React.useId();
 
   useEffect(() => {
     const selectedElement = listRef.current?.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`);
@@ -408,11 +409,18 @@ export const SlashCommandList = forwardRef<SlashCommandListRef, SlashCommandList
   }));
 
   if (props.items.length === 0) {
-    return <div className="w-72 p-4 text-center text-sm text-muted-foreground">{props.messages.noResults}</div>;
+    return <div role="status" className="w-72 p-4 text-center text-sm text-muted-foreground">{props.messages.noResults}</div>;
   }
 
   return (
-    <div ref={listRef} className="w-72 max-h-80 overflow-y-auto bg-card border border-border/50 rounded-2xl shadow-lg">
+    <div
+      ref={listRef}
+      id={listId}
+      role="listbox"
+      aria-label={props.messages.basicBlocks}
+      aria-activedescendant={`${listId}-option-${selectedIndex}`}
+      className="w-72 max-h-80 overflow-y-auto bg-card border border-border/50 rounded-2xl shadow-lg"
+    >
       <div className="px-3 py-2 border-b">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{props.messages.basicBlocks}</span>
       </div>
@@ -421,6 +429,10 @@ export const SlashCommandList = forwardRef<SlashCommandListRef, SlashCommandList
           <button
             key={item.title}
             type="button"
+            id={`${listId}-option-${index}`}
+            role="option"
+            aria-selected={selectedIndex === index}
+            tabIndex={-1}
             data-index={index}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => props.command(item)}
@@ -435,7 +447,7 @@ export const SlashCommandList = forwardRef<SlashCommandListRef, SlashCommandList
                 selectedIndex === index ? "bg-primary/10" : "bg-muted/50 group-hover:bg-muted",
               )}
             >
-              <item.icon className={cn("w-5 h-5", selectedIndex === index ? "text-primary" : "text-muted-foreground")} />
+              <item.icon aria-hidden="true" className={cn("w-5 h-5", selectedIndex === index ? "text-primary" : "text-muted-foreground")} />
             </div>
             <div className="text-left">
               <div className={cn("text-sm font-medium", selectedIndex === index && "text-primary")}>{item.title}</div>

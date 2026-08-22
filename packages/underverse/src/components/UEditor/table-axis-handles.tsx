@@ -15,6 +15,7 @@ export function TableRowHandles({
   getMenuItems,
   hoverRowHandleIndex,
   onOpenMenuChange,
+  onMove,
   onStartDrag,
   openMenuKey,
   rowDragLabel,
@@ -26,7 +27,8 @@ export function TableRowHandles({
   getMenuItems: (rowHandle: TableAxisHandle) => DropdownItems;
   hoverRowHandleIndex: number | null;
   onOpenMenuChange: (menuKey: string, open: boolean) => void;
-  onStartDrag: (rowHandle: TableAxisHandle) => void;
+  onMove: (rowHandle: TableAxisHandle, direction: -1 | 1) => void;
+  onStartDrag: (event: React.PointerEvent<HTMLButtonElement>, rowHandle: TableAxisHandle) => void;
   openMenuKey: string | null;
   rowDragLabel: string;
   rowHandleLeft: number;
@@ -67,13 +69,16 @@ export function TableRowHandles({
                     <button
                       type="button"
                       aria-label={`${rowDragLabel} ${rowHandle.index + 1}`}
-                      onMouseDown={(event) => {
+                      tabIndex={visible ? 0 : -1}
+                      onPointerDown={(event) => onStartDrag(event, rowHandle)}
+                      onKeyDown={(event) => {
+                        if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
                         event.preventDefault();
                         event.stopPropagation();
-                        onStartDrag(rowHandle);
+                        onMove(rowHandle, event.key === "ArrowUp" ? -1 : 1);
                       }}
                       className={cn(
-                        "inline-flex h-6 w-6 items-center justify-center rounded-full transition-[opacity,transform,colors,border,background-color] duration-200 delay-100 ease-out",
+                        "inline-flex h-6 w-6 items-center justify-center rounded-full transition-[opacity,transform,color,border-color,background-color] duration-200 delay-100 ease-out motion-reduce:transition-none",
                         visible
                           ? "border border-border/70 bg-background/95 text-muted-foreground shadow-sm backdrop-blur hover:bg-accent hover:text-foreground cursor-grab active:cursor-grabbing"
                           : "border-transparent bg-transparent cursor-pointer",
@@ -88,7 +93,7 @@ export function TableRowHandles({
                       }}
                     >
                       {visible ? (
-                        <GripVertical className="h-3.5 w-3.5" />
+                        <GripVertical aria-hidden="true" className="h-3.5 w-3.5" />
                       ) : (
                         <div className="h-3 w-1 rounded-full bg-muted-foreground/50 hover:bg-muted-foreground" />
                       )}
@@ -113,6 +118,7 @@ export function TableColumnHandles({
   getMenuItems,
   hoverColumnHandleIndex,
   onOpenMenuChange,
+  onMove,
   onStartDrag,
   openMenuKey,
 }: {
@@ -124,7 +130,8 @@ export function TableColumnHandles({
   getMenuItems: (columnHandle: TableAxisHandle) => DropdownItems;
   hoverColumnHandleIndex: number | null;
   onOpenMenuChange: (menuKey: string, open: boolean) => void;
-  onStartDrag: (columnHandle: TableAxisHandle) => void;
+  onMove: (columnHandle: TableAxisHandle, direction: -1 | 1) => void;
+  onStartDrag: (event: React.PointerEvent<HTMLButtonElement>, columnHandle: TableAxisHandle) => void;
   openMenuKey: string | null;
 }) {
   return (
@@ -162,13 +169,16 @@ export function TableColumnHandles({
                     <button
                       type="button"
                       aria-label={`${columnDragLabel} ${columnHandle.index + 1}`}
-                      onMouseDown={(event) => {
+                      tabIndex={visible ? 0 : -1}
+                      onPointerDown={(event) => onStartDrag(event, columnHandle)}
+                      onKeyDown={(event) => {
+                        if (!event.altKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
                         event.preventDefault();
                         event.stopPropagation();
-                        onStartDrag(columnHandle);
+                        onMove(columnHandle, event.key === "ArrowLeft" ? -1 : 1);
                       }}
                       className={cn(
-                        "inline-flex h-6 w-6 items-center justify-center rounded-full transition-[opacity,transform,colors,border,background-color] duration-200 delay-100 ease-out",
+                        "inline-flex h-6 w-6 items-center justify-center rounded-full transition-[opacity,transform,color,border-color,background-color] duration-200 delay-100 ease-out motion-reduce:transition-none",
                         visible
                           ? "border border-border/70 bg-background/95 text-muted-foreground shadow-sm backdrop-blur hover:bg-accent hover:text-foreground cursor-grab active:cursor-grabbing"
                           : "border-transparent bg-transparent cursor-pointer",
@@ -180,7 +190,7 @@ export function TableColumnHandles({
                       }}
                     >
                       {visible ? (
-                        <GripHorizontal className="h-3.5 w-3.5" />
+                        <GripHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
                       ) : (
                         <div className="h-1 w-3 rounded-full bg-muted-foreground/50 hover:bg-muted-foreground" />
                       )}

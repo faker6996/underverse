@@ -8,6 +8,77 @@ import {
   resolveResponsiveTableOffsetBp,
   TABLE_WIDTH_BASIS_POINTS,
 } from "./table-width-model";
+import { sanitizeUEditorUrl } from "./url-safety";
+
+const BLOCKED_PREVIEW_ELEMENTS = new Set(["SCRIPT", "IFRAME", "OBJECT", "EMBED", "LINK", "META", "BASE", "STYLE"]);
+const UNSAFE_INLINE_STYLE_RE = /(?:url\s*\(|expression\s*\(|@import|-moz-binding)/i;
+
+export function isSafeUEditorSourceHtml(html: string, ownerDocument?: Document | null) {
+  const sourceDocument = ownerDocument ?? (typeof document !== "undefined" ? document : null);
+  if (!sourceDocument) return false;
+  const container = sourceDocument.createElement("div");
+  container.innerHTML = html;
+
+  for (const element of Array.from(container.querySelectorAll<HTMLElement>("*"))) {
+    if (BLOCKED_PREVIEW_ELEMENTS.has(element.tagName)) return false;
+    for (const attribute of Array.from(element.attributes)) {
+      const name = attribute.name.toLowerCase();
+      if (name.startsWith("on") || name === "srcdoc") return false;
+    }
+    const style = element.getAttribute("style");
+    if (style && UNSAFE_INLINE_STYLE_RE.test(style)) return false;
+
+    const isFileCard = element.getAttribute("data-type") === "file-card";
+    const urlAttributes: Array<[string, "link" | "image" | "file"]> = [
+      ["href", isFileCard ? "file" : "link"],
+      ["src", "image"],
+      ["data-src", isFileCard ? "file" : "image"],
+      ["data-url", "link"],
+      ["data-image", "image"],
+    ];
+    for (const [name, kind] of urlAttributes) {
+      if (element.hasAttribute(name) && !sanitizeUEditorUrl(element.getAttribute(name) ?? "", kind)) return false;
+    }
+  }
+  return true;
+}
+
+function sanitizePreviewContainer(container: HTMLElement) {
+  for (const element of Array.from(container.querySelectorAll<HTMLElement>("*"))) {
+    if (BLOCKED_PREVIEW_ELEMENTS.has(element.tagName)) {
+      element.remove();
+      continue;
+    }
+
+    for (const attribute of Array.from(element.attributes)) {
+      const name = attribute.name.toLowerCase();
+      if (name.startsWith("on") || name === "srcdoc") {
+        element.removeAttribute(attribute.name);
+      }
+    }
+
+    const style = element.getAttribute("style");
+    if (style && UNSAFE_INLINE_STYLE_RE.test(style)) element.removeAttribute("style");
+
+    const isFileCard = element.getAttribute("data-type") === "file-card";
+    const urlAttributes: Array<[string, "link" | "image" | "file"]> = [
+      ["href", isFileCard ? "file" : "link"],
+      ["src", "image"],
+      ["data-src", isFileCard ? "file" : "image"],
+      ["data-url", "link"],
+      ["data-image", "image"],
+    ];
+    for (const [name, kind] of urlAttributes) {
+      if (!element.hasAttribute(name)) continue;
+      const safeUrl = sanitizeUEditorUrl(element.getAttribute(name) ?? "", kind);
+      if (safeUrl) element.setAttribute(name, safeUrl);
+      else element.removeAttribute(name);
+    }
+    if (element.tagName === "A" && element.getAttribute("target") === "_blank") {
+      element.setAttribute("rel", "noopener noreferrer");
+    }
+  }
+}
 
 const DEFAULT_TABLE_COLUMN_WIDTH = 100;
 const TIPTAP_TABLE_MIN_COLUMN_WIDTH = 25;
@@ -198,11 +269,13 @@ function normalizePreviewTable(table: HTMLTableElement) {
   });
 }
 
-export function prepareUEditorPreviewHtml(html: string) {
-  if (typeof document === "undefined" || !html) return html;
+export function prepareUEditorPreviewHtml(html: string, ownerDocument?: Document | null) {
+  const previewDocument = ownerDocument ?? (typeof document !== "undefined" ? document : null);
+  if (!previewDocument || !html) return html;
 
-  const container = document.createElement("div");
+  const container = previewDocument.createElement("div");
   container.innerHTML = html;
+  sanitizePreviewContainer(container);
   container.querySelectorAll("table").forEach((table) => normalizePreviewTable(table));
   return container.innerHTML;
 }

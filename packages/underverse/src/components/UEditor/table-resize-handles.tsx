@@ -23,6 +23,7 @@ export function TableResizeHandles({
   frameRef,
   layout,
   onFitWidth,
+  onKeyboardResize,
   onStartResize,
   resizeBothLabel,
 }: {
@@ -31,6 +32,7 @@ export function TableResizeHandles({
   frameRef: React.RefObject<HTMLDivElement | null>;
   layout: TableControlLayout;
   onFitWidth: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onKeyboardResize: (event: React.KeyboardEvent<HTMLButtonElement>, edge: "both" | "left" | "right") => void;
   onStartResize: (event: React.PointerEvent<HTMLButtonElement>, edge: "both" | "left" | "right") => void;
   resizeBothLabel: string;
 }) {
@@ -62,6 +64,7 @@ export function TableResizeHandles({
               "left-0 border-l-2",
             )}
             onPointerDown={(event) => onStartResize(event, "left")}
+            onKeyDown={(event) => onKeyboardResize(event, "left")}
           />
           <button
             type="button"
@@ -73,6 +76,7 @@ export function TableResizeHandles({
               "right-0 border-r-2",
             )}
             onPointerDown={(event) => onStartResize(event, "right")}
+            onKeyDown={(event) => onKeyboardResize(event, "right")}
           />
         </>
       ) : null}
@@ -87,7 +91,11 @@ export function TableResizeHandles({
           active && "bg-primary text-primary-foreground shadow-md",
         )}
         onDoubleClick={onFitWidth}
+        onClick={(event) => {
+          if (event.detail === 0) onFitWidth(event);
+        }}
         onPointerDown={(event) => onStartResize(event, "both")}
+        onKeyDown={(event) => onKeyboardResize(event, "both")}
       >
         <MoveDiagonal2 aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.25} />
       </button>

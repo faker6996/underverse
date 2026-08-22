@@ -1,3 +1,4 @@
+import type React from "react";
 import { cn } from "../../utils/cn";
 import { Tooltip } from "../Tooltip";
 import { getVisibleTableBounds, type TableControlLayout } from "./table-layout-model";
@@ -15,6 +16,8 @@ export function TableAddRails({
   layout,
   onStartAddColumn,
   onStartAddRow,
+  onAddColumn,
+  onAddRow,
   quickAddColumnLabel,
   quickAddRowLabel,
 }: {
@@ -23,8 +26,10 @@ export function TableAddRails({
   canExpandTable: boolean;
   controlsVisible: boolean;
   layout: TableControlLayout;
-  onStartAddColumn: () => void;
-  onStartAddRow: () => void;
+  onStartAddColumn: (event: React.PointerEvent<HTMLButtonElement>) => void;
+  onStartAddRow: (event: React.PointerEvent<HTMLButtonElement>) => void;
+  onAddColumn: () => void;
+  onAddRow: () => void;
   quickAddColumnLabel: string;
   quickAddRowLabel: string;
 }) {
@@ -46,17 +51,16 @@ export function TableAddRails({
           type="button"
           data-table-control="add-column"
           aria-label={quickAddColumnLabel}
-          onMouseDown={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            if (!canExpandTable) return;
-            onStartAddColumn();
+          tabIndex={showColumnRail ? 0 : -1}
+          onPointerDown={onStartAddColumn}
+          onClick={(event) => {
+            if (event.detail === 0 && canExpandTable) onAddColumn();
           }}
           disabled={!canExpandTable}
           className={cn(
             "absolute z-30 inline-flex items-center justify-center rounded-md",
             "border border-border/70 bg-muted/40 text-muted-foreground shadow-sm backdrop-blur",
-            "transition-[opacity,transform,colors] duration-200 delay-100 ease-out cursor-pointer hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed",
+            "transition-[opacity,transform,color,border-color,background-color] duration-200 delay-100 ease-out motion-reduce:transition-none cursor-pointer hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed",
           )}
           style={{
             top: columnRailTop,
@@ -80,17 +84,16 @@ export function TableAddRails({
           type="button"
           data-table-control="add-row"
           aria-label={quickAddRowLabel}
-          onMouseDown={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            if (!canExpandTable) return;
-            onStartAddRow();
+          tabIndex={showRowRail ? 0 : -1}
+          onPointerDown={onStartAddRow}
+          onClick={(event) => {
+            if (event.detail === 0 && canExpandTable) onAddRow();
           }}
           disabled={!canExpandTable}
           className={cn(
             "absolute z-30 inline-flex items-center justify-center rounded-md",
             "border border-border/70 bg-muted/40 text-muted-foreground shadow-sm backdrop-blur",
-            "transition-[opacity,transform,colors] duration-200 delay-100 ease-out cursor-pointer hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed",
+            "transition-[opacity,transform,color,border-color,background-color] duration-200 delay-100 ease-out motion-reduce:transition-none cursor-pointer hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed",
           )}
           style={{
             top: rowRailTop,

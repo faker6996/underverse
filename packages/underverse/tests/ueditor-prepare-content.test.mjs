@@ -41,6 +41,7 @@ test("sanitizeUEditorUrl blocks unsafe editor urls", () => {
   assert.equal(sanitizeUEditorUrl("http://localhost:3000/editor", "link"), "http://localhost:3000/editor");
   assert.equal(sanitizeUEditorUrl("https://127.0.0.1/editor", "link"), "https://127.0.0.1/editor");
   assert.equal(sanitizeUEditorUrl("/posts/1", "link"), "/posts/1");
+  assert.equal(sanitizeUEditorUrl('/posts/1" onclick="alert(1)', "link"), "");
   assert.equal(sanitizeUEditorUrl("mailto:hello@example.com", "link"), "mailto:hello@example.com");
   assert.equal(sanitizeUEditorUrl("mailto:invalid", "link"), "");
   assert.equal(sanitizeUEditorUrl("tel:+84123456789", "link"), "tel:+84123456789");

@@ -5,7 +5,10 @@ import { Plugin, PluginKey, TextSelection, type Command, type EditorState, type 
 import {
   addColumnAfter as addColumnAfterCommand,
   addColumnBefore as addColumnBeforeCommand,
+  addRowAfter as addRowAfterCommand,
+  addRowBefore as addRowBeforeCommand,
   deleteColumn as deleteColumnCommand,
+  deleteRow as deleteRowCommand,
   selectedRect,
   tableEditing,
   tableNodeTypes,
@@ -36,6 +39,10 @@ import {
   type ResponsiveTableWidthLayout,
   type UEditorTableWidthMode,
 } from "./table-width-model";
+import {
+  rewriteTableNodeFormulaReferencesForDeletion,
+  rewriteTableNodeFormulaReferencesForInsertion,
+} from "./table-formula-references";
 
 export type UEditorTableAlign = "left" | "center" | "right";
 export type { UEditorTableWidthMode } from "./table-width-model";
@@ -111,21 +118,30 @@ function runResponsiveColumnStructureCommand(
     layout: ResponsiveTableWidthLayout,
     rect: ReturnType<typeof selectedRect>,
   ) => ResponsiveTableWidthLayout,
+  rewriteFormulas: (tableNode: ProseMirrorNode, rect: ReturnType<typeof selectedRect>) => ProseMirrorNode,
 ) {
   const tableInfo = findTableNodeInfoFromState(state);
-  if (!tableInfo || normalizeTableWidthMode(tableInfo.node.attrs.widthMode) !== "responsive") {
+  if (!tableInfo) {
     return command(state, dispatch);
   }
 
-  const rect = selectedRect(state);
-  const nextLayout = updateLayout({
-    widthBp: getResponsiveTableWidthBp(tableInfo.node),
-    columnRatios: getTableColumnRatios(tableInfo.node),
-  }, rect);
+  let rect: ReturnType<typeof selectedRect>;
+  try {
+    rect = selectedRect(state);
+  } catch {
+    return false;
+  }
+  const responsive = normalizeTableWidthMode(tableInfo.node.attrs.widthMode) === "responsive";
+  const nextLayout = responsive
+    ? updateLayout({
+        widthBp: getResponsiveTableWidthBp(tableInfo.node),
+        columnRatios: getTableColumnRatios(tableInfo.node),
+      }, rect)
+    : null;
   return command(state, dispatch
     ? (transaction) => {
-        const nextTable = transaction.doc.nodeAt(tableInfo.pos);
-        if (nextTable?.type.name === "table" && nextLayout.columnRatios.length > 0) {
+        let nextTable = transaction.doc.nodeAt(tableInfo.pos);
+        if (nextTable?.type.name === "table" && nextLayout && nextLayout.columnRatios.length > 0) {
           const widthBp = clampResponsiveTableWidthBp(nextLayout.widthBp);
           const tableAlign = normalizeTableAlign(nextTable.attrs.textAlign);
           const offsetBp = resolveResponsiveTableOffsetBp(
@@ -143,6 +159,43 @@ function runResponsiveColumnStructureCommand(
               getLogicalTableColumnCount(nextTable),
             ),
           });
+          nextTable = transaction.doc.nodeAt(tableInfo.pos);
+        }
+        if (nextTable?.type.name === "table") {
+          const rewrittenTable = rewriteFormulas(nextTable, rect);
+          if (rewrittenTable !== nextTable) {
+            transaction.replaceWith(tableInfo.pos, tableInfo.pos + nextTable.nodeSize, rewrittenTable);
+          }
+        }
+        dispatch(transaction);
+      }
+    : undefined);
+}
+
+function runRowStructureCommand(
+  state: EditorState,
+  dispatch: ((transaction: Transaction) => void) | undefined,
+  command: Command,
+  rewriteFormulas: (tableNode: ProseMirrorNode, rect: ReturnType<typeof selectedRect>) => ProseMirrorNode,
+) {
+  const tableInfo = findTableNodeInfoFromState(state);
+  if (!tableInfo) return command(state, dispatch);
+
+  let rect: ReturnType<typeof selectedRect>;
+  try {
+    rect = selectedRect(state);
+  } catch {
+    return false;
+  }
+
+  return command(state, dispatch
+    ? (transaction) => {
+        const nextTable = transaction.doc.nodeAt(tableInfo.pos);
+        if (nextTable?.type.name === "table") {
+          const rewrittenTable = rewriteFormulas(nextTable, rect);
+          if (rewrittenTable !== nextTable) {
+            transaction.replaceWith(tableInfo.pos, tableInfo.pos + nextTable.nodeSize, rewrittenTable);
+          }
         }
         dispatch(transaction);
       }
@@ -297,6 +350,7 @@ const UEditorTable = Table.extend({
               rect.left,
               rect.left,
             ),
+            (tableNode, rect) => rewriteTableNodeFormulaReferencesForInsertion(tableNode, "column", rect.left),
           );
         },
       addColumnAfter:
@@ -312,6 +366,7 @@ const UEditorTable = Table.extend({
               rect.right,
               rect.right - 1,
             ),
+            (tableNode, rect) => rewriteTableNodeFormulaReferencesForInsertion(tableNode, "column", rect.right),
           );
         },
       deleteColumn:
@@ -332,8 +387,43 @@ const UEditorTable = Table.extend({
               }
               return nextLayout;
             },
+            (tableNode, rect) => rewriteTableNodeFormulaReferencesForDeletion(
+              tableNode,
+              "column",
+              rect.left,
+              rect.right - rect.left,
+            ),
           );
         },
+      addRowBefore:
+        () =>
+        ({ state, dispatch }) => runRowStructureCommand(
+          state,
+          dispatch,
+          addRowBeforeCommand,
+          (tableNode, rect) => rewriteTableNodeFormulaReferencesForInsertion(tableNode, "row", rect.top),
+        ),
+      addRowAfter:
+        () =>
+        ({ state, dispatch }) => runRowStructureCommand(
+          state,
+          dispatch,
+          addRowAfterCommand,
+          (tableNode, rect) => rewriteTableNodeFormulaReferencesForInsertion(tableNode, "row", rect.bottom),
+        ),
+      deleteRow:
+        () =>
+        ({ state, dispatch }) => runRowStructureCommand(
+          state,
+          dispatch,
+          deleteRowCommand,
+          (tableNode, rect) => rewriteTableNodeFormulaReferencesForDeletion(
+            tableNode,
+            "row",
+            rect.top,
+            rect.bottom - rect.top,
+          ),
+        ),
       setTableAlign:
         (tableAlign: UEditorTableAlign) =>
         ({ state, dispatch }) => {

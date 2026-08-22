@@ -457,6 +457,7 @@ export function buildUEditorExtensions({
   maxImageFileSize,
   allowedImageMimeTypes,
   fallbackToDataUrl,
+  onImageUploadError,
   editable = true,
   fetchMetadata,
 }: {
@@ -470,6 +471,7 @@ export function buildUEditorExtensions({
   maxImageFileSize?: number;
   allowedImageMimeTypes?: string[];
   fallbackToDataUrl?: boolean;
+  onImageUploadError?: (error: Error, file: File) => void;
   editable?: boolean;
   fetchMetadata?: (url: string) => Promise<{ title?: string; description?: string; image?: string; publisher?: string }>;
 }) {
@@ -538,6 +540,7 @@ export function buildUEditorExtensions({
       ...(maxImageFileSize !== undefined ? { maxFileSize: maxImageFileSize } : {}),
       ...(allowedImageMimeTypes ? { allowedMimeTypes: allowedImageMimeTypes } : {}),
       ...(fallbackToDataUrl !== undefined ? { fallbackToDataUrl } : {}),
+      onError: onImageUploadError,
     }),
     TextStyle,
     FontFamily,

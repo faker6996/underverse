@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import { NodeViewWrapper } from "@tiptap/react";
 import type { NodeViewProps } from "@tiptap/react";
 import { cn } from "../../utils/cn";
@@ -14,6 +14,8 @@ export const FormRadioView: React.FC<NodeViewProps> = ({ node, updateAttributes,
   const isChecked = !!node.attrs.checked;
   const isEditable = editor.isEditable;
   const groupName = node.attrs.name || "radio-group";
+  const groupInputId = useId();
+  const radioLabel = `${t("menubar.formRadio")} — ${node.attrs.value || groupName}`;
 
   const handleSelect = (e: React.MouseEvent | React.KeyboardEvent) => {
     e.preventDefault();
@@ -39,6 +41,7 @@ export const FormRadioView: React.FC<NodeViewProps> = ({ node, updateAttributes,
       <span
         role="radio"
         aria-checked={isChecked}
+        aria-label={radioLabel}
         tabIndex={isEditable ? 0 : -1}
         onClick={handleSelect}
         onKeyDown={handleKeyDown}
@@ -64,6 +67,7 @@ export const FormRadioView: React.FC<NodeViewProps> = ({ node, updateAttributes,
             trigger={
               <button
                 type="button"
+                aria-label={t("radio.editGroup") || "Edit Group"}
                 className="p-0.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors outline-none cursor-pointer"
                 title={t("radio.editGroup") || "Edit Group"}
               >
@@ -72,11 +76,14 @@ export const FormRadioView: React.FC<NodeViewProps> = ({ node, updateAttributes,
             }
           >
             <div className="p-3 w-52 flex flex-col gap-2 bg-card border rounded-xl shadow-lg text-card-foreground">
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <label htmlFor={groupInputId} className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {t("radio.groupName") || "Group Name"}
               </label>
               <input
                 type="text"
+                id={groupInputId}
+                name="radio-group-name"
+                autoComplete="off"
                 value={groupName}
                 onChange={(e) => updateAttributes({ name: e.target.value })}
                 className={`w-full rounded-lg bg-background px-2 py-1.5 text-sm text-foreground ${formControlOutlineClass}`}

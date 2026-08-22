@@ -116,6 +116,9 @@
     "loading": "Loading editor...",
     "words": "words",
     "characters": "characters",
+    "accessibility": {
+      "editorLabel": "Rich text editor"
+    },
     "colors": {
       "default": "Default",
       "muted": "Muted",
@@ -240,6 +243,7 @@
       "uploadTab": "Upload",
       "urlLabel": "Image URL",
       "urlPlaceholder": "https://example.com/image.jpg",
+      "invalid": "Enter a valid image URL, such as https://example.com/image.jpg.",
       "uploadLabel": "Choose Image",
       "uploadPlaceholder": "Click to upload image",
       "uploading": "Uploading...",
@@ -367,7 +371,8 @@
       "unnamed": "Unnamed file",
       "uploading": "(Uploading...)",
       "uploadFailed": "Upload failed",
-      "retryUpload": "Retry upload"
+      "retryUpload": "Retry upload",
+      "download": "Download {name}"
     },
     "menubar": {
       "file": "File",
@@ -447,7 +452,8 @@
       "copyHtml": "Copy HTML",
       "exportDefault": "Export HTML",
       "previewEmpty": "Nothing to preview.",
-      "sourceCodeHint": "Edit HTML directly and click Apply to update the editor."
+      "sourceCodeHint": "Edit HTML directly and click Apply to update the editor.",
+      "invalidSource": "The HTML contains content this editor cannot read. Fix it and try again."
     }
   }
 }

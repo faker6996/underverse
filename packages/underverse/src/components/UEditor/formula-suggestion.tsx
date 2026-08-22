@@ -95,6 +95,7 @@ export function isFormulaFunctionSuggestionQuery(query: string) {
 const FormulaSuggestionList = forwardRef<FormulaSuggestionListRef, FormulaSuggestionListProps>((props, ref) => {
   const t = useSmartTranslations("UEditor");
   const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const listId = React.useId();
 
   React.useEffect(() => {
     setSelectedIndex(0);
@@ -128,14 +129,20 @@ const FormulaSuggestionList = forwardRef<FormulaSuggestionListRef, FormulaSugges
 
   if (props.items.length === 0) {
     return (
-      <div className="w-72 p-3 text-sm text-muted-foreground bg-card border border-border/50 rounded-lg shadow-lg">
+      <div role="status" className="w-72 p-3 text-sm text-muted-foreground bg-card border border-border/50 rounded-lg shadow-lg">
         {t("formulaSuggestion.noResults")}
       </div>
     );
   }
 
   return (
-    <div className="w-72 max-h-80 overflow-y-auto bg-card border border-border/50 rounded-lg shadow-lg">
+    <div
+      id={listId}
+      role="listbox"
+      aria-label={t("formulaSuggestion.title")}
+      aria-activedescendant={`${listId}-option-${selectedIndex}`}
+      className="w-72 max-h-80 overflow-y-auto bg-card border border-border/50 rounded-lg shadow-lg"
+    >
       <div className="px-3 py-2 border-b bg-muted/30">
         <div className="flex items-center gap-2">
           <Sigma className="w-4 h-4 text-primary" />
@@ -147,6 +154,10 @@ const FormulaSuggestionList = forwardRef<FormulaSuggestionListRef, FormulaSugges
           <button
             key={item.name}
             type="button"
+            id={`${listId}-option-${index}`}
+            role="option"
+            aria-selected={selectedIndex === index}
+            tabIndex={-1}
             className={`w-full rounded-md px-2.5 py-2 text-left transition-colors ${
               selectedIndex === index ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"
             }`}

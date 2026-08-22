@@ -398,6 +398,9 @@ export function evaluateBasicTableFormula(
   if (!normalized) {
     return { value: null, error: "empty" };
   }
+  if (normalized.includes("#REF!")) {
+    return { value: null, error: "invalid-reference" };
+  }
 
   const tokens = tokenizeFormula(normalized);
   if (!tokens) {

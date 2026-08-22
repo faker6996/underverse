@@ -2,6 +2,7 @@ import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 import { getClipboardTableContent, getClipboardTsvTableContent, hasClipboardHtmlTable } from "./clipboard-tables";
 import { sanitizeUEditorUrl } from "./url-safety";
+import { trackEditorInsertionPosition } from "./async-insertion-position";
 
 export type ClipboardImagesOptions = {
   maxFileSize: number;
@@ -9,6 +10,7 @@ export type ClipboardImagesOptions = {
   upload?: (file: File) => Promise<string> | string;
   fallbackToDataUrl: boolean;
   insertMode: "base64" | "upload";
+  onError?: (error: Error, file: File) => void;
 };
 
 export const DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -51,13 +53,18 @@ function fileToDataUrl(file: File): Promise<string> {
 }
 
 async function resolveImageSrc(file: File, options: ClipboardImagesOptions): Promise<string> {
-  if (options.insertMode === "upload" && options.upload) {
-    try {
-      const result = await options.upload(file);
-      const src = typeof result === "string" ? sanitizeUEditorUrl(result, "image") : "";
-      if (src) return src;
-    } catch (err) {
-      if (!options.fallbackToDataUrl) throw err;
+  if (options.insertMode === "upload") {
+    if (!options.upload) {
+      if (!options.fallbackToDataUrl) throw new Error("Image upload handler is not configured.");
+    } else {
+      try {
+        const result = await options.upload(file);
+        const src = typeof result === "string" ? sanitizeUEditorUrl(result, "image") : "";
+        if (src) return src;
+        if (!options.fallbackToDataUrl) throw new Error("Image upload returned an invalid URL.");
+      } catch (err) {
+        if (!options.fallbackToDataUrl) throw err;
+      }
     }
   }
 
@@ -74,6 +81,7 @@ export const ClipboardImages = Extension.create<ClipboardImagesOptions>({
       upload: undefined,
       fallbackToDataUrl: true,
       insertMode: "base64",
+      onError: undefined,
     };
   },
 
@@ -82,21 +90,41 @@ export const ClipboardImages = Extension.create<ClipboardImagesOptions>({
     const options = this.options;
 
     const insertFiles = async (files: File[], selectionPos?: number) => {
-      if (selectionPos !== undefined) {
-        editor.commands.setTextSelection(selectionPos);
-      }
-
-      for (const file of files) {
-        if (file.size > options.maxFileSize) continue;
-        if (options.allowedMimeTypes.length > 0 && !options.allowedMimeTypes.includes(file.type)) continue;
-
-        try {
-          const src = await resolveImageSrc(file, options);
-          editor.chain().focus().setImage({ src, alt: file.name }).run();
-          editor.commands.createParagraphNear();
-        } catch {
-          // Upload failed with no fallback — skip this file and continue batch.
+      const validFiles = files.filter((file) => {
+        if (file.size > options.maxFileSize) {
+          options.onError?.(new Error(`Image exceeds the ${options.maxFileSize}-byte size limit.`), file);
+          return false;
         }
+        if (options.allowedMimeTypes.length > 0 && !options.allowedMimeTypes.includes(file.type)) {
+          options.onError?.(new Error(`Unsupported image type: ${file.type || "unknown"}.`), file);
+          return false;
+        }
+        return true;
+      });
+      if (validFiles.length === 0) return;
+
+      const trackedPosition = trackEditorInsertionPosition(editor, selectionPos);
+      let resolvedImages: Array<{ file: File; src: string } | null>;
+      try {
+        resolvedImages = await Promise.all(validFiles.map(async (file) => {
+          try {
+            return { file, src: await resolveImageSrc(file, options) };
+          } catch (error) {
+            const uploadError = error instanceof Error ? error : new Error("Image upload failed.");
+            options.onError?.(uploadError, file);
+            return null;
+          }
+        }));
+      } finally {
+        trackedPosition.stop();
+      }
+      if (editor.isDestroyed) return;
+
+      const content = resolvedImages.flatMap((image) => image
+        ? [{ type: "image", attrs: { src: image.src, alt: image.file.name } }]
+        : []);
+      if (content.length > 0) {
+        editor.commands.insertContentAt(trackedPosition.current, content, { updateSelection: false });
       }
     };
 
@@ -132,7 +160,8 @@ export const ClipboardImages = Extension.create<ClipboardImagesOptions>({
           },
           handleDrop: (view, event, _slice, moved) => {
             if (moved) return false;
-            if (!(event instanceof DragEvent)) return false;
+            const DragEventCtor = view.dom.ownerDocument.defaultView?.DragEvent;
+            if (!DragEventCtor || !(event instanceof DragEventCtor)) return false;
             const files = getImageFiles(event.dataTransfer);
             if (files.length === 0) return false;
 

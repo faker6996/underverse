@@ -27,6 +27,30 @@ interface ModalProps {
   width?: string | number;
   height?: string | number;
   borderMode?: BorderMode;
+  /** Optional portal target, useful for iframe or isolated document realms. */
+  portalContainer?: HTMLElement | null;
+  ariaLabel?: string;
+}
+
+const bodyScrollLocks = new WeakMap<HTMLElement, { count: number; overflow: string }>();
+
+function lockBodyScroll(body: HTMLElement) {
+  const current = bodyScrollLocks.get(body);
+  if (current) {
+    current.count += 1;
+    return;
+  }
+  bodyScrollLocks.set(body, { count: 1, overflow: body.style.overflow });
+  body.style.overflow = "hidden";
+}
+
+function unlockBodyScroll(body: HTMLElement) {
+  const current = bodyScrollLocks.get(body);
+  if (!current) return;
+  current.count -= 1;
+  if (current.count > 0) return;
+  body.style.overflow = current.overflow;
+  bodyScrollLocks.delete(body);
 }
 
 const sizeStyles = {
@@ -55,6 +79,8 @@ const Modal: React.FC<ModalProps> = ({
   width,
   height,
   borderMode,
+  portalContainer,
+  ariaLabel,
 }) => {
   const gi18n = useGlobalI18n();
   const globalConfig = useUnderverseUIConfig();
@@ -65,6 +91,11 @@ const Modal: React.FC<ModalProps> = ({
   // Track if mousedown started outside modal content
   const mouseDownTarget = React.useRef<EventTarget | null>(null);
   const modalContentRef = React.useRef<HTMLDivElement>(null);
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+  const resolvedPortalContainer = portalContainer ?? (typeof document !== "undefined" ? document.body : null);
+  const portalDocument = resolvedPortalContainer?.ownerDocument ?? null;
+  const portalWindow = portalDocument?.defaultView ?? null;
 
   React.useEffect(() => {
     setIsMounted(true);
@@ -82,7 +113,7 @@ const Modal: React.FC<ModalProps> = ({
       setIsVisible(true);
       setIsAnimating(true);
       // Start animation on next frame
-      requestAnimationFrame(() => {
+      portalWindow?.requestAnimationFrame(() => {
         setIsAnimating(false);
       });
     } else {
@@ -96,34 +127,63 @@ const Modal: React.FC<ModalProps> = ({
         return () => clearTimeout(hideTimer);
       }
     }
-  }, [isOpen, isVisible]);
+  }, [isOpen, isVisible, portalWindow]);
 
   // Handle escape key
   React.useEffect(() => {
-    if (!isOpen || !closeOnEsc) return;
+    if (!isOpen) return;
 
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && closeOnEsc) {
+        event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const modal = modalContentRef.current;
+      if (!modal) return;
+      const focusable = Array.from(modal.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )).filter((element) => !element.hasAttribute("hidden"));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        modal.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && portalDocument?.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && portalDocument?.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isOpen, closeOnEsc, onClose]);
+    portalDocument?.addEventListener("keydown", handleKeyDown);
+    return () => portalDocument?.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, closeOnEsc, onClose, portalDocument]);
+
+  React.useEffect(() => {
+    if (!isOpen || !portalDocument) return;
+    const previousFocus = portalDocument.activeElement as HTMLElement | null;
+    const frameId = portalWindow?.requestAnimationFrame(() => modalContentRef.current?.focus());
+    return () => {
+      if (frameId !== undefined) portalWindow?.cancelAnimationFrame(frameId);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [isOpen, portalDocument, portalWindow]);
 
   // Prevent body scroll when modal is open
   React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
+    const body = portalDocument?.body;
+    if (!isOpen || !body) return;
+    lockBodyScroll(body);
+    return () => unlockBodyScroll(body);
+  }, [isOpen, portalDocument]);
 
   // Check if an element is inside a portal (datepicker, popover, dropdown, etc.)
   const isInsidePortal = (element: Node | null): boolean => {
@@ -203,10 +263,16 @@ const Modal: React.FC<ModalProps> = ({
       {/* Modal */}
       <div
         ref={modalContentRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-describedby={description ? descriptionId : undefined}
+        aria-label={title ? undefined : ariaLabel ?? "Dialog"}
+        tabIndex={-1}
         className={cn(
           "relative w-full border border-border/40 bg-card text-card-foreground shadow-xl",
           resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl",
-          "transition-all duration-200 ease-out",
+          "transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
           maxWidthClass,
           fullWidth && "mx-0",
           className,
@@ -214,8 +280,6 @@ const Modal: React.FC<ModalProps> = ({
         style={{
           opacity: isOpen && !isAnimating ? 1 : 0,
           transform: isOpen && !isAnimating ? "scale(1)" : "scale(0.9)",
-          // Thêm dòng này để tạo hiệu ứng nảy
-          transition: "all 300ms cubic-bezier(0.34, 1.76, 0.64, 1)",
           width,
           height,
         }}
@@ -225,11 +289,12 @@ const Modal: React.FC<ModalProps> = ({
         {(title || description || showCloseButton) && (
           <div className="flex items-start justify-between p-6 pb-0">
             <div className="space-y-1.5">
-              {title && <h2 className="text-lg font-semibold leading-none tracking-tight">{title}</h2>}
-              {description && <p className="text-sm text-muted-foreground">{description}</p>}
+              {title && <h2 id={titleId} className="text-lg font-semibold leading-none tracking-tight text-balance">{title}</h2>}
+              {description && <p id={descriptionId} className="text-sm text-muted-foreground">{description}</p>}
             </div>
             {showCloseButton && (
               <button
+                type="button"
                 onClick={onClose}
                 aria-label={gi18n.closeModal ?? "Close modal"}
                 className={cn(
@@ -250,7 +315,7 @@ const Modal: React.FC<ModalProps> = ({
     </div>
   );
 
-  return typeof window !== "undefined" ? createPortal(modalContent, document.body) : null;
+  return resolvedPortalContainer ? createPortal(modalContent, resolvedPortalContainer) : null;
 };
 
 export default Modal;

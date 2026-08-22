@@ -43,6 +43,29 @@ test("UEditor table formula utilities evaluate basic formulas", async () => {
   assert.deepEqual(formula.evaluateBasicTableFormula("=COUNT(A1:A3)", getCellValue), { value: 3, error: null });
 });
 
+test("UEditor table formula references follow structural insertions, deletions, and moves", async () => {
+  const references = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-references.ts"));
+  const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
+
+  assert.equal(
+    references.rewriteTableFormulaReferences("=SUM(A1:B2)+C3", ({ column, row }) => (
+      row >= 1 ? { column, row: row + 1 } : { column, row }
+    )),
+    "=SUM(A1:B3)+C4",
+  );
+  assert.equal(
+    references.rewriteTableFormulaReferences("=A1+B2+C3", ({ column, row }) => {
+      if (column === 1) return null;
+      return column > 1 ? { column: column - 1, row } : { column, row };
+    }),
+    "=A1+#REF!+B3",
+  );
+  assert.deepEqual(
+    formula.evaluateBasicTableFormula("=A1+#REF!", () => 1),
+    { value: null, error: "invalid-reference" },
+  );
+});
+
 test("UEditor table formula utilities evaluate common decimal and unary-plus syntax", async () => {
   const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
 

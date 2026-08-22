@@ -48,6 +48,7 @@ function useResettingIndex(resetToken: unknown) {
 const EmojiList = forwardRef<EmojiListRef, EmojiListProps>((props, ref) => {
     const t = useSmartTranslations("UEditor");
     const [selectedIndex, setSelectedIndex] = useResettingIndex(props.items);
+    const listId = React.useId();
     const showingCountLabel = formatEmojiCountLabel(t("emojiSuggestion.showingCount"), 64, props.items.length);
 
     useImperativeHandle(ref, () => ({
@@ -83,14 +84,20 @@ const EmojiList = forwardRef<EmojiListRef, EmojiListProps>((props, ref) => {
 
     if (props.items.length === 0) {
         return (
-            <div className="w-80 p-4 text-center text-sm text-muted-foreground bg-card border border-border/50 rounded-2xl shadow-lg">
+            <div role="status" className="w-80 p-4 text-center text-sm text-muted-foreground bg-card border border-border/50 rounded-2xl shadow-lg">
                 {t("emojiSuggestion.noResults")}
             </div>
         );
     }
 
     return (
-        <div className="w-80 max-h-80 overflow-y-auto bg-card border border-border/50 rounded-2xl shadow-lg">
+        <div
+            id={listId}
+            role="listbox"
+            aria-label={t("emojiSuggestion.title")}
+            aria-activedescendant={`${listId}-option-${selectedIndex}`}
+            className="w-80 max-h-80 overflow-y-auto bg-card border border-border/50 rounded-2xl shadow-lg"
+        >
             <div className="px-3 py-2 border-b bg-muted/30">
                 <div className="flex items-center gap-2">
                     <Smile className="w-4 h-4 text-primary" />
@@ -102,6 +109,10 @@ const EmojiList = forwardRef<EmojiListRef, EmojiListProps>((props, ref) => {
                     {props.items.slice(0, 64).map((item, index) => (
                         <EmojiGridButton
                             key={item.name}
+                            id={`${listId}-option-${index}`}
+                            role="option"
+                            aria-selected={selectedIndex === index}
+                            tabIndex={-1}
                             emoji={item.emoji}
                             name={item.name}
                             onClick={() => props.command(item)}

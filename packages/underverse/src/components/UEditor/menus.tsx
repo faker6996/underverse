@@ -1341,6 +1341,8 @@ export const CustomBubbleMenu = ({
     editor.on("transaction", schedulePositionUpdate);
     editor.on("focus", schedulePositionUpdate);
     editor.on("blur", handleBlur);
+    editorWindow?.addEventListener("resize", schedulePositionUpdate);
+    editorWindow?.addEventListener("scroll", schedulePositionUpdate, true);
     updatePositionRef.current = updatePosition;
     schedulePositionUpdate();
 
@@ -1351,6 +1353,8 @@ export const CustomBubbleMenu = ({
       editor.off("transaction", schedulePositionUpdate);
       editor.off("focus", schedulePositionUpdate);
       editor.off("blur", handleBlur);
+      editorWindow?.removeEventListener("resize", schedulePositionUpdate);
+      editorWindow?.removeEventListener("scroll", schedulePositionUpdate, true);
     };
   }, [editor, editorDocument, editorWindow]);
 
@@ -1497,6 +1501,8 @@ export const CustomFloatingMenu = ({ editor }: { editor: Editor }) => {
     editor.on("transaction", schedulePositionUpdate);
     editor.on("focus", schedulePositionUpdate);
     editor.on("blur", handleBlur);
+    editorWindow?.addEventListener("resize", schedulePositionUpdate);
+    editorWindow?.addEventListener("scroll", schedulePositionUpdate, true);
     schedulePositionUpdate();
 
     return () => {
@@ -1504,6 +1510,8 @@ export const CustomFloatingMenu = ({ editor }: { editor: Editor }) => {
       editor.off("transaction", schedulePositionUpdate);
       editor.off("focus", schedulePositionUpdate);
       editor.off("blur", handleBlur);
+      editorWindow?.removeEventListener("resize", schedulePositionUpdate);
+      editorWindow?.removeEventListener("scroll", schedulePositionUpdate, true);
     };
   }, [editor, editorWindow]);
 

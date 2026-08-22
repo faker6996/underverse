@@ -21,6 +21,14 @@ declare module "@tiptap/core" {
   }
 }
 
+let formRadioIdSequence = 0;
+
+function createFormRadioId() {
+  formRadioIdSequence += 1;
+  const randomId = globalThis.crypto?.randomUUID?.();
+  return randomId ? `rad-${randomId}` : `rad-${Date.now().toString(36)}-${formRadioIdSequence.toString(36)}`;
+}
+
 export const FormRadio = Node.create<FormRadioOptions>({
   name: "formRadio",
 
@@ -58,7 +66,7 @@ export const FormRadio = Node.create<FormRadioOptions>({
       },
       id: {
         default: null,
-        parseHTML: (element) => element.getAttribute("data-id") || element.getAttribute("id") || `rad-${Math.random().toString(36).substring(2, 9)}`,
+        parseHTML: (element) => element.getAttribute("data-id") || element.getAttribute("id") || createFormRadioId(),
         renderHTML: (attributes) => {
           if (!attributes.id) return {};
           return {
@@ -123,13 +131,18 @@ export const FormRadio = Node.create<FormRadioOptions>({
         ({ commands }) => {
           return commands.insertContent({
             type: this.name,
-            attrs: attributes,
+            attrs: {
+              ...attributes,
+              id: attributes?.id || createFormRadioId(),
+              name: attributes?.name || "radio-group",
+            },
           });
         },
 
       checkFormRadio:
         (id) =>
         ({ tr, dispatch }) => {
+          if (!id) return false;
           if (!dispatch) return true;
 
           let targetGroupName = "";

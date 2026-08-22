@@ -48,6 +48,7 @@ import { applyImageLayout, applyImageWidthPreset, deleteSelectedImage, resetImag
 import { ImageInput, LinkInput } from "./inputs";
 import { applyEditorLink } from "./link-commands";
 import { sanitizeUEditorUrl } from "./url-safety";
+import { trackEditorInsertionPosition } from "./async-insertion-position";
 import { findTableNodeInfoFromState } from "./table-align-utils";
 import { resolveEventElement } from "./table-dom-utils";
 import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
@@ -318,7 +319,7 @@ export const TableInsertGrid = ({
   return (
     <div className="mb-2 rounded-xl border border-border/60 bg-muted/20 p-2">
       <div className="mb-2 text-sm font-medium text-foreground">{formatTableInsertLabel(previewTemplate, selection.rows, selection.cols)}</div>
-      <div className="grid grid-cols-8 gap-1">
+      <div className="grid grid-cols-8 gap-1" role="grid" aria-label={insertLabel}>
         {Array.from({ length: maxRows }).map((_, rowIndex) =>
           Array.from({ length: maxCols }).map((__, colIndex) => {
             const rows = rowIndex + 1;
@@ -329,10 +330,32 @@ export const TableInsertGrid = ({
               <button
                 key={`${rows}-${cols}`}
                 type="button"
+                role="gridcell"
+                tabIndex={rows === selection.rows && cols === selection.cols ? 0 : -1}
+                aria-selected={rows === selection.rows && cols === selection.cols}
+                data-table-grid-cell={`${rows}-${cols}`}
                 aria-label={formatTableInsertLabel(previewTemplate, rows, cols)}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setSelection({ rows, cols })}
                 onFocus={() => setSelection({ rows, cols })}
+                onKeyDown={(event) => {
+                  const nextRows = event.key === "ArrowUp"
+                    ? Math.max(1, rows - 1)
+                    : event.key === "ArrowDown"
+                      ? Math.min(maxRows, rows + 1)
+                      : rows;
+                  const nextCols = event.key === "ArrowLeft"
+                    ? Math.max(1, cols - 1)
+                    : event.key === "ArrowRight"
+                      ? Math.min(maxCols, cols + 1)
+                      : cols;
+                  if (nextRows === rows && nextCols === cols) return;
+                  event.preventDefault();
+                  setSelection({ rows: nextRows, cols: nextCols });
+                  event.currentTarget.parentElement
+                    ?.querySelector<HTMLButtonElement>(`[data-table-grid-cell="${nextRows}-${nextCols}"]`)
+                    ?.focus();
+                }}
                 onClick={() => onInsert(rows, cols)}
                 className={cn(
                   "h-5 w-5 rounded-sm border transition-colors",
@@ -369,6 +392,8 @@ export const EditorToolbar = ({
   imageInsertMode = "base64",
   maxImageFileSize = DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE,
   allowedImageMimeTypes = DEFAULT_UEDITOR_IMAGE_MIME_TYPES,
+  onImageUploadError,
+  fallbackToDataUrl = true,
   fontFamilies,
   defaultFontFamily = "Inter",
   fontSizes,
@@ -383,6 +408,8 @@ export const EditorToolbar = ({
   imageInsertMode?: "base64" | "upload";
   maxImageFileSize?: number;
   allowedImageMimeTypes?: string[];
+  onImageUploadError?: (error: Error, file: File) => void;
+  fallbackToDataUrl?: boolean;
   fontFamilies?: UEditorFontFamilyOption[];
   defaultFontFamily?: string;
   fontSizes?: UEditorFontSizeOption[];
@@ -461,8 +488,9 @@ export const EditorToolbar = ({
     const parsed = Number.parseFloat(fontSizeDraft);
     if (!Number.isFinite(parsed)) return;
 
-    editor.chain().focus().setFontSize(`${parsed}px`).run();
-    setFontSizeDraft(String(parsed));
+    const clamped = Math.min(512, Math.max(8, parsed));
+    editor.chain().focus().setFontSize(`${clamped}px`).run();
+    setFontSizeDraft(String(clamped));
   };
 
   const insertImageFiles = async (files: File[]) => {
@@ -471,18 +499,65 @@ export const EditorToolbar = ({
     setIsUploadingImage(true);
     setImageUploadError(null);
 
-    for (const file of files) {
-      if (!file.type.startsWith("image/")) continue;
-      if (file.size > maxImageFileSize) continue;
-      if (allowedImageMimeTypes.length > 0 && !allowedImageMimeTypes.includes(file.type)) continue;
-      try {
-        const src = imageInsertMode === "upload" && uploadImage ? await uploadImage(file) : await fileToDataUrl(file);
-        const safeSrc = sanitizeUEditorUrl(src, "image");
-        if (!safeSrc) continue;
-        editor.chain().focus().setImage({ src: safeSrc, alt: file.name }).run();
-        editor.commands.createParagraphNear();
-      } catch {
+    const validFiles = files.filter((file) => {
+      if (!file.type.startsWith("image/") || (allowedImageMimeTypes.length > 0 && !allowedImageMimeTypes.includes(file.type))) {
+        const error = new Error(`Unsupported image type: ${file.type || "unknown"}.`);
         setImageUploadError(t("imageInput.uploadError"));
+        onImageUploadError?.(error, file);
+        return false;
+      }
+      if (file.size > maxImageFileSize) {
+        const error = new Error(`Image exceeds the ${maxImageFileSize}-byte size limit.`);
+        setImageUploadError(t("imageInput.uploadError"));
+        onImageUploadError?.(error, file);
+        return false;
+      }
+      return true;
+    });
+
+    const trackedPosition = trackEditorInsertionPosition(editor);
+    let resolvedImages: Array<{ file: File; src: string } | null>;
+    try {
+      resolvedImages = await Promise.all(validFiles.map(async (file) => {
+        try {
+          let src: string;
+          if (imageInsertMode === "upload") {
+            if (!uploadImage) {
+              if (!fallbackToDataUrl) throw new Error("Image upload handler is not configured.");
+              src = await fileToDataUrl(file);
+            } else {
+              try {
+                src = await uploadImage(file);
+              } catch (error) {
+                if (!fallbackToDataUrl) throw error;
+                src = await fileToDataUrl(file);
+              }
+            }
+          } else {
+            src = await fileToDataUrl(file);
+          }
+          let safeSrc = sanitizeUEditorUrl(src, "image");
+          if (!safeSrc && imageInsertMode === "upload" && fallbackToDataUrl) {
+            safeSrc = sanitizeUEditorUrl(await fileToDataUrl(file), "image");
+          }
+          if (!safeSrc) throw new Error("Image upload returned an invalid URL.");
+          return { file, src: safeSrc };
+        } catch (error) {
+          onImageUploadError?.(error instanceof Error ? error : new Error("Image upload failed."), file);
+          setImageUploadError(t("imageInput.uploadError"));
+          return null;
+        }
+      }));
+    } finally {
+      trackedPosition.stop();
+    }
+
+    if (!editor.isDestroyed) {
+      const content = resolvedImages.flatMap((image) => image
+        ? [{ type: "image", attrs: { src: image.src, alt: image.file.name } }]
+        : []);
+      if (content.length > 0) {
+        editor.commands.insertContentAt(trackedPosition.current, content, { updateSelection: false });
       }
     }
 
@@ -639,6 +714,8 @@ export const EditorToolbar = ({
             <div className="flex h-7 w-14 items-center rounded-md border border-[rgba(196,197,213,0.6)] bg-white text-[#404040] shadow-[0_1px_2px_rgba(0,0,0,0.07)] dark:bg-background dark:text-foreground">
               <input
                 type="number"
+                min={8}
+                max={512}
                 step={1}
                 value={isEditingFontSize ? fontSizeDraft : displayedFontSizeLabel}
                 onFocus={() => {
@@ -1137,7 +1214,7 @@ export const EditorToolbar = ({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept={allowedImageMimeTypes.length > 0 ? allowedImageMimeTypes.join(",") : "image/*"}
                 multiple
                 className="hidden"
                 onChange={(e) => {

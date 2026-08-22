@@ -175,6 +175,10 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
       } else if (e.key === "Escape" && (isInMenu || isOnTrigger)) {
         e.preventDefault();
         closeMenu();
+        const focusTarget = triggerEl.matches("button,a,input,select,textarea,[tabindex]")
+          ? triggerEl
+          : triggerEl.querySelector<HTMLElement>("button,a,input,select,textarea,[tabindex]");
+        focusTarget?.focus();
       }
     };
 
@@ -247,7 +251,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
                     item.destructive && "text-destructive hover:bg-destructive/10 focus:bg-destructive/10",
                   )}
                 >
-                  {IconComponent && <IconComponent className="h-4 w-4" />}
+                  {IconComponent && <IconComponent aria-hidden="true" className="h-4 w-4" />}
                   {item.label}
                 </button>
               );
@@ -276,11 +280,11 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
       else callback(0);
     };
     if (!disabled) {
-      if (event.key === "ArrowDown") {
+      if (!event.altKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowDown") {
         event.preventDefault();
         setOpen(true);
         scheduleFrame(() => focusMenuItem(0));
-      } else if (event.key === "ArrowUp") {
+      } else if (!event.altKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowUp") {
         event.preventDefault();
         setOpen(true);
         scheduleFrame(() => {
@@ -381,6 +385,8 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
 
   return (
     <button
+      type="button"
+      role="menuitem"
       onClick={() => {
         onClick?.();
         if (shouldCloseOnSelect) {
@@ -402,7 +408,7 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
         className,
       )}
     >
-      {Icon && <Icon className={cn("w-4 h-4 shrink-0", active ? "text-primary" : "opacity-60 group-hover:opacity-100")} />}
+      {Icon && <Icon aria-hidden="true" className={cn("w-4 h-4 shrink-0", active ? "text-primary" : "opacity-60 group-hover:opacity-100")} />}
       <div className="flex-1 text-left">
         {label && <div className={cn("font-medium", description && "leading-tight")}>{label}</div>}
         {description && <div className="text-xs text-muted-foreground">{description}</div>}
@@ -410,7 +416,7 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
       </div>
       {shortcut && <span className="ml-2 text-xs text-muted-foreground opacity-60">{shortcut}</span>}
       {active && (
-        <svg className="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg aria-hidden="true" className="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <polyline points="20 6 9 17 4 12" />
         </svg>
       )}
@@ -418,7 +424,7 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
   );
 };
 
-export const DropdownMenuSeparator: React.FC<{ className?: string }> = ({ className }) => <div className={cn("h-px bg-border my-1", className)} />;
+export const DropdownMenuSeparator: React.FC<{ className?: string }> = ({ className }) => <div role="separator" className={cn("h-px bg-border my-1", className)} />;
 
 export const DropdownMenuSub: React.FC<{
   label: string;
@@ -436,6 +442,9 @@ export const DropdownMenuSub: React.FC<{
     trigger={
       <button
         type="button"
+        role="menuitem"
+        data-dropdown-menu-item=""
+        tabIndex={-1}
         disabled={disabled}
         onMouseDown={(e) => e.preventDefault()}
         className={cn(
@@ -446,9 +455,9 @@ export const DropdownMenuSub: React.FC<{
           "disabled:opacity-50 disabled:cursor-not-allowed",
         )}
       >
-        {Icon && <Icon className="w-4 h-4 shrink-0 opacity-60" />}
+        {Icon && <Icon aria-hidden="true" className="w-4 h-4 shrink-0 opacity-60" />}
         <span className="flex-1 text-left">{label}</span>
-        <ChevronRight className="w-3 h-3 opacity-50" />
+        <ChevronRight aria-hidden="true" className="w-3 h-3 opacity-50" />
       </button>
     }
     placement="right"

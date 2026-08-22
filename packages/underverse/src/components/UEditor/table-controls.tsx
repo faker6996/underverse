@@ -66,6 +66,7 @@ import {
   normalizeTableWidthMode,
   TABLE_WIDTH_BASIS_POINTS,
 } from "./table-width-model";
+import { rewriteTableNodeFormulaReferencesForMove } from "./table-formula-references";
 
 const TABLE_MENU_TOP_OFFSET = 10;
 const AXIS_HANDLE_RADIUS = 12;
@@ -502,19 +503,62 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       scheduleSyncFromSelection();
     }
   }, [editor, scheduleSyncFromSelection]);
-  const startAddColumnDrag = React.useCallback(() => {
+  const resizeTableWithKeyboard = React.useCallback((
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    edge: TableResizeEdge,
+  ) => {
+    const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
+    const vertical = event.key === "ArrowUp" || event.key === "ArrowDown";
+    if ((!horizontal && !vertical) || (edge !== "both" && !horizontal)) return;
+
+    const activeLayout = layoutRef.current;
+    if (!activeLayout) return;
+    const snapshot = createTableSizeSnapshot(
+      editor,
+      activeLayout.cellPos,
+      activeLayout.tableWidth,
+      activeLayout.tableHeight,
+      activeLayout.viewportWidth,
+    );
+    if (!snapshot) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    const step = event.shiftKey ? 20 : 5;
+    const dimensions = resolveTableResizeDimensions({
+      deltaX: event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0,
+      deltaY: event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0,
+      edge,
+      lockAxis: false,
+      preserveRatio: false,
+      snapshot,
+    });
+    if (applyTableSize(editor, snapshot, dimensions, { widthMode: snapshot.widthMode })) {
+      scheduleSyncFromSelection();
+    }
+  }, [editor, scheduleSyncFromSelection]);
+  const startAddColumnDrag = React.useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0 || dragStateRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
     setOpenMenuKey(null);
     dragStateRef.current = { kind: "add-column", previewCols: 1 };
     setDragPreview({ kind: "add-column", previewCols: 1 });
     setDocumentCursor(editorDocument, "ew-resize");
   }, [editorDocument]);
-  const startAddRowDrag = React.useCallback(() => {
+  const startAddRowDrag = React.useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0 || dragStateRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
     setOpenMenuKey(null);
     dragStateRef.current = { kind: "add-row", previewRows: 1 };
     setDragPreview({ kind: "add-row", previewRows: 1 });
     setDocumentCursor(editorDocument, "ns-resize");
   }, [editorDocument]);
-  const startRowDrag = React.useCallback((rowHandle: TableAxisHandle) => {
+  const startRowDrag = React.useCallback((event: React.PointerEvent<HTMLButtonElement>, rowHandle: TableAxisHandle) => {
+    if (event.button !== 0 || dragStateRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
     setOpenMenuKey(null);
     dragStateRef.current = {
       kind: "row",
@@ -531,7 +575,10 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     });
     setDocumentCursor(editorDocument, "grabbing");
   }, [editorDocument]);
-  const startColumnDrag = React.useCallback((columnHandle: TableAxisHandle) => {
+  const startColumnDrag = React.useCallback((event: React.PointerEvent<HTMLButtonElement>, columnHandle: TableAxisHandle) => {
+    if (event.button !== 0 || dragStateRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
     setOpenMenuKey(null);
     dragStateRef.current = {
       kind: "column",
@@ -548,10 +595,65 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     });
     setDocumentCursor(editorDocument, "grabbing");
   }, [editorDocument]);
+  const moveRowWithKeyboard = React.useCallback((rowHandle: TableAxisHandle, direction: -1 | 1) => {
+    const targetIndex = clamp(rowHandle.index + direction, 0, (layoutRef.current?.rowHandles.length ?? 1) - 1);
+    if (targetIndex === rowHandle.index) return;
+    const tableInfo = findTableInfo(editor, rowHandle.cellPos);
+    moveTableRow({
+      from: rowHandle.index,
+      to: targetIndex,
+      pos: rowHandle.cellPos,
+      select: true,
+    })(editor.state, (transaction) => {
+      const nextTable = tableInfo ? transaction.doc.nodeAt(tableInfo.pos) : null;
+      if (tableInfo && nextTable?.type.name === "table") {
+        const rewrittenTable = rewriteTableNodeFormulaReferencesForMove(nextTable, "row", rowHandle.index, targetIndex);
+        if (rewrittenTable !== nextTable) {
+          transaction.replaceWith(tableInfo.pos, tableInfo.pos + nextTable.nodeSize, rewrittenTable);
+        }
+      }
+      editor.view.dispatch(transaction);
+    });
+    scheduleSyncFromSelection();
+  }, [editor, scheduleSyncFromSelection]);
+  const moveColumnWithKeyboard = React.useCallback((columnHandle: TableAxisHandle, direction: -1 | 1) => {
+    const targetIndex = clamp(columnHandle.index + direction, 0, (layoutRef.current?.columnHandles.length ?? 1) - 1);
+    if (targetIndex === columnHandle.index) return;
+    const tableInfo = findTableInfo(editor, columnHandle.cellPos);
+    const responsiveRatios = tableInfo && normalizeTableWidthMode(tableInfo.node.attrs.widthMode) === "responsive"
+      ? moveResponsiveColumnRatio(getTableColumnRatios(tableInfo.node), columnHandle.index, targetIndex)
+      : null;
+    moveTableColumn({
+      from: columnHandle.index,
+      to: targetIndex,
+      pos: columnHandle.cellPos,
+      select: true,
+    })(editor.state, (transaction) => {
+      if (tableInfo && responsiveRatios) {
+        const nextTable = transaction.doc.nodeAt(tableInfo.pos);
+        if (nextTable?.type.name === "table") {
+          transaction.setNodeMarkup(tableInfo.pos, undefined, {
+            ...nextTable.attrs,
+            widthMode: "responsive",
+            columnRatios: responsiveRatios,
+          });
+        }
+      }
+      const nextTable = tableInfo ? transaction.doc.nodeAt(tableInfo.pos) : null;
+      if (tableInfo && nextTable?.type.name === "table") {
+        const rewrittenTable = rewriteTableNodeFormulaReferencesForMove(nextTable, "column", columnHandle.index, targetIndex);
+        if (rewrittenTable !== nextTable) {
+          transaction.replaceWith(tableInfo.pos, tableInfo.pos + nextTable.nodeSize, rewrittenTable);
+        }
+      }
+      editor.view.dispatch(transaction);
+    });
+    scheduleSyncFromSelection();
+  }, [editor, scheduleSyncFromSelection]);
 
   React.useEffect(() => {
     if (!editorWindow) return;
-    const handleMouseMove = (event: MouseEvent) => {
+    const handlePointerMove = (event: PointerEvent) => {
       const dragState = dragStateRef.current;
       const activeLayout = layoutRef.current;
       const surface = containerRef.current;
@@ -611,17 +713,32 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       setDocumentCursor(editorDocument, "ns-resize");
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       const dragState = dragStateRef.current;
       if (!dragState || dragState.kind === "resize-table") return;
 
       if (dragState.kind === "row" && dragState.originIndex !== dragState.targetIndex) {
+        const tableInfo = findTableInfo(editor, dragState.anchorPos);
         moveTableRow({
           from: dragState.originIndex,
           to: dragState.targetIndex,
           pos: dragState.anchorPos,
           select: true,
-        })(editor.state, editor.view.dispatch);
+        })(editor.state, (transaction) => {
+          const nextTable = tableInfo ? transaction.doc.nodeAt(tableInfo.pos) : null;
+          if (tableInfo && nextTable?.type.name === "table") {
+            const rewrittenTable = rewriteTableNodeFormulaReferencesForMove(
+              nextTable,
+              "row",
+              dragState.originIndex,
+              dragState.targetIndex,
+            );
+            if (rewrittenTable !== nextTable) {
+              transaction.replaceWith(tableInfo.pos, tableInfo.pos + nextTable.nodeSize, rewrittenTable);
+            }
+          }
+          editor.view.dispatch(transaction);
+        });
         scheduleSyncFromSelection();
       }
 
@@ -650,6 +767,18 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
               });
             }
           }
+          const nextTable = tableInfo ? transaction.doc.nodeAt(tableInfo.pos) : null;
+          if (tableInfo && nextTable?.type.name === "table") {
+            const rewrittenTable = rewriteTableNodeFormulaReferencesForMove(
+              nextTable,
+              "column",
+              dragState.originIndex,
+              dragState.targetIndex,
+            );
+            if (rewrittenTable !== nextTable) {
+              transaction.replaceWith(tableInfo.pos, tableInfo.pos + nextTable.nodeSize, rewrittenTable);
+            }
+          }
           editor.view.dispatch(transaction);
         });
         scheduleSyncFromSelection();
@@ -666,17 +795,20 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       clearDrag();
     };
 
-    const unsubscribeMouseMove = subscribeSharedGlobalEvent(
+    const unsubscribePointerMove = subscribeSharedGlobalEvent(
       editorWindow,
-      "mousemove",
-      handleMouseMove as EventListener,
+      "pointermove",
+      handlePointerMove as EventListener,
+      { passive: false },
     );
-    const unsubscribeMouseUp = subscribeSharedGlobalEvent(editorWindow, "mouseup", handleMouseUp);
+    const unsubscribePointerUp = subscribeSharedGlobalEvent(editorWindow, "pointerup", handlePointerUp);
+    const unsubscribePointerCancel = subscribeSharedGlobalEvent(editorWindow, "pointercancel", clearDrag);
     const unsubscribeBlur = subscribeSharedGlobalEvent(editorWindow, "blur", clearDrag);
 
     return () => {
-      unsubscribeMouseMove();
-      unsubscribeMouseUp();
+      unsubscribePointerMove();
+      unsubscribePointerUp();
+      unsubscribePointerCancel();
       unsubscribeBlur();
     };
   }, [clearDrag, containerRef, editor, editorDocument, editorWindow, expandTableBy, scheduleSyncFromSelection]);
@@ -934,6 +1066,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         onOpenMenuChange={(menuKey, open) => {
           setOpenMenuKey((prev) => (open ? menuKey as OpenMenuKey : prev === menuKey ? null : prev));
         }}
+        onMove={moveRowWithKeyboard}
         onStartDrag={startRowDrag}
         openMenuKey={openMenuKey}
         rowDragLabel={t("tableMenu.dragRow")}
@@ -952,6 +1085,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         onOpenMenuChange={(menuKey, open) => {
           setOpenMenuKey((prev) => (open ? menuKey as OpenMenuKey : prev === menuKey ? null : prev));
         }}
+        onMove={moveColumnWithKeyboard}
         onStartDrag={startColumnDrag}
         openMenuKey={openMenuKey}
       />
@@ -976,6 +1110,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
           frameRef={tableResizeFrameRef}
           layout={layout}
           onFitWidth={fitTableToEditorWidth}
+          onKeyboardResize={resizeTableWithKeyboard}
           onStartResize={startTableResize}
           resizeBothLabel={t("tableMenu.resizeBoth")}
         />
@@ -989,6 +1124,8 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         layout={layout}
         onStartAddColumn={startAddColumnDrag}
         onStartAddRow={startAddRowDrag}
+        onAddColumn={() => expandTableBy(0, 1)}
+        onAddRow={() => expandTableBy(1, 0)}
         quickAddColumnLabel={t("tableMenu.quickAddColumnAfter")}
         quickAddRowLabel={t("tableMenu.quickAddRowAfter")}
       />

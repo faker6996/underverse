@@ -224,6 +224,29 @@ test("UEditor serializes only the output formats that have subscribers", async (
   assert.equal(jsonSerializations, 0);
 });
 
+test("UEditor flushes the latest debounced output before unmount", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const updates = [];
+  const view = render(React.createElement(UEditor, {
+    ref,
+    content: "<p>Before unmount</p>",
+    outputDebounceMs: 10_000,
+    onHtmlChange: (html) => updates.push(html),
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  ref.current.editor.commands.setContent("<p>Latest before unmount</p>");
+  view.unmount();
+
+  assert.match(updates.at(-1) ?? "", /Latest before unmount/);
+});
+
 test("UEditor debounces output serialization and flushes the latest document on blur", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;
@@ -1302,7 +1325,7 @@ test("UEditor toolbar upload inserts a selected image file", async () => {
 
   await user.click(editorElement);
   await user.click(within(view.container).getByRole("button", { name: "Insert Image" }));
-  await user.click(await within(window.document.body).findByRole("button", { name: "Upload" }));
+  await user.click(await within(window.document.body).findByRole("menuitem", { name: "Upload" }));
 
   const fileInput = await waitFor(() => {
     const input = window.document.body.querySelector('input[type="file"]');
@@ -1319,6 +1342,40 @@ test("UEditor toolbar upload inserts a selected image file", async () => {
     assert.match(img.getAttribute("src") ?? "", /^data:image\/png;base64,/);
     assert.match(htmlUpdates.at(-1) ?? "", /<img[^>]+tiny\.png/);
   });
+});
+
+test("UEditor reports a missing upload handler when data URL fallback is disabled", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const user = userEvent.setup({ document: window.document });
+  const errors = [];
+  const view = render(React.createElement(UEditor, {
+    content: "<p>No fallback</p>",
+    imageInsertMode: "upload",
+    fallbackToDataUrl: false,
+    onImageUploadError: (error, file) => errors.push({ error, file }),
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  const editorElement = await waitFor(() => {
+    const element = view.container.querySelector(".ProseMirror");
+    assert.ok(element);
+    return element;
+  });
+  await user.click(editorElement);
+  await user.click(view.getByRole("button", { name: "Insert Image" }));
+  await user.click(await within(window.document.body).findByRole("menuitem", { name: "Upload" }));
+  const fileInput = window.document.body.querySelector('input[type="file"]');
+  assert.ok(fileInput);
+  const file = new File([new Uint8Array([137, 80, 78, 71])], "no-handler.png", { type: "image/png" });
+  fireEvent.change(fileInput, { target: { files: [file] } });
+
+  await waitFor(() => assert.equal(errors.length, 1));
+  assert.match(errors[0].error.message, /handler is not configured/i);
+  assert.equal(errors[0].file, file);
+  assert.equal(view.container.querySelector("img"), null);
 });
 
 test("UEditor pastes spreadsheet HTML as a table instead of the clipboard preview image", async () => {
@@ -3503,45 +3560,45 @@ test("UEditor menu bar opens top-level and nested menus on hover and closes outs
   fireEvent.mouseEnter(formatTrigger);
   await body.findByText("Bold");
 
-  const blockTrigger = await body.findByRole("button", { name: "Block" });
+  const blockTrigger = await body.findByRole("menuitem", { name: "Block" });
   fireEvent.mouseEnter(blockTrigger);
-  const paragraphButton = await body.findByRole("button", { name: "Paragraph" });
+  const paragraphButton = await body.findByRole("menuitem", { name: "Paragraph" });
   const blockMenu = paragraphButton.closest("[data-dropdown-menu]");
   assert.ok(blockMenu);
   fireEvent.mouseLeave(blockTrigger);
   fireEvent.mouseEnter(blockMenu);
   await new Promise((resolve) => window.setTimeout(resolve, 180));
-  assert.ok(body.getByRole("button", { name: "Paragraph" }));
+  assert.ok(body.getByRole("menuitem", { name: "Paragraph" }));
 
-  const alignTrigger = body.getByRole("button", { name: "Align" });
+  const alignTrigger = body.getByRole("menuitem", { name: "Align" });
   fireEvent.mouseLeave(blockMenu);
   fireEvent.mouseEnter(alignTrigger);
-  await body.findByRole("button", { name: "Left" });
+  await body.findByRole("menuitem", { name: "Left" });
   await new Promise((resolve) => window.setTimeout(resolve, 180));
-  assert.equal(body.queryByRole("button", { name: "Paragraph" }), null);
+  assert.equal(body.queryByRole("menuitem", { name: "Paragraph" }), null);
 
   const insertTrigger = view.getByRole("button", { name: "Insert" });
   fireEvent.mouseEnter(insertTrigger);
-  const imageButton = await body.findByRole("button", { name: "Image" });
+  const imageButton = await body.findByRole("menuitem", { name: "Image" });
   assert.equal(body.queryByText("Bold"), null);
   const insertMenu = imageButton.closest("[data-dropdown-menu]");
   assert.ok(insertMenu);
   fireEvent.mouseLeave(insertTrigger);
   fireEvent.mouseEnter(insertMenu);
   await new Promise((resolve) => window.setTimeout(resolve, 180));
-  assert.ok(body.getByRole("button", { name: "Image" }));
+  assert.ok(body.getByRole("menuitem", { name: "Image" }));
 
   const editorElement = view.container.querySelector(".ProseMirror");
   assert.ok(editorElement);
   fireEvent.mouseLeave(insertMenu);
   fireEvent.mouseEnter(editorElement);
   await new Promise((resolve) => window.setTimeout(resolve, 180));
-  assert.equal(body.queryByRole("button", { name: "Image" }), null);
+  assert.equal(body.queryByRole("menuitem", { name: "Image" }), null);
 
   fireEvent.click(formatTrigger);
   await body.findByText("Bold");
-  fireEvent.click(body.getByRole("button", { name: "Block" }));
-  await body.findByRole("button", { name: "Paragraph" });
+  fireEvent.click(body.getByRole("menuitem", { name: "Block" }));
+  await body.findByRole("menuitem", { name: "Paragraph" });
   fireEvent.mouseDown(editorElement);
   fireEvent.click(editorElement);
   assert.equal(body.queryByText("Bold"), null);
@@ -3596,7 +3653,7 @@ test("UEditor menu bar preview uses editor table layout styles", async () => {
   );
 
   fireEvent.click(await body.findByRole("button", { name: "View" }));
-  const menuPreviewButtons = await body.findAllByRole("button", { name: "Preview" });
+  const menuPreviewButtons = await body.findAllByRole("menuitem", { name: "Preview" });
   const menuPreviewButton = menuPreviewButtons.find((button) => button.textContent?.trim() === "Preview");
   assert.ok(menuPreviewButton);
   fireEvent.click(menuPreviewButton);
@@ -3833,7 +3890,7 @@ test("UEditor table toolbar inserts a custom-sized table from the grid picker", 
 
   await user.click(editorElement);
   await user.click(await view.findByRole("button", { name: "Insert Table" }));
-  const gridCell = await body.findByRole("button", { name: "Insert 4×5 Table" });
+  const gridCell = await body.findByRole("gridcell", { name: "Insert 4×5 Table" });
   const insertTableMenu = gridCell.closest("[data-dropdown-menu]");
   assert.ok(insertTableMenu);
   assert.equal(within(insertTableMenu).queryByText("Align Table Center"), null);
@@ -4043,7 +4100,7 @@ test("UEditor table toolbar applies and removes vertical text direction", async 
 
   activateTableCell(firstCell);
   await user.click(await view.findByRole("button", { name: "Text Direction" }));
-  await user.click(await within(window.document.body).findByRole("button", { name: "Vertical Text" }));
+  await user.click(await within(window.document.body).findByRole("menuitem", { name: "Vertical Text" }));
 
   await waitFor(() => {
     const currentCell = view.container.querySelector("td");
@@ -4055,7 +4112,7 @@ test("UEditor table toolbar applies and removes vertical text direction", async 
   });
 
   await user.click(await view.findByRole("button", { name: "Text Direction" }));
-  await user.click(await within(window.document.body).findByRole("button", { name: "Horizontal Text" }));
+  await user.click(await within(window.document.body).findByRole("menuitem", { name: "Horizontal Text" }));
 
   await waitFor(() => {
     const currentCell = view.container.querySelector("td");
@@ -4158,8 +4215,8 @@ test("UEditor shows contextual table controls and applies table actions near the
   assert.ok(quickAddRowButton);
   assert.equal(quickAddRowButton.disabled, false);
   assert.notEqual(quickAddRowButton.style.width, "");
-  fireEvent.mouseDown(quickAddRowButton);
-  fireEvent.mouseUp(window);
+  fireEvent.pointerDown(quickAddRowButton, { button: 0, pointerId: 1 });
+  fireEvent.pointerUp(window, { pointerId: 1 });
   await waitFor(() => {
     assert.equal(view.container.querySelectorAll("tr").length, 3);
   });
@@ -4169,8 +4226,8 @@ test("UEditor shows contextual table controls and applies table actions near the
   assert.ok(quickAddColumnButton);
   assert.equal(quickAddColumnButton.disabled, false);
   assert.notEqual(quickAddColumnButton.style.height, "");
-  fireEvent.mouseDown(quickAddColumnButton);
-  fireEvent.mouseUp(window);
+  fireEvent.pointerDown(quickAddColumnButton, { button: 0, pointerId: 2 });
+  fireEvent.pointerUp(window, { pointerId: 2 });
   await waitFor(() => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
     assert.equal(firstRowCells.length, 3);
@@ -5449,14 +5506,14 @@ test("UEditor row drag handle reorders table rows", async () => {
   hoverRowHandle(view, 0);
 
   const dragRowButton = await body.findByRole("button", { name: "Drag Row 1" });
-  fireEvent.mouseDown(dragRowButton, { clientY: 24 });
-  fireEvent.mouseMove(window, { clientY: 160 });
+  fireEvent.pointerDown(dragRowButton, { button: 0, pointerId: 3, clientY: 24 });
+  fireEvent.pointerMove(window, { pointerId: 3, clientY: 160 });
 
   await waitFor(() => {
     assert.equal(body.getByRole("status").textContent?.trim(), "Drag Row 1 -> 2");
   });
 
-  fireEvent.mouseUp(window, { clientY: 160 });
+  fireEvent.pointerUp(window, { pointerId: 3, clientY: 160 });
 
   await waitFor(() => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
@@ -5490,14 +5547,14 @@ test("UEditor column drag handle reorders table columns", async () => {
   hoverColumnHandle(view, 0);
 
   const dragColumnButton = await body.findByRole("button", { name: "Drag Column 1" });
-  fireEvent.mouseDown(dragColumnButton, { clientX: 80 });
-  fireEvent.mouseMove(window, { clientX: 420 });
+  fireEvent.pointerDown(dragColumnButton, { button: 0, pointerId: 4, clientX: 80 });
+  fireEvent.pointerMove(window, { pointerId: 4, clientX: 420 });
 
   await waitFor(() => {
     assert.equal(body.getByRole("status").textContent?.trim(), "Drag Column 1 -> 2");
   });
 
-  fireEvent.mouseUp(window, { clientX: 420 });
+  fireEvent.pointerUp(window, { pointerId: 4, clientX: 420 });
 
   await waitFor(() => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
@@ -5534,14 +5591,14 @@ test("UEditor edge rails preview expands table by the previewed rows and columns
   const quickAddRowButton = await body.findByRole("button", { name: "Quick Add Row After" });
   assert.equal(quickAddRowButton.disabled, false);
 
-  fireEvent.mouseDown(quickAddRowButton, { clientY: 88 });
-  fireEvent.mouseMove(window, { clientY: 140 });
+  fireEvent.pointerDown(quickAddRowButton, { button: 0, pointerId: 5, clientY: 88 });
+  fireEvent.pointerMove(window, { pointerId: 5, clientY: 140 });
 
   await waitFor(() => {
     assert.equal(body.getByRole("status").textContent?.trim(), "+4R");
   });
 
-  fireEvent.mouseUp(window, { clientY: 140 });
+  fireEvent.pointerUp(window, { pointerId: 5, clientY: 140 });
 
   await waitFor(() => {
     assert.equal(view.container.querySelectorAll("tr").length, 6);
@@ -5551,14 +5608,14 @@ test("UEditor edge rails preview expands table by the previewed rows and columns
   const quickAddColumnButton = await body.findByRole("button", { name: "Quick Add Column After" });
   assert.equal(quickAddColumnButton.disabled, false);
 
-  fireEvent.mouseDown(quickAddColumnButton, { clientX: 200 });
-  fireEvent.mouseMove(window, { clientX: 380 });
+  fireEvent.pointerDown(quickAddColumnButton, { button: 0, pointerId: 6, clientX: 200 });
+  fireEvent.pointerMove(window, { pointerId: 6, clientX: 380 });
 
   await waitFor(() => {
     assert.equal(body.getByRole("status").textContent?.trim(), "+2C");
   });
 
-  fireEvent.mouseUp(window, { clientX: 380 });
+  fireEvent.pointerUp(window, { pointerId: 6, clientX: 380 });
 
   await waitFor(() => {
     const firstRowCells = view.container.querySelectorAll("tr")[0]?.querySelectorAll("th,td") ?? [];
@@ -5625,14 +5682,14 @@ test("UEditor split cell, drag preview, and layout updates after merged-cell edi
   const dragRowButton = await body.findByRole("button", { name: "Drag Row 1" });
   assert.ok(dragRowButton);
 
-  fireEvent.mouseDown(dragRowButton, { clientY: 22 });
-  fireEvent.mouseMove(window, { clientY: 110 });
+  fireEvent.pointerDown(dragRowButton, { button: 0, pointerId: 7, clientY: 22 });
+  fireEvent.pointerMove(window, { pointerId: 7, clientY: 110 });
 
   await waitFor(() => {
     assert.equal(body.getByRole("status").textContent?.trim(), "Drag Row 1 -> 2");
   });
 
-  fireEvent.mouseUp(window, { clientY: 110 });
+  fireEvent.pointerUp(window, { pointerId: 7, clientY: 110 });
 });
 
 test("UEditor Callout extension rendering", async () => {
@@ -5775,8 +5832,7 @@ test("UEditor CodeBlock language selector and copy function", async () => {
     assert.ok(codeEl?.querySelector("[class*='hljs-']"));
   });
 
-  const copyButton = view.container.querySelector('button[title="Copy code"]');
-  assert.ok(copyButton);
+  const copyButton = view.getByRole("button", { name: "Copy" });
   fireEvent.click(copyButton);
 
   await waitFor(() => {
@@ -5948,4 +6004,218 @@ test("UEditor Table cell custom borders are preserved in HTML", async () => {
   assert.match(html, /border-color:\s*(?:#ff0000|rgb\(255,\s*0,\s*0\))/i);
   assert.match(html, /border-style:\s*dashed/i);
   assert.match(html, /border-width:\s*3px/i);
+});
+
+test("UEditor clear row removes formula metadata instead of recalculating cleared cells", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const commands = await importTsModule(path.join(componentsRoot, "UEditor/table-cell-commands.ts"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: '<table><tbody><tr><td data-formula="=1+1" data-computed-value="2"><p>2</p></td><td><p>Keep row clear</p></td></tr><tr><td><p>Other row</p></td><td><p>Untouched</p></td></tr></tbody></table>',
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  let firstCellPos = null;
+  ref.current.editor.state.doc.descendants((node, pos) => {
+    if (firstCellPos === null && (node.type.name === "tableCell" || node.type.name === "tableHeader")) {
+      firstCellPos = pos;
+      return false;
+    }
+    return true;
+  });
+
+  assert.equal(commands.clearTableRowAt(ref.current.editor, 0, firstCellPos), true);
+
+  await waitFor(() => {
+    const rows = [];
+    ref.current.editor.state.doc.descendants((node) => {
+      if (node.type.name === "tableRow") rows.push(node);
+    });
+    assert.equal(rows[0]?.textContent, "");
+    assert.equal(rows[0]?.firstChild?.attrs.formula, null);
+    assert.equal(rows[0]?.firstChild?.attrs.computedValue, null);
+    assert.equal(rows[1]?.textContent, "Other rowUntouched");
+  });
+
+  view.unmount();
+});
+
+test("UEditor prepares a fresh save snapshot when the document changes during an upload", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const pendingUploads = [];
+
+  render(React.createElement(UEditor, {
+    ref,
+    content: `<p>First snapshot</p><img src="data:image/png;base64,${ONE_PIXEL_PNG_BASE64}" alt="first" />`,
+    uploadImageForSave: () => new Promise((resolve) => pendingUploads.push(resolve)),
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  const firstSave = ref.current.prepareContentForSave();
+  await waitFor(() => assert.equal(pendingUploads.length, 1));
+
+  ref.current.editor.commands.setContent(
+    `<p>Second snapshot</p><img src="data:image/png;base64,${ONE_PIXEL_PNG_BASE64}" alt="second" />`,
+  );
+  const secondSave = ref.current.prepareContentForSave();
+  await waitFor(() => assert.equal(pendingUploads.length, 2));
+
+  pendingUploads[1]("https://cdn.example.com/second.png");
+  pendingUploads[0]("https://cdn.example.com/first.png");
+  const [first, second] = await Promise.all([firstSave, secondSave]);
+
+  assert.match(first.html, /First snapshot/);
+  assert.match(first.html, /first\.png/);
+  assert.doesNotMatch(first.html, /Second snapshot/);
+  assert.match(second.html, /Second snapshot/);
+  assert.match(second.html, /second\.png/);
+});
+
+test("UEditor expands its shell for wide percentage tables without an inner table scrollbar", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const view = render(React.createElement(UEditor, {
+    content: '<table data-table-width-mode="responsive" data-table-width="150%" data-table-width-bp="15000" style="width:150%"><tbody><tr><td>Wide</td><td>Table</td></tr></tbody></table>',
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  const boundary = await waitFor(() => {
+    const element = view.container.querySelector("[data-ueditor-width-boundary]");
+    assert.ok(element);
+    return element;
+  });
+  const shell = boundary.firstElementChild;
+  const surface = getEditorSurface(view);
+  const editorElement = view.container.querySelector(".ProseMirror");
+  const table = view.container.querySelector("table");
+  assert.ok(shell);
+  assert.ok(editorElement);
+  assert.ok(table);
+
+  boundary.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON() {} });
+  surface.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 300, width: 600, height: 300, toJSON() {} });
+  shell.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON() {} });
+  table.getBoundingClientRect = () => ({ x: 16, y: 40, left: 16, top: 40, right: 916, bottom: 120, width: 900, height: 80, toJSON() {} });
+  surface.dispatchEvent(new Event("ueditor:table-layout-change"));
+
+  await waitFor(() => {
+    assert.equal(shell.style.width, "948px");
+    assert.equal(editorElement.style.width, "600px");
+  });
+  assert.match(surface.className, /tableWrapper.*overflow-visible/);
+
+  table.getBoundingClientRect = () => ({ x: 16, y: 40, left: 16, top: 40, right: 516, bottom: 120, width: 500, height: 80, toJSON() {} });
+  table.removeAttribute("data-table-width-bp");
+  surface.dispatchEvent(new Event("ueditor:table-layout-change"));
+  await waitFor(() => {
+    assert.equal(shell.style.width, "");
+    assert.equal(editorElement.style.width, "");
+  });
+});
+
+test("UEditor preview strips executable markup and unsafe URLs", async () => {
+  const previewMod = await importTsModule(path.join(componentsRoot, "UEditor/preview-html.ts"));
+  assert.equal(previewMod.isSafeUEditorSourceHtml("<script>window.bad = true</script>"), false);
+  const html = previewMod.prepareUEditorPreviewHtml([
+    '<script>window.__previewAttack = true</script>',
+    '<a href="javascript:alert(1)" onclick="alert(2)" target="_blank" style="background:url(javascript:alert(3))">Unsafe</a>',
+    '<img src="javascript:alert(4)" onerror="alert(5)">',
+  ].join(""));
+  const container = window.document.createElement("div");
+  container.innerHTML = html;
+
+  assert.equal(container.querySelector("script"), null);
+  const link = container.querySelector("a");
+  const image = container.querySelector("img");
+  assert.ok(link);
+  assert.ok(image);
+  assert.equal(link.getAttribute("href"), null);
+  assert.equal(link.getAttribute("onclick"), null);
+  assert.equal(link.getAttribute("style"), null);
+  assert.match(link.getAttribute("rel") ?? "", /noopener/);
+  assert.equal(image.getAttribute("src"), null);
+  assert.equal(image.getAttribute("onerror"), null);
+});
+
+test("UEditor table handles support keyboard reordering and keyboard quick-add", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const body = within(window.document.body);
+  const view = render(React.createElement(UEditor, {
+    content: "<table><tbody><tr><td>A1</td><td>B1</td></tr><tr><td>A2</td><td>B2</td></tr></tbody></table>",
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  const firstCell = await waitFor(() => {
+    const element = view.container.querySelector("td");
+    assert.ok(element);
+    return element;
+  });
+  fireEvent.click(firstCell);
+  hoverRowHandle(view, 0);
+  const rowHandle = await body.findByRole("button", { name: "Drag Row 1" });
+  assert.equal(rowHandle.tabIndex, 0);
+  fireEvent.keyDown(rowHandle, { key: "ArrowDown", altKey: true });
+
+  await waitFor(() => {
+    const firstRow = view.container.querySelector("tr");
+    assert.equal(firstRow?.querySelector("td")?.textContent?.trim(), "A2");
+  });
+
+  activateTableCell(view.container.querySelector("td"));
+  hoverAddRowRail(view);
+  const quickAddRow = await body.findByRole("button", { name: "Quick Add Row After" });
+  fireEvent.click(quickAddRow, { detail: 0 });
+  await waitFor(() => assert.equal(view.container.querySelectorAll("tr").length, 3));
+});
+
+test("UEditor structural column commands keep formula references attached to their cells", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const view = render(React.createElement(UEditor, {
+    ref,
+    content: '<table><tbody><tr><td><p>1</p></td><td data-formula="=A1" data-computed-value="1"><p>1</p></td></tr></tbody></table>',
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  activateTableCell(view.container.querySelector("td"));
+  assert.equal(ref.current.editor.commands.addColumnBefore(), true);
+  await waitFor(() => {
+    const cells = view.container.querySelectorAll("td");
+    assert.equal(cells.length, 3);
+    assert.equal(cells[2]?.getAttribute("data-formula"), "=B1");
+  });
+
+  ref.current.editor.commands.setTextSelection(findTextPosition(ref.current.editor, "1"));
+  assert.equal(ref.current.editor.commands.deleteColumn(), true);
+  await waitFor(() => {
+    const cells = view.container.querySelectorAll("td");
+    assert.equal(cells.length, 2);
+    assert.equal(cells[1]?.getAttribute("data-formula"), "=#REF!");
+  });
 });

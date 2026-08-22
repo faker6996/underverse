@@ -45,6 +45,35 @@ test("prepareUEditorContentForSave processes file cards and replaces data URL ba
   assert.ok(!result.html.includes("data:application/pdf;base64"));
 });
 
+test("prepareUEditorContentForSave escapes uploaded file URLs before writing HTML attributes", async () => {
+  const dataUrl = "data:application/pdf;base64,JVBERi0xLjQ=";
+  const inputHtml = `<div data-type="file-card" href="${dataUrl}" data-src="${dataUrl}" data-file-name="report.pdf"></div>`;
+
+  const result = await prepareUEditorContentForSave({
+    html: inputHtml,
+    uploadFileForSave: async () => `/report.pdf" onmouseover="alert(1)`,
+  });
+
+  assert.equal(result.errors.length, 1);
+  assert.ok(result.html.includes(dataUrl));
+  const output = document.createElement("div");
+  output.innerHTML = result.html;
+  assert.equal(output.firstElementChild?.hasAttribute("onmouseover"), false);
+});
+
+test("prepareUEditorContentForSave accepts blob URLs returned by file uploads", async () => {
+  const dataUrl = "data:application/pdf;base64,JVBERi0xLjQ=";
+  const inputHtml = `<div data-type="file-card" href="${dataUrl}" data-src="${dataUrl}" data-file-name="report.pdf"></div>`;
+
+  const result = await prepareUEditorContentForSave({
+    html: inputHtml,
+    uploadFileForSave: async () => "blob:https://example.com/file-id",
+  });
+
+  assert.equal(result.errors.length, 0);
+  assert.match(result.html, /href="blob:https:\/\/example\.com\/file-id"/);
+});
+
 test("Bookmark and FileCard sanitize URLs and invalid file metadata at extension boundaries", () => {
   const editor = new Editor({
     extensions: [Document, Paragraph, Text, Bookmark, FileCard],
@@ -156,6 +185,36 @@ test("FormRadio extension parses, renders, and unchecks sibling radios in the sa
   assert.equal(rad1Checked, false, "rad-1 (same group) should be unchecked");
   assert.equal(rad2Checked, true, "rad-2 should now be checked");
   assert.equal(rad3Checked, true, "rad-3 (different group) should remain checked");
+
+  editor.destroy();
+});
+
+test("FormRadio command creates unique IDs in a shared default group", () => {
+  const editor = new Editor({
+    extensions: [Document, Paragraph, Text, FormRadio],
+    content: "<p></p>",
+  });
+
+  assert.equal(editor.commands.setFormRadio(), true);
+  assert.equal(editor.commands.setFormRadio(), true);
+
+  const radios = [];
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "formRadio") radios.push(node);
+  });
+
+  assert.equal(radios.length, 2);
+  assert.ok(radios[0]?.attrs.id);
+  assert.ok(radios[1]?.attrs.id);
+  assert.notEqual(radios[0]?.attrs.id, radios[1]?.attrs.id);
+  assert.deepEqual(radios.map((radio) => radio.attrs.name), ["radio-group", "radio-group"]);
+
+  assert.equal(editor.commands.checkFormRadio(radios[1].attrs.id), true);
+  const checked = [];
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "formRadio") checked.push(node.attrs.checked);
+  });
+  assert.deepEqual(checked, [false, true]);
 
   editor.destroy();
 });

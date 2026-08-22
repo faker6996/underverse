@@ -35,7 +35,8 @@ export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, s
           trigger={
             <button
               type="button"
-              className="flex items-center justify-center text-2xl h-9 w-9 hover:bg-muted-foreground/10 active:scale-95 rounded-lg transition-all focus:outline-none"
+              aria-label={t("callout.selectEmoji")}
+              className="flex items-center justify-center text-2xl h-9 w-9 hover:bg-muted-foreground/10 active:scale-95 rounded-lg transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
             >
               {currentEmoji}
             </button>
@@ -58,9 +59,11 @@ export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, s
                     key={col.name}
                     type="button"
                     title={col.name}
+                    aria-label={`${t("callout.backgroundColor")}: ${col.name}`}
+                    aria-pressed={currentBgColor === col.color}
                     onClick={() => updateAttributes({ backgroundColor: col.color })}
                     className={cn(
-                      "h-6 w-6 rounded-full border transition-all active:scale-90 hover:scale-105",
+                      "h-6 w-6 rounded-full border transition-[transform,border-color,box-shadow] active:scale-90 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
                       currentBgColor === col.color ? "border-primary ring-2 ring-primary/30" : "border-border/60"
                     )}
                     style={{ backgroundColor: col.color }}

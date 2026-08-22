@@ -5,6 +5,7 @@ import { NodeViewWrapper, NodeViewContent } from "@tiptap/react";
 import type { NodeViewProps } from "@tiptap/react";
 import { Check, Copy, ChevronDown } from "lucide-react";
 import { cn } from "../../utils/cn";
+import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 
 const LANGUAGES = [
   { label: "Plain Text", value: "text" },
@@ -31,6 +32,7 @@ export const CodeBlockView: React.FC<NodeViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const t = useSmartTranslations("UEditor");
 
   const currentLangValue = node.attrs.language || "text";
   const currentLangLabel =
@@ -70,10 +72,12 @@ export const CodeBlockView: React.FC<NodeViewProps> = ({
           <button
             type="button"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted active:scale-95 transition-all focus:outline-none"
+            aria-haspopup="listbox"
+            aria-expanded={isDropdownOpen}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted active:scale-95 transition-[color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {currentLangLabel}
-            <ChevronDown className="h-3 w-3" />
+            <ChevronDown aria-hidden="true" className="h-3 w-3" />
           </button>
 
           {isDropdownOpen && (
@@ -82,11 +86,13 @@ export const CodeBlockView: React.FC<NodeViewProps> = ({
                 className="fixed inset-0 z-20"
                 onClick={() => setIsDropdownOpen(false)}
               />
-              <div className="absolute right-0 mt-1 max-h-56 w-36 overflow-y-auto rounded-lg border border-border/50 bg-popover p-1 shadow-lg z-30 [scrollbar-width:thin] animate-in fade-in-0 zoom-in-95">
+              <div role="listbox" aria-label={currentLangLabel} className="absolute right-0 mt-1 max-h-56 w-36 overflow-y-auto rounded-lg border border-border/50 bg-popover p-1 shadow-lg z-30 [scrollbar-width:thin] animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none">
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang.value}
                     type="button"
+                    role="option"
+                    aria-selected={currentLangValue === lang.value}
                     onClick={() => {
                       updateAttributes({ language: lang.value });
                       setIsDropdownOpen(false);
@@ -110,13 +116,14 @@ export const CodeBlockView: React.FC<NodeViewProps> = ({
         <button
           type="button"
           onClick={handleCopy}
-          className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted active:scale-95 transition-all focus:outline-none"
-          title="Copy code"
+          aria-label={t("menubar.copy")}
+          className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted active:scale-95 transition-[color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          title={t("menubar.copy")}
         >
           {copied ? (
-            <Check className="h-3.5 w-3.5 text-success animate-in fade-in-0 zoom-in-75" />
+            <Check aria-hidden="true" className="h-3.5 w-3.5 text-success animate-in fade-in-0 zoom-in-75 motion-reduce:animate-none" />
           ) : (
-            <Copy className="h-3.5 w-3.5" />
+            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
           )}
         </button>
       </div>

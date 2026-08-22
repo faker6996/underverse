@@ -55,12 +55,20 @@ export const EmojiGridButton: React.FC<{
   onClick: () => void;
   className?: string;
   active?: boolean;
-}> = ({ emoji, name, onClick, className, active = false }) => {
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className" | "onClick">> = ({
+  emoji,
+  name,
+  onClick,
+  className,
+  active = false,
+  ...buttonProps
+}) => {
   const [hasError, setHasError] = React.useState(false);
   const unified = React.useMemo(() => getEmojiUnifiedCode(emoji), [emoji]);
 
   return (
     <button
+      {...buttonProps}
       type="button"
       aria-label={formatEmojiName(name)}
       title={formatEmojiName(name)}

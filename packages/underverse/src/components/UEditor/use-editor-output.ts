@@ -86,12 +86,13 @@ export function useUEditorOutput({
   }, [debounceMs, flushOutputUpdates]);
 
   React.useEffect(() => () => {
+    flushOutputUpdates();
     if (timeoutRef.current !== null) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
     pendingEditorRef.current = null;
-  }, []);
+  }, [flushOutputUpdates]);
 
   return {
     flushOutputUpdates,
