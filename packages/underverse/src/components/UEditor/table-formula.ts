@@ -41,8 +41,8 @@ type FormulaToken =
   | { type: "paren"; value: "(" | ")" }
   | { type: "comma"; value: "," };
 
-const CELL_ADDRESS_RE = /^([A-Z]+)([1-9]\d*)$/i;
-const CELL_RANGE_RE = /^([A-Z]+[1-9]\d*):([A-Z]+[1-9]\d*)$/i;
+const CELL_ADDRESS_RE = /^(\$?)([A-Z]+)(\$?)([1-9]\d*)$/i;
+const CELL_RANGE_RE = /^(\$?[A-Z]+\$?[1-9]\d*):(\$?[A-Z]+\$?[1-9]\d*)$/i;
 const SUPPORTED_FUNCTIONS = new Set(["SUM", "AVG", "MIN", "MAX", "COUNT"]);
 
 export function columnNameToIndex(columnName: string) {
@@ -79,8 +79,8 @@ export function parseTableCellAddress(input: string): TableCellAddress | null {
     return null;
   }
 
-  const column = columnNameToIndex(match[1] ?? "");
-  const row = Number.parseInt(match[2] ?? "", 10) - 1;
+  const column = columnNameToIndex(match[2] ?? "");
+  const row = Number.parseInt(match[4] ?? "", 10) - 1;
   if (column < 0 || row < 0) {
     return null;
   }
@@ -214,7 +214,8 @@ export function getTableFormulaReferences(formula: string) {
   const references = new Set<string>();
   for (const token of tokens) {
     if (token.type === "cell") {
-      references.add(token.value);
+      const address = parseTableCellAddress(token.value);
+      if (address) references.add(address.label);
     } else if (token.type === "range") {
       const range = parseTableCellRange(token.value);
       if (!range) continue;
@@ -448,7 +449,7 @@ function tokenizeFormula(formula: string): FormulaToken[] | null {
       continue;
     }
 
-    const identifierMatch = formula.slice(index).match(/^[A-Z]+[1-9]\d*(?::[A-Z]+[1-9]\d*)?|^[A-Z]+/i);
+    const identifierMatch = formula.slice(index).match(/^\$?[A-Z]+\$?[1-9]\d*(?::\$?[A-Z]+\$?[1-9]\d*)?|^[A-Z]+/i);
     if (identifierMatch?.[0]) {
       const value = identifierMatch[0].toUpperCase();
       if (CELL_RANGE_RE.test(value)) tokens.push({ type: "range", value });
@@ -641,7 +642,8 @@ class FormulaParser {
   }
 
   private readCellNumber(label: string): FormulaEvaluationResult {
-    const parsed = parseTableCellNumericValue(this.getCellValue(label));
+    const address = parseTableCellAddress(label);
+    const parsed = address ? parseTableCellNumericValue(this.getCellValue(address.label)) : null;
     if (parsed == null) {
       return { value: null, error: "invalid-reference" };
     }
@@ -649,7 +651,8 @@ class FormulaParser {
   }
 
   private readOptionalCellNumber(label: string) {
-    return parseTableCellNumericValue(this.getCellValue(label));
+    const address = parseTableCellAddress(label);
+    return address ? parseTableCellNumericValue(this.getCellValue(address.label)) : null;
   }
 
   private peekOperator(operators: Array<"+" | "-" | "*" | "/">) {

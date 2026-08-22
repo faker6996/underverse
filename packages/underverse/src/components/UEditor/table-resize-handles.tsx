@@ -2,6 +2,7 @@ import type React from "react";
 import { MoveDiagonal2 } from "lucide-react";
 import { cn } from "../../utils/cn";
 import type { TableControlLayout } from "./table-layout-model";
+import { formatBasisPointsAsPercentage, TABLE_WIDTH_BASIS_POINTS, type UEditorTableWidthMode } from "./table-width-model";
 
 const HANDLE_BASE_CLASS = cn(
   "pointer-events-auto absolute z-10 inline-flex touch-none items-center justify-center rounded-md",
@@ -16,6 +17,27 @@ const EDGE_HANDLE_CLASS = cn(
   "border-transparent transition-colors duration-150 hover:border-primary",
   "focus-visible:border-primary focus-visible:outline-none",
 );
+
+export function formatTableResizeDimensionLabel({
+  width,
+  height,
+  widthBp,
+  widthMode,
+  viewportWidth,
+}: {
+  width: number;
+  height: number;
+  widthBp?: number;
+  widthMode: UEditorTableWidthMode;
+  viewportWidth: number;
+}) {
+  const widthLabel = widthMode === "responsive"
+    ? formatBasisPointsAsPercentage(
+      widthBp ?? (Math.max(1, width) / Math.max(1, viewportWidth)) * TABLE_WIDTH_BASIS_POINTS,
+    )
+    : `${Math.round(width)}px`;
+  return `${widthLabel} × ${Math.round(height)}px`;
+}
 
 export function TableResizeHandles({
   active,
@@ -106,7 +128,12 @@ export function TableResizeHandles({
           data-table-resize-dimensions=""
           className="absolute bottom-2 right-2 rounded bg-foreground/85 px-1.5 py-0.5 text-[10px] font-medium text-background shadow-sm"
         >
-          {`${Math.round(layout.tableWidth)} × ${Math.round(layout.tableHeight)}`}
+          {formatTableResizeDimensionLabel({
+            width: layout.tableWidth,
+            height: layout.tableHeight,
+            widthMode: layout.widthMode,
+            viewportWidth: layout.viewportWidth,
+          })}
         </span>
       ) : null}
     </div>

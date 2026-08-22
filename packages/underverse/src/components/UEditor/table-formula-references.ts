@@ -6,20 +6,36 @@ export type TableFormulaAxis = "row" | "column";
 type TableCellCoordinate = {
   column: number;
   row: number;
+  columnAbsolute: boolean;
+  rowAbsolute: boolean;
 };
 
-type CoordinateMapper = (coordinate: TableCellCoordinate) => TableCellCoordinate | null;
+type MappedTableCellCoordinate = Pick<TableCellCoordinate, "column" | "row">;
+type CoordinateMapper = (coordinate: TableCellCoordinate) => MappedTableCellCoordinate | null;
 
-const CELL_REFERENCE_RE = /\b([A-Z]+)([1-9]\d*)\b/gi;
+const CELL_REFERENCE_RE = /(^|[^A-Z0-9_])(\$?)([A-Z]+)(\$?)([1-9]\d*)\b/gi;
 
 export function rewriteTableFormulaReferences(formula: string, mapCoordinate: CoordinateMapper) {
-  return formula.replace(CELL_REFERENCE_RE, (reference, columnName: string, rowNumber: string) => {
+  return formula.replace(CELL_REFERENCE_RE, (
+    _match,
+    prefix: string,
+    columnMarker: string,
+    columnName: string,
+    rowMarker: string,
+    rowNumber: string,
+  ) => {
     const column = columnNameToIndex(columnName);
     const row = Number.parseInt(rowNumber, 10) - 1;
-    if (column < 0 || row < 0) return reference;
+    if (column < 0 || row < 0) return _match;
 
-    const mapped = mapCoordinate({ column, row });
-    return mapped ? `${indexToColumnName(mapped.column)}${mapped.row + 1}` : "#REF!";
+    const mapped = mapCoordinate({
+      column,
+      row,
+      columnAbsolute: columnMarker === "$",
+      rowAbsolute: rowMarker === "$",
+    });
+    if (!mapped) return `${prefix}#REF!`;
+    return `${prefix}${columnMarker}${indexToColumnName(mapped.column)}${rowMarker}${mapped.row + 1}`;
   });
 }
 
@@ -101,8 +117,11 @@ export function shiftCopiedTableNodeFormulaReferences(
   axis: TableFormulaAxis,
   amount: number,
 ) {
-  return rewriteNodeFormulas(node, (coordinate) => ({
-    ...coordinate,
-    [axis]: Math.max(0, coordinate[axis] + amount),
-  }));
+  return rewriteNodeFormulas(node, (coordinate) => {
+    const isAbsolute = axis === "column" ? coordinate.columnAbsolute : coordinate.rowAbsolute;
+    return {
+      ...coordinate,
+      [axis]: isAbsolute ? coordinate[axis] : Math.max(0, coordinate[axis] + amount),
+    };
+  });
 }

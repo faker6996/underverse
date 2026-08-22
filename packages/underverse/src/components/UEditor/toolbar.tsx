@@ -47,8 +47,8 @@ import { DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE, DEFAULT_UEDITOR_IMAGE_MIME_TYPES }
 import { applyImageLayout, applyImageWidthPreset, deleteSelectedImage, resetImageSize, type UEditorImageWidthPreset } from "./image-commands";
 import { ImageInput, LinkInput } from "./inputs";
 import { applyEditorLink } from "./link-commands";
-import { sanitizeUEditorUrl } from "./url-safety";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
+import { resolveUEditorImageFiles } from "./image-file-upload";
 import { findTableNodeInfoFromState } from "./table-align-utils";
 import { resolveEventElement } from "./table-dom-utils";
 import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
@@ -237,15 +237,6 @@ export function useSharedEditorUiRenderState(editor: Editor) {
   }
 
   return context.value;
-}
-
-export function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(reader.error ?? new Error("Failed to read image file"));
-    reader.readAsDataURL(file);
-  });
 }
 
 function formatTableInsertLabel(template: string, rows: number, cols: number) {
@@ -499,69 +490,29 @@ export const EditorToolbar = ({
     setIsUploadingImage(true);
     setImageUploadError(null);
 
-    const validFiles = files.filter((file) => {
-      if (!file.type.startsWith("image/") || (allowedImageMimeTypes.length > 0 && !allowedImageMimeTypes.includes(file.type))) {
-        const error = new Error(`Unsupported image type: ${file.type || "unknown"}.`);
-        setImageUploadError(t("imageInput.uploadError"));
-        onImageUploadError?.(error, file);
-        return false;
-      }
-      if (file.size > maxImageFileSize) {
-        const error = new Error(`Image exceeds the ${maxImageFileSize}-byte size limit.`);
-        setImageUploadError(t("imageInput.uploadError"));
-        onImageUploadError?.(error, file);
-        return false;
-      }
-      return true;
-    });
-
     const trackedPosition = trackEditorInsertionPosition(editor);
-    let resolvedImages: Array<{ file: File; src: string } | null>;
     try {
-      resolvedImages = await Promise.all(validFiles.map(async (file) => {
-        try {
-          let src: string;
-          if (imageInsertMode === "upload") {
-            if (!uploadImage) {
-              if (!fallbackToDataUrl) throw new Error("Image upload handler is not configured.");
-              src = await fileToDataUrl(file);
-            } else {
-              try {
-                src = await uploadImage(file);
-              } catch (error) {
-                if (!fallbackToDataUrl) throw error;
-                src = await fileToDataUrl(file);
-              }
-            }
-          } else {
-            src = await fileToDataUrl(file);
-          }
-          let safeSrc = sanitizeUEditorUrl(src, "image");
-          if (!safeSrc && imageInsertMode === "upload" && fallbackToDataUrl) {
-            safeSrc = sanitizeUEditorUrl(await fileToDataUrl(file), "image");
-          }
-          if (!safeSrc) throw new Error("Image upload returned an invalid URL.");
-          return { file, src: safeSrc };
-        } catch (error) {
-          onImageUploadError?.(error instanceof Error ? error : new Error("Image upload failed."), file);
-          setImageUploadError(t("imageInput.uploadError"));
-          return null;
-        }
-      }));
-    } finally {
-      trackedPosition.stop();
-    }
+      const { images, hadError } = await resolveUEditorImageFiles(files, {
+        maxFileSize: maxImageFileSize,
+        allowedMimeTypes: allowedImageMimeTypes,
+        upload: uploadImage,
+        fallbackToDataUrl,
+        insertMode: imageInsertMode,
+        onError: onImageUploadError,
+      });
+      if (hadError) setImageUploadError(t("imageInput.uploadError"));
 
-    if (!editor.isDestroyed) {
-      const content = resolvedImages.flatMap((image) => image
-        ? [{ type: "image", attrs: { src: image.src, alt: image.file.name } }]
-        : []);
-      if (content.length > 0) {
+      if (!editor.isDestroyed && images.length > 0) {
+        const content = images.map((image) => ({
+          type: "image",
+          attrs: { src: image.src, alt: image.file.name },
+        }));
         editor.commands.insertContentAt(trackedPosition.current, content, { updateSelection: false });
       }
+    } finally {
+      trackedPosition.stop();
+      setIsUploadingImage(false);
     }
-
-    setIsUploadingImage(false);
   };
 
   if (variant === "minimal") {

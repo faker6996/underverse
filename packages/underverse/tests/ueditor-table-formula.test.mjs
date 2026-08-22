@@ -19,8 +19,13 @@ test("UEditor table formula utilities parse cell addresses and ranges", async ()
     row: 11,
     label: "AA12",
   });
+  assert.deepEqual(formula.parseTableCellAddress("$AA$12"), {
+    column: 26,
+    row: 11,
+    label: "AA12",
+  });
 
-  const range = formula.parseTableCellRange("B3:A2");
+  const range = formula.parseTableCellRange("$B$3:A$2");
   assert.ok(range);
   assert.deepEqual(formula.getTableCellRangeLabels(range), ["A2", "B2", "A3", "B3"]);
 });
@@ -60,6 +65,17 @@ test("UEditor table formula references follow structural insertions, deletions, 
     }),
     "=A1+#REF!+B3",
   );
+  assert.equal(
+    references.rewriteTableFormulaReferences("=A1+$B2+C$3+$D$4", (coordinate) => ({
+      column: coordinate.columnAbsolute ? coordinate.column : coordinate.column + 1,
+      row: coordinate.rowAbsolute ? coordinate.row : coordinate.row + 1,
+    })),
+    "=B2+$B3+D$3+$D$4",
+  );
+  assert.equal(
+    references.rewriteTableFormulaReferences("=$A$1+A$2", ({ column, row }) => ({ column, row: row + 1 })),
+    "=$A$2+A$3",
+  );
   assert.deepEqual(
     formula.evaluateBasicTableFormula("=A1+#REF!", () => 1),
     { value: null, error: "invalid-reference" },
@@ -71,6 +87,25 @@ test("UEditor table formula utilities evaluate common decimal and unary-plus syn
 
   assert.deepEqual(formula.evaluateBasicTableFormula("=.5 + .25", () => null), { value: 0.75, error: null });
   assert.deepEqual(formula.evaluateBasicTableFormula("=+1 + +.5", () => null), { value: 1.5, error: null });
+});
+
+test("UEditor table formula utilities evaluate absolute and mixed references", async () => {
+  const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
+  const values = new Map([
+    ["A1", 10],
+    ["B2", 20],
+    ["C3", 30],
+    ["D4", 40],
+  ]);
+
+  assert.deepEqual(
+    formula.evaluateBasicTableFormula("=$A$1 + $B2 + C$3 + $D$4", (label) => values.get(label)),
+    { value: 100, error: null },
+  );
+  assert.deepEqual(
+    formula.getTableFormulaReferences("=SUM($A$1:$B2)+C$3+$D$4"),
+    ["A1", "B1", "A2", "B2", "C3", "D4"],
+  );
 });
 
 test("UEditor table formula utilities parse formatted cell values without accepting partial numbers", async () => {

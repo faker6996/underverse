@@ -40,13 +40,14 @@ import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub,
 import Modal from "../Modal";
 import { ImageInput, LinkInput } from "./inputs";
 import { applyEditorLink } from "./link-commands";
-import { TableInsertGrid, fileToDataUrl, getTableAnchorPos, useSharedEditorUiRenderState } from "./toolbar";
+import { TableInsertGrid, getTableAnchorPos, useSharedEditorUiRenderState } from "./toolbar";
 import { sanitizeUEditorUrl } from "./url-safety";
 import { DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE, DEFAULT_UEDITOR_IMAGE_MIME_TYPES } from "./clipboard-images";
 import { UEDITOR_PROSEMIRROR_CLASS_NAME } from "./editor-styles";
 import { isSafeUEditorSourceHtml, prepareUEditorPreviewHtml } from "./preview-html";
 import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./portal-context";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
+import { resolveUEditorImageFiles } from "./image-file-upload";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -597,6 +598,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   const sourceTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [showImageInput, setShowImageInput] = useState(false);
   const [showLinkInput, setShowLinkInput] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
 
@@ -675,70 +677,36 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   };
 
   const handleImageFiles = async (files: File[]) => {
-    if (files.length === 0) return;
+    if (files.length === 0 || isUploadingImage) return;
+    setIsUploadingImage(true);
     setImageUploadError(null);
-    let hadError = false;
-    const validFiles = files.filter((file) => {
-      if (!file.type.startsWith("image/") || (allowedImageMimeTypes.length > 0 && !allowedImageMimeTypes.includes(file.type))) {
-        hadError = true;
-        onImageUploadError?.(new Error(`Unsupported image type: ${file.type || "unknown"}.`), file);
-        return false;
-      }
-      if (file.size > maxImageFileSize) {
-        hadError = true;
-        onImageUploadError?.(new Error(`Image exceeds the ${maxImageFileSize}-byte size limit.`), file);
-        return false;
-      }
-      return true;
-    });
     const trackedPosition = trackEditorInsertionPosition(editor);
-    let resolvedImages: Array<{ file: File; src: string } | null>;
     try {
-      resolvedImages = await Promise.all(validFiles.map(async (file) => {
-        try {
-          let src: string;
-          if (imageInsertMode === "upload") {
-            if (!uploadImage) {
-              if (!fallbackToDataUrl) throw new Error("Image upload handler is not configured.");
-              src = await fileToDataUrl(file);
-            } else {
-              try {
-                src = await uploadImage(file);
-              } catch (error) {
-                if (!fallbackToDataUrl) throw error;
-                src = await fileToDataUrl(file);
-              }
-            }
-          } else {
-            src = await fileToDataUrl(file);
-          }
-          let safe = sanitizeUEditorUrl(src, "image");
-          if (!safe && imageInsertMode === "upload" && fallbackToDataUrl) {
-            safe = sanitizeUEditorUrl(await fileToDataUrl(file), "image");
-          }
-          if (!safe) throw new Error("Image upload returned an invalid URL.");
-          return { file, src: safe };
-        } catch (error) {
-          hadError = true;
-          onImageUploadError?.(error instanceof Error ? error : new Error("Image upload failed."), file);
-          return null;
-        }
-      }));
-    } finally {
-      trackedPosition.stop();
-    }
-    if (!editor.isDestroyed) {
-      const content = resolvedImages.flatMap((image) => image
-        ? [{ type: "image", attrs: { src: image.src, alt: image.file.name } }]
-        : []);
-      if (content.length > 0) {
+      const { images, hadError } = await resolveUEditorImageFiles(files, {
+        maxFileSize: maxImageFileSize,
+        allowedMimeTypes: allowedImageMimeTypes,
+        upload: uploadImage,
+        fallbackToDataUrl,
+        insertMode: imageInsertMode,
+        onError: onImageUploadError,
+      });
+
+      if (!editor.isDestroyed && images.length > 0) {
+        const content = images.map((image) => ({
+          type: "image",
+          attrs: { src: image.src, alt: image.file.name },
+        }));
         editor.commands.insertContentAt(trackedPosition.current, content, { updateSelection: false });
       }
-    }
-    if (hadError) {
-      setImageUploadError(t("imageInput.uploadError"));
-    } else {
-      closeInsertMenu();
+
+      if (hadError) {
+        setImageUploadError(t("imageInput.uploadError"));
+      } else {
+        closeInsertMenu();
+      }
+    } finally {
+      trackedPosition.stop();
+      setIsUploadingImage(false);
     }
   };
 
@@ -764,10 +732,11 @@ export const MenuBar: React.FC<MenuBarProps> = ({
           <>
             <DropdownMenuItem label={t("menubar.image")} icon={ImageIcon} onClick={() => setShowImageInput(true)} closeOnSelect={false} />
             <DropdownMenuItem
-              label={t("menubar.imageUpload")}
+              label={isUploadingImage ? t("imageInput.uploading") : t("menubar.imageUpload")}
               icon={Upload}
               onClick={() => fileInputRef.current?.click()}
               closeOnSelect={false}
+              disabled={isUploadingImage}
             />
             {imageUploadError ? <DropdownMenuItem label={imageUploadError} disabled destructive /> : null}
           </>

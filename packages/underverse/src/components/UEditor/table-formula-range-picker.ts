@@ -132,7 +132,7 @@ export function cancelFormulaEditing(view: EditorView) {
 function getReferenceInsertionPrefix(view: EditorView, cellContentStart: number, insertionPos: number) {
   const textBeforeCursor = view.state.doc.textBetween(cellContentStart, insertionPos, "", "");
   const isInsideFunctionArguments = /[A-Z]+\([^)]*$/i.test(textBeforeCursor);
-  const followsReference = /[A-Z]+[1-9]\d*(?::[A-Z]+[1-9]\d*)?\s*$/i.test(textBeforeCursor);
+  const followsReference = /\$?[A-Z]+\$?[1-9]\d*(?::\$?[A-Z]+\$?[1-9]\d*)?\s*$/i.test(textBeforeCursor);
 
   return isInsideFunctionArguments && followsReference ? "," : "";
 }

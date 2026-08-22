@@ -42,7 +42,7 @@ import { TableDragPreview, type TableDragPreviewState } from "./table-drag-previ
 import { TableAddRails } from "./table-add-rails";
 import { TableControlMenu } from "./table-control-menu";
 import { TableColumnHandles, TableRowHandles } from "./table-axis-handles";
-import { TableResizeHandles } from "./table-resize-handles";
+import { formatTableResizeDimensionLabel, TableResizeHandles } from "./table-resize-handles";
 import {
   buildTableControlLayout,
   findTableInfo,
@@ -232,8 +232,14 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       frame.style.left = `${activeLayout.tableLeft + (dimensions.leftDelta ?? 0)}px`;
     }
     const dimensionsLabel = frame.querySelector<HTMLElement>("[data-table-resize-dimensions]");
-    if (dimensionsLabel) {
-      dimensionsLabel.textContent = `${dimensions.width} × ${dimensions.height}`;
+    if (dimensionsLabel && activeLayout) {
+      dimensionsLabel.textContent = formatTableResizeDimensionLabel({
+        width: dimensions.width,
+        height: dimensions.height,
+        widthBp: dimensions.widthBp,
+        widthMode: activeLayout.widthMode,
+        viewportWidth: activeLayout.viewportWidth,
+      });
     }
   }, []);
 

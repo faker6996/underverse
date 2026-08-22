@@ -1344,6 +1344,50 @@ test("UEditor toolbar upload inserts a selected image file", async () => {
   });
 });
 
+test("UEditor menu bar prevents duplicate image uploads while one is pending", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const user = userEvent.setup({ document: window.document });
+  let resolveUpload;
+  let uploadCalls = 0;
+
+  const view = render(React.createElement(UEditor, {
+    content: "<p>Menu upload target</p>",
+    showMenuBar: true,
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+    imageInsertMode: "upload",
+    fallbackToDataUrl: false,
+    uploadImage: () => {
+      uploadCalls += 1;
+      return new Promise((resolve) => {
+        resolveUpload = resolve;
+      });
+    },
+  }));
+
+  await user.click(await view.findByRole("button", { name: "Insert" }));
+  await user.click(await within(window.document.body).findByRole("menuitem", { name: "Upload Image" }));
+  const fileInput = view.container.querySelector('input[type="file"]');
+  assert.ok(fileInput);
+  const file = new File([new Uint8Array([137, 80, 78, 71])], "menu.png", { type: "image/png" });
+  fireEvent.change(fileInput, { target: { files: [file] } });
+
+  const uploadingItem = await within(window.document.body).findByRole("menuitem", { name: "Uploading..." });
+  assert.equal(uploadingItem.disabled, true);
+  fireEvent.click(uploadingItem);
+  assert.equal(uploadCalls, 1);
+
+  assert.equal(typeof resolveUpload, "function");
+  resolveUpload("https://example.com/menu.png");
+  await waitFor(() => {
+    const image = view.container.querySelector('img[alt="menu.png"]');
+    assert.equal(image?.getAttribute("src"), "https://example.com/menu.png");
+  });
+});
+
 test("UEditor reports a missing upload handler when data URL fallback is disabled", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;
@@ -1376,6 +1420,30 @@ test("UEditor reports a missing upload handler when data URL fallback is disable
   assert.match(errors[0].error.message, /handler is not configured/i);
   assert.equal(errors[0].file, file);
   assert.equal(view.container.querySelector("img"), null);
+});
+
+test("UEditor inserts a standalone clipboard image through the shared upload pipeline", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const view = render(React.createElement(UEditor, {
+    content: "<p>Paste image here</p>",
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  const editorElement = await waitFor(() => {
+    const element = view.container.querySelector(".ProseMirror");
+    assert.ok(element);
+    return element;
+  });
+  fireEvent.paste(editorElement, { clipboardData: clipboardWithImageAndData() });
+
+  await waitFor(() => {
+    const image = view.container.querySelector('img[alt="clipboard-preview.png"]');
+    assert.match(image?.getAttribute("src") ?? "", /^data:image\/png;base64,/);
+  });
 });
 
 test("UEditor pastes spreadsheet HTML as a table instead of the clipboard preview image", async () => {
@@ -4297,7 +4365,7 @@ test("UEditor resizes the whole table freely, locks Ctrl to one axis, and keeps 
       assert.doesNotMatch(frame.className, /border-transparent/);
       assert.equal(frame.style.width, `${expectedWidth}px`);
       assert.equal(frame.style.height, `${expectedHeight}px`);
-      assert.equal(body.getByRole("status").textContent?.trim(), `${expectedWidth} × ${expectedHeight}`);
+      assert.equal(body.getByRole("status").textContent?.trim(), `${expectedWidth}px × ${expectedHeight}px`);
     });
 
     fireEvent.pointerUp(window, { pointerId, clientX: deltaX, clientY: deltaY, ctrlKey, shiftKey });
@@ -4601,6 +4669,9 @@ test("UEditor resizes both outer edges of a responsive table while keeping perce
   assert.doesNotMatch(rightHandle.className, /rounded-full/);
   fireEvent.pointerDown(rightHandle, { pointerId: 70, button: 0, clientX: 640, clientY: 12 });
   fireEvent.pointerMove(window, { pointerId: 70, clientX: 800, clientY: 12 });
+  await waitFor(() => {
+    assert.equal(within(window.document.body).getByRole("status").textContent?.trim(), "125% × 25px");
+  });
   fireEvent.pointerUp(window, { pointerId: 70, clientX: 800, clientY: 12 });
 
   await waitFor(() => {
@@ -6195,7 +6266,7 @@ test("UEditor structural column commands keep formula references attached to the
   const ref = React.createRef();
   const view = render(React.createElement(UEditor, {
     ref,
-    content: '<table><tbody><tr><td><p>1</p></td><td data-formula="=A1" data-computed-value="1"><p>1</p></td></tr></tbody></table>',
+    content: '<table><tbody><tr><td><p>1</p></td><td data-formula="=$A$1" data-computed-value="1"><p>1</p></td></tr></tbody></table>',
     showToolbar: false,
     showBubbleMenu: false,
     showFloatingMenu: false,
@@ -6208,7 +6279,7 @@ test("UEditor structural column commands keep formula references attached to the
   await waitFor(() => {
     const cells = view.container.querySelectorAll("td");
     assert.equal(cells.length, 3);
-    assert.equal(cells[2]?.getAttribute("data-formula"), "=B1");
+    assert.equal(cells[2]?.getAttribute("data-formula"), "=$B$1");
   });
 
   ref.current.editor.commands.setTextSelection(findTextPosition(ref.current.editor, "1"));
@@ -6217,5 +6288,38 @@ test("UEditor structural column commands keep formula references attached to the
     const cells = view.container.querySelectorAll("td");
     assert.equal(cells.length, 2);
     assert.equal(cells[1]?.getAttribute("data-formula"), "=#REF!");
+  });
+});
+
+test("UEditor column duplication respects absolute and mixed formula references", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const commands = await importTsModule(path.join(componentsRoot, "UEditor/table-cell-commands.ts"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const view = render(React.createElement(UEditor, {
+    ref,
+    content: '<table><tbody><tr><td><p>2</p></td><td data-formula="=$A1+A$1+$A$1" data-computed-value="6"><p>6</p></td></tr></tbody></table>',
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  let firstCellPos = null;
+  ref.current.editor.state.doc.descendants((node, pos) => {
+    if (firstCellPos === null && (node.type.name === "tableCell" || node.type.name === "tableHeader")) {
+      firstCellPos = pos;
+      return false;
+    }
+    return true;
+  });
+
+  assert.equal(commands.duplicateTableColumnAt(ref.current.editor, 1, firstCellPos), true);
+  await waitFor(() => {
+    const cells = view.container.querySelectorAll("td");
+    assert.equal(cells.length, 3);
+    assert.equal(cells[1]?.getAttribute("data-formula"), "=$A1+A$1+$A$1");
+    assert.equal(cells[2]?.getAttribute("data-formula"), "=$A1+B$1+$A$1");
   });
 });

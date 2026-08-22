@@ -1,8 +1,8 @@
 import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 import { getClipboardTableContent, getClipboardTsvTableContent, hasClipboardHtmlTable } from "./clipboard-tables";
-import { sanitizeUEditorUrl } from "./url-safety";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
+import { resolveUEditorImageFiles } from "./image-file-upload";
 
 export type ClipboardImagesOptions = {
   maxFileSize: number;
@@ -43,34 +43,6 @@ function getImageFiles(dataTransfer: DataTransfer | null): File[] {
   return Array.from(byKey.values());
 }
 
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(reader.error ?? new Error("Failed to read image file"));
-    reader.readAsDataURL(file);
-  });
-}
-
-async function resolveImageSrc(file: File, options: ClipboardImagesOptions): Promise<string> {
-  if (options.insertMode === "upload") {
-    if (!options.upload) {
-      if (!options.fallbackToDataUrl) throw new Error("Image upload handler is not configured.");
-    } else {
-      try {
-        const result = await options.upload(file);
-        const src = typeof result === "string" ? sanitizeUEditorUrl(result, "image") : "";
-        if (src) return src;
-        if (!options.fallbackToDataUrl) throw new Error("Image upload returned an invalid URL.");
-      } catch (err) {
-        if (!options.fallbackToDataUrl) throw err;
-      }
-    }
-  }
-
-  return fileToDataUrl(file);
-}
-
 export const ClipboardImages = Extension.create<ClipboardImagesOptions>({
   name: "clipboardImages",
 
@@ -90,41 +62,25 @@ export const ClipboardImages = Extension.create<ClipboardImagesOptions>({
     const options = this.options;
 
     const insertFiles = async (files: File[], selectionPos?: number) => {
-      const validFiles = files.filter((file) => {
-        if (file.size > options.maxFileSize) {
-          options.onError?.(new Error(`Image exceeds the ${options.maxFileSize}-byte size limit.`), file);
-          return false;
-        }
-        if (options.allowedMimeTypes.length > 0 && !options.allowedMimeTypes.includes(file.type)) {
-          options.onError?.(new Error(`Unsupported image type: ${file.type || "unknown"}.`), file);
-          return false;
-        }
-        return true;
-      });
-      if (validFiles.length === 0) return;
-
       const trackedPosition = trackEditorInsertionPosition(editor, selectionPos);
-      let resolvedImages: Array<{ file: File; src: string } | null>;
       try {
-        resolvedImages = await Promise.all(validFiles.map(async (file) => {
-          try {
-            return { file, src: await resolveImageSrc(file, options) };
-          } catch (error) {
-            const uploadError = error instanceof Error ? error : new Error("Image upload failed.");
-            options.onError?.(uploadError, file);
-            return null;
-          }
+        const { images } = await resolveUEditorImageFiles(files, {
+          maxFileSize: options.maxFileSize,
+          allowedMimeTypes: options.allowedMimeTypes,
+          upload: options.upload,
+          fallbackToDataUrl: options.fallbackToDataUrl,
+          insertMode: options.insertMode,
+          onError: options.onError,
+        });
+        if (editor.isDestroyed || images.length === 0) return;
+
+        const content = images.map((image) => ({
+          type: "image",
+          attrs: { src: image.src, alt: image.file.name },
         }));
+        editor.commands.insertContentAt(trackedPosition.current, content, { updateSelection: false });
       } finally {
         trackedPosition.stop();
-      }
-      if (editor.isDestroyed) return;
-
-      const content = resolvedImages.flatMap((image) => image
-        ? [{ type: "image", attrs: { src: image.src, alt: image.file.name } }]
-        : []);
-      if (content.length > 0) {
-        editor.commands.insertContentAt(trackedPosition.current, content, { updateSelection: false });
       }
     };
 
