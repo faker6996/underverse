@@ -20,6 +20,10 @@ export interface TabsProps {
   tabs: Tab[];
   defaultValue?: string;
   className?: string;
+  tabClassName?: string;
+  activeTabClassName?: string;
+  inactiveTabClassName?: string;
+  indicatorClassName?: string;
   contentClassName?: string;
   variant?: "default" | "pills" | "underline" | "card" | "underline-card";
   size?: "sm" | "md" | "lg";
@@ -136,6 +140,10 @@ export const Tabs: React.FC<TabsProps> = ({
   tabs,
   defaultValue,
   className,
+  tabClassName,
+  activeTabClassName,
+  inactiveTabClassName,
+  indicatorClassName,
   contentClassName,
   variant = "default",
   size = "md",
@@ -259,6 +267,7 @@ export const Tabs: React.FC<TabsProps> = ({
             stretch && orientation === "horizontal" && "flex-1 justify-center",
             tab.href && tab.disabled && "pointer-events-none cursor-not-allowed opacity-50",
           );
+          const consumerClassName = cn(tabClassName, isActive ? activeTabClassName : inactiveTabClassName);
           const sharedStyle: React.CSSProperties = {
             outline: "none",
           };
@@ -271,7 +280,6 @@ export const Tabs: React.FC<TabsProps> = ({
             "aria-selected": isActive,
             "aria-controls": panelId,
             tabIndex: isActive ? 0 : -1,
-            className: sharedClassName,
             style: sharedStyle,
             onKeyDown: handleTabKeyDown,
           };
@@ -290,7 +298,7 @@ export const Tabs: React.FC<TabsProps> = ({
                     handleTabChange(tab.value);
                   }
                 }}
-                className={cn(sharedClassName, "no-underline")}
+                className={cn(sharedClassName, "no-underline", consumerClassName)}
               >
                 {Icon && <Icon className="h-4 w-4" />}
                 {tab.label}
@@ -304,7 +312,7 @@ export const Tabs: React.FC<TabsProps> = ({
               {...sharedProps}
               onClick={() => !tab.disabled && handleTabChange(tab.value)}
               disabled={tab.disabled}
-              className={cn(sharedClassName, "border-0 bg-transparent outline-none")}
+              className={cn(sharedClassName, "border-0 bg-transparent outline-none", consumerClassName)}
             >
               {Icon && <Icon className="h-4 w-4" />}
               {tab.label}
@@ -314,7 +322,13 @@ export const Tabs: React.FC<TabsProps> = ({
 
         {/* Underline indicator for underline variant */}
         {variant === "underline" && orientation === "horizontal" && (
-          <div className="absolute bottom-0 h-0.5 bg-primary transition-all duration-300 ease-out" style={underlineStyle} />
+          <div
+            className={cn(
+              "absolute bottom-0 h-0.5 bg-primary transition-all duration-300 ease-out",
+              indicatorClassName,
+            )}
+            style={underlineStyle}
+          />
         )}
       </div>
 
