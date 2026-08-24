@@ -240,9 +240,9 @@ test("DataTable groups column visibility items by colorTag", async () => {
 
   assert.ok(await body.findByText("Personal"));
   assert.ok(body.getByText("Other"));
-  assert.ok(menuScope.getByRole("button", { name: "Name" }));
-  assert.ok(menuScope.getByRole("button", { name: "Email" }));
-  assert.ok(menuScope.getByRole("button", { name: "Status" }));
+  assert.ok(menuScope.getByRole("menuitem", { name: "Name" }));
+  assert.ok(menuScope.getByRole("menuitem", { name: "Email" }));
+  assert.ok(menuScope.getByRole("menuitem", { name: "Status" }));
 });
 
 test("DataTable updates header alignment from the toolbar toggle", async () => {
@@ -456,7 +456,8 @@ test("DataTable supports density and column visibility controls", async () => {
   });
 
   await user.click(body.getByRole("button", { name: /columns/i }));
-  await user.click(body.getAllByRole("button", { name: /status/i }).find((element) => !/auto fit/i.test(element.getAttribute("aria-label") || "")) ?? (() => { throw new Error("Status toggle button not found"); })());
+  const columnsMenu = body.getByRole("menu");
+  await user.click(within(columnsMenu).getByRole("menuitem", { name: "Status" }));
   await waitFor(() => {
     assert.equal(body.queryByRole("columnheader", { name: /status/i }), null);
     assert.equal(view.queryByText("active"), null);
