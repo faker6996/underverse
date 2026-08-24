@@ -11132,7 +11132,7 @@
               "source": "packages/underverse/src/components/Tab.tsx:22"
             },
             {
-              "name": "contentClassName",
+              "name": "tabClassName",
               "type": "string",
               "required": false,
               "default": null,
@@ -11140,12 +11140,44 @@
               "source": "packages/underverse/src/components/Tab.tsx:23"
             },
             {
+              "name": "activeTabClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:24"
+            },
+            {
+              "name": "inactiveTabClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:25"
+            },
+            {
+              "name": "indicatorClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:26"
+            },
+            {
+              "name": "contentClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:27"
+            },
+            {
               "name": "variant",
               "type": "\"default\" | \"pills\" | \"underline\" | \"card\" | \"underline-card\"",
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:24"
+              "source": "packages/underverse/src/components/Tab.tsx:28"
             },
             {
               "name": "size",
@@ -11153,7 +11185,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:25"
+              "source": "packages/underverse/src/components/Tab.tsx:29"
             },
             {
               "name": "orientation",
@@ -11161,7 +11193,7 @@
               "required": false,
               "default": "\"horizontal\"",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:26"
+              "source": "packages/underverse/src/components/Tab.tsx:30"
             },
             {
               "name": "onTabChange",
@@ -11169,7 +11201,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:27"
+              "source": "packages/underverse/src/components/Tab.tsx:31"
             },
             {
               "name": "stretch",
@@ -11177,7 +11209,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:28"
+              "source": "packages/underverse/src/components/Tab.tsx:32"
             },
             {
               "name": "noContentCard",
@@ -11185,7 +11217,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:29"
+              "source": "packages/underverse/src/components/Tab.tsx:33"
             },
             {
               "name": "noContentPadding",
@@ -11193,7 +11225,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:30"
+              "source": "packages/underverse/src/components/Tab.tsx:34"
             },
             {
               "name": "animateContent",
@@ -11201,7 +11233,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:31"
+              "source": "packages/underverse/src/components/Tab.tsx:35"
             }
           ]
         },
@@ -11217,7 +11249,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:358"
+              "source": "packages/underverse/src/components/Tab.tsx:372"
             },
             {
               "name": "id",
@@ -11252,7 +11284,7 @@
               "source": "packages/underverse/src/components/Tab.tsx:22"
             },
             {
-              "name": "contentClassName",
+              "name": "tabClassName",
               "type": "string",
               "required": false,
               "default": null,
@@ -11260,12 +11292,44 @@
               "source": "packages/underverse/src/components/Tab.tsx:23"
             },
             {
+              "name": "activeTabClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:24"
+            },
+            {
+              "name": "inactiveTabClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:25"
+            },
+            {
+              "name": "indicatorClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:26"
+            },
+            {
+              "name": "contentClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:27"
+            },
+            {
               "name": "variant",
               "type": "\"default\" | \"pills\" | \"underline\" | \"card\" | \"underline-card\"",
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:24"
+              "source": "packages/underverse/src/components/Tab.tsx:28"
             },
             {
               "name": "size",
@@ -11273,7 +11337,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:25"
+              "source": "packages/underverse/src/components/Tab.tsx:29"
             },
             {
               "name": "orientation",
@@ -11281,7 +11345,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:26"
+              "source": "packages/underverse/src/components/Tab.tsx:30"
             },
             {
               "name": "onTabChange",
@@ -11289,7 +11353,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:27"
+              "source": "packages/underverse/src/components/Tab.tsx:31"
             },
             {
               "name": "stretch",
@@ -11297,7 +11361,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:28"
+              "source": "packages/underverse/src/components/Tab.tsx:32"
             },
             {
               "name": "noContentCard",
@@ -11305,7 +11369,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:29"
+              "source": "packages/underverse/src/components/Tab.tsx:33"
             },
             {
               "name": "noContentPadding",
@@ -11313,7 +11377,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:30"
+              "source": "packages/underverse/src/components/Tab.tsx:34"
             },
             {
               "name": "animateContent",
@@ -11321,7 +11385,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:31"
+              "source": "packages/underverse/src/components/Tab.tsx:35"
             }
           ]
         },
@@ -11337,7 +11401,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:343"
+              "source": "packages/underverse/src/components/Tab.tsx:357"
             },
             {
               "name": "defaultValue",
@@ -11345,7 +11409,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:348"
+              "source": "packages/underverse/src/components/Tab.tsx:362"
             },
             {
               "name": "className",
@@ -11353,7 +11417,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:349"
+              "source": "packages/underverse/src/components/Tab.tsx:363"
             }
           ]
         },
@@ -11369,7 +11433,7 @@
               "required": false,
               "default": "\"w-48\"",
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:367"
+              "source": "packages/underverse/src/components/Tab.tsx:381"
             },
             {
               "name": "id",
@@ -11404,7 +11468,7 @@
               "source": "packages/underverse/src/components/Tab.tsx:22"
             },
             {
-              "name": "contentClassName",
+              "name": "tabClassName",
               "type": "string",
               "required": false,
               "default": null,
@@ -11412,12 +11476,44 @@
               "source": "packages/underverse/src/components/Tab.tsx:23"
             },
             {
+              "name": "activeTabClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:24"
+            },
+            {
+              "name": "inactiveTabClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:25"
+            },
+            {
+              "name": "indicatorClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:26"
+            },
+            {
+              "name": "contentClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Tab.tsx:27"
+            },
+            {
               "name": "variant",
               "type": "\"default\" | \"pills\" | \"underline\" | \"card\" | \"underline-card\"",
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:24"
+              "source": "packages/underverse/src/components/Tab.tsx:28"
             },
             {
               "name": "size",
@@ -11425,7 +11521,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:25"
+              "source": "packages/underverse/src/components/Tab.tsx:29"
             },
             {
               "name": "orientation",
@@ -11433,7 +11529,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:26"
+              "source": "packages/underverse/src/components/Tab.tsx:30"
             },
             {
               "name": "onTabChange",
@@ -11441,7 +11537,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:27"
+              "source": "packages/underverse/src/components/Tab.tsx:31"
             },
             {
               "name": "stretch",
@@ -11449,7 +11545,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:28"
+              "source": "packages/underverse/src/components/Tab.tsx:32"
             },
             {
               "name": "noContentCard",
@@ -11457,7 +11553,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:29"
+              "source": "packages/underverse/src/components/Tab.tsx:33"
             },
             {
               "name": "noContentPadding",
@@ -11465,7 +11561,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:30"
+              "source": "packages/underverse/src/components/Tab.tsx:34"
             },
             {
               "name": "animateContent",
@@ -11473,7 +11569,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Tab.tsx:31"
+              "source": "packages/underverse/src/components/Tab.tsx:35"
             }
           ]
         }
