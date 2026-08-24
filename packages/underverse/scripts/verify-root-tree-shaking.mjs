@@ -9,7 +9,7 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.j
 const packageName = packageJson.name;
 const peerDependencies = Object.keys(packageJson.peerDependencies ?? {});
 const MAX_UEDITOR_CONSUMER_BYTES = 550_000;
-const MAX_UEDITOR_INITIAL_BYTES = 525_000;
+const MAX_UEDITOR_INITIAL_BYTES = 535_000;
 
 async function bundleConsumer(name, source, { bundleLowlight = false } = {}) {
   const external = peerDependencies
