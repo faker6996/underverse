@@ -157,6 +157,36 @@ test("CategoryTreeSelect supports virtualized manual search without OverlayScrol
   });
 });
 
+test("CategoryTreeSelect enableSearch=false disables search UI and callbacks", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "CategoryTreeSelect.tsx"));
+  const user = userEvent.setup({ document: window.document });
+  const flatCategories = Array.from({ length: 12 }, (_, index) => ({
+    id: index + 1,
+    name: `Category ${index + 1}`,
+  }));
+  const queries = [];
+
+  render(
+    React.createElement(mod.CategoryTreeSelect, {
+      categories: flatCategories,
+      value: [],
+      onChange: () => {},
+      enableSearch: false,
+      searchMode: "manual",
+      onSearchChange: (query) => queries.push(query),
+      minSearchLength: 2,
+      maxInitialOptions: 3,
+    }),
+  );
+
+  await user.click(within(window.document.body).getByRole("combobox"));
+
+  assert.equal(within(window.document.body).queryByPlaceholderText("Search..."), null);
+  assert.equal(window.document.body.querySelector(".lucide-search"), null);
+  assert.equal(within(window.document.body).getAllByRole("treeitem").length, flatCategories.length);
+  assert.deepEqual(queries, []);
+});
+
 test("CategoryTreeSelect treats orphan manual-search nodes as roots and keeps manual expand enabled", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "CategoryTreeSelect.tsx"));
   const CategoryTreeSelect = mod.CategoryTreeSelect;

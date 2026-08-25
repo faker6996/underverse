@@ -75,6 +75,8 @@ export interface MultiComboboxProps {
   estimatedItemHeight?: number;
   /** Number of extra rows rendered above and below the visible range. Default: 8 */
   overscan?: number;
+  /** Control whether the dropdown renders search UI and runs search logic. Defaults to automatic detection. */
+  enableSearch?: boolean;
   /** Use "manual" to let callers provide server-filtered options via onSearchChange. Default: "auto" */
   searchMode?: "auto" | "manual";
   /** Called whenever the search query changes. Required for manual/server search. */
@@ -143,6 +145,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
   virtualized = false,
   estimatedItemHeight = 44,
   overscan = 8,
+  enableSearch: enableSearchProp,
   searchMode = "auto",
   onSearchChange,
   searchDebounceMs = 0,
@@ -185,29 +188,29 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
     [options],
   );
 
-  // Enable search only when useful, or when controlled by server/manual mode.
-  const enableSearch = normalizedOptions.length > 10 || searchMode === "manual" || minSearchLength > 0 || !!onSearchChange;
+  // Preserve automatic search detection unless callers explicitly opt in or out.
+  const isSearchEnabled = enableSearchProp ?? (normalizedOptions.length > 10 || searchMode === "manual" || minSearchLength > 0 || !!onSearchChange);
   const trimmedQuery = query.trim();
   const queryMeetsMinimum = trimmedQuery.length >= minSearchLength;
-  const shouldPromptForSearch = minSearchLength > 0 && !queryMeetsMinimum && (searchMode === "manual" || showSearchPromptWhenEmptyQuery);
+  const shouldPromptForSearch = isSearchEnabled && minSearchLength > 0 && !queryMeetsMinimum && (searchMode === "manual" || showSearchPromptWhenEmptyQuery);
 
   const filtered = React.useMemo(() => {
     if (shouldPromptForSearch) return [];
-    if (!enableSearch || searchMode === "manual") return normalizedOptions;
+    if (!isSearchEnabled || searchMode === "manual") return normalizedOptions;
 
     const normalizedQuery = trimmedQuery.toLowerCase();
     if (!normalizedQuery) return normalizedOptions;
     return normalizedOptions.filter(
       (opt) => opt.label.toLowerCase().includes(normalizedQuery) || opt.description?.toLowerCase().includes(normalizedQuery),
     );
-  }, [enableSearch, normalizedOptions, searchMode, shouldPromptForSearch, trimmedQuery]);
+  }, [isSearchEnabled, normalizedOptions, searchMode, shouldPromptForSearch, trimmedQuery]);
 
   const renderLimitedOptions = React.useMemo(() => {
-    if (trimmedQuery || maxInitialOptions === undefined || maxInitialOptions < 1) {
+    if (!isSearchEnabled || trimmedQuery || maxInitialOptions === undefined || maxInitialOptions < 1) {
       return filtered;
     }
     return filtered.slice(0, maxInitialOptions);
-  }, [filtered, maxInitialOptions, trimmedQuery]);
+  }, [filtered, isSearchEnabled, maxInitialOptions, trimmedQuery]);
 
   const canVirtualize = virtualized && !groupBy;
   const optionVirtualizer = useVirtualizer({
@@ -258,17 +261,17 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
     onChange(value.filter((v) => v !== val));
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!open) setOpen(true);
-
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
+      if (!open) setOpen(true);
       if (renderLimitedOptions.length === 0) return;
       const next = activeIndex === null ? 0 : (activeIndex + 1) % renderLimitedOptions.length;
       setActiveIndex(next);
       scrollVirtualListToIndex(next);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
+      if (!open) setOpen(true);
       if (renderLimitedOptions.length === 0) return;
       const next = activeIndex === null
         ? renderLimitedOptions.length - 1
@@ -277,9 +280,16 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       scrollVirtualListToIndex(next);
     } else if (e.key === "Enter") {
       e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        return;
+      }
       if (activeIndex !== null && renderLimitedOptions[activeIndex]) {
         toggleSelect(renderLimitedOptions[activeIndex].value);
       }
+    } else if (e.key === " " && !open) {
+      e.preventDefault();
+      setOpen(true);
     } else if (e.key === "Escape") {
       e.preventDefault();
       setOpen(false);
@@ -300,7 +310,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
 
   // Auto-focus input when dropdown opens (only if search is enabled)
   React.useEffect(() => {
-    if (open && enableSearch) {
+    if (open && isSearchEnabled) {
       // Focus input after dropdown is positioned
       setTimeout(() => {
         inputRef.current?.focus();
@@ -310,13 +320,13 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       setActiveIndex(null);
       scrollVirtualListToStart();
     }
-  }, [enableSearch, open, scrollVirtualListToStart]);
+  }, [isSearchEnabled, open, scrollVirtualListToStart]);
 
   React.useEffect(() => {
-    if (!onSearchChange) return undefined;
+    if (!isSearchEnabled || !onSearchChange) return undefined;
     const timeoutId = window.setTimeout(() => onSearchChange(query), searchDebounceMs);
     return () => window.clearTimeout(timeoutId);
-  }, [onSearchChange, query, searchDebounceMs]);
+  }, [isSearchEnabled, onSearchChange, query, searchDebounceMs]);
 
   React.useEffect(() => {
     if (
@@ -407,6 +417,10 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       return (
         <li
           key={item.value}
+          id={`${resolvedId}-option-${index}`}
+          role="option"
+          aria-selected={isSelected}
+          aria-disabled={isDisabled}
           ref={(node) => {
             measureRef?.(node);
             listRef.current[index] = node;
@@ -418,7 +432,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
             e.preventDefault();
             e.stopPropagation();
             if (!isDisabled) toggleSelect(item.value);
-            inputRef.current?.focus();
+            (isSearchEnabled ? inputRef.current : triggerRef.current)?.focus();
           }}
         >
           <div className={cn("dropdown-item", isDisabled && "opacity-50 cursor-not-allowed pointer-events-none")}>
@@ -431,6 +445,10 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
     return (
       <li
         key={item.value}
+        id={`${resolvedId}-option-${index}`}
+        role="option"
+        aria-selected={isSelected}
+        aria-disabled={isDisabled}
         ref={(node) => {
           measureRef?.(node);
           listRef.current[index] = node;
@@ -442,7 +460,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
           e.preventDefault();
           e.stopPropagation();
           if (!isDisabled) toggleSelect(item.value);
-          inputRef.current?.focus();
+          (isSearchEnabled ? inputRef.current : triggerRef.current)?.focus();
         }}
       >
         <div
@@ -510,7 +528,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       )}
 
       {/* Search input */}
-      {enableSearch && (
+      {isSearchEnabled && (
         <div className="relative border-b border-border/40">
           <Search className={cn("absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground", sizeStyles[size].icon)} />
           <input
@@ -646,6 +664,8 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       aria-controls={listboxId}
       aria-required={required}
       aria-invalid={!!effectiveError}
+      aria-activedescendant={activeIndex !== null ? `${resolvedId}-option-${activeIndex}` : undefined}
+      onKeyDown={!isSearchEnabled ? handleKeyDown : undefined}
       className={cn(
         "group flex w-full items-center gap-2 transition-all duration-200",
         formControlFixedClass,
@@ -732,7 +752,13 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
               e.stopPropagation();
               handleClearAll();
             }}
-            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && handleClearAll()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                handleClearAll();
+              }
+            }}
             className="opacity-0 group-hover:opacity-100 transition-all duration-200 p-1 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
           >
             <X className="h-3.5 w-3.5" />

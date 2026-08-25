@@ -8674,12 +8674,20 @@
               "source": "packages/underverse/src/components/Combobox.tsx:69"
             },
             {
+              "name": "enableSearch",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Control whether the dropdown renders search UI and runs search logic. Defaults to automatic detection.",
+              "source": "packages/underverse/src/components/Combobox.tsx:71"
+            },
+            {
               "name": "searchMode",
               "type": "\"auto\" | \"manual\"",
               "required": false,
               "default": "\"auto\"",
               "description": "Use \"manual\" to let callers provide server-filtered options via onSearchChange. Default: \"auto\"",
-              "source": "packages/underverse/src/components/Combobox.tsx:71"
+              "source": "packages/underverse/src/components/Combobox.tsx:73"
             },
             {
               "name": "onSearchChange",
@@ -8687,7 +8695,7 @@
               "required": false,
               "default": null,
               "description": "Called whenever the search query changes. Required for manual/server search.",
-              "source": "packages/underverse/src/components/Combobox.tsx:73"
+              "source": "packages/underverse/src/components/Combobox.tsx:75"
             },
             {
               "name": "searchDebounceMs",
@@ -8695,7 +8703,7 @@
               "required": false,
               "default": "0",
               "description": "Debounce delay for onSearchChange. Default: 0",
-              "source": "packages/underverse/src/components/Combobox.tsx:75"
+              "source": "packages/underverse/src/components/Combobox.tsx:77"
             },
             {
               "name": "minSearchLength",
@@ -8703,7 +8711,7 @@
               "required": false,
               "default": "0",
               "description": "Minimum query length before showing options in manual/search-prompt mode. Default: 0",
-              "source": "packages/underverse/src/components/Combobox.tsx:77"
+              "source": "packages/underverse/src/components/Combobox.tsx:79"
             },
             {
               "name": "maxInitialOptions",
@@ -8711,7 +8719,7 @@
               "required": false,
               "default": null,
               "description": "Limit the number of rendered options before the user types a query.",
-              "source": "packages/underverse/src/components/Combobox.tsx:79"
+              "source": "packages/underverse/src/components/Combobox.tsx:81"
             },
             {
               "name": "showSearchPromptWhenEmptyQuery",
@@ -8719,7 +8727,7 @@
               "required": false,
               "default": "false",
               "description": "Show a prompt instead of options while the query is shorter than minSearchLength. Default: false",
-              "source": "packages/underverse/src/components/Combobox.tsx:81"
+              "source": "packages/underverse/src/components/Combobox.tsx:83"
             },
             {
               "name": "matchTriggerBackground",
@@ -8727,7 +8735,7 @@
               "required": false,
               "default": "false",
               "description": "Match dropdown background to the computed background of the combobox trigger. Default: false",
-              "source": "packages/underverse/src/components/Combobox.tsx:83"
+              "source": "packages/underverse/src/components/Combobox.tsx:85"
             }
           ]
         }
@@ -9034,12 +9042,20 @@
               "source": "packages/underverse/src/components/MultiCombobox.tsx:77"
             },
             {
+              "name": "enableSearch",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Control whether the dropdown renders search UI and runs search logic. Defaults to automatic detection.",
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:79"
+            },
+            {
               "name": "searchMode",
               "type": "\"auto\" | \"manual\"",
               "required": false,
               "default": "\"auto\"",
               "description": "Use \"manual\" to let callers provide server-filtered options via onSearchChange. Default: \"auto\"",
-              "source": "packages/underverse/src/components/MultiCombobox.tsx:79"
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:81"
             },
             {
               "name": "onSearchChange",
@@ -9047,7 +9063,7 @@
               "required": false,
               "default": null,
               "description": "Called whenever the search query changes. Required for manual/server search.",
-              "source": "packages/underverse/src/components/MultiCombobox.tsx:81"
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:83"
             },
             {
               "name": "searchDebounceMs",
@@ -9055,7 +9071,7 @@
               "required": false,
               "default": "0",
               "description": "Debounce delay for onSearchChange. Default: 0",
-              "source": "packages/underverse/src/components/MultiCombobox.tsx:83"
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:85"
             },
             {
               "name": "minSearchLength",
@@ -9063,7 +9079,7 @@
               "required": false,
               "default": "0",
               "description": "Minimum query length before showing options in manual/search-prompt mode. Default: 0",
-              "source": "packages/underverse/src/components/MultiCombobox.tsx:85"
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:87"
             },
             {
               "name": "maxInitialOptions",
@@ -9071,7 +9087,7 @@
               "required": false,
               "default": null,
               "description": "Limit the number of rendered options before the user types a query.",
-              "source": "packages/underverse/src/components/MultiCombobox.tsx:87"
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:89"
             },
             {
               "name": "showSearchPromptWhenEmptyQuery",
@@ -9079,7 +9095,7 @@
               "required": false,
               "default": "false",
               "description": "Show a prompt instead of options while the query is shorter than minSearchLength. Default: false",
-              "source": "packages/underverse/src/components/MultiCombobox.tsx:89"
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:91"
             },
             {
               "name": "getPortalContainer",
@@ -9087,7 +9103,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the options dropdown portal.",
-              "source": "packages/underverse/src/components/MultiCombobox.tsx:91"
+              "source": "packages/underverse/src/components/MultiCombobox.tsx:93"
             }
           ]
         }
@@ -9278,7 +9294,7 @@
               "type": "boolean",
               "required": false,
               "default": null,
-              "description": "Enable search input for filtering categories.\nDefault: auto-enabled when `categories.length > 10` (similar to MultiCombobox).",
+              "description": "Control whether search UI and search logic are enabled.\nDefaults to automatic detection from category count and search-related props.",
               "source": "packages/underverse/src/components/CategoryTreeSelect.tsx:102"
             },
             {

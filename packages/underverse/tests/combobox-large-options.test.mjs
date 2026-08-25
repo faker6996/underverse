@@ -78,6 +78,94 @@ test("Combobox manual search can prompt before minimum query length", async () =
   assert.ok(queries.includes("ab"));
 });
 
+test("Combobox enableSearch=false hides search UI and shows all options", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "Combobox.tsx"));
+  const user = userEvent.setup({ document: window.document });
+  const queries = [];
+  const options = Array.from({ length: 12 }, (_, index) => `Option ${index + 1}`);
+  let changedValue = null;
+
+  render(
+    React.createElement(mod.Combobox, {
+      options,
+      value: "Option 2",
+      onChange: (value) => {
+        changedValue = value;
+      },
+      allowClear: true,
+      onSearchChange: (query) => queries.push(query),
+      minSearchLength: 2,
+      maxInitialOptions: 3,
+      enableSearch: false,
+      usePortal: false,
+    }),
+  );
+
+  const trigger = within(window.document.body).getByRole("combobox");
+  await user.click(trigger);
+
+  assert.equal(within(window.document.body).queryByPlaceholderText("Search…"), null);
+  assert.equal(window.document.body.querySelector(".lucide-search"), null);
+  assert.equal(within(window.document.body).getAllByRole("option").length, options.length);
+  assert.deepEqual(queries, []);
+
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  assert.equal(changedValue, "Option 1");
+  assert.equal(trigger.getAttribute("aria-expanded"), "false");
+
+  await user.click(within(window.document.body).getByRole("button", { name: /clear selection/i }));
+  assert.equal(changedValue, null);
+});
+
+test("Combobox enableSearch=true always shows search input for small option lists", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "Combobox.tsx"));
+  const user = userEvent.setup({ document: window.document });
+
+  render(
+    React.createElement(mod.Combobox, {
+      options: ["Alpha", "Beta"],
+      value: null,
+      onChange: () => {},
+      enableSearch: true,
+      usePortal: false,
+    }),
+  );
+
+  await user.click(within(window.document.body).getByRole("combobox"));
+  assert.ok(within(window.document.body).getByPlaceholderText("Search…"));
+});
+
+test("Combobox keeps automatic search behavior when enableSearch is omitted", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "Combobox.tsx"));
+  const user = userEvent.setup({ document: window.document });
+
+  render(
+    React.createElement("div", null,
+      React.createElement(mod.Combobox, {
+        id: "small-options",
+        options: ["Alpha", "Beta"],
+        value: null,
+        onChange: () => {},
+        usePortal: false,
+      }),
+      React.createElement(mod.Combobox, {
+        id: "large-options",
+        options: Array.from({ length: 11 }, (_, index) => `Option ${index + 1}`),
+        value: null,
+        onChange: () => {},
+        usePortal: false,
+      }),
+    ),
+  );
+
+  await user.click(window.document.getElementById("small-options"));
+  assert.equal(within(window.document.body).queryByPlaceholderText("Search…"), null);
+
+  await user.click(window.document.getElementById("large-options"));
+  assert.ok(within(window.document.body).getByPlaceholderText("Search…"));
+});
+
 test("Combobox uses selectedOption only when it matches value", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "Combobox.tsx"));
 
@@ -192,4 +280,84 @@ test("MultiCombobox aligns its placeholder to the left", async () => {
 
   const placeholder = within(window.document.body).getByText("Choose items");
   assert.ok(placeholder.classList.contains("text-left"));
+});
+
+test("MultiCombobox enableSearch=false hides search UI and shows all options", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "MultiCombobox.tsx"));
+  const user = userEvent.setup({ document: window.document });
+  const options = Array.from({ length: 12 }, (_, index) => `Option ${index + 1}`);
+  const queries = [];
+  let changedValue = null;
+
+  render(
+    React.createElement(mod.MultiCombobox, {
+      options,
+      value: ["Option 2"],
+      onChange: (value) => {
+        changedValue = value;
+      },
+      onSearchChange: (query) => queries.push(query),
+      minSearchLength: 2,
+      maxInitialOptions: 3,
+      enableSearch: false,
+    }),
+  );
+
+  const trigger = within(window.document.body).getByRole("combobox");
+  await user.click(trigger);
+
+  assert.equal(within(window.document.body).queryByPlaceholderText("Search..."), null);
+  assert.equal(window.document.body.querySelector(".lucide-search"), null);
+  assert.equal(within(window.document.body).getAllByRole("option").length, options.length);
+  assert.deepEqual(queries, []);
+
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  assert.deepEqual(changedValue, ["Option 2", "Option 1"]);
+  assert.equal(trigger.getAttribute("aria-activedescendant"), `${trigger.id}-option-0`);
+});
+
+test("MultiCombobox enableSearch=true always shows search input for small option lists", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "MultiCombobox.tsx"));
+  const user = userEvent.setup({ document: window.document });
+
+  render(
+    React.createElement(mod.MultiCombobox, {
+      options: ["Alpha", "Beta"],
+      value: [],
+      onChange: () => {},
+      enableSearch: true,
+    }),
+  );
+
+  await user.click(within(window.document.body).getByRole("combobox"));
+  assert.ok(within(window.document.body).getByPlaceholderText("Search..."));
+});
+
+test("MultiCombobox keeps automatic search behavior when enableSearch is omitted", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "MultiCombobox.tsx"));
+  const user = userEvent.setup({ document: window.document });
+
+  render(
+    React.createElement("div", null,
+      React.createElement(mod.MultiCombobox, {
+        id: "small-multi-options",
+        options: ["Alpha", "Beta"],
+        value: [],
+        onChange: () => {},
+      }),
+      React.createElement(mod.MultiCombobox, {
+        id: "large-multi-options",
+        options: Array.from({ length: 11 }, (_, index) => `Option ${index + 1}`),
+        value: [],
+        onChange: () => {},
+      }),
+    ),
+  );
+
+  await user.click(window.document.getElementById("small-multi-options"));
+  assert.equal(within(window.document.body).queryByPlaceholderText("Search..."), null);
+
+  await user.click(window.document.getElementById("large-multi-options"));
+  assert.ok(within(window.document.body).getByPlaceholderText("Search..."));
 });

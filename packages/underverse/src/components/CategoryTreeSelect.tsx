@@ -96,8 +96,8 @@ export interface CategoryTreeSelectBaseProps {
   /** Called whenever expand/collapse changes the expanded branch ids. */
   onExpandedChange?: (expandedIds: number[]) => void;
   /**
-   * Enable search input for filtering categories.
-   * Default: auto-enabled when `categories.length > 10` (similar to MultiCombobox).
+   * Control whether search UI and search logic are enabled.
+   * Defaults to automatic detection from category count and search-related props.
    */
   enableSearch?: boolean;
   /** Replace built-in labels for localization or custom wording. */
@@ -479,7 +479,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
   const trimmedQuery = useMemo(() => query.trim(), [query]);
   const normalizedQuery = useMemo(() => trimmedQuery.toLowerCase(), [trimmedQuery]);
   const queryMeetsMinimum = trimmedQuery.length >= minSearchLength;
-  const shouldPromptForSearch = minSearchLength > 0 && !queryMeetsMinimum && (searchMode === "manual" || showSearchPromptWhenEmptyQuery);
+  const shouldPromptForSearch = isSearchEnabled && minSearchLength > 0 && !queryMeetsMinimum && (searchMode === "manual" || showSearchPromptWhenEmptyQuery);
   const isSearchMode = isSearchEnabled && normalizedQuery.length > 0;
   const shouldAutoExpandSearchResults = searchMode === "auto" && isSearchMode;
   const effectiveExpandedNodes = useMemo(() => getExpandedNodesState(expandedIds, expandedNodes), [expandedIds, expandedNodes]);
@@ -531,14 +531,14 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
   }, [byId, categories, childrenMap, isSearchMode, normalizedQuery, searchMode, shouldPromptForSearch]);
 
   useEffect(() => {
-    if (!onSearchChange) return;
+    if (!isSearchEnabled || !onSearchChange) return;
 
     const timeoutId = window.setTimeout(() => {
       onSearchChange(trimmedQuery);
     }, Math.max(0, searchDebounceMs));
 
     return () => window.clearTimeout(timeoutId);
-  }, [onSearchChange, searchDebounceMs, trimmedQuery]);
+  }, [isSearchEnabled, onSearchChange, searchDebounceMs, trimmedQuery]);
 
   // Auto-focus search input when dropdown opens (when enabled)
   useEffect(() => {
@@ -651,7 +651,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
     if (shouldPromptForSearch) return [];
 
     const rows = flattenVisibleCategories(effectiveParentCategories, effectiveChildrenMap, effectiveExpandedNodes, shouldAutoExpandSearchResults);
-    if (trimmedQuery || maxInitialOptions === undefined || maxInitialOptions < 1) {
+    if (!isSearchEnabled || trimmedQuery || maxInitialOptions === undefined || maxInitialOptions < 1) {
       return rows;
     }
 
@@ -684,6 +684,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
     effectiveExpandedNodes,
     effectiveParentCategories,
     expandToId,
+    isSearchEnabled,
     maxInitialOptions,
     selectedIds,
     shouldAutoExpandSearchResults,

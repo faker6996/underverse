@@ -155,6 +155,17 @@ Khi truyền `expandedIds`, component chuyển sang controlled mode cho expand/c
 
 Use `virtualized` for large dropdown trees. The component flattens only currently visible nodes, preserves indentation, and does not mount collapsed descendants.
 
+Search follows the same contract as the combobox components: `enableSearch={false}` disables search UI, filtering, prompts, callbacks, and initial-result limiting; `enableSearch={true}` always shows search. When omitted, search is enabled automatically from category count and search-related props.
+
+```tsx
+<CategoryTreeSelect
+  categories={categories}
+  value={categoryIds}
+  onChange={setCategoryIds}
+  enableSearch={false}
+/>
+```
+
 ```tsx
 <CategoryTreeSelect
   categories={departments}
@@ -271,7 +282,7 @@ interface CategoryTreeSelectProps {
   expandToId?: number | null; // Expand ancestor path so this node is visible by default
   expandedIds?: number[]; // Controlled expanded branch ids
   onExpandedChange?: (expandedIds: number[]) => void; // Controlled expand/collapse callback
-  enableSearch?: boolean; // Show search input (default: categories.length > 10)
+  enableSearch?: boolean; // Control search UI/logic; defaults to automatic detection
   inline?: boolean; // Always visible, no dropdown
   leafOnlySelect?: boolean; // Only leaf nodes can be selected
   onNodeClick?: (node: Category) => void; // Click callback

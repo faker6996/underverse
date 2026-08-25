@@ -23,7 +23,9 @@ Note: Usage snippets are minimal; fill required props from the props type below.
 
 - Dropdown uses `Popover` internally (portal + fixed positioning + auto flip/clamp in viewport).
 - Dropdown width matches the trigger by default.
-- Search is enabled automatically when options > 10.
+- `enableSearch={false}` hides the search input and icon, disables query filtering and search callbacks, and shows all options.
+- `enableSearch={true}` always shows the search input, including for 10 or fewer options.
+- When `enableSearch` is omitted, search keeps its existing automatic behavior: it is enabled when `options.length > 10`, `searchMode="manual"`, `minSearchLength > 0`, or `onSearchChange` is provided.
 - `searchMode="manual"` disables client-side filtering and calls `onSearchChange` so callers can provide server-filtered options.
 - `showSearchPromptWhenEmptyQuery` with `minSearchLength` prevents rendering options until the query is long enough.
 - Flat lists can be virtualized with `virtualized`; grouped lists render normally. Virtualization is powered by `@tanstack/react-virtual`.
@@ -56,6 +58,17 @@ export function Example() {
   const [value, setValue] = React.useState<string | null>(null);
   return <Combobox options={["A", "B", "C"]} value={value} onChange={setValue} label="Select" />;
 }
+```
+
+### Select-style Without Search
+
+```tsx
+<Combobox
+  options={categoryOptions}
+  value={categoryId}
+  onChange={setCategoryId}
+  enableSearch={false}
+/>
 ```
 
 ### With Icons & Descriptions
@@ -183,6 +196,8 @@ export interface ComboboxProps {
   estimatedItemHeight?: number;
   /** Number of extra rows rendered above and below the visible range. Default: 8 */
   overscan?: number;
+  /** Control search UI and logic. Defaults to automatic detection from search-related props and option count. */
+  enableSearch?: boolean;
   /** Use "manual" to let callers provide server-filtered options via onSearchChange. Default: "auto" */
   searchMode?: "auto" | "manual";
   /** Called whenever the search query changes. Required for manual/server search. */

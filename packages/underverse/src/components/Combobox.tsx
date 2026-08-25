@@ -67,6 +67,8 @@ export interface ComboboxProps {
   estimatedItemHeight?: number;
   /** Number of extra rows rendered above and below the visible range. Default: 8 */
   overscan?: number;
+  /** Control whether the dropdown renders search UI and runs search logic. Defaults to automatic detection. */
+  enableSearch?: boolean;
   /** Use "manual" to let callers provide server-filtered options via onSearchChange. Default: "auto" */
   searchMode?: "auto" | "manual";
   /** Called whenever the search query changes. Required for manual/server search. */
@@ -158,6 +160,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   virtualized = false,
   estimatedItemHeight = 44,
   overscan = 8,
+  enableSearch: enableSearchProp,
   searchMode = "auto",
   onSearchChange,
   searchDebounceMs = 0,
@@ -191,33 +194,33 @@ export const Combobox: React.FC<ComboboxProps> = ({
   const resolvedId = id ? String(id) : `combobox-${autoId}`;
   const labelId = label ? `${resolvedId}-label` : undefined;
 
-  // Enable search only when useful, or when controlled by server/manual mode.
-  const enableSearch = options.length > 10 || searchMode === "manual" || minSearchLength > 0 || !!onSearchChange;
+  // Preserve automatic search detection unless callers explicitly opt in or out.
+  const isSearchEnabled = enableSearchProp ?? (options.length > 10 || searchMode === "manual" || minSearchLength > 0 || !!onSearchChange);
   const trimmedQuery = query.trim();
   const queryMeetsMinimum = trimmedQuery.length >= minSearchLength;
-  const shouldPromptForSearch = minSearchLength > 0 && !queryMeetsMinimum && (searchMode === "manual" || showSearchPromptWhenEmptyQuery);
+  const shouldPromptForSearch = isSearchEnabled && minSearchLength > 0 && !queryMeetsMinimum && (searchMode === "manual" || showSearchPromptWhenEmptyQuery);
 
   // Filter options based on query (only when search enabled)
   const filteredOptions = React.useMemo(
     () => {
       if (shouldPromptForSearch) return [];
-      if (!enableSearch || searchMode === "manual") return options;
+      if (!isSearchEnabled || searchMode === "manual") return options;
 
       const normalizedQuery = trimmedQuery.toLowerCase();
       if (!normalizedQuery) return options;
       return options.filter((o) => getOptionLabel(o).toLowerCase().includes(normalizedQuery));
     },
-    [enableSearch, options, searchMode, shouldPromptForSearch, trimmedQuery],
+    [isSearchEnabled, options, searchMode, shouldPromptForSearch, trimmedQuery],
   );
 
   const renderLimitedOptions = React.useMemo(
     () => {
-      if (trimmedQuery || maxInitialOptions === undefined || maxInitialOptions < 1) {
+      if (!isSearchEnabled || trimmedQuery || maxInitialOptions === undefined || maxInitialOptions < 1) {
         return filteredOptions;
       }
       return filteredOptions.slice(0, maxInitialOptions);
     },
-    [filteredOptions, maxInitialOptions, trimmedQuery],
+    [filteredOptions, isSearchEnabled, maxInitialOptions, trimmedQuery],
   );
 
   const canVirtualize = virtualized && !groupBy;
@@ -295,7 +298,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
       setQuery("");
       setActiveIndex(null);
       scrollVirtualListToStart();
-    } else if (enableSearch) {
+    } else if (isSearchEnabled) {
       const triggerWindow = triggerRef.current?.ownerDocument.defaultView;
       if (!triggerWindow) return undefined;
       const timeoutId = triggerWindow.setTimeout(() => {
@@ -304,15 +307,15 @@ export const Combobox: React.FC<ComboboxProps> = ({
       return () => triggerWindow.clearTimeout(timeoutId);
     }
     return undefined;
-  }, [enableSearch, open, scrollVirtualListToStart]);
+  }, [isSearchEnabled, open, scrollVirtualListToStart]);
 
   React.useEffect(() => {
-    if (!onSearchChange) return undefined;
+    if (!isSearchEnabled || !onSearchChange) return undefined;
     const triggerWindow = triggerRef.current?.ownerDocument.defaultView;
     if (!triggerWindow) return undefined;
     const timeoutId = triggerWindow.setTimeout(() => onSearchChange(query), searchDebounceMs);
     return () => triggerWindow.clearTimeout(timeoutId);
-  }, [onSearchChange, query, searchDebounceMs]);
+  }, [isSearchEnabled, onSearchChange, query, searchDebounceMs]);
 
   React.useEffect(() => {
     if (
@@ -482,8 +485,8 @@ export const Combobox: React.FC<ComboboxProps> = ({
       style={usePortal ? { maxHeight: "var(--underverse-popover-available-height)" } : undefined}
       className={cn("w-full overflow-hidden", usePortal && "flex min-h-0 flex-col", getPanelBorderRadiusClass(resolvedBorderMode))}
     >
-      {/* Search Input (only when many options) */}
-      {enableSearch && (
+      {/* Search Input */}
+      {isSearchEnabled && (
         <div className={cn("relative shrink-0 border-b border-border/30", size === "xs" ? "p-1.5" : size === "sm" ? "p-2" : size === "lg" ? "p-3" : size === "xl" ? "p-3.5" : "p-2.5")}>
           <div className="relative">
             <Search
@@ -670,11 +673,24 @@ export const Combobox: React.FC<ComboboxProps> = ({
     "aria-invalid": !!effectiveError,
     id: resolvedId,
     "aria-labelledby": labelId,
+    "aria-activedescendant": activeIndex !== null ? `${resolvedId}-item-${activeIndex}` : undefined,
     onKeyDown: (e: React.KeyboardEvent) => {
       if (disabled) return;
-      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+      if (!open && (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         setOpen(true);
+        if (!isSearchEnabled && e.key === "ArrowDown") moveActiveIndex(1);
+      } else if (open && !isSearchEnabled && e.key === "ArrowDown") {
+        e.preventDefault();
+        moveActiveIndex(1);
+      } else if (open && !isSearchEnabled && e.key === "ArrowUp") {
+        e.preventDefault();
+        moveActiveIndex(-1);
+      } else if (open && !isSearchEnabled && e.key === "Enter") {
+        e.preventDefault();
+        if (activeIndex !== null && renderLimitedOptions[activeIndex] && !getOptionDisabled(renderLimitedOptions[activeIndex])) {
+          handleSelect(renderLimitedOptions[activeIndex]);
+        }
       } else if (e.key === "Escape") {
         e.preventDefault();
         setOpen(false);

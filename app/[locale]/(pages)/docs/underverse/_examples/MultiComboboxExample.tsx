@@ -329,6 +329,12 @@ export default function MultiComboboxExample() {
     { property: "error", description: "Error message to display", type: "string", default: "-" },
     { property: "helperText", description: "Helper text below component", type: "string", default: "-" },
     { property: "maxTagsVisible", description: "Max number of visible tags", type: "number", default: "3" },
+    {
+      property: "enableSearch",
+      description: "Control search UI and logic; defaults to automatic detection",
+      type: "boolean",
+      default: "auto",
+    },
   ];
   const order = rows.map((r) => r.property);
   const docs = <PropsDocsTable rows={rows} order={order} markdownFile="MultiCombobox.md" />;

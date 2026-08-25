@@ -299,7 +299,7 @@ export default function CategoryTreeSelectExample() {
     { property: "expandToId", description: "Expand the ancestor path so a specific node is visible by default.", type: "number | null", default: "-" },
     { property: "expandedIds", description: "Controlled expanded branch ids.", type: "number[]", default: "-" },
     { property: "onExpandedChange", description: "Callback fired when expanded branch ids change.", type: "(expandedIds: number[]) => void", default: "-" },
-    { property: "enableSearch", description: t("props.categoryTreeSelect.enableSearch"), type: "boolean", default: "categories.length > 10" },
+    { property: "enableSearch", description: t("props.categoryTreeSelect.enableSearch"), type: "boolean", default: "auto" },
     { property: "useOverlayScrollbar", description: "Enable OverlayScrollbars for dropdown tree viewport", type: "boolean", default: "false" },
     { property: "labels", description: t("props.categoryTreeSelect.labels"), type: "CategoryTreeSelectLabels", default: "-" },
     { property: "className", description: t("props.categoryTreeSelect.className"), type: "string", default: "-" },
