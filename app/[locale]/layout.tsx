@@ -44,5 +44,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const messages = await getMessages();
 
   // Do not render <html> or <body> here to avoid nested <html> and hydration mismatches.
-  return <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>;
+  // The root layout can't know this segment's locale statically, so it renders a fixed
+  // "en" fallback there; correct the real <html lang> as soon as this segment parses.
+  return (
+    <NextIntlClientProvider messages={messages}>
+      <script
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(locale)};` }}
+      />
+      {children}
+    </NextIntlClientProvider>
+  );
 }

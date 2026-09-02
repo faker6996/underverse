@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { LOCALE } from "@/lib/constants/enum";
+import { DOCS_REGISTRY } from "@/app/[locale]/(pages)/docs/underverse/_data/docs-registry";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://underverse-ui.com";
 
@@ -19,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   });
 
-  // Add documentation pages for each locale
+  // Add documentation overview pages for each locale
   locales.forEach((locale) => {
     routes.push({
       url: `${SITE_URL}/${locale}/docs/underverse`,
@@ -29,50 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   });
 
-  // Add individual component documentation sections
-  // These are anchor links within the docs page but good for sitemap context
-  const componentSections = [
-    "install",
-    "button",
-    "badge",
-    "avatar",
-    "breadcrumb",
-    "card",
-    "checkbox",
-    "textarea",
-    "modal",
-    "tabs",
-    "toast",
-    "alert",
-    "tooltip",
-    "popover",
-    "sheet",
-    "switch",
-    "slider",
-    "radio-group",
-    "table",
-    "data-table",
-    "progress",
-    "skeleton",
-    "carousel",
-    "dropdown-menu",
-    "combobox",
-    "multi-combobox",
-    "input",
-    "date-picker",
-    "calendar",
-    "color-picker",
-    "time-picker",
-    "pagination",
-    "image-upload",
-    "form",
-    "theme-toggle",
-  ];
-
+  // Add each component's real detail page (/docs/underverse/[slug]),
+  // sourced from the same registry that drives the actual routes so
+  // the sitemap can never drift out of sync with what is published.
   locales.forEach((locale) => {
-    componentSections.forEach((section) => {
+    DOCS_REGISTRY.forEach((item) => {
       routes.push({
-        url: `${SITE_URL}/${locale}/docs/underverse#${section}`,
+        url: `${SITE_URL}/${locale}/docs/underverse/${item.slug}`,
         lastModified: now,
         changeFrequency: "monthly",
         priority: 0.7,

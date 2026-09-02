@@ -102,6 +102,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const softwareSchema = getSoftwareApplicationSchema();
 
   return (
+    // Locale-specific pages correct this to vi/ko/ja in app/[locale]/layout.tsx.
+    // Reading the real locale here would require a request-time API (headers),
+    // which forces the entire app — including non-localized routes like
+    // /demo/music-player and /_not-found — out of static rendering.
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Organization Schema */}
