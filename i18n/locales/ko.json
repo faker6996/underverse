@@ -109,15 +109,15 @@
     "noResults": "결과 없음",
     "docs": {
       "metaTitle": "Underverse UI 문서",
-      "metaDescription": "타입이 지정된 API, 실용적인 예제, 프로덕션 가이드와 함께 Underverse Free 컴포넌트와 제한된 Pro 모듈을 안내합니다.",
+      "metaDescription": "타입이 지정된 API, 실용적인 예제, 프로덕션 가이드와 함께 Underverse UI 컴포넌트를 안내합니다.",
       "heroTitle": "Underverse UI로 완성도 높은 인터페이스 만들기",
-      "heroDescription": "일상적인 UI를 위한 타입 기반 React 토대와 서버 테이블, 문서 워크플로, 리소스 계획을 위한 제한 Pro 모듈을 제공합니다.",
+      "heroDescription": "일상적인 UI를 위한 타입 기반 React 토대이며, 데이터 테이블·문서 워크플로·리소스 계획을 기본으로 제공합니다.",
       "componentCount": "문서화된 컴포넌트 {count}개",
       "getStarted": "시작하기",
-      "exploreShowcase": "Pro 워크플로 보기",
+      "exploreShowcase": "주요 워크플로 보기",
       "browseComponents": "컴포넌트 둘러보기",
       "releaseMap": "배포 현황",
-      "freeRelease": "공개 MIT 릴리스 · v2.0.23",
+      "freeRelease": "공개 MIT 릴리스 · v{version}",
       "availableStatus": "설치 가능",
       "installTitle": "Underverse Free 설치",
       "installDescription": "공개 2.0.23 릴리스를 명시적으로 설치하여 프로젝트가 문서화된 MIT 패키지 범위를 유지하도록 합니다.",
@@ -218,7 +218,7 @@
       "baseDocs": "컴포넌트 문서 보기",
       "dataTable": {
         "title": "행과 열을 함께 그룹화해도 데이터 맥락은 그대로.",
-        "description": "DataTable은 다단계 헤더, 고정 열, 중첩 결과 그룹을 함께 제공합니다. Pro는 Free 렌더러를 교체하지 않고 타입 기반 서버 쿼리와 결과 추출을 추가합니다.",
+        "description": "DataTable은 다단계 헤더, 고정 열, 중첩 결과 그룹에 타입 기반 서버 쿼리와 결과 추출까지 함께 제공합니다.",
         "features": {
           "headers": "colspan과 rowspan을 자동 계산하는 2~3단계 헤더를 구성하며, 데이터 열의 정렬·필터·표시 설정은 그대로 유지합니다.",
           "grouping": "여러 업무 기준으로 중첩 그룹을 만들고 각 그룹의 행을 이용해 레이블이나 소계를 계산합니다.",
@@ -277,7 +277,7 @@
       },
       "timeline": {
         "title": "일정을 옮기면 리소스 영향이 바로 보입니다.",
-        "description": "CalendarTimeline은 그리드 직접 조작과 리소스 계획을 결합합니다. 사용자는 일정표에서 편집하고, Pro는 사용률·동시 작업 제한·가용 시간을 분석합니다.",
+        "description": "CalendarTimeline은 그리드 직접 조작과 리소스 계획을 결합합니다. 사용자는 일정표에서 편집하면서 사용률, 동시 작업 제한, 가용 시간을 함께 확인할 수 있습니다.",
         "features": {
           "interactions": "월·주·일·스프린트 보기에서 드래그로 이벤트를 생성, 이동, 크기 조절하며 모든 변경을 제어형 콜백으로 전달합니다.",
           "lanes": "겹치는 이벤트를 여러 레인에 배치하고 행 높이를 자동 확장하며, 리소스 그룹 접기와 대규모 일정 가상화를 지원합니다.",

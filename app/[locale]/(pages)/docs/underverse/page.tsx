@@ -86,7 +86,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                   <div>
                     <dt className="text-sm font-semibold text-foreground">Underverse Free</dt>
                     <dd className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                      {t("docs.freeRelease")}
+                      {t("docs.freeRelease", { version: packageJson.version })}
                     </dd>
                   </div>
                   <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-label={t("docs.availableStatus")} />
@@ -111,7 +111,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                 </p>
               </div>
               <CodeBlock
-                code="npm install @underverse-ui/underverse@2.0.23"
+                code={`npm install @underverse-ui/underverse@${packageJson.version}`}
                 language="shell"
                 filename="Terminal"
               />

@@ -109,15 +109,15 @@
     "noResults": "Không tìm thấy kết quả",
     "docs": {
       "metaTitle": "Tài liệu Underverse UI",
-      "metaDescription": "Tài liệu cho component Underverse Free và module Pro giới hạn quyền truy cập, kèm API có kiểu dữ liệu, ví dụ thực tế và hướng dẫn production.",
+      "metaDescription": "Tài liệu Underverse UI với API có kiểu dữ liệu, ví dụ thực tế và hướng dẫn triển khai production.",
       "heroTitle": "Giao diện chỉn chu với Underverse UI",
-      "heroDescription": "Nền tảng React có kiểu dữ liệu cho giao diện thường ngày, cùng các module Pro dành cho bảng dữ liệu phía server, quy trình tài liệu và lập kế hoạch nguồn lực.",
+      "heroDescription": "Nền tảng React có kiểu dữ liệu cho giao diện thường ngày, tích hợp sẵn bảng dữ liệu, quy trình xử lý tài liệu và lập kế hoạch nguồn lực.",
       "componentCount": "{count} component có tài liệu",
       "getStarted": "Bắt đầu",
-      "exploreShowcase": "Xem luồng Pro",
+      "exploreShowcase": "Xem luồng nổi bật",
       "browseComponents": "Xem component",
       "releaseMap": "Trạng thái phát hành",
-      "freeRelease": "Bản MIT công khai · v2.0.23",
+      "freeRelease": "Bản MIT công khai · v{version}",
       "availableStatus": "Có thể cài đặt",
       "installTitle": "Cài đặt Underverse Free",
       "installDescription": "Cài đặt rõ phiên bản công khai 2.0.23 để dự án luôn nằm đúng trong phạm vi gói MIT đã được ghi nhận.",
@@ -218,7 +218,7 @@
       "baseDocs": "Xem tài liệu component",
       "dataTable": {
         "title": "Nhóm cả hàng lẫn cột mà vẫn giữ đúng ngữ cảnh.",
-        "description": "DataTable kết hợp header nhiều tầng, cột cố định và nhóm kết quả lồng nhau. Bản Pro bổ sung truy vấn server có kiểu dữ liệu và xuất kết quả mà không thay thế bộ render Free.",
+        "description": "DataTable kết hợp header nhiều tầng, cột cố định, nhóm kết quả lồng nhau, truy vấn server có kiểu dữ liệu và xuất kết quả.",
         "features": {
           "headers": "Tạo header hai hoặc ba tầng với colspan và rowspan tự động; cột dữ liệu vẫn giữ sắp xếp, bộ lọc và điều khiển hiển thị.",
           "grouping": "Nhóm theo nhiều chiều nghiệp vụ, đồng thời tính nhãn hoặc tổng phụ từ dữ liệu bên trong từng nhóm.",
@@ -277,7 +277,7 @@
       },
       "timeline": {
         "title": "Điều chỉnh lịch và thấy ngay tác động lên nguồn lực.",
-        "description": "CalendarTimeline kết hợp thao tác trực tiếp với lập kế hoạch nguồn lực. Người dùng chỉnh lịch ngay trên lưới; lớp Pro phân tích mức sử dụng, giới hạn đồng thời và thời gian khả dụng.",
+        "description": "CalendarTimeline kết hợp thao tác trực tiếp với lập kế hoạch nguồn lực. Người dùng chỉnh lịch ngay trên lưới, đồng thời theo dõi mức sử dụng, giới hạn đồng thời và thời gian khả dụng.",
         "features": {
           "interactions": "Kéo để tạo, di chuyển hoặc resize sự kiện trong chế độ tháng, tuần, ngày và sprint; mọi thay đổi đều có callback để kiểm soát.",
           "lanes": "Xếp sự kiện chồng nhau thành nhiều lane, tự tăng chiều cao hàng, nhóm nguồn lực hoặc virtualize lịch biểu lớn.",

@@ -109,15 +109,15 @@
     "noResults": "No results found",
     "docs": {
       "metaTitle": "Underverse UI Documentation",
-      "metaDescription": "Documentation for Underverse Free components and restricted Pro modules, with typed APIs, practical examples, and production guidance.",
+      "metaDescription": "Documentation for Underverse UI components, with typed APIs, practical examples, and production guidance.",
       "heroTitle": "Build polished interfaces with Underverse UI",
-      "heroDescription": "A typed React foundation for everyday UI, with restricted Pro modules for server-backed tables, document workflows, and resource planning.",
+      "heroDescription": "A typed React foundation for everyday UI — data tables, document workflows, and resource planning included.",
       "componentCount": "{count} documented components",
       "getStarted": "Get started",
-      "exploreShowcase": "See Pro workflows",
+      "exploreShowcase": "See featured workflows",
       "browseComponents": "Browse components",
       "releaseMap": "Release map",
-      "freeRelease": "Public MIT release · v2.0.23",
+      "freeRelease": "Public MIT release · v{version}",
       "availableStatus": "Available to install",
       "installTitle": "Install Underverse Free",
       "installDescription": "Install the public 2.0.23 release explicitly so your project stays on the documented MIT package boundary.",
@@ -218,7 +218,7 @@
       "baseDocs": "Open the component documentation",
       "dataTable": {
         "title": "Group rows and columns without flattening the data.",
-        "description": "DataTable combines multi-level headers, pinned columns, and nested result groups. Pro adds typed server queries and exports without replacing the Free renderer.",
+        "description": "DataTable combines multi-level headers, pinned columns, nested result groups, typed server queries, and exports.",
         "features": {
           "headers": "Build two- or three-level headers with automatic colspan and rowspan; leaf columns retain sorting, filtering, and visibility controls.",
           "grouping": "Group by multiple business dimensions and compute labels or subtotals from the rows inside each group.",
@@ -277,7 +277,7 @@
       },
       "timeline": {
         "title": "Move the schedule and see the consequence immediately.",
-        "description": "CalendarTimeline combines direct manipulation with resource planning. Teams can edit the schedule on the grid while Pro evaluates utilization, concurrency, and availability.",
+        "description": "CalendarTimeline combines direct manipulation with resource planning. Teams can edit the schedule on the grid while it tracks utilization, concurrency, and availability.",
         "features": {
           "interactions": "Drag to create, move, or resize events across month, week, day, and sprint views, with controlled callbacks for every change.",
           "lanes": "Stack overlaps into lanes, expand row height automatically, group and collapse resources, or virtualize large schedules.",

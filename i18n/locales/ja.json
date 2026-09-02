@@ -109,15 +109,15 @@
     "noResults": "結果が見つかりません",
     "docs": {
       "metaTitle": "Underverse UI ドキュメント",
-      "metaDescription": "型付き API、実用的なサンプル、本番運用ガイドとともに Underverse Free コンポーネントと限定 Pro モジュールを案内します。",
+      "metaDescription": "型付き API、実用的なサンプル、本番運用ガイドとともに Underverse UI コンポーネントを案内します。",
       "heroTitle": "Underverse UI で洗練されたインターフェースを構築",
-      "heroDescription": "日常的なUI向けの型付きReact基盤と、サーバーテーブル、文書ワークフロー、リソース計画向けの限定Proモジュールを提供します。",
+      "heroDescription": "日常的なUI向けの型付きReact基盤に、データテーブル、文書ワークフロー、リソース計画を標準搭載しています。",
       "componentCount": "ドキュメント付きコンポーネント {count} 個",
       "getStarted": "はじめる",
-      "exploreShowcase": "Proワークフローを見る",
+      "exploreShowcase": "注目のワークフローを見る",
       "browseComponents": "コンポーネントを見る",
       "releaseMap": "リリース状況",
-      "freeRelease": "公開 MIT リリース · v2.0.23",
+      "freeRelease": "公開 MIT リリース · v{version}",
       "availableStatus": "インストール可能",
       "installTitle": "Underverse Free をインストール",
       "installDescription": "公開版 2.0.23 を明示的にインストールし、ドキュメント記載の MIT パッケージ範囲を維持します。",
@@ -218,7 +218,7 @@
       "baseDocs": "コンポーネントのドキュメントを見る",
       "dataTable": {
         "title": "行と列をグループ化しても、データの文脈を維持。",
-        "description": "DataTableは多段ヘッダー、固定列、ネストした結果グループを組み合わせます。ProはFreeのレンダラーを置き換えず、型付きサーバークエリと結果出力を追加します。",
+        "description": "DataTableは多段ヘッダー、固定列、ネストした結果グループに加えて、型付きサーバークエリと結果出力にも対応します。",
         "features": {
           "headers": "colspanとrowspanを自動計算する2〜3段のヘッダーを構成し、データ列のソート、フィルター、表示設定を維持します。",
           "grouping": "複数の業務軸でネストしたグループを作成し、各グループ内の行からラベルや小計を計算できます。",
@@ -277,7 +277,7 @@
       },
       "timeline": {
         "title": "予定を動かすと、リソースへの影響がすぐに分かります。",
-        "description": "CalendarTimelineはグリッド上の直接操作とリソース計画を組み合わせます。予定を編集しながら、Proで使用率、同時作業上限、稼働時間を分析できます。",
+        "description": "CalendarTimelineはグリッド上の直接操作とリソース計画を組み合わせます。予定を編集しながら、使用率、同時作業上限、稼働時間を確認できます。",
         "features": {
           "interactions": "月・週・日・スプリント表示でドラッグによるイベント作成、移動、リサイズができ、すべての変更を制御コールバックへ渡します。",
           "lanes": "重複イベントを複数レーンに配置し、行の高さを自動調整します。リソースのグループ化と折りたたみ、大規模スケジュールの仮想化にも対応します。",
