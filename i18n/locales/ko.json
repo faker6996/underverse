@@ -118,14 +118,7 @@
       "browseComponents": "컴포넌트 둘러보기",
       "releaseMap": "배포 현황",
       "freeRelease": "공개 MIT 릴리스 · v2.0.23",
-      "proRelease": "제한 패키지 · v0.1.0",
       "availableStatus": "설치 가능",
-      "betaStatus": "베타",
-      "packageModelTitle": "패키지 선택",
-      "packageModelDescription": "Free와 Pro는 배포 및 라이선스 범위가 분리되어 있습니다. Pro를 추가해도 기존 Free 사용 권한은 변경되지 않습니다.",
-      "freeTierDescription": "공개 2.0.23 릴리스는 기존 MIT 라이선스로 계속 제공됩니다. 문서화된 기본 컴포넌트와 기존 UEditor 엔트리에 사용하세요.",
-      "proTierDescription": "새로운 제한 모듈은 서버 기반 데이터 흐름, 리소스 계획, 에디터 확장 계약을 제공합니다. 유료 권한과 승인된 npm 액세스가 필요합니다.",
-      "proGuide": "Pro 액세스 및 배포 가이드 보기",
       "installTitle": "Underverse Free 설치",
       "installDescription": "공개 2.0.23 릴리스를 명시적으로 설치하여 프로젝트가 문서화된 MIT 패키지 범위를 유지하도록 합니다.",
       "firstComponentTitle": "첫 컴포넌트 렌더링",
@@ -140,7 +133,12 @@
       "categoryCount": "컴포넌트 {count}개",
       "componentDescription": "{name}은(는) {category} 모음에 속합니다. 실제 예제와 통합 방식, 구현 참고 사항을 확인하세요.",
       "components": "컴포넌트",
-      "status": { "stable": "안정", "new": "신규", "updated": "업데이트", "beta": "베타" },
+      "status": {
+        "stable": "안정",
+        "new": "신규",
+        "updated": "업데이트",
+        "beta": "베타"
+      },
       "source": "소스",
       "package": "패키지",
       "quickStart": "빠른 시작",
@@ -188,9 +186,7 @@
       "openPackage": "npm에서 버전 {version} 열기",
       "componentNavigation": "Underverse 문서",
       "overview": "개요 및 설치",
-      "proGuideNav": "Pro 액세스 및 라이선스",
       "guideResult": "기본 가이드",
-      "proGuideResult": "액세스, 라이선스, 배포",
       "skipToContent": "문서 본문으로 건너뛰기",
       "navigationTitle": "문서 탐색",
       "backToTop": "맨 위로",
@@ -219,7 +215,6 @@
       "eyebrow": "핵심 기능 상세",
       "title": "완성된 화면을 만드는 조작을 확인하세요.",
       "description": "각 미리보기는 실제 컴포넌트 흐름을 보여 줍니다. 계층형 데이터, 문서 안의 스프레드시트형 표, 배포 전에 충돌을 찾는 일정 계획을 확인할 수 있습니다.",
-      "proGuide": "Pro 액세스 및 배포 조건 보기",
       "baseDocs": "컴포넌트 문서 보기",
       "dataTable": {
         "title": "행과 열을 함께 그룹화해도 데이터 맥락은 그대로.",
@@ -316,71 +311,6 @@
           "recommendation": "후보: QA · 금요일"
         }
       }
-    },
-    "pro": {
-      "metaTitle": "Underverse Pro – 액세스 및 배포",
-      "metaDescription": "제한된 Underverse Pro 모듈을 설치하고 런타임 라이선스 검증을 설정하며 제한적 베타의 프로덕션 요구 사항을 확인합니다.",
-      "backToOverview": "Underverse 개요로 돌아가기",
-      "eyebrow": "Underverse Pro",
-      "title": "런타임 검증을 갖춘 제한 모듈",
-      "description": "Underverse Pro는 Free API를 변경하지 않고 데이터 오케스트레이션, 리소스 계획, 에디터 확장 계약을 추가합니다. 활성 구독, 승인된 상업 조건, 제한된 npm 멤버십이 필요합니다.",
-      "installAction": "Pro 설치",
-      "productionAction": "프로덕션 상태 확인",
-      "releaseStatus": "릴리스 상태",
-      "controlledBeta": "제한적 베타",
-      "statusDescription": "인프라 설정 후 결제 및 라이선스 기능을 사용할 수 있습니다. 아직 정식 출시는 열리지 않았습니다.",
-      "accessTitle": "액세스 모델 이해하기",
-      "accessDescription": "결제, 코드 배포, 런타임 권한은 서로 다른 제어 계층입니다. 세 계층 모두 유효해야 합니다.",
-      "packageLabel": "패키지",
-      "npmAccessLabel": "npm 액세스",
-      "licenseLabel": "이용 조건",
-      "restrictedAccess": "승인된 조직 및 팀 멤버",
-      "commercialTerms": "활성 구독 및 승인된 상업 조건",
-      "installTitle": "제한된 npm에서 설치",
-      "installDescription": "먼저 npm 사용자가 Pro 팀에 승인되어야 합니다. 로컬 또는 CI npm 설정에서 인증한 후 제한 패키지를 설치하세요.",
-      "authNote": "npm 토큰이나 인증 정보가 포함된 프로젝트 .npmrc를 커밋하지 마세요. 사용자 수준 설정 또는 암호화된 CI 시크릿을 사용하세요.",
-      "licenseTitle": "런타임 권한 검증",
-      "licenseDescription": "클라이언트 경계에 라이선스 프로바이더를 마운트하고 각 Pro 흐름을 기능별로 제한합니다. 기본 검증 엔드포인트는 동일 출처의 /api/pro/license/verify입니다.",
-      "licenseNote": "라이선스 키를 bearer credential로 취급하세요. HTTPS로만 전달하고 소스, 로그, 분석 데이터에 기록하지 마세요. 교차 출처 검증에는 서버에서 허용한 출처도 필요합니다.",
-      "modulesTitle": "모듈별 엔트리 사용",
-      "modulesDescription": "필요한 Pro 모듈만 가져오세요. 각 모듈은 Free 패키지 API를 대체하지 않고 함께 구성됩니다.",
-      "modules": {
-        "dataTable": {
-          "title": "DataTable Pro",
-          "description": "Free DataTable 렌더러를 기반으로 서버 쿼리, 그룹 행, 보호된 CSV 내보내기를 관리합니다."
-        },
-        "calendarTimeline": {
-          "title": "CalendarTimeline Pro",
-          "description": "리소스 용량, 일정 충돌, 알 수 없는 할당을 분석하고 적합한 리소스를 순위별로 추천합니다."
-        },
-        "ueditor": {
-          "title": "UEditor Pro",
-          "description": "협업 및 버전 저장소 계약을 제공합니다. 포함된 메모리와 BroadcastChannel 어댑터는 데모와 테스트 전용입니다."
-        }
-      },
-      "moduleStatus": {
-        "beta": "베타",
-        "backendRequired": "백엔드 필요"
-      },
-      "productionTitle": "프로덕션 범위 준수",
-      "productionDescription": "필수 인프라와 소유자 승인 절차를 모두 완료한 후에만 제한적 베타에 사용할 수 있습니다.",
-      "readyTitle": "제한적 베타 준비 완료",
-      "readyDescription": "결제 및 라이선스 코어에는 서명된 Stripe 웹훅, PostgreSQL 영구 권한, 멱등 이벤트 처리, 키 폐기, 시크릿 교체, 속도 제한이 포함됩니다.",
-      "blockedTitle": "정식 출시 준비 미완료",
-      "blockedDescription": "고객 계정, 라이선스 복구, 승인된 상업 조건, 프로덕션 모니터링, 인증된 실시간 백엔드가 더 필요합니다. UEditor 데모 어댑터는 프로덕션 협업 서비스가 아닙니다.",
-      "deploymentTitle": "배포 조건 완료",
-      "deploymentDescription": "유료 베타 고객을 온보딩하거나 프로덕션 라이선스를 발급하기 전에 모든 항목을 완료하세요.",
-      "deployment": {
-        "database": "TLS, 백업, 복구, 풀링이 적용된 PostgreSQL을 준비하고 애플리케이션 시작 전에 Pro 마이그레이션을 실행합니다.",
-        "stripe": "정기 Stripe Price와 서명된 웹훅을 설정하고 갱신, 결제 실패, 복구, 취소를 테스트합니다.",
-        "secrets": "라이선스 서명 및 속도 제한 시크릿을 배포 시크릿 관리자에 분리하여 저장하고 교체 절차를 점검합니다.",
-        "proxy": "신뢰할 수 있는 프록시가 설정된 클라이언트 IP 헤더를 덮어쓰게 하고 속도 제한 또는 서버 오류 급증을 경고합니다.",
-        "origins": "검토된 프로덕션 출처만 교차 출처 라이선스 검증 엔드포인트를 호출할 수 있게 합니다.",
-        "access": "상업 조건과 비공개 패키지 기능을 확인하고 결제 및 소유자 검토 후에만 npm 팀 액세스를 부여합니다."
-      },
-      "securityNoteTitle": "런타임 게이트는 DRM이 아닙니다",
-      "securityNote": "브라우저 게이트는 제품 동작을 제어하지만 다운로드된 코드를 변조 불가능하게 만들 수는 없습니다. 제한된 npm 배포와 서명된 상업 조건이 기본 제어 수단입니다.",
-      "browseFreeComponents": "Free 컴포넌트 카탈로그 보기"
     },
     "tocGroups": {
       "gettingStarted": "시작하기",

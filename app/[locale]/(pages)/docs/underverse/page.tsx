@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Check, LockKeyhole, Search } from "lucide-react";
+import { ArrowRight, Check, Search } from "lucide-react";
 import UnderverseLogo from "@/components/ui/UnderverseLogo";
 import packageJson from "@/packages/underverse/package.json";
 import CodeBlock from "./_components/CodeBlock";
@@ -91,17 +91,6 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                   </div>
                   <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-label={t("docs.availableStatus")} />
                 </div>
-                <div className="flex items-start justify-between gap-5 border-t border-border/60 pt-4">
-                  <div>
-                    <dt className="text-sm font-semibold text-foreground">Underverse Pro</dt>
-                    <dd className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                      {t("docs.proRelease")}
-                    </dd>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-amber-700 dark:text-amber-300">
-                    {t("docs.betaStatus")}
-                  </span>
-                </div>
               </dl>
             </div>
           </div>
@@ -110,60 +99,10 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
         <div className="space-y-16 pt-12">
           <ProductShowcase locale={locale} />
 
-          <section id="package-model" aria-labelledby="package-model-title" className="scroll-m-24">
-            <div className="grid gap-8 border-y border-border/70 py-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
-              <div>
-                <p className="text-sm font-semibold text-primary">01</p>
-                <h2 id="package-model-title" data-doc-heading className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
-                  {t("docs.packageModelTitle")}
-                </h2>
-                <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
-                  {t("docs.packageModelDescription")}
-                </p>
-              </div>
-
-              <div className="divide-y divide-border/70 border-l border-border/70 pl-6">
-                <div className="pb-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-lg font-semibold text-foreground">Underverse Free</h3>
-                    <span className="rounded-md border border-border bg-muted/35 px-2 py-1 font-mono text-[11px] text-muted-foreground">
-                      @underverse-ui/underverse@2.0.23
-                    </span>
-                  </div>
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                    {t("docs.freeTierDescription")}
-                  </p>
-                </div>
-
-                <div className="pt-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-                      <LockKeyhole className="h-4 w-4 text-primary" aria-hidden="true" />
-                      Underverse Pro
-                    </h3>
-                    <span className="rounded-md border border-primary/25 bg-primary/8 px-2 py-1 font-mono text-[11px] text-primary">
-                      @underverse-ui/pro
-                    </span>
-                  </div>
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                    {t("docs.proTierDescription")}
-                  </p>
-                  <Link
-                    href={`/${locale}/docs/underverse/pro`}
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {t("docs.proGuide")}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </section>
-
           <section id="installation" aria-labelledby="installation-title" className="scroll-m-24">
             <div className="grid gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
               <div>
-                <p className="text-sm font-semibold text-primary">02</p>
+                <p className="text-sm font-semibold text-primary">01</p>
                 <h2 id="installation-title" data-doc-heading className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
                   {t("docs.installTitle")}
                 </h2>
@@ -182,7 +121,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
           <section id="first-component" aria-labelledby="first-component-title" className="scroll-m-24">
             <div className="grid gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
               <div>
-                <p className="text-sm font-semibold text-primary">03</p>
+                <p className="text-sm font-semibold text-primary">02</p>
                 <h2 id="first-component-title" data-doc-heading className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
                   {t("docs.firstComponentTitle")}
                 </h2>
@@ -208,7 +147,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
 
           <section id="components" aria-labelledby="components-title" className="scroll-m-24">
             <div className="border-b border-border/60 pb-6">
-              <p className="text-sm font-semibold text-primary">04</p>
+              <p className="text-sm font-semibold text-primary">03</p>
               <h2 id="components-title" data-doc-heading className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
                 {t("docs.componentsTitle")}
               </h2>

@@ -19,10 +19,6 @@ Underverse UI là thư viện UI components cho React/Next.js với hỗ trợ �
 
 - [Color System](../COLOR_SYSTEM.md) - OKLCH tokens, brand configuration, WCAG compliance
 
-### 📝 Implementation Notes
-
-- [Underverse Pro & Docs Implementation Plan](./Docs-Showcase-Implementation-Plan.md) - Kiến trúc Pro end-to-end, package, Stripe, entitlement, license, module nâng cao, Docs showcase, production gate và việc cần làm tiếp
-
 ### 📦 Utilities
 
 - [DateUtils](./DateUtils.md) - Date formatting với locale support

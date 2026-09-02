@@ -118,14 +118,7 @@
       "browseComponents": "Browse components",
       "releaseMap": "Release map",
       "freeRelease": "Public MIT release · v2.0.23",
-      "proRelease": "Restricted package · v0.1.0",
       "availableStatus": "Available to install",
-      "betaStatus": "Beta",
-      "packageModelTitle": "Choose the right package",
-      "packageModelDescription": "Free and Pro use separate distribution and licensing boundaries. Existing Free rights do not change when Pro is added.",
-      "freeTierDescription": "The public 2.0.23 release remains available under its historical MIT license. Use it for the documented component primitives and existing UEditor entry.",
-      "proTierDescription": "New restricted modules add server-driven data workflows, resource planning, and editor extension contracts. They require paid entitlement and approved npm access.",
-      "proGuide": "Read the Pro access and deployment guide",
       "installTitle": "Install Underverse Free",
       "installDescription": "Install the public 2.0.23 release explicitly so your project stays on the documented MIT package boundary.",
       "firstComponentTitle": "Render your first component",
@@ -140,7 +133,12 @@
       "categoryCount": "{count} components",
       "componentDescription": "{name} is part of the {category} collection. Review its live examples, integration pattern, and implementation notes.",
       "components": "Components",
-      "status": { "stable": "Stable", "new": "New", "updated": "Updated", "beta": "Beta" },
+      "status": {
+        "stable": "Stable",
+        "new": "New",
+        "updated": "Updated",
+        "beta": "Beta"
+      },
       "source": "Source",
       "package": "Package",
       "quickStart": "Quick start",
@@ -188,9 +186,7 @@
       "openPackage": "Open package version {version} on npm",
       "componentNavigation": "Underverse documentation",
       "overview": "Overview and installation",
-      "proGuideNav": "Pro access and license",
       "guideResult": "Foundation guide",
-      "proGuideResult": "Access, licensing, and deployment",
       "skipToContent": "Skip to documentation content",
       "navigationTitle": "Documentation navigation",
       "backToTop": "Back to top",
@@ -219,7 +215,6 @@
       "eyebrow": "Capability in detail",
       "title": "See the controls behind the finished interface.",
       "description": "Each preview reflects a real component workflow: hierarchical data, spreadsheet-grade document tables, and schedules that expose conflicts before they ship.",
-      "proGuide": "Review Pro access and deployment",
       "baseDocs": "Open the component documentation",
       "dataTable": {
         "title": "Group rows and columns without flattening the data.",
@@ -316,71 +311,6 @@
           "recommendation": "Candidate: QA · Fri"
         }
       }
-    },
-    "pro": {
-      "metaTitle": "Underverse Pro – Access and deployment",
-      "metaDescription": "Install restricted Underverse Pro modules, configure runtime license verification, and review controlled-beta production requirements.",
-      "backToOverview": "Back to Underverse overview",
-      "eyebrow": "Underverse Pro",
-      "title": "Restricted modules, verified at runtime",
-      "description": "Underverse Pro adds data orchestration, resource planning, and editor extension contracts without changing the Free APIs. Access requires an active subscription, approved commercial terms, and restricted npm membership.",
-      "installAction": "Install Pro",
-      "productionAction": "Review production status",
-      "releaseStatus": "Release status",
-      "controlledBeta": "Controlled beta",
-      "statusDescription": "Billing and licensing are ready after infrastructure setup. General availability is not yet open.",
-      "accessTitle": "Understand the access model",
-      "accessDescription": "Payment, code delivery, and runtime entitlement are separate controls. All three must remain valid.",
-      "packageLabel": "Package",
-      "npmAccessLabel": "npm access",
-      "licenseLabel": "Terms",
-      "restrictedAccess": "Approved organization and team members",
-      "commercialTerms": "Active subscription and approved commercial terms",
-      "installTitle": "Install from restricted npm",
-      "installDescription": "Your npm user must first be approved for the Pro team. Authenticate in your local or CI npm configuration, then install the restricted package.",
-      "authNote": "Never commit an npm token or project-level .npmrc containing credentials. Use user-level configuration or encrypted CI secrets.",
-      "licenseTitle": "Verify entitlement at runtime",
-      "licenseDescription": "Mount the license provider at the client boundary and gate each Pro workflow by feature. The default verification endpoint is the same-origin /api/pro/license/verify route.",
-      "licenseNote": "Treat the license key as a bearer credential. Deliver it only over HTTPS and never write it to source, logs, or analytics. Cross-origin verification also requires an allowed origin on the server.",
-      "modulesTitle": "Use focused subpath exports",
-      "modulesDescription": "Import only the Pro module you need. Each module composes with the Free package instead of replacing its APIs.",
-      "modules": {
-        "dataTable": {
-          "title": "DataTable Pro",
-          "description": "Orchestrates server queries, grouped rows, and protected CSV export around the Free DataTable renderer."
-        },
-        "calendarTimeline": {
-          "title": "CalendarTimeline Pro",
-          "description": "Analyzes resource capacity, scheduling conflicts, unknown assignments, and ranked resource recommendations."
-        },
-        "ueditor": {
-          "title": "UEditor Pro",
-          "description": "Provides collaboration and version-store contracts. The included memory and BroadcastChannel adapters are for demos and tests only."
-        }
-      },
-      "moduleStatus": {
-        "beta": "Beta",
-        "backendRequired": "Backend required"
-      },
-      "productionTitle": "Respect the production boundary",
-      "productionDescription": "The package is suitable for controlled beta only after the required infrastructure and owner gates are complete.",
-      "readyTitle": "Ready for controlled beta",
-      "readyDescription": "The billing and license core includes signed Stripe webhooks, durable PostgreSQL entitlements, idempotent events, revocation, secret rotation, and rate limiting.",
-      "blockedTitle": "Not ready for general availability",
-      "blockedDescription": "Customer accounts, license recovery, approved commercial terms, production monitoring, and an authenticated realtime backend are still required. UEditor demo adapters are not a production collaboration service.",
-      "deploymentTitle": "Complete the deployment gate",
-      "deploymentDescription": "Finish every item before onboarding a paying beta customer or issuing a production license.",
-      "deployment": {
-        "database": "Provision PostgreSQL with TLS, backups, recovery, and pooling; run the Pro migration before the application starts.",
-        "stripe": "Configure the recurring Stripe Price and signed webhook, then test renewal, failure, recovery, and cancellation.",
-        "secrets": "Store independent license-signing and rate-limit secrets in the deployment secret manager and rehearse rotation.",
-        "proxy": "Make the trusted proxy overwrite the configured client-IP header and alert on rate-limit or server-error spikes.",
-        "origins": "Allow only reviewed production origins to call a cross-origin license verification endpoint.",
-        "access": "Approve commercial terms, confirm private-package capability, and grant npm team access only after payment and owner review."
-      },
-      "securityNoteTitle": "A runtime gate is not DRM",
-      "securityNote": "Browser-side gates guide product behavior but cannot make downloaded code tamper-proof. Restricted npm distribution and signed commercial terms remain the primary controls.",
-      "browseFreeComponents": "Browse the Free component catalog"
     },
     "tocGroups": {
       "gettingStarted": "Getting Started",

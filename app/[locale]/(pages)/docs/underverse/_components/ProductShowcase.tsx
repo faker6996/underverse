@@ -334,15 +334,12 @@ export default async function ProductShowcase({ locale }: ProductShowcaseProps) 
           </h2>
           <p className="mt-4 max-w-2xl text-pretty text-base leading-7 text-muted-foreground">{t("description")}</p>
         </div>
-        <Link href={`/${locale}/docs/underverse/pro`} className="inline-flex w-fit items-center gap-2 border-b border-primary/35 pb-1 text-sm font-semibold text-primary transition-colors hover:border-primary hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {t("proGuide")}<span aria-hidden="true">→</span>
-        </Link>
       </header>
 
       <div className="mt-9 space-y-20">
         <article className={`${styles.story} grid gap-8 2xl:grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] 2xl:items-center`}>
           <div>
-            <p className="font-mono text-xs text-primary">01 / DATA TABLE PRO</p>
+            <p className="font-mono text-xs text-primary">01 / DATA TABLE</p>
             <h3 className="mt-3 text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{t("dataTable.title")}</h3>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">{t("dataTable.description")}</p>
             <FeatureList items={DATA_TABLE_FEATURES} getLabel={(item) => t(translationPath(`dataTable.features.${item}`))} />
@@ -364,7 +361,7 @@ export default async function ProductShowcase({ locale }: ProductShowcaseProps) 
 
         <article className={`${styles.story} grid gap-8 border-t border-border/70 pt-16 2xl:grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] 2xl:items-center`}>
           <div>
-            <p className="font-mono text-xs text-primary">03 / CALENDAR TIMELINE PRO</p>
+            <p className="font-mono text-xs text-primary">03 / CALENDAR TIMELINE</p>
             <h3 className="mt-3 text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{t("timeline.title")}</h3>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">{t("timeline.description")}</p>
             <FeatureList items={TIMELINE_FEATURES} getLabel={(item) => t(translationPath(`timeline.features.${item}`))} />

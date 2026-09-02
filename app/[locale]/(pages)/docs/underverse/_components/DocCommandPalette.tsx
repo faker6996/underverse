@@ -3,7 +3,7 @@
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { BookOpen, ChevronRight, Component, LockKeyhole, Search, X } from "lucide-react";
+import { BookOpen, ChevronRight, Component, Search, X } from "lucide-react";
 import { DOCS_REGISTRY } from "../_data/docs-registry";
 
 interface DocCommandPaletteProps {
@@ -22,7 +22,7 @@ type SearchEntry = {
   category: string;
   detail: string;
   keywords: string[];
-  kind: "guide" | "pro" | "component";
+  kind: "guide" | "component";
 };
 
 export default function DocCommandPalette({ open, onOpenChange }: DocCommandPaletteProps) {
@@ -46,23 +46,6 @@ export default function DocCommandPalette({ open, onOpenChange }: DocCommandPale
         detail: t("docs.guideResult"),
         keywords: ["overview", "install", "free", "package"],
         kind: "guide",
-      },
-      {
-        id: "pro",
-        href: `/${locale}/docs/underverse/pro`,
-        title: t("docs.proGuideNav"),
-        category: t("tocGroups.gettingStarted"),
-        detail: t("docs.proGuideResult"),
-        keywords: [
-          "pro",
-          "license",
-          "entitlement",
-          "stripe",
-          "data table",
-          "calendar timeline",
-          "ueditor",
-        ],
-        kind: "pro",
       },
       ...DOCS_REGISTRY.map((item) => ({
         id: item.slug,
@@ -255,9 +238,7 @@ export default function DocCommandPalette({ open, onOpenChange }: DocCommandPale
                   }`}
                 >
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-background text-primary">
-                    {entry.kind === "pro" ? (
-                      <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-                    ) : entry.kind === "guide" ? (
+                    {entry.kind === "guide" ? (
                       <BookOpen className="h-4 w-4" aria-hidden="true" />
                     ) : (
                       <Component className="h-4 w-4" aria-hidden="true" />

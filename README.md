@@ -42,10 +42,6 @@ npm install @underverse-ui/underverse
 
 The package declares its framework and feature integrations as peer dependencies. Use React 18 or newer and Tailwind CSS 4 in the consuming application.
 
-## Underverse Pro
-
-New paid functionality belongs in the separate `@underverse-ui/pro` package. It is configured as a restricted npm package and uses Stripe-backed license verification; only approved npm organization/team members can download it. See the [Pro distribution runbook](docs/PRO_DISTRIBUTION.md) and [production plan](docs/PRO_PRODUCTION_PLAN.md) for owner setup, release gates, publishing, access lifecycle, and legal limitations.
-
 ## Quick start
 
 ```tsx
@@ -303,4 +299,4 @@ Repository setup, test commands, and pull-request rules live in [CONTRIBUTING.md
 
 ## License
 
-[MIT](LICENSE) © Tran Van Bach. The separate `@underverse-ui/pro` package remains restricted and is not covered by the public package metadata.
+[MIT](LICENSE) © Tran Van Bach.

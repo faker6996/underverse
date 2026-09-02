@@ -28,6 +28,7 @@ playwright-report/
 test-results/
 .playwright-cli/
 output/
+.artifacts/
 *.tsbuildinfo
 
 # Env

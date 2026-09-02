@@ -23,14 +23,6 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/.next/standalone ./
 
-# Keep the database migration runner in the same immutable image as the
-# application. The standalone Next.js output bundles the API routes, but it
-# does not retain operational scripts or the postgres package for direct CLI
-# execution.
-COPY --from=builder /app/scripts/migrate-pro-database.mjs ./scripts/migrate-pro-database.mjs
-COPY --from=builder /app/db/migrations ./db/migrations
-COPY --from=builder /app/node_modules/postgres ./node_modules/postgres
-
 EXPOSE 3000
 
 CMD ["node", "server.js"]

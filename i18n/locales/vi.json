@@ -118,14 +118,7 @@
       "browseComponents": "Xem component",
       "releaseMap": "Trạng thái phát hành",
       "freeRelease": "Bản MIT công khai · v2.0.23",
-      "proRelease": "Gói giới hạn · v0.1.0",
       "availableStatus": "Có thể cài đặt",
-      "betaStatus": "Beta",
-      "packageModelTitle": "Chọn đúng gói",
-      "packageModelDescription": "Free và Pro có ranh giới phân phối và cấp phép riêng. Việc bổ sung Pro không làm thay đổi quyền sử dụng của bản Free hiện có.",
-      "freeTierDescription": "Bản công khai 2.0.23 vẫn được phân phối theo giấy phép MIT đã đi kèm. Dùng bản này cho các component nền tảng trong tài liệu và entry UEditor hiện có.",
-      "proTierDescription": "Các module giới hạn mới bổ sung luồng dữ liệu phía server, lập kế hoạch tài nguyên và hợp đồng mở rộng editor. Cần quyền lợi trả phí và quyền npm đã được duyệt.",
-      "proGuide": "Xem hướng dẫn truy cập và triển khai Pro",
       "installTitle": "Cài đặt Underverse Free",
       "installDescription": "Cài đặt rõ phiên bản công khai 2.0.23 để dự án luôn nằm đúng trong phạm vi gói MIT đã được ghi nhận.",
       "firstComponentTitle": "Hiển thị component đầu tiên",
@@ -140,7 +133,12 @@
       "categoryCount": "{count} component",
       "componentDescription": "{name} thuộc nhóm {category}. Xem demo trực tiếp, cách tích hợp và các lưu ý triển khai.",
       "components": "Component",
-      "status": { "stable": "Ổn định", "new": "Mới", "updated": "Đã cập nhật", "beta": "Thử nghiệm" },
+      "status": {
+        "stable": "Ổn định",
+        "new": "Mới",
+        "updated": "Đã cập nhật",
+        "beta": "Thử nghiệm"
+      },
       "source": "Mã nguồn",
       "package": "Gói npm",
       "quickStart": "Bắt đầu nhanh",
@@ -188,9 +186,7 @@
       "openPackage": "Mở phiên bản {version} trên npm",
       "componentNavigation": "Tài liệu Underverse",
       "overview": "Tổng quan và cài đặt",
-      "proGuideNav": "Truy cập và license Pro",
       "guideResult": "Hướng dẫn nền tảng",
-      "proGuideResult": "Truy cập, license và triển khai",
       "skipToContent": "Đi tới nội dung tài liệu",
       "navigationTitle": "Điều hướng tài liệu",
       "backToTop": "Về đầu trang",
@@ -219,7 +215,6 @@
       "eyebrow": "Năng lực cốt lõi",
       "title": "Xem những thao tác tạo nên khác biệt.",
       "description": "Mỗi bản xem trước tái hiện một luồng thật của component: dữ liệu phân cấp, bảng tính ngay trong tài liệu và lịch biểu phát hiện xung đột trước khi bàn giao.",
-      "proGuide": "Xem điều kiện truy cập và triển khai Pro",
       "baseDocs": "Xem tài liệu component",
       "dataTable": {
         "title": "Nhóm cả hàng lẫn cột mà vẫn giữ đúng ngữ cảnh.",
@@ -316,71 +311,6 @@
           "recommendation": "Phù hợp: QA · T6"
         }
       }
-    },
-    "pro": {
-      "metaTitle": "Underverse Pro – Truy cập và triển khai",
-      "metaDescription": "Cài đặt module Underverse Pro giới hạn quyền truy cập, cấu hình xác minh license tại runtime và kiểm tra yêu cầu production cho giai đoạn beta có kiểm soát.",
-      "backToOverview": "Quay lại tổng quan Underverse",
-      "eyebrow": "Underverse Pro",
-      "title": "Module Pro với quyền dùng được xác minh khi chạy",
-      "description": "Underverse Pro bổ sung khả năng điều phối dữ liệu, lập kế hoạch tài nguyên và hợp đồng mở rộng editor mà không thay đổi API Free. Quyền truy cập cần subscription đang hoạt động, điều khoản thương mại đã duyệt và tài khoản npm thuộc nhóm giới hạn.",
-      "installAction": "Cài đặt Pro",
-      "productionAction": "Xem trạng thái production",
-      "releaseStatus": "Trạng thái phát hành",
-      "controlledBeta": "Beta có kiểm soát",
-      "statusDescription": "Billing và license sẵn sàng sau khi hoàn tất hạ tầng. Sản phẩm chưa mở general availability.",
-      "accessTitle": "Hiểu mô hình truy cập",
-      "accessDescription": "Thanh toán, quyền tải mã nguồn và quyền lợi tại runtime là ba lớp kiểm soát riêng. Cả ba phải luôn hợp lệ.",
-      "packageLabel": "Gói",
-      "npmAccessLabel": "Quyền npm",
-      "licenseLabel": "Điều khoản",
-      "restrictedAccess": "Thành viên tổ chức và nhóm đã được duyệt",
-      "commercialTerms": "Subscription đang hoạt động và điều khoản thương mại đã duyệt",
-      "installTitle": "Cài đặt từ npm giới hạn",
-      "installDescription": "Tài khoản npm phải được duyệt vào nhóm Pro trước. Xác thực trong cấu hình npm cá nhân hoặc CI, sau đó cài đặt gói giới hạn.",
-      "authNote": "Không commit npm token hoặc file .npmrc cấp dự án có chứa thông tin xác thực. Hãy dùng cấu hình cấp người dùng hoặc secret CI được mã hóa.",
-      "licenseTitle": "Xác minh quyền lợi tại runtime",
-      "licenseDescription": "Đặt license provider tại biên client và kiểm soát từng luồng Pro theo feature. Endpoint mặc định là route cùng origin /api/pro/license/verify.",
-      "licenseNote": "Xem license key như bearer credential. Chỉ truyền qua HTTPS và không ghi vào mã nguồn, log hoặc analytics. Khi xác minh khác origin, server cũng phải cho phép origin gọi đến.",
-      "modulesTitle": "Dùng export theo từng module",
-      "modulesDescription": "Chỉ import module Pro cần thiết. Mỗi module kết hợp với gói Free thay vì thay thế API hiện có.",
-      "modules": {
-        "dataTable": {
-          "title": "DataTable Pro",
-          "description": "Điều phối truy vấn server, nhóm hàng và xuất CSV có bảo vệ trên nền component DataTable của bản Free."
-        },
-        "calendarTimeline": {
-          "title": "CalendarTimeline Pro",
-          "description": "Phân tích sức chứa tài nguyên, xung đột lịch, phân công không hợp lệ và đề xuất tài nguyên theo thứ tự phù hợp."
-        },
-        "ueditor": {
-          "title": "UEditor Pro",
-          "description": "Cung cấp hợp đồng cho collaboration và version store. Adapter memory và BroadcastChannel đi kèm chỉ dùng cho demo và kiểm thử."
-        }
-      },
-      "moduleStatus": {
-        "beta": "Beta",
-        "backendRequired": "Cần backend"
-      },
-      "productionTitle": "Tuân thủ ranh giới production",
-      "productionDescription": "Gói chỉ phù hợp cho beta có kiểm soát sau khi hoàn tất đầy đủ các cổng hạ tầng và phê duyệt của chủ sở hữu.",
-      "readyTitle": "Sẵn sàng cho beta có kiểm soát",
-      "readyDescription": "Lõi billing và license đã có Stripe webhook được ký, quyền lợi lưu bền vững trên PostgreSQL, xử lý sự kiện idempotent, thu hồi key, xoay secret và rate limit.",
-      "blockedTitle": "Chưa sẵn sàng cho general availability",
-      "blockedDescription": "Vẫn cần tài khoản khách hàng, khôi phục license, điều khoản thương mại đã duyệt, giám sát production và backend realtime có xác thực. Adapter demo của UEditor không phải dịch vụ collaboration production.",
-      "deploymentTitle": "Hoàn tất cổng triển khai",
-      "deploymentDescription": "Hoàn thành mọi mục trước khi tiếp nhận khách hàng beta trả phí hoặc cấp license production.",
-      "deployment": {
-        "database": "Cấp PostgreSQL có TLS, backup, khôi phục và pooling; chạy migration Pro trước khi ứng dụng khởi động.",
-        "stripe": "Cấu hình Stripe Price định kỳ và webhook có chữ ký, sau đó kiểm thử gia hạn, lỗi thanh toán, khôi phục và hủy.",
-        "secrets": "Lưu riêng secret ký license và secret rate limit trong trình quản lý secret của môi trường triển khai, đồng thời diễn tập xoay secret.",
-        "proxy": "Buộc trusted proxy ghi đè header IP client đã cấu hình và cảnh báo khi rate limit hoặc lỗi server tăng đột biến.",
-        "origins": "Chỉ cho phép các origin production đã duyệt gọi endpoint xác minh license khác origin.",
-        "access": "Duyệt điều khoản thương mại, xác nhận khả năng dùng private package và chỉ cấp quyền nhóm npm sau thanh toán cùng phê duyệt của chủ sở hữu."
-      },
-      "securityNoteTitle": "Runtime gate không phải DRM",
-      "securityNote": "Gate phía trình duyệt giúp điều khiển hành vi sản phẩm nhưng không thể làm mã đã tải xuống chống can thiệp tuyệt đối. Phân phối npm giới hạn và điều khoản thương mại đã ký vẫn là lớp kiểm soát chính.",
-      "browseFreeComponents": "Xem danh mục component Free"
     },
     "tocGroups": {
       "gettingStarted": "Bắt đầu",
