@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, Check, Search } from "lucide-react";
 import UnderverseLogo from "@/components/ui/UnderverseLogo";
+import { getBreadcrumbSchema, getWebPageSchema } from "@/lib/seo/structured-data";
 import packageJson from "@/packages/underverse/package.json";
 import CodeBlock from "./_components/CodeBlock";
 import DocsLayout from "./_components/DocsLayout";
@@ -40,9 +41,22 @@ export async function generateMetadata({ params }: UnderverseGuidePageProps): Pr
 export default async function UnderverseGuidePage({ params }: UnderverseGuidePageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "DocsUnderverse" });
+  const canonical = `${SITE_URL}/${locale}/docs/underverse`;
+  const webPageSchema = getWebPageSchema({
+    title: t("docs.metaTitle"),
+    description: t("docs.metaDescription"),
+    url: canonical,
+    locale,
+  });
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: "Underverse UI", url: `${SITE_URL}/${locale}` },
+    { name: t("docs.overview"), url: canonical },
+  ]);
 
   return (
     <DocsLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <article className="mx-auto w-full max-w-5xl pb-20">
         <header className="border-b border-border/60 pb-12 pt-3">
           <div className="grid gap-10 2xl:grid-cols-[minmax(0,1fr)_17rem] 2xl:items-end">

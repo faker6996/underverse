@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ArrowRight, ExternalLink, Package } from "lucide-react";
+import { getBreadcrumbSchema, getWebPageSchema } from "@/lib/seo/structured-data";
 import CodeBlock from "../_components/CodeBlock";
 import ComponentApiReference from "../_components/ComponentApiReference";
 import ComponentExample from "../_components/ComponentExample";
@@ -88,9 +89,23 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
   const related = DOCS_REGISTRY.filter(
     (item) => item.category === doc.category && item.slug !== doc.slug,
   ).slice(0, 3);
+  const canonical = `${SITE_URL}/${locale}/docs/underverse/${doc.slug}`;
+  const webPageSchema = getWebPageSchema({
+    title: `${title} – Underverse UI`,
+    description,
+    url: canonical,
+    locale,
+  });
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: "Underverse UI", url: `${SITE_URL}/${locale}` },
+    { name: t("docs.components"), url: `${SITE_URL}/${locale}/docs/underverse` },
+    { name: title, url: canonical },
+  ]);
 
   return (
     <DocsLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <article className="mx-auto w-full max-w-4xl pb-20">
         <header className="border-b border-border/60 pb-9">
           <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

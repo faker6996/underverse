@@ -71,14 +71,14 @@ export function getBreadcrumbSchema(items: { name: string; url: string }[]) {
 /**
  * WebPage schema for documentation pages
  */
-export function getWebPageSchema(params: { title: string; description: string; url: string }) {
+export function getWebPageSchema(params: { title: string; description: string; url: string; locale?: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: params.title,
     description: params.description,
     url: params.url,
-    inLanguage: "en",
+    inLanguage: params.locale ?? "en",
     isPartOf: {
       "@type": "WebSite",
       name: "Underverse UI",
