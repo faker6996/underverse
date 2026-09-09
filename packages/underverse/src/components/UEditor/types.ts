@@ -117,6 +117,8 @@ export interface UEditorProps {
   maxCharacters?: number;
   minHeight?: number | string;
   maxHeight?: number | string;
+  /** Horizontal padding for table cells in pixels. Defaults to `8`. */
+  tableCellHorizontalPadding?: number;
   /** Let wide tables overflow through the editor content scrollbar rather than a scrollbar inside each table. Defaults to `true`. */
   expandWideTables?: boolean;
   variant?: "default" | "minimal" | "medium" | "medium-full" | "full" | "notion";

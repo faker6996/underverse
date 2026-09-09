@@ -45,7 +45,12 @@ test("DataTable supports client-side sort, filter, and pagination interactions",
 
   assert.deepEqual(getBodyTexts(body).map((text) => text.trim()), ["Charliearchived", "Alphaactive"]);
 
-  await user.click(view.getByTitle("Sort by Name"));
+  const sortButton = view.getByRole("button", { name: "Sort by Name" });
+  assert.equal(sortButton.getAttribute("title"), null);
+  fireEvent.focus(sortButton);
+  assert.equal((await body.findByRole("tooltip")).textContent?.trim(), "Sort by Name");
+
+  await user.click(sortButton);
   await waitFor(() => {
     assert.deepEqual(getBodyTexts(body).map((text) => text.trim()), ["Alphaactive", "Bravodraft"]);
   });
@@ -421,7 +426,7 @@ test("DataTable derives accessible labels from JSX column titles", async () => {
 
   await user.click(filterButton);
   await body.findByPlaceholderText("Search Status Label");
-  assert.equal(sortButton.getAttribute("title"), "Sort by Status Label");
+  assert.equal(sortButton.getAttribute("title"), null);
   assert.equal(filterButton.getAttribute("title"), "Filter by Status Label");
 });
 

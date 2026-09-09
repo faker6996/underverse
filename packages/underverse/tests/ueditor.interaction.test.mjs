@@ -349,6 +349,22 @@ test("UEditor shares equivalent global event listeners and removes the native li
   assert.equal(nativeRemoves, 1);
 });
 
+test("UEditor exposes configurable horizontal table cell padding", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const view = render(React.createElement(UEditor, {
+    content: "<table><tbody><tr><td>Cell</td></tr></tbody></table>",
+    tableCellHorizontalPadding: 12,
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  await waitFor(() => assert.ok(view.container.querySelector("td")));
+  assert.equal(getEditorSurface(view).style.getPropertyValue("--ueditor-table-cell-padding-x"), "12px");
+});
+
 test("UEditor character and word counters stay in sync while typing", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;

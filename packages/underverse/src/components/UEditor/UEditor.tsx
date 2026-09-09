@@ -82,6 +82,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   maxCharacters,
   minHeight = "200px",
   maxHeight = "auto",
+  tableCellHorizontalPadding = 8,
   expandWideTables = true,
   variant = "default",
   rounded = true,
@@ -103,6 +104,9 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
 }: UEditorProps, ref) => {
   const t = useSmartTranslations("UEditor");
   const effectivePlaceholder = placeholder ?? t("placeholder");
+  const resolvedTableCellHorizontalPadding = Number.isFinite(tableCellHorizontalPadding)
+    ? Math.max(0, tableCellHorizontalPadding)
+    : 8;
   const inFlightPrepareRef = useRef<{
     html: string;
     promise: Promise<UEditorPrepareContentForSaveResult>;
@@ -495,7 +499,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           fontFamily: defaultFontFamily,
           minHeight: editable ? minHeight : undefined,
           maxHeight,
-        }}
+          "--ueditor-table-cell-padding-x": `${resolvedTableCellHorizontalPadding}px`,
+        } as React.CSSProperties}
       >
         <span
           ref={tableColumnGuideRef}

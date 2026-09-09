@@ -190,7 +190,6 @@ export function DataTableHeader<T extends Record<string, any>>({
             >
               <button
                 type="button"
-                title={sortLabel}
                 className={cn(
                   "p-1 rounded-lg transition-all duration-200 hover:bg-foreground/10",
                   useEndIcon && isCenterAlign && "col-start-3 justify-self-end",
