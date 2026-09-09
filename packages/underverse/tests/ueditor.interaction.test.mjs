@@ -6313,7 +6313,7 @@ test("UEditor prepares a fresh save snapshot when the document changes during an
   assert.match(second.html, /second\.png/);
 });
 
-test("UEditor expands its shell for wide percentage tables without an inner table scrollbar", async () => {
+test("UEditor scrolls wide tables through the editor content without moving the toolbar", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;
   const view = render(React.createElement(UEditor, {
@@ -6337,25 +6337,34 @@ test("UEditor expands its shell for wide percentage tables without an inner tabl
   assert.ok(editorElement);
   assert.ok(table);
 
-  boundary.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON() {} });
-  surface.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 300, width: 600, height: 300, toJSON() {} });
-  shell.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 600, bottom: 400, width: 600, height: 400, toJSON() {} });
-  table.getBoundingClientRect = () => ({ x: 16, y: 40, left: 16, top: 40, right: 916, bottom: 120, width: 900, height: 80, toJSON() {} });
-  surface.dispatchEvent(new Event("ueditor:table-layout-change"));
-
-  await waitFor(() => {
-    assert.equal(shell.style.width, "948px");
-    assert.equal(editorElement.style.width, "600px");
-  });
+  assert.equal(shell.style.width, "");
+  assert.equal(editorElement.style.width, "");
+  assert.match(surface.className, /overflow-x-auto/);
   assert.match(surface.className, /tableWrapper.*overflow-visible/);
+  assert.doesNotMatch(boundary.className, /overflow-x-auto/);
+});
 
-  table.getBoundingClientRect = () => ({ x: 16, y: 40, left: 16, top: 40, right: 516, bottom: 120, width: 500, height: 80, toJSON() {} });
-  table.removeAttribute("data-table-width-bp");
-  surface.dispatchEvent(new Event("ueditor:table-layout-change"));
-  await waitFor(() => {
-    assert.equal(shell.style.width, "");
-    assert.equal(editorElement.style.width, "");
+test("UEditor uses an inner horizontal table scrollbar when wide-table expansion is disabled", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const view = render(React.createElement(UEditor, {
+    content: '<table style="width:960px"><tbody><tr><td>Wide</td><td>Table</td></tr></tbody></table>',
+    expandWideTables: false,
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+    showCharacterCount: false,
+  }));
+
+  const surface = getEditorSurface(view);
+  const wrapper = await waitFor(() => {
+    const element = view.container.querySelector(".tableWrapper");
+    assert.ok(element);
+    return element;
   });
+
+  assert.equal(wrapper.className, "tableWrapper");
+  assert.doesNotMatch(surface.className, /tableWrapper.*overflow-visible/);
 });
 
 test("UEditor preview strips executable markup and unsafe URLs", async () => {

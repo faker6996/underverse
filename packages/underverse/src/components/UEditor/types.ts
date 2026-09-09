@@ -117,7 +117,7 @@ export interface UEditorProps {
   maxCharacters?: number;
   minHeight?: number | string;
   maxHeight?: number | string;
-  /** Let tables wider than the document enlarge the editor instead of showing an inner horizontal scrollbar. Defaults to `true`. */
+  /** Let wide tables overflow through the editor content scrollbar rather than a scrollbar inside each table. Defaults to `true`. */
   expandWideTables?: boolean;
   variant?: "default" | "minimal" | "medium" | "medium-full" | "full" | "notion";
   /** Whether the editor has rounded corners. Defaults to `true`. */

@@ -45,7 +45,6 @@ import { sanitizeUEditorUrl } from "./url-safety";
 import { TableFormulaBar } from "./table-formula-bar";
 import { useUEditorOutput } from "./use-editor-output";
 import { UEditorPortalProvider } from "./portal-context";
-import { useWideTableLayout } from "./use-wide-table-layout";
 
 const LazyMenuBar = React.lazy(async () => {
   const { MenuBar } = await import("./menu-bar");
@@ -116,8 +115,6 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   const formulaRangeSurfaceRef = useRef<HTMLDivElement | null>(null);
   const [formulaRangeHighlight, setFormulaRangeHighlight] = React.useState<FormulaRangePickHighlight | null>(null);
   const [isMenuBarVisible, setIsMenuBarVisible] = React.useState(showMenuBar);
-  const widthBoundaryRef = useRef<HTMLDivElement | null>(null);
-  const editorShellRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setIsMenuBarVisible(showMenuBar);
@@ -335,7 +332,6 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     apply: t("tableMenu.apply"),
     cancel: t("imageInput.cancelBtn"),
   });
-  useWideTableLayout(editor, expandWideTables, widthBoundaryRef, editorShellRef, editorContentRef);
 
   useImperativeHandle(
     ref,
@@ -417,9 +413,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
 
   return (
     <UEditorPortalProvider getPortalContainer={getPortalContainer}>
-      <div ref={widthBoundaryRef} data-ueditor-width-boundary="" className="w-full">
+      <div data-ueditor-width-boundary="" className="w-full">
       <div
-        ref={editorShellRef}
         className={cn(
         "group relative flex flex-col text-card-foreground",
         editable ? [
@@ -493,7 +488,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           formulaRangeSurfaceRef.current = node;
         }}
         className={cn(
-          "relative flex-1 overflow-y-auto",
+          "relative flex-1 overflow-x-auto overflow-y-auto [scrollbar-width:thin] [scrollbar-color:hsl(var(--border))_transparent]",
           expandWideTables && "[&_.tableWrapper]:!overflow-visible [&_.tableWrapper]:!pb-0",
         )}
         style={{

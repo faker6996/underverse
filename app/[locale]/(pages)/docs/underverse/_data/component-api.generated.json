@@ -5382,7 +5382,7 @@
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "Let tables wider than the document enlarge the editor instead of showing an inner horizontal scrollbar. Defaults to `true`.",
+              "description": "Let wide tables overflow through the editor content scrollbar rather than a scrollbar inside each table. Defaults to `true`.",
               "source": "packages/underverse/src/components/UEditor/types.ts:121"
             },
             {
