@@ -12,6 +12,7 @@ import {
   ArrowRight,
   ArrowUp,
   Copy,
+  Minimize2,
   Paintbrush,
   Table as TableIcon,
   Trash2,
@@ -481,8 +482,8 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     updateTableResizePreview(pendingDimensions);
     setDocumentCursor(editorDocument, edge === "both" ? "nwse-resize" : "ew-resize");
   }, [editor, editorDocument, updateTableResizePreview]);
-  const fitTableToEditorWidth = React.useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    if (event.button !== 0 || dragStateRef.current) return;
+  const fitTableToEditorWidth = React.useCallback(() => {
+    if (dragStateRef.current) return;
 
     const activeLayout = layoutRef.current;
     if (!activeLayout) return;
@@ -496,8 +497,6 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     );
     if (!snapshot) return;
 
-    event.preventDefault();
-    event.stopPropagation();
     const didResize = applyTableSize(editor, snapshot, {
       width: Math.round(activeLayout.viewportWidth),
       height: snapshot.startHeight,
@@ -927,6 +926,11 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
           }]
         : []),
       {
+        label: t("tableMenu.fitToEditorWidth"),
+        icon: Minimize2,
+        onClick: fitTableToEditorWidth,
+      },
+      {
         label: t("tableMenu.alignLeft"),
         icon: AlignLeft,
         onClick: () => applyTableAlignment(editor, "left", layout.cellPos),
@@ -990,7 +994,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         destructive: true,
       },
     ];
-  }, [editor, layout, openCellInspector, runAtActiveCell, showCellInspector, t]);
+  }, [editor, fitTableToEditorWidth, layout, openCellInspector, runAtActiveCell, showCellInspector, t]);
 
   const getRowHandleMenuItems = React.useCallback((rowHandle: TableAxisHandle) => ([
     {

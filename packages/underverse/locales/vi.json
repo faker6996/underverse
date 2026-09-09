@@ -306,6 +306,7 @@
       "dragColumn": "Kéo cột",
       "resizeBoth": "Đổi kích thước bảng",
       "resizeCtrlHint": "Kéo tự do; giữ Ctrl để khóa một chiều, hoặc Ctrl+Shift để giữ nguyên tỷ lệ",
+      "fitToEditorWidth": "Vừa chiều rộng trình soạn thảo",
       "alignLeft": "Căn bảng trái",
       "alignCenter": "Căn bảng giữa",
       "alignRight": "Căn bảng phải",

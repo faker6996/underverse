@@ -306,6 +306,7 @@
       "dragColumn": "Drag Column",
       "resizeBoth": "Resize Table",
       "resizeCtrlHint": "Drag freely. Hold Ctrl to lock to one axis; hold Ctrl+Shift to preserve proportions",
+      "fitToEditorWidth": "Fit to Editor Width",
       "alignLeft": "Align Table Left",
       "alignCenter": "Align Table Center",
       "alignRight": "Align Table Right",

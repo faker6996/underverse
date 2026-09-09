@@ -306,6 +306,7 @@
       "dragColumn": "列をドラッグ",
       "resizeBoth": "表のサイズを変更",
       "resizeCtrlHint": "自由にドラッグできます。Ctrlキーで1方向に固定し、Ctrl+Shiftキーで縦横比を維持します",
+      "fitToEditorWidth": "エディターの幅に合わせる",
       "alignLeft": "表を左寄せ",
       "alignCenter": "表を中央揃え",
       "alignRight": "表を右寄せ",

@@ -4706,6 +4706,46 @@ test("UEditor fits a table to the editor width on resize handle double click", a
   });
 });
 
+test("UEditor keeps the fit-to-editor-width action reachable for an overflowing table", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const body = within(window.document.body);
+  const view = render(
+    React.createElement(UEditor, {
+      content: '<table style="width: 960px"><tbody><tr><td>A</td><td>B</td><td>C</td></tr></tbody></table>',
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  const firstCell = await waitFor(() => {
+    const element = view.container.querySelector("td");
+    assert.ok(element);
+    return element;
+  });
+  const wrapper = view.container.querySelector(".tableWrapper");
+  assert.ok(wrapper);
+  Object.defineProperty(wrapper, "clientWidth", { configurable: true, value: 320 });
+
+  activateTableCell(firstCell);
+  hoverTableMenuZone(view);
+  fireEvent.click(await body.findByRole("button", { name: "Open Table Controls" }));
+  fireEvent.click(await body.findByRole("menuitem", { name: "Fit to Editor Width" }));
+
+  await waitFor(() => {
+    const table = view.container.querySelector("table");
+    assert.ok(table);
+    assert.equal(table.getAttribute("data-table-width-mode"), "responsive");
+    assert.equal(table.style.width, "100%");
+    assert.deepEqual(
+      Array.from(view.container.querySelectorAll("td"), (cell) => cell.getAttribute("colwidth")),
+      ["107", "107", "106"],
+    );
+  });
+});
+
 test("UEditor resizes both outer edges of a responsive table while keeping percentage metadata", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;

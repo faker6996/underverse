@@ -306,6 +306,7 @@
       "dragColumn": "열 드래그",
       "resizeBoth": "표 크기 조절",
       "resizeCtrlHint": "자유롭게 드래그합니다. Ctrl 키를 누르면 한 축으로 고정되고, Ctrl+Shift 키를 누르면 비율이 유지됩니다",
+      "fitToEditorWidth": "편집기 너비에 맞추기",
       "alignLeft": "표 왼쪽 정렬",
       "alignCenter": "표 가운데 정렬",
       "alignRight": "표 오른쪽 정렬",
