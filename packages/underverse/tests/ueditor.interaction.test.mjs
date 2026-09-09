@@ -4919,8 +4919,9 @@ test("UEditor keeps existing single-column and single-row resize behavior isolat
   activateTableCell(cells[0]);
   const tableResizeHandle = await body.findByRole("button", { name: "Resize Table" });
   assert.equal(view.container.querySelectorAll("[data-table-resize-handle]").length, 1);
-  assert.match(tableResizeHandle.className, /right-\[-30px\]/);
+  assert.match(tableResizeHandle.className, /right-0/);
   assert.match(tableResizeHandle.className, /bottom-\[-28px\]/);
+  assert.doesNotMatch(tableResizeHandle.className, /bg-background|shadow-sm|backdrop-blur/);
   assert.ok(tableResizeHandle.querySelector("svg"));
   assert.equal(body.queryByRole("button", { name: "Resize Table Width" }), null);
   assert.equal(body.queryByRole("button", { name: "Resize Table Height" }), null);

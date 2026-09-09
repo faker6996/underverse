@@ -4,18 +4,16 @@ import { cn } from "../../utils/cn";
 import type { TableControlLayout } from "./table-layout-model";
 import { formatBasisPointsAsPercentage, TABLE_WIDTH_BASIS_POINTS, type UEditorTableWidthMode } from "./table-width-model";
 
-const HANDLE_BASE_CLASS = cn(
-  "pointer-events-auto absolute z-10 inline-flex touch-none items-center justify-center rounded-md",
-  "bg-background/95 text-primary shadow-sm backdrop-blur-sm",
-  "transition-[color,background-color,box-shadow,transform] duration-150",
-  "hover:bg-primary hover:text-primary-foreground hover:shadow-md active:scale-95",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-);
-
 const EDGE_HANDLE_CLASS = cn(
   "pointer-events-auto absolute top-0 z-10 h-full w-2 touch-none cursor-col-resize bg-transparent p-0",
   "border-transparent transition-colors duration-150 hover:border-primary",
   "focus-visible:border-primary focus-visible:outline-none",
+);
+
+const CORNER_HANDLE_CLASS = cn(
+  "pointer-events-auto absolute z-10 inline-flex touch-none items-center justify-center p-0",
+  "text-primary/70 transition-[color,transform] duration-150 hover:text-primary active:scale-95",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 );
 
 export function formatTableResizeDimensionLabel({
@@ -108,9 +106,9 @@ export function TableResizeHandles({
         title={`${resizeBothLabel}. ${ctrlHint}`}
         data-table-resize-handle="both"
         className={cn(
-          HANDLE_BASE_CLASS,
-          "bottom-[-28px] right-[-30px] h-6 w-6 cursor-nwse-resize",
-          active && "bg-primary text-primary-foreground shadow-md",
+          CORNER_HANDLE_CLASS,
+          "bottom-[-28px] right-0 h-6 w-6 cursor-nwse-resize",
+          active && "text-primary",
         )}
         onDoubleClick={onFitWidth}
         onClick={(event) => {
