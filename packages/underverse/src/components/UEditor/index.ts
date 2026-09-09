@@ -8,6 +8,7 @@ export {
   UEditorPrepareContentForSaveError,
 } from "./prepare-content-for-save";
 export type {
+  UEditorBubbleMenuPlacement,
   UEditorFontFamilyOption,
   UEditorFontSizeOption,
   UEditorLetterSpacingOption,

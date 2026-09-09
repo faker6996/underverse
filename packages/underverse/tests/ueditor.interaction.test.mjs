@@ -3547,6 +3547,31 @@ test("UEditor bubble menu applies quick line-height controls to selected text", 
   });
 });
 
+test("UEditor exposes bottom bubble menu placement through its public prop", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  render(
+    React.createElement(UEditor, {
+      ref,
+      content: "<p>Selection below toolbar</p>",
+      bubbleMenuPlacement: "bottom",
+      showToolbar: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  ref.current.editor.commands.focus();
+  ref.current.editor.commands.selectAll();
+
+  await waitFor(() => {
+    assert.ok(window.document.querySelector("[data-popover][data-placement='bottom']"));
+  });
+});
+
 test("UEditor preserves font family, font size, line height, and letter spacing from initial HTML", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;
@@ -3984,6 +4009,80 @@ test("UEditor table toolbar inserts a custom-sized table from the grid picker", 
       ["20%", "20%", "20%", "20%", "20%"],
     );
   });
+});
+
+test("UEditor ignores a stale browser selection in an iframe metadata table when inserting the first table", async () => {
+  const [mod, layoutModule, domUtilsModule] = await Promise.all([
+    importTsModule(path.join(componentsRoot, "UEditor.tsx")),
+    importTsModule(path.join(componentsRoot, "UEditor/table-layout-model.ts")),
+    importTsModule(path.join(componentsRoot, "UEditor/table-dom-utils.ts")),
+  ]);
+  const UEditor = mod.default;
+  const iframe = window.document.createElement("iframe");
+  window.document.body.appendChild(iframe);
+
+  try {
+    const iframeWindow = iframe.contentWindow;
+    const iframeDocument = iframe.contentDocument;
+    assert.ok(iframeWindow);
+    assert.ok(iframeDocument);
+
+    iframeDocument.body.innerHTML = [
+      '<table data-testid="metadata-table"><tbody><tr><td>Stale metadata selection</td></tr></tbody></table>',
+      '<div id="editor-root"></div>',
+    ].join("");
+    const metadataCell = iframeDocument.querySelector("[data-testid='metadata-table'] td");
+    const root = iframeDocument.getElementById("editor-root");
+    assert.ok(metadataCell?.firstChild);
+    assert.ok(root);
+
+    const range = iframeDocument.createRange();
+    range.selectNodeContents(metadataCell);
+    const browserSelection = iframeWindow.getSelection();
+    browserSelection.removeAllRanges();
+    browserSelection.addRange(range);
+    assert.equal(metadataCell.contains(browserSelection.anchorNode), true);
+
+    const ref = React.createRef();
+    const view = render(
+      React.createElement(UEditor, {
+        ref,
+        content: "",
+        showBubbleMenu: false,
+        showFloatingMenu: false,
+        showCharacterCount: false,
+        getPortalContainer: () => iframeDocument.body,
+      }),
+      { container: root, baseElement: iframeDocument.body },
+    );
+    const user = userEvent.setup({ document: iframeDocument });
+    const iframeBody = within(iframeDocument.body);
+
+    await waitFor(() => assert.ok(ref.current?.editor));
+    await new Promise((resolve) => iframeWindow.requestAnimationFrame(() => resolve()));
+
+    const editor = ref.current.editor;
+    const surface = root.querySelector(".relative.flex-1.overflow-y-auto");
+    assert.ok(surface);
+    assert.equal(domUtilsModule.getSelectionTableCell(editor.view), null);
+    assert.equal(layoutModule.buildTableControlLayout(editor, surface, metadataCell), null);
+    assert.equal(layoutModule.findTableInfo(editor, -1), null);
+    assert.equal(layoutModule.findTableInfo(editor, 0.5), null);
+    assert.equal(layoutModule.findTableInfo(editor, editor.state.doc.content.size + 1), null);
+
+    await user.click(await view.findByRole("button", { name: "Insert Table" }));
+    await user.click(await iframeBody.findByRole("gridcell", { name: "Insert 1×5 Table" }));
+
+    await waitFor(() => {
+      const editorTable = root.querySelector(".ProseMirror table");
+      assert.ok(editorTable);
+      assert.equal(editorTable.querySelectorAll("tr").length, 1);
+      assert.equal(editorTable.querySelectorAll("th,td").length, 5);
+    });
+    assert.ok(iframeDocument.querySelector("[data-testid='metadata-table']"));
+  } finally {
+    iframe.remove();
+  }
 });
 
 test("UEditor contextual table controls apply table alignment and preserve it in HTML", async () => {
@@ -4960,6 +5059,24 @@ test("UEditor keeps an expanded cell color palette inside the viewport", async (
   assert.ok(position.top <= 992);
   assert.ok(position.left - 113 >= 8);
   assert.ok(position.left + 113 <= 1432);
+});
+
+test("UEditor bubble menu positioning honors explicit top and bottom placement", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor/menus.tsx"));
+  const positionInput = {
+    start: { top: 300, bottom: 320, left: 300 },
+    end: { top: 300, bottom: 320, left: 400 },
+    menuSize: { width: 200, height: 44 },
+    viewport: { width: 1000, height: 800 },
+  };
+
+  const top = mod.getBubbleMenuPosition({ ...positionInput, preferredPlacement: "top" });
+  const bottom = mod.getBubbleMenuPosition({ ...positionInput, preferredPlacement: "bottom" });
+
+  assert.equal(top.placement, "top");
+  assert.equal(top.top, 284);
+  assert.equal(bottom.placement, "bottom");
+  assert.equal(bottom.top, 336);
 });
 
 test("UEditor double-click selects all cell text but selects the cell from empty padding", async () => {

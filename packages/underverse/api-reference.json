@@ -1,8 +1,8 @@
 {
   "package": "@underverse-ui/underverse",
-  "version": "2.0.31",
+  "version": "2.0.32",
   "sourceEntry": "src/index.ts",
-  "totalExports": 263,
+  "totalExports": 264,
   "exports": [
     {
       "name": "*",
@@ -1603,6 +1603,13 @@
       "reexport": true,
       "local": false,
       "aliasOf": "default"
+    },
+    {
+      "name": "UEditorBubbleMenuPlacement",
+      "kind": "type",
+      "source": "./components/UEditor",
+      "reexport": true,
+      "local": false
     },
     {
       "name": "UEditorFontFamilyOption",

@@ -34,13 +34,20 @@ export function isCrossRealmTableCell(value: unknown): value is HTMLTableCellEle
   return isCrossRealmElement(value) && ["TD", "TH"].includes(String((value as Element).tagName).toUpperCase()) && "cellIndex" in value;
 }
 
+export function isValidProseMirrorPosition(doc: ProseMirrorNode, pos: unknown): pos is number {
+  return Number.isInteger(pos) && (pos as number) >= 0 && (pos as number) <= doc.content.size;
+}
+
 const TABLE_RESIZE_HIT_ZONE = 5;
 
 export function findTableRowNodeInfo(view: EditorView, rowElement: HTMLTableRowElement): { pos: number; node: ProseMirrorNode } | null {
+  if (!view.dom.contains(rowElement)) return null;
+
   const firstCell = rowElement.querySelector("th,td");
-  if (!firstCell) return null;
+  if (!isCrossRealmTableCell(firstCell) || !view.dom.contains(firstCell)) return null;
 
   const cellPos = view.posAtDOM(firstCell, 0);
+  if (!isValidProseMirrorPosition(view.state.doc, cellPos)) return null;
   const $pos = view.state.doc.resolve(cellPos);
 
   for (let depth = $pos.depth; depth > 0; depth -= 1) {
@@ -102,7 +109,7 @@ export function getSelectionTableCell(view: EditorView) {
   const browserSelection = realm?.getSelection();
   const anchorElement = resolveEventElement(browserSelection?.anchorNode ?? null);
   const anchorCell = anchorElement?.closest?.("th,td");
-  if (realm && anchorCell instanceof realm.HTMLElement) {
+  if (isCrossRealmTableCell(anchorCell) && view.dom.contains(anchorCell)) {
     return anchorCell;
   }
 
@@ -110,7 +117,7 @@ export function getSelectionTableCell(view: EditorView) {
   const domAtPos = view.domAtPos(from);
   const element = resolveEventElement(domAtPos.node);
   const cell = element?.closest?.("th,td");
-  return realm && cell instanceof realm.HTMLElement ? cell : null;
+  return isCrossRealmTableCell(cell) && view.dom.contains(cell) ? cell : null;
 }
 
 export function resolveRowResizeTarget(

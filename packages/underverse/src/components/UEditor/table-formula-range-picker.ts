@@ -9,7 +9,12 @@ import {
   parseTableCellRange,
   type TableFormulaCell,
 } from "./table-formula";
-import { resolveEventElement } from "./table-dom-utils";
+import {
+  isCrossRealmTable,
+  isCrossRealmTableCell,
+  isValidProseMirrorPosition,
+  resolveEventElement,
+} from "./table-dom-utils";
 
 export type FormulaRangePickState = {
   anchorLabel: string;
@@ -45,12 +50,12 @@ export function getFormulaEditingTableContext(view: EditorView) {
 
     const cellPos = $from.before(depth);
     const cellDom = view.nodeDOM(cellPos);
-    if (!(cellDom instanceof HTMLTableCellElement)) return null;
+    if (!isCrossRealmTableCell(cellDom) || !view.dom.contains(cellDom)) return null;
     const tableDepth = depth - 2;
     const tableNode = tableDepth > 0 ? $from.node(tableDepth) : null;
     if (!tableNode || tableNode.type.name !== "table") return null;
     const tableDom = cellDom.closest("table");
-    if (!(tableDom instanceof HTMLTableElement)) return null;
+    if (!isCrossRealmTable(tableDom) || !view.dom.contains(tableDom)) return null;
     const tableMap = TableMap.get(tableNode);
     const tableStart = $from.start(tableDepth);
     const formulaCellRect = tableMap.findCell(cellPos - tableStart);
@@ -138,6 +143,8 @@ function getReferenceInsertionPrefix(view: EditorView, cellContentStart: number,
 }
 
 function findTableForPos(view: EditorView, pos: number) {
+  if (!isValidProseMirrorPosition(view.state.doc, pos)) return null;
+
   const $pos = view.state.doc.resolve(pos);
 
   for (let depth = $pos.depth; depth > 0; depth -= 1) {
@@ -173,9 +180,10 @@ function getCellRelativePosFromDomPos(map: TableMap, tableStart: number, domPos:
 export function getFormulaTableCellInfo(view: EditorView, target: EventTarget | null, tablePos: number) {
   const element = resolveEventElement(target);
   const cell = element?.closest?.("th,td");
-  if (!(cell instanceof HTMLTableCellElement)) return null;
+  if (!isCrossRealmTableCell(cell) || !view.dom.contains(cell)) return null;
 
   const domPos = view.posAtDOM(cell, 0);
+  if (!isValidProseMirrorPosition(view.state.doc, domPos)) return null;
   const tableInfo = findTableForPos(view, domPos);
   if (!tableInfo || tableInfo.pos !== tablePos) return null;
 

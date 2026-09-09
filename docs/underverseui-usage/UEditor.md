@@ -207,6 +207,17 @@ The default rich-featured editor variant offering complete formatting controls, 
 <UEditor content={content} onChange={setContent} variant="default" showBubbleMenu />
 ```
 
+Use `bubbleMenuPlacement="bottom"` when a top-positioned selection menu would cover the editor toolbar. Set it to `"top"` to always keep the menu above the selection, or leave the default `"auto"` to choose the side with more available space.
+
+```tsx
+<UEditor
+  content={content}
+  onChange={setContent}
+  showBubbleMenu
+  bubbleMenuPlacement="bottom"
+/>
+```
+
 ### Medium Full (`medium-full`)
 
 A balanced variant for blog posts and article creation. Excludes advanced spacing options:
@@ -278,6 +289,7 @@ Display content without editing capabilities:
 | `autofocus`          | `boolean`                            | `false`                      | Auto focus editor on mount.                   |
 | `showToolbar`        | `boolean`                            | `true`                       | Show the main toolbar.                        |
 | `showBubbleMenu`     | `boolean`                            | `true`                       | Show bubble menu on text selection.           |
+| `bubbleMenuPlacement` | `"auto" \| "top" \| "bottom"` | `"auto"`                    | Prefer the selection bubble above or below its target. |
 | `showFloatingMenu`   | `boolean`                            | `false`                      | Show the empty-line floating block menu.      |
 | `showCharacterCount` | `boolean`                            | `true`                       | Show character & word count footer.           |
 | `showFooter`         | `boolean`                            | `true`                       | Show the editor footer.                       |

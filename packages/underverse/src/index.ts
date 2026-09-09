@@ -348,6 +348,7 @@ export {
 } from "./components/UEditor";
 /** Public props, ref, upload helpers, and formatting option types for `UEditor`. */
 export type {
+  UEditorBubbleMenuPlacement,
   UEditorFontFamilyOption,
   UEditorFontSizeOption,
   UEditorLetterSpacingOption,

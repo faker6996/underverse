@@ -63,6 +63,8 @@ export type UEditorLetterSpacingOption = {
   value: string;
 };
 
+export type UEditorBubbleMenuPlacement = "auto" | "top" | "bottom";
+
 /** Public props for the `UEditor` component. */
 export interface UEditorProps {
   /** Returns the per-editor container used by menus and other portalled overlays. */
@@ -106,6 +108,8 @@ export interface UEditorProps {
   autofocus?: boolean;
   showToolbar?: boolean;
   showBubbleMenu?: boolean;
+  /** Preferred side for the selection bubble menu. Defaults to `"auto"`. */
+  bubbleMenuPlacement?: UEditorBubbleMenuPlacement;
   showFloatingMenu?: boolean;
   showCharacterCount?: boolean;
   /** Whether to show the editor footer. Defaults to `true`. */

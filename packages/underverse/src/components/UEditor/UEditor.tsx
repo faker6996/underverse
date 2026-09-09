@@ -76,6 +76,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   autofocus = false,
   showToolbar = true,
   showBubbleMenu = true,
+  bubbleMenuPlacement = "auto",
   showFloatingMenu = false,
   showCharacterCount = true,
   showFooter = true,
@@ -476,6 +477,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           {showBubbleMenu && (
             <CustomBubbleMenu
               editor={editor}
+              placement={bubbleMenuPlacement}
               fontSizes={fontSizes as UEditorFontSizeOption[] | undefined}
               lineHeights={lineHeights as UEditorLineHeightOption[] | undefined}
             />

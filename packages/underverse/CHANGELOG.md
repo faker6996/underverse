@@ -8,6 +8,16 @@ All notable changes to `@underverse-ui/underverse` are documented in this file.
 
 - `DataTable` sortable headers now keep their titles visually centered while the sort control remains aligned to the trailing edge.
 
+## [2.0.32] - 2026-09-09
+
+### Added
+
+- Added `UEditor.bubbleMenuPlacement` to keep the selection bubble menu above, below, or automatically positioned around the selection.
+
+### Fixed
+
+- Hardened `UEditor` table selection and layout resolution against external HTML table cells and invalid `posAtDOM()` positions, including cross-realm popup and iframe documents.
+
 ## [2.0.2] - 2026-07-28
 
 ### Added

@@ -7,6 +7,7 @@ import {
   isCrossRealmTable,
   isCrossRealmTableCell,
   isCrossRealmTableRow,
+  isValidProseMirrorPosition,
   resolveEventElement,
 } from "./table-dom-utils";
 import { normalizeTableWidthMode, type UEditorTableWidthMode } from "./table-width-model";
@@ -127,6 +128,8 @@ export function getCellFromTarget(target: EventTarget | Node | null) {
 }
 
 export function findTableInfo(editor: Editor, pos: number): TableInfo | null {
+  if (!isValidProseMirrorPosition(editor.state.doc, pos)) return null;
+
   const $pos = editor.state.doc.resolve(pos);
 
   for (let depth = $pos.depth; depth > 0; depth -= 1) {
@@ -186,6 +189,7 @@ function buildLogicalColumnMetrics({
       if (!isTableCellElement(tableCell)) continue;
 
       const cellPos = editor.view.posAtDOM(tableCell, 0);
+      if (!isValidProseMirrorPosition(editor.state.doc, cellPos)) continue;
       const relativeCellPos = getCellRelativePosFromDomPos(map, tableInfo.start, cellPos);
       if (relativeCellPos == null) continue;
 
@@ -286,7 +290,7 @@ function buildLogicalRowMetrics({
     return visualRows.sort((a, b) => a.index - b.index);
   }
 
-  return rows.map((tableRow, index) => {
+  return rows.flatMap((tableRow, index) => {
     const rowRect = tableRow.getBoundingClientRect();
     const anchorCell = tableRow.cells.item(0) ?? cornerCell;
     const start = rowRect.height > 0
@@ -294,13 +298,16 @@ function buildLogicalRowMetrics({
       : tableTop + index * fallbackHeight;
     const size = metricOrFallback(rowRect.height, fallbackHeight);
 
-    return {
+    const cellPos = editor.view.posAtDOM(anchorCell, 0);
+    if (!isValidProseMirrorPosition(editor.state.doc, cellPos)) return [];
+
+    return [{
       index,
-      cellPos: editor.view.posAtDOM(anchorCell, 0),
+      cellPos,
       start,
       size,
       center: start + size / 2,
-    };
+    }];
   });
 }
 
@@ -334,6 +341,8 @@ export function getTableCellTextSelectionRange(editor: Editor, cellPos: number) 
 }
 
 export function buildTableControlLayout(editor: Editor, surface: HTMLDivElement, cell: HTMLTableCellElement): TableControlLayout | null {
+  if (!editor.view.dom.contains(cell)) return null;
+
   const row = cell.closest("tr");
   const table = cell.closest("table");
   if (!isTableRowElement(row) || !isTableElement(table)) {
@@ -343,6 +352,7 @@ export function buildTableControlLayout(editor: Editor, surface: HTMLDivElement,
   const rows = Array.from(table.rows).filter(isTableRowElement);
   const cornerCell = getLastCell(table);
   const cellPos = editor.view.posAtDOM(cell, 0);
+  if (!isValidProseMirrorPosition(editor.state.doc, cellPos)) return null;
   const tableInfo = findTableInfo(editor, cellPos);
   if (rows.length === 0 || !tableInfo || !isTableCellElement(cornerCell)) {
     return null;

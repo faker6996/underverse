@@ -50,7 +50,7 @@ import { applyEditorLink } from "./link-commands";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
 import { resolveUEditorImageFiles } from "./image-file-upload";
 import { findTableNodeInfoFromState } from "./table-align-utils";
-import { resolveEventElement } from "./table-dom-utils";
+import { isCrossRealmTableCell, isValidProseMirrorPosition, resolveEventElement } from "./table-dom-utils";
 import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
 import {
   FigmaAlignLeftIcon,
@@ -92,21 +92,34 @@ export function getTableAnchorPos(editor: Editor) {
   const editorWindow = editorDocument.defaultView;
   const selectionAnchor = resolveEventElement(editorWindow?.getSelection()?.anchorNode ?? null);
   const selectionCell = selectionAnchor?.closest?.("th,td");
-  if (editorWindow && selectionCell instanceof editorWindow.HTMLTableCellElement && editor.view.dom.contains(selectionCell)) {
-    return editor.view.posAtDOM(selectionCell, 0) + 1;
+  if (isCrossRealmTableCell(selectionCell) && editor.view.dom.contains(selectionCell)) {
+    const cellPos = editor.view.posAtDOM(selectionCell, 0);
+    return isValidProseMirrorPosition(editor.state.doc, cellPos)
+      && isValidProseMirrorPosition(editor.state.doc, cellPos + 1)
+      ? cellPos + 1
+      : null;
   }
 
   const activeElement = editorWindow && editorDocument.activeElement instanceof editorWindow.Element ? editorDocument.activeElement : null;
   const activeCell = activeElement?.closest?.("th,td");
-  if (editorWindow && activeCell instanceof editorWindow.HTMLTableCellElement && editor.view.dom.contains(activeCell)) {
-    return editor.view.posAtDOM(activeCell, 0) + 1;
+  if (isCrossRealmTableCell(activeCell) && editor.view.dom.contains(activeCell)) {
+    const cellPos = editor.view.posAtDOM(activeCell, 0);
+    return isValidProseMirrorPosition(editor.state.doc, cellPos)
+      && isValidProseMirrorPosition(editor.state.doc, cellPos + 1)
+      ? cellPos + 1
+      : null;
   }
 
   const tables = editor.view.dom.querySelectorAll("table");
   if (tables.length !== 1) return null;
 
   const firstCell = tables[0]?.querySelector("th,td");
-  return editorWindow && firstCell instanceof editorWindow.HTMLTableCellElement ? editor.view.posAtDOM(firstCell, 0) + 1 : null;
+  if (!isCrossRealmTableCell(firstCell) || !editor.view.dom.contains(firstCell)) return null;
+  const cellPos = editor.view.posAtDOM(firstCell, 0);
+  return isValidProseMirrorPosition(editor.state.doc, cellPos)
+    && isValidProseMirrorPosition(editor.state.doc, cellPos + 1)
+    ? cellPos + 1
+    : null;
 }
 
 const EDITOR_UI_ACTIVE_MARKS = [

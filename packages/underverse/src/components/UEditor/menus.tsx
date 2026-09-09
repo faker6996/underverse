@@ -48,7 +48,7 @@ import { buildSlashCommandItems, buildSlashCommandMessages, SlashCommandList, ty
 import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
 import { applyTableCellBorders, type TableBorderPosition } from "./table-border-commands";
 import { clearSelectedTableCellFormula, recalculateSelectedTable, setSelectedTableCellFormula, setSelectedTableCellNumberFormat } from "./table-formula-commands";
-import type { UEditorFontSizeOption, UEditorLineHeightOption } from "./types";
+import type { UEditorBubbleMenuPlacement, UEditorFontSizeOption, UEditorLineHeightOption } from "./types";
 import { getDefaultFontSizes, getDefaultLineHeights, normalizeStyleValue } from "./typography-options";
 import { sanitizeUEditorUrl } from "./url-safety";
 import { subscribeSharedGlobalEvent } from "./shared-global-listeners";
@@ -204,6 +204,7 @@ export function getBubbleMenuPosition({
   end,
   menuSize,
   viewport,
+  preferredPlacement = "auto",
   offset = 16,
   padding = 8,
 }: {
@@ -211,6 +212,7 @@ export function getBubbleMenuPosition({
   end: { top: number; left: number; bottom: number };
   menuSize: { width: number; height: number };
   viewport: { width: number; height: number };
+  preferredPlacement?: UEditorBubbleMenuPlacement;
   offset?: number;
   padding?: number;
 }) {
@@ -218,8 +220,9 @@ export function getBubbleMenuPosition({
   const selectionBottom = Math.max(start.bottom, end.bottom);
   const spaceAbove = selectionTop - offset - padding;
   const spaceBelow = viewport.height - padding - selectionBottom - offset;
-  const placement: "top" | "bottom" =
-    menuSize.height <= spaceAbove || spaceAbove >= spaceBelow ? "top" : "bottom";
+  const placement: "top" | "bottom" = preferredPlacement === "auto"
+    ? menuSize.height <= spaceAbove || spaceAbove >= spaceBelow ? "top" : "bottom"
+    : preferredPlacement;
 
   const halfWidth = menuSize.width / 2;
   const minLeft = padding + halfWidth;
@@ -1203,10 +1206,12 @@ const LinkPreviewContent = ({ editor, onEdit }: { editor: Editor; onEdit: () => 
 
 export const CustomBubbleMenu = ({
   editor,
+  placement = "auto",
   fontSizes,
   lineHeights,
 }: {
   editor: Editor;
+  placement?: UEditorBubbleMenuPlacement;
   fontSizes?: UEditorFontSizeOption[];
   lineHeights?: UEditorLineHeightOption[];
 }) => {
@@ -1306,6 +1311,7 @@ export const CustomBubbleMenu = ({
           width: editorWindow?.innerWidth ?? window.innerWidth,
           height: editorWindow?.innerHeight ?? window.innerHeight,
         },
+        preferredPlacement: placement,
         offset: BUBBLE_MENU_OFFSET,
       }));
       if (keepOpenRef.current) {
@@ -1356,7 +1362,7 @@ export const CustomBubbleMenu = ({
       editorWindow?.removeEventListener("resize", schedulePositionUpdate);
       editorWindow?.removeEventListener("scroll", schedulePositionUpdate, true);
     };
-  }, [editor, editorDocument, editorWindow]);
+  }, [editor, editorDocument, editorWindow, placement]);
 
   useEffect(() => {
     if (!isVisible || !portalWindow?.ResizeObserver) return;
@@ -1417,6 +1423,7 @@ export const CustomBubbleMenu = ({
     <div
       ref={menuRef}
       data-popover
+      data-placement={position.placement}
       className="fixed z-[99999] flex rounded-xl border border-border/40 bg-card text-card-foreground shadow-lg backdrop-blur-sm overflow-hidden animate-in fade-in-0 zoom-in-95"
       style={{
         top: `${position.top}px`,
