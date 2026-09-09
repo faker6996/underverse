@@ -215,6 +215,8 @@
       "codeBlockDesc": "구문 강조가 있는 코드",
       "divider": "구분선",
       "dividerDesc": "시각적 구분선",
+      "date": "날짜",
+      "dateDesc": "달력에서 날짜 삽입",
       "table": "표",
       "tableDesc": "표 추가",
       "noResults": "일치하는 블록이 없습니다",

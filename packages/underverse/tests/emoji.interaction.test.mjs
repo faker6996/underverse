@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test, { after, afterEach } from "node:test";
 import React, { createRoot } from "./helpers/workspace-react.mjs";
-import { waitFor, within } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { importTsModule, requireTempModule } from "./helpers/import-ts-module.mjs";
@@ -340,5 +340,58 @@ test("UEditor slash command inserts a table block", async () => {
     const table = view.container.querySelector("table");
     assert.ok(table);
     assert.equal(table.querySelectorAll("tr").length, 3);
+  });
+});
+
+test("UEditor slash command inserts a calendar control that opens its date picker on click", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const user = userEvent.setup({ document: window.document });
+  document.documentElement.lang = "en";
+
+  const view = await renderElement(
+    React.createElement(UEditor, {
+      content: "",
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+  const editorElement = await waitFor(() => {
+    const element = view.container.querySelector(".ProseMirror");
+    assert.ok(element);
+    return element;
+  });
+
+  await user.click(editorElement);
+  await user.type(editorElement, "/date");
+  const dateCommandButton = await waitFor(() => {
+    const description = within(window.document.body).getByText("Insert a date from the calendar");
+    const button = description.closest("button");
+    assert.ok(button);
+    return button;
+  });
+
+  await user.click(dateCommandButton);
+  const dateControl = await waitFor(() => {
+    const button = view.container.querySelector("[data-ueditor-date-picker='true'] button");
+    assert.ok(button);
+    return button;
+  });
+
+  assert.equal(window.document.querySelector("input[type='date']"), null);
+  await user.click(dateControl);
+  const todayButton = await waitFor(() => {
+    const button = within(window.document.body).getByText("Today");
+    assert.ok(button);
+    return button;
+  });
+  await user.click(todayButton);
+
+  await waitFor(() => {
+    const dateNode = view.container.querySelector("[data-ueditor-date-picker='true']");
+    assert.ok(dateNode);
+    assert.match(dateNode.getAttribute("data-date") || "", /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(editorElement.textContent || "", /^\d{4}\/\d{2}\/\d{2}$/);
   });
 });

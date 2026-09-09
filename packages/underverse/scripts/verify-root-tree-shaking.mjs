@@ -8,8 +8,10 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const packageJson = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
 const packageName = packageJson.name;
 const peerDependencies = Object.keys(packageJson.peerDependencies ?? {});
-const MAX_UEDITOR_CONSUMER_BYTES = 550_000;
-const MAX_UEDITOR_INITIAL_BYTES = 535_000;
+// Includes optional chunks such as the lazy-loaded inline DatePicker node view.
+const MAX_UEDITOR_CONSUMER_BYTES = 585_000;
+// Shared DatePicker dependencies are needed by the inline calendar control.
+const MAX_UEDITOR_INITIAL_BYTES = 565_000;
 
 async function bundleConsumer(name, source, { bundleLowlight = false } = {}) {
   const external = peerDependencies

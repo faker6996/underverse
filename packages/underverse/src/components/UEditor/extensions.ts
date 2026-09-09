@@ -22,6 +22,7 @@ import { Bookmark } from "./bookmark";
 import { FileCard } from "./file-card";
 import { FormCheckbox } from "./form-checkbox";
 import { FormRadio } from "./form-radio";
+import { DatePickerNode } from "./date-picker-node";
 import { CodeBlockLowlight } from "@tiptap/extension-code-block-lowlight";
 import { History } from "@tiptap/extension-history";
 import { Link } from "@tiptap/extension-link";
@@ -618,5 +619,6 @@ export function buildUEditorExtensions({
     }),
     FormCheckbox,
     FormRadio,
+    DatePickerNode,
   ];
 }

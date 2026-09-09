@@ -215,6 +215,8 @@
       "codeBlockDesc": "シンタックスハイライト付きコード",
       "divider": "区切り線",
       "dividerDesc": "視覚的な区切り線",
+      "date": "日付",
+      "dateDesc": "カレンダーから日付を挿入",
       "table": "表",
       "tableDesc": "表を追加",
       "noResults": "一致するブロックが見つかりません",

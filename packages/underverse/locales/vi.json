@@ -215,6 +215,8 @@
       "codeBlockDesc": "Mã với tô màu cú pháp",
       "divider": "Phân cách",
       "dividerDesc": "Đường kẻ ngang",
+      "date": "Ngày",
+      "dateDesc": "Chèn ngày từ lịch",
       "table": "Bảng",
       "tableDesc": "Thêm bảng",
       "noResults": "Không tìm thấy khối phù hợp",

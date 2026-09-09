@@ -24,6 +24,7 @@ import {
   CheckSquare,
   CircleCheckBig,
   CircleDot,
+  CalendarDays,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { destroyTippyInstance, getFirstTippyInstance, hideTippyInstance, setTippyReferenceClientRect, tippy, type TippyInstanceResult } from "./tippy-interop";
@@ -52,6 +53,8 @@ export type SlashCommandMessages = {
   codeBlockDesc: string;
   divider: string;
   dividerDesc: string;
+  date: string;
+  dateDesc: string;
   table: string;
   tableDesc: string;
   callout: string;
@@ -91,6 +94,8 @@ const DEFAULT_MESSAGES: SlashCommandMessages = {
   codeBlockDesc: "Display code with syntax highlighting",
   divider: "Divider",
   dividerDesc: "Visually divide blocks",
+  date: "Date",
+  dateDesc: "Insert a date from the calendar",
   table: "Table",
   tableDesc: "Insert a table",
   callout: "Callout",
@@ -177,6 +182,8 @@ export function buildSlashCommandMessages(translate: (key: string) => string): S
     codeBlockDesc: translate("slashCommand.codeBlockDesc"),
     divider: translate("slashCommand.divider") || "Divider",
     dividerDesc: translate("slashCommand.dividerDesc") || "Visually divide blocks",
+    date: translate("slashCommand.date") || "Date",
+    dateDesc: translate("slashCommand.dateDesc") || "Insert a date from the calendar",
     table: translate("slashCommand.table") || "Table",
     tableDesc: translate("slashCommand.tableDesc") || "Insert a table",
     callout: translate("slashCommand.callout") || "Callout",
@@ -282,6 +289,15 @@ export function buildSlashCommandItems({
       description: messages.dividerDesc,
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setHorizontalRule().run();
+      }),
+    },
+    {
+      icon: CalendarDays,
+      title: messages.date,
+      description: messages.dateDesc,
+      searchTerms: ["calendar", "date"],
+      command: run(({ editor, range }) => {
+        getCommandChain(editor, range).setDatePicker().run();
       }),
     },
     {

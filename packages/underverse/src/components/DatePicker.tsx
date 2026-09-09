@@ -46,6 +46,10 @@ export interface DatePickerProps {
   /** Maximum selectable date (inclusive). Compared by day in local timezone. */
   maxDate?: Date;
   borderMode?: BorderMode;
+  /** Render a compact calendar-button trigger instead of the editable date input. */
+  iconOnly?: boolean;
+  /** Date format displayed above an icon-only trigger. */
+  iconOnlyDateFormat?: "locale" | "year-month-day";
   /** Resolve the document element that should receive the calendar portal. */
   getPortalContainer?: () => HTMLElement | null;
 }
@@ -68,6 +72,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   minDate,
   maxDate,
   borderMode,
+  iconOnly = false,
+  iconOnlyDateFormat = "locale",
   getPortalContainer,
 }) => {
   const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
@@ -293,6 +299,16 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       month: "long",
       year: "numeric",
     });
+  };
+
+  const formatIconOnlyDate = (date: Date): string => {
+    if (iconOnlyDateFormat === "year-month-day") {
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}/${month}/${day}`;
+    }
+
+    return formatDateDisplay(date);
   };
 
   const getDaysInMonth = (date: Date): number => {
@@ -636,6 +652,24 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           "animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-300",
         )}
         trigger={
+          iconOnly ? (
+            <button
+              type="button"
+              aria-label={value ? formatDateDisplay(value) : (placeholder || t("placeholder"))}
+              aria-haspopup="dialog"
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              onMouseDown={(event) => event.preventDefault()}
+              className={cn(
+                "inline-flex flex-col items-center gap-0.5 rounded px-1 py-0.5 text-sm text-foreground transition-colors",
+                disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
+                className,
+              )}
+              >
+              {value ? <span className="text-[10px] leading-none whitespace-nowrap">{formatIconOnlyDate(value)}</span> : null}
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
           <div
             ref={triggerRef}
             className={cn(
@@ -735,6 +769,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               </span>
             </div>
           </div>
+          )
         }
       >
         {datePickerContent}

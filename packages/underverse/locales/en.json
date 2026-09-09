@@ -215,6 +215,8 @@
       "codeBlockDesc": "Code with syntax highlighting",
       "divider": "Divider",
       "dividerDesc": "Visual divider",
+      "date": "Date",
+      "dateDesc": "Insert a date from the calendar",
       "table": "Table",
       "tableDesc": "Add a table",
       "noResults": "No matching blocks found",
