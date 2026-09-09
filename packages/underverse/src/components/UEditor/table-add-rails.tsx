@@ -64,7 +64,9 @@ export function TableAddRails({
           )}
           style={{
             top: columnRailTop,
-            left: columnRailLeft,
+            // An invisible rail must not sit outside the table: even at
+            // opacity 0 its box would otherwise create a horizontal scrollbar.
+            left: showColumnRail ? columnRailLeft : Math.max(visibleBounds.left, visibleBounds.right - BUTTON_SHORT_SIZE),
             width: BUTTON_SHORT_SIZE,
             height: BUTTON_LONG_SIZE,
             opacity: showColumnRail ? 1 : 0,
