@@ -44,10 +44,6 @@ jobs:
         run: npm ci
         working-directory: packages/underverse
 
-      - name: Install Pro package dependencies
-        run: npm ci
-        working-directory: packages/underverse-pro
-
       - name: Run repository quality checks
         run: npm run check
 
