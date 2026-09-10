@@ -33,9 +33,6 @@ import {
   Trash2,
   Type,
   Upload,
-  AlignStartVertical,
-  AlignCenterVertical,
-  AlignEndVertical,
   WrapText,
 } from "lucide-react";
 import { setCellAttr } from "@tiptap/pm/tables";
@@ -52,6 +49,7 @@ import { resolveUEditorImageFiles } from "./image-file-upload";
 import { findTableNodeInfoFromState } from "./table-align-utils";
 import { isCrossRealmTableCell, isValidProseMirrorPosition, resolveEventElement } from "./table-dom-utils";
 import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
+import { TableVerticalAlignBottomIcon, TableVerticalAlignMiddleIcon, TableVerticalAlignTopIcon } from "./table-vertical-align-icons";
 import {
   FigmaAlignLeftIcon,
   FigmaBoldIcon,
@@ -634,10 +632,10 @@ export const EditorToolbar = ({
 
   const VerticalAlignActiveIcon =
     currentCellVerticalAlign === "middle"
-      ? AlignCenterVertical
+      ? TableVerticalAlignMiddleIcon
       : currentCellVerticalAlign === "bottom"
-      ? AlignEndVertical
-      : AlignStartVertical;
+      ? TableVerticalAlignBottomIcon
+      : TableVerticalAlignTopIcon;
 
   return (
     <div
@@ -997,19 +995,19 @@ export const EditorToolbar = ({
               <>
                 <div className="my-1 border-t" />
                 <DropdownMenuItem
-                  icon={AlignStartVertical}
+                  icon={TableVerticalAlignTopIcon}
                   label={t("tableMenu.alignVerticalTop") || "Align top"}
                   onClick={() => applyTableCellAttribute(editor, "verticalAlign", "top")}
                   active={currentCellVerticalAlign === "top"}
                 />
                 <DropdownMenuItem
-                  icon={AlignCenterVertical}
+                  icon={TableVerticalAlignMiddleIcon}
                   label={t("tableMenu.alignVerticalMiddle") || "Align middle"}
                   onClick={() => applyTableCellAttribute(editor, "verticalAlign", "middle")}
                   active={currentCellVerticalAlign === "middle"}
                 />
                 <DropdownMenuItem
-                  icon={AlignEndVertical}
+                  icon={TableVerticalAlignBottomIcon}
                   label={t("tableMenu.alignVerticalBottom") || "Align bottom"}
                   onClick={() => applyTableCellAttribute(editor, "verticalAlign", "bottom")}
                   active={currentCellVerticalAlign === "bottom"}
