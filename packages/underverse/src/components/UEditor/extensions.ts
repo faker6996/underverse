@@ -460,7 +460,6 @@ export function buildUEditorExtensions({
   fallbackToDataUrl,
   onImageUploadError,
   editable = true,
-  enableAutocomplete = true,
   fetchMetadata,
 }: {
   getPortalContainer?: UEditorPortalContainerGetter;
@@ -475,7 +474,6 @@ export function buildUEditorExtensions({
   fallbackToDataUrl?: boolean;
   onImageUploadError?: (error: Error, file: File) => void;
   editable?: boolean;
-  enableAutocomplete?: boolean;
   fetchMetadata?: (url: string) => Promise<{ title?: string; description?: string; image?: string; publisher?: string }>;
 }) {
   return [
@@ -606,14 +604,12 @@ export function buildUEditorExtensions({
         return true;
       },
     }),
-    ...(enableAutocomplete ? [
-      SlashCommand.configure({
-        messages: buildSlashCommandMessages(translate),
-        getPortalContainer,
-      }),
-      FormulaSuggestion.configure({ getPortalContainer }),
-      EmojiSuggestion.configure({ getPortalContainer }),
-    ] : []),
+    SlashCommand.configure({
+      messages: buildSlashCommandMessages(translate),
+      getPortalContainer,
+    }),
+    FormulaSuggestion.configure({ getPortalContainer }),
+    EmojiSuggestion.configure({ getPortalContainer }),
     Callout,
     Bookmark.configure({
       fetchMetadata,

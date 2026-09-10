@@ -5342,7 +5342,7 @@
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "Enables slash, emoji, formula, and typed Markdown-style autocomplete. Defaults to `true`.",
+              "description": "Enables typed Markdown-style autocomplete such as headings, lists, quotes, dividers, and to-do lists. Defaults to `true`.",
               "source": "packages/underverse/src/components/UEditor/types.ts:115"
             },
             {
