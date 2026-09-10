@@ -63,12 +63,30 @@ jobs:
           PACKAGE_NAME=$(node -p "require('./package.json').name")
           CURRENT_VERSION=$(node -p "require('./package.json').version")
 
-          if npm view "$PACKAGE_NAME@$CURRENT_VERSION" version >/dev/null 2>&1; then
-            npm version patch --no-git-tag-version
-            RELEASE_VERSION=$(node -p "require('./package.json').version")
+          # Do not treat a registry/network error as an unpublished version. That can
+          # make a rerun try to publish a version which already exists on npm.
+          PUBLISHED_VERSIONS=$(npm view "$PACKAGE_NAME" versions --json --registry=https://registry.npmjs.org) || {
+            echo "Could not read published versions for $PACKAGE_NAME; refusing to publish."
+            exit 1
+          }
+
+          RELEASE_VERSION=$(node -e '
+            const versions = new Set(JSON.parse(process.argv[1]));
+            let [major, minor, patch] = process.argv[2].split(".").map(Number);
+            let candidate = `${major}.${minor}.${patch}`;
+
+            while (versions.has(candidate)) {
+              patch += 1;
+              candidate = `${major}.${minor}.${patch}`;
+            }
+
+            process.stdout.write(candidate);
+          ' "$PUBLISHED_VERSIONS" "$CURRENT_VERSION")
+
+          if [ "$RELEASE_VERSION" != "$CURRENT_VERSION" ]; then
+            npm version "$RELEASE_VERSION" --no-git-tag-version
             echo "$PACKAGE_NAME@$CURRENT_VERSION already exists; publishing $RELEASE_VERSION."
           else
-            RELEASE_VERSION=$CURRENT_VERSION
             echo "Publishing the pre-bumped version $PACKAGE_NAME@$RELEASE_VERSION."
           fi
 
