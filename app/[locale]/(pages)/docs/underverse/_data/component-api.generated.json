@@ -6198,7 +6198,7 @@
         {
           "name": "TimePicker",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, required, format, includeSeconds, minuteStep, secondStep, clearable, variant, matchTriggerWidth, showNow, showPresets, allowManualInput, customPresets, min, max, minTime, maxTime, disabledTimes, error, success, helperText, animate, onOpen, onClose, className, borderMode, getPortalContainer, ...rest }: TimePickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, required, format, includeSeconds, minuteStep, secondStep, clearable, variant, matchTriggerWidth, showNow, showPresets, allowManualInput, customPresets, min, max, minTime, maxTime, disabledTimes, error, success, helperText, animate, onOpen, onClose, className, borderMode, getPortalContainer, ...rest }: TimePickerProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/TimePicker.tsx",
           "props": [
             {
@@ -6622,7 +6622,7 @@
         {
           "name": "MonthYearPicker",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, getPortalContainer, ...rest }: MonthYearPickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, getPortalContainer, ...rest }: MonthYearPickerProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/MonthYearPicker.tsx",
           "props": [
             {
@@ -6854,7 +6854,7 @@
         {
           "name": "MonthYearPickerBase",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, getPortalContainer, ...rest }: MonthYearPickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, placeholder, disabled, size: requestedSize, label, labelClassName, required, clearable, variant, matchTriggerWidth, monthNames, shortMonthNames, minYear, maxYear, minDate, maxDate, error, success, helperText, animate, onOpen, onClose, showThisMonth, columnLabels, className, borderMode, getPortalContainer, ...rest }: MonthYearPickerProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/MonthYearPicker.tsx",
           "props": [
             {
@@ -7094,7 +7094,7 @@
         {
           "name": "Calendar",
           "kind": "component",
-          "signature": "({ month, defaultMonth, onMonthChange, value, defaultValue, onSelect, selectMode, weekStartsOn, showWeekdays, showHeader, size, variant, events, renderDay, labels, className, display, months, showToday, showClear, minDate, maxDate, disabledDates, dense, animate, showEventBadges, highlightWeekends, weekendTextColor, highlightHolidays, holidayTextColor, holidays, cellMode, maxEventsPerDay, showEventCount, showMonthYearPicker, monthNames, yearRange, onEventClick, renderEvent, enableEventSheet, eventSheetSize, renderEventSheet, selectedEventId, eventSheetOpen, onEventSheetOpenChange, onSelectedEventIdChange, ...rest }: CalendarProps) => JSX.Element",
+          "signature": "({ month, defaultMonth, onMonthChange, value, defaultValue, onSelect, selectMode, weekStartsOn, showWeekdays, showHeader, size, variant, events, renderDay, labels, className, display, months, showToday, showClear, minDate, maxDate, disabledDates, dense, animate, showEventBadges, highlightWeekends, weekendTextColor, highlightHolidays, holidayTextColor, holidays, cellMode, maxEventsPerDay, showEventCount, showMonthYearPicker, monthNames, yearRange, onEventClick, renderEvent, enableEventSheet, eventSheetSize, renderEventSheet, selectedEventId, eventSheetOpen, onEventSheetOpenChange, onSelectedEventIdChange, ...rest }: CalendarProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/Calendar.tsx",
           "props": [
             {
@@ -7470,7 +7470,7 @@
         {
           "name": "CalendarTimeline",
           "kind": "component",
-          "signature": "<TResourceMeta = unknown, TEventMeta = unknown>({ resources, events, size, enableEventSheet, eventSheetSize, eventSheetOverlayOpacity, renderEventSheet, selectedEventId, defaultSelectedEventId, onSelectedEventIdChange, eventSheetOpen, defaultEventSheetOpen, onEventSheetOpenChange, onlyView, view, defaultView, onViewChange, dueDateSprint, date, defaultDate, onDateChange, weekStartsOn, locale, timeZone, labels, formatters, groups, groupCollapsed, defaultGroupCollapsed, onGroupCollapsedChange, hideResourceColumn, resourceColumnWidth, defaultResourceColumnWidth, onResourceColumnWidthChange, minResourceColumnWidth, maxResourceColumnWidth, rowHeight, defaultRowHeight, onRowHeightChange, minRowHeight, maxRowHeight, rowHeights, defaultRowHeights, onRowHeightsChange, autoRowHeight, enableLayoutResize, slotMinWidth, adaptiveSlotWidths, dayEventStyle, dayEventMaxWidth, monthEventStyle, monthEventMaxWidth, overflowHidden, dayTimeStepMinutes, enableEventTooltips, dayHeaderMode, daySlotCompression, columnVirtualization, dayRangeMode, workHours, maxLanesPerRow, now, getPortalContainer, renderResource, renderGroup, renderEvent, interactions, onRangeChange, onEventClick, onEventDoubleClick, onCreateEventClick, onCreateEvent, onEventMove, onEventResize, onEventDelete, onMoreClick, virtualization, className, ...rest }: CalendarTimelineProps<TResourceMeta, TEventMeta>) => JSX.Element",
+          "signature": "<TResourceMeta = unknown, TEventMeta = unknown>({ resources, events, size, enableEventSheet, eventSheetSize, eventSheetOverlayOpacity, renderEventSheet, selectedEventId, defaultSelectedEventId, onSelectedEventIdChange, eventSheetOpen, defaultEventSheetOpen, onEventSheetOpenChange, onlyView, view, defaultView, onViewChange, dueDateSprint, date, defaultDate, onDateChange, weekStartsOn, locale, timeZone, labels, formatters, groups, groupCollapsed, defaultGroupCollapsed, onGroupCollapsedChange, hideResourceColumn, resourceColumnWidth, defaultResourceColumnWidth, onResourceColumnWidthChange, minResourceColumnWidth, maxResourceColumnWidth, rowHeight, defaultRowHeight, onRowHeightChange, minRowHeight, maxRowHeight, rowHeights, defaultRowHeights, onRowHeightsChange, autoRowHeight, enableLayoutResize, slotMinWidth, adaptiveSlotWidths, dayEventStyle, dayEventMaxWidth, monthEventStyle, monthEventMaxWidth, overflowHidden, dayTimeStepMinutes, enableEventTooltips, dayHeaderMode, daySlotCompression, columnVirtualization, dayRangeMode, workHours, maxLanesPerRow, now, getPortalContainer, renderResource, renderGroup, renderEvent, interactions, onRangeChange, onEventClick, onEventDoubleClick, onCreateEventClick, onCreateEvent, onEventMove, onEventResize, onEventDelete, onMoreClick, virtualization, className, ...rest }: CalendarTimelineProps<TResourceMeta, TEventMeta>) => React.JSX.Element",
           "source": "packages/underverse/src/components/CalendarTimeline/CalendarTimeline.tsx",
           "props": [
             {
@@ -8102,7 +8102,7 @@
         {
           "name": "ColorPicker",
           "kind": "component",
-          "signature": "({ value, defaultValue, onChange, disabled, withAlpha, format, presets, className, triggerClassName, contentClassName, clearable, copyable, size, variant, showRecent, showHarmony, maxRecent, borderMode, getPortalContainer, ...rest }: ColorPickerProps) => JSX.Element",
+          "signature": "({ value, defaultValue, onChange, disabled, withAlpha, format, presets, className, triggerClassName, contentClassName, clearable, copyable, size, variant, showRecent, showHarmony, maxRecent, borderMode, getPortalContainer, ...rest }: ColorPickerProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/ColorPicker.tsx",
           "props": [
             {
@@ -9158,7 +9158,7 @@
         {
           "name": "CategoryTreeSelect",
           "kind": "component",
-          "signature": "(props: CategoryTreeSelectProps) => JSX.Element",
+          "signature": "(props: CategoryTreeSelectProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/CategoryTreeSelect.tsx",
           "props": [
             {
@@ -12394,7 +12394,7 @@
         {
           "name": "DataTable",
           "kind": "component",
-          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, columnColorGroups, borderMode, getPortalContainer, paginationVariant, }: DataTableProps<T>) => JSX.Element",
+          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, columnColorGroups, borderMode, getPortalContainer, paginationVariant, }: DataTableProps<T>) => React.JSX.Element",
           "source": "packages/underverse/src/components/DataTable/DataTable.tsx",
           "props": [
             {
@@ -13562,7 +13562,7 @@
         {
           "name": "Carousel",
           "kind": "component",
-          "signature": "({ children, autoScroll, autoScrollInterval, animation, orientation, showArrows, showDots, showProgress, showThumbnails, loop, slidesToShow, slidesToScroll, className, containerClassName, slideClassName, onSlideChange, thumbnailRenderer, ariaLabel, effectPreset, effectOptions, }: CarouselProps) => JSX.Element",
+          "signature": "({ children, autoScroll, autoScrollInterval, animation, orientation, showArrows, showDots, showProgress, showThumbnails, loop, slidesToShow, slidesToScroll, className, containerClassName, slideClassName, onSlideChange, thumbnailRenderer, ariaLabel, effectPreset, effectOptions, }: CarouselProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/Carousel.tsx",
           "props": [
             {
@@ -13738,7 +13738,7 @@
         {
           "name": "OverlayControls",
           "kind": "component",
-          "signature": "({ mode, value, max, step, onChange, onCommit, playing, onTogglePlay, onGoLive, volume, muted, onVolumeChange, onToggleMute, rate, onChangeRate, onToggleFullscreen, showOnHover, className, showTime, skipSeconds, onSkip, onSeekPreview, autoHide, autoHideDelay, enableKeyboardShortcuts, }: OverlayControlsProps) => JSX.Element",
+          "signature": "({ mode, value, max, step, onChange, onCommit, playing, onTogglePlay, onGoLive, volume, muted, onVolumeChange, onToggleMute, rate, onChangeRate, onToggleFullscreen, showOnHover, className, showTime, skipSeconds, onSkip, onSeekPreview, autoHide, autoHideDelay, enableKeyboardShortcuts, }: OverlayControlsProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/OverlayControls.tsx",
           "props": [
             {
@@ -13954,7 +13954,7 @@
         {
           "name": "SmartImage",
           "kind": "component",
-          "signature": "({ src, alt, className, imageClassName, ratioClass, roundedClass, fill, width, height, sizes, priority, quality, fit, objectPosition, fallbackSrc, transition, unoptimized, }: SmartImageProps) => JSX.Element",
+          "signature": "({ src, alt, className, imageClassName, ratioClass, roundedClass, fill, width, height, sizes, priority, quality, fit, objectPosition, fallbackSrc, transition, unoptimized, }: SmartImageProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/SmartImage.tsx",
           "props": [
             {
@@ -14650,7 +14650,7 @@
         {
           "name": "FallingIcons",
           "kind": "component",
-          "signature": "({ icon: Icon, imageUrl, count, className, areaClassName, colorClassName, zIndex, speedRange, sizeRange, horizontalDrift, spin, fullScreen, randomizeEachLoop, glow, glowColor, glowIntensity, trail, trailLength, physics, easingFunction, }: FallingIconsProps) => JSX.Element",
+          "signature": "({ icon: Icon, imageUrl, count, className, areaClassName, colorClassName, zIndex, speedRange, sizeRange, horizontalDrift, spin, fullScreen, randomizeEachLoop, glow, glowColor, glowIntensity, trail, trailLength, physics, easingFunction, }: FallingIconsProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/FallingIcons.tsx",
           "props": [
             {
@@ -14930,7 +14930,7 @@
         {
           "name": "Form",
           "kind": "component",
-          "signature": "<T extends FieldValues = FieldValues>({ children, onSubmit, initialValues, validationSchema, className, size, ...props }: FormWrapperProps<T>) => JSX.Element",
+          "signature": "<T extends FieldValues = FieldValues>({ children, onSubmit, initialValues, validationSchema, className, size, ...props }: FormWrapperProps<T>) => React.JSX.Element",
           "source": "packages/underverse/src/components/Form.tsx",
           "props": [
             {
@@ -15047,7 +15047,7 @@
         {
           "name": "FormField",
           "kind": "function",
-          "signature": "<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>({ ...props }: ControllerProps<TFieldValues, TName>) => import(\"@types/react/jsx-runtime\").JSX.Element",
+          "signature": "<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>({ ...props }: ControllerProps<TFieldValues, TName>) => React.JSX.Element",
           "source": "packages/underverse/src/components/Form.tsx",
           "description": null
         },
@@ -15436,7 +15436,7 @@
         {
           "name": "useFormField",
           "kind": "function",
-          "signature": "() => { invalid: boolean; isDirty: boolean; isTouched: boolean; isValidating: boolean; error?: import(\"react-hook-form/dist/index\").FieldError; id: string; name: string; formItemId: string; formDescriptionId: string; formMessageId: string; }",
+          "signature": "() => { invalid: boolean; isDirty: boolean; isTouched: boolean; isValidating: boolean; error?: import(\"react-hook-form/dist/index\").FieldError | undefined; id: string; name: string; formItemId: string; formDescriptionId: string; formMessageId: string; }",
           "source": "packages/underverse/src/components/Form.tsx",
           "description": null
         }
@@ -15483,7 +15483,7 @@
         {
           "name": "AccessDenied",
           "kind": "component",
-          "signature": "({ title, description, variant, icon: Icon, className, children, overflowHidden, code, }: AccessDeniedProps) => JSX.Element",
+          "signature": "({ title, description, variant, icon: Icon, className, children, overflowHidden, code, }: AccessDeniedProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/AccessDenied.tsx",
           "props": [
             {
@@ -15563,7 +15563,7 @@
         {
           "name": "UnderverseConfigProvider",
           "kind": "component",
-          "signature": "({ children, config }: UnderverseConfigProviderProps) => JSX.Element",
+          "signature": "({ children, config }: UnderverseConfigProviderProps) => React.JSX.Element",
           "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx",
           "props": [
             {
@@ -15810,7 +15810,7 @@
         {
           "name": "LanguageSwitcherHeadless",
           "kind": "component",
-          "signature": "({ locales, currentLocale, onSwitch, labels, className, getPortalContainer, }: LanguageSwitcherHeadlessProps) => JSX.Element",
+          "signature": "({ locales, currentLocale, onSwitch, labels, className, getPortalContainer, }: LanguageSwitcherHeadlessProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx",
           "props": [
             {
@@ -15866,7 +15866,7 @@
         {
           "name": "LanguageSwitcher",
           "kind": "component",
-          "signature": "({ locales, currentLocale, onSwitch, labels, className, getPortalContainer, }: LanguageSwitcherHeadlessProps) => JSX.Element",
+          "signature": "({ locales, currentLocale, onSwitch, labels, className, getPortalContainer, }: LanguageSwitcherHeadlessProps) => React.JSX.Element",
           "source": "packages/underverse/src/components/LanguageSwitcherHeadless.tsx",
           "props": [
             {

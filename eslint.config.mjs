@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 const config = [
   ...nextVitals,
   {
-    ignores: ["packages/underverse/dist/**"],
+    ignores: ["packages/underverse/dist/**", "packages/underverse-pro/dist/**"],
   },
   {
     files: ["packages/underverse/**/*.{js,jsx,ts,tsx}"],
