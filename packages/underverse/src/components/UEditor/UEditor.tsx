@@ -77,6 +77,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   showBubbleMenu = true,
   bubbleMenuPlacement = "auto",
   showFloatingMenu = false,
+  enableAutocomplete = true,
   showCharacterCount = true,
   showFooter = true,
   maxCharacters,
@@ -168,11 +169,12 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
         fallbackToDataUrl,
         onImageUploadError,
         editable,
+        enableAutocomplete,
         fetchMetadata,
       }),
       ...(extraExtensions ?? []),
     ],
-    [getPortalContainer, effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, onImageUploadError, editable, fetchMetadata, extraExtensions],
+    [getPortalContainer, effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, onImageUploadError, editable, enableAutocomplete, fetchMetadata, extraExtensions],
   );
 
   const syncFormulaRangeHighlight = React.useCallback((pickState: FormulaRangePickState | null) => {
@@ -186,6 +188,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     content,
     editable,
     autofocus,
+    enableInputRules: enableAutocomplete,
     editorProps: {
       handleDOMEvents: {
         mousedown: (view, event) => {

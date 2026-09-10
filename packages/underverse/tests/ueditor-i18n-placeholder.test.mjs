@@ -253,6 +253,21 @@ test("UEditor table extension allows selecting the full table node", async () =>
   assert.equal(tableExtension.options.allowTableNodeSelection, true);
 });
 
+test("UEditor can disable autocomplete extensions", async () => {
+  const mod = await importTsModule(path.join(ueditorRoot, "extensions.ts"));
+  const extensions = mod.buildUEditorExtensions({
+    placeholder: "Placeholder",
+    translate: (key) => key,
+    editable: true,
+    enableAutocomplete: false,
+  });
+  const extensionNames = new Set(extensions.map((extension) => extension.name));
+
+  assert.equal(extensionNames.has("slashCommand"), false);
+  assert.equal(extensionNames.has("emojiSuggestion"), false);
+  assert.equal(extensionNames.has("formulaSuggestion"), false);
+});
+
 test("UEditor does not attach placeholder decorations when the document contains a table", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;

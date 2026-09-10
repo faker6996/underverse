@@ -5338,12 +5338,20 @@
               "source": "packages/underverse/src/components/UEditor/types.ts:113"
             },
             {
+              "name": "enableAutocomplete",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "Enables slash, emoji, formula, and typed Markdown-style autocomplete. Defaults to `true`.",
+              "source": "packages/underverse/src/components/UEditor/types.ts:115"
+            },
+            {
               "name": "showCharacterCount",
               "type": "boolean",
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:114"
+              "source": "packages/underverse/src/components/UEditor/types.ts:116"
             },
             {
               "name": "showFooter",
@@ -5351,7 +5359,7 @@
               "required": false,
               "default": "true",
               "description": "Whether to show the editor footer. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:116"
+              "source": "packages/underverse/src/components/UEditor/types.ts:118"
             },
             {
               "name": "maxCharacters",
@@ -5359,7 +5367,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:117"
+              "source": "packages/underverse/src/components/UEditor/types.ts:119"
             },
             {
               "name": "minHeight",
@@ -5367,7 +5375,7 @@
               "required": false,
               "default": "\"200px\"",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:118"
+              "source": "packages/underverse/src/components/UEditor/types.ts:120"
             },
             {
               "name": "maxHeight",
@@ -5375,7 +5383,7 @@
               "required": false,
               "default": "\"auto\"",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:119"
+              "source": "packages/underverse/src/components/UEditor/types.ts:121"
             },
             {
               "name": "tableCellHorizontalPadding",
@@ -5383,7 +5391,7 @@
               "required": false,
               "default": "8",
               "description": "Horizontal padding for table cells in pixels. Defaults to `8`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:121"
+              "source": "packages/underverse/src/components/UEditor/types.ts:123"
             },
             {
               "name": "expandWideTables",
@@ -5391,7 +5399,7 @@
               "required": false,
               "default": "true",
               "description": "Let wide tables overflow through the editor content scrollbar rather than a scrollbar inside each table. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:123"
+              "source": "packages/underverse/src/components/UEditor/types.ts:125"
             },
             {
               "name": "variant",
@@ -5399,7 +5407,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:124"
+              "source": "packages/underverse/src/components/UEditor/types.ts:126"
             },
             {
               "name": "rounded",
@@ -5407,7 +5415,7 @@
               "required": false,
               "default": "true",
               "description": "Whether the editor has rounded corners. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:126"
+              "source": "packages/underverse/src/components/UEditor/types.ts:128"
             },
             {
               "name": "fontFamilies",
@@ -5415,7 +5423,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:127"
+              "source": "packages/underverse/src/components/UEditor/types.ts:129"
             },
             {
               "name": "defaultFontFamily",
@@ -5423,7 +5431,7 @@
               "required": false,
               "default": "\"Inter\"",
               "description": "Default font family for the editor. Defaults to `\"Inter\"`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:129"
+              "source": "packages/underverse/src/components/UEditor/types.ts:131"
             },
             {
               "name": "fontSizes",
@@ -5431,7 +5439,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:130"
+              "source": "packages/underverse/src/components/UEditor/types.ts:132"
             },
             {
               "name": "lineHeights",
@@ -5439,7 +5447,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:131"
+              "source": "packages/underverse/src/components/UEditor/types.ts:133"
             },
             {
               "name": "letterSpacings",
@@ -5447,7 +5455,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:132"
+              "source": "packages/underverse/src/components/UEditor/types.ts:134"
             },
             {
               "name": "fetchMetadata",
@@ -5455,7 +5463,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:133"
+              "source": "packages/underverse/src/components/UEditor/types.ts:135"
             },
             {
               "name": "uploadFile",
@@ -5463,7 +5471,7 @@
               "required": false,
               "default": null,
               "description": "Uploads file cards immediately after insertion when available.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:135"
+              "source": "packages/underverse/src/components/UEditor/types.ts:137"
             },
             {
               "name": "uploadFileForSave",
@@ -5471,7 +5479,7 @@
               "required": false,
               "default": null,
               "description": "Uploads embedded/base64 file cards during `prepareContentForSave`; falls back to `uploadImageForSave` if omitted.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:137"
+              "source": "packages/underverse/src/components/UEditor/types.ts:139"
             },
             {
               "name": "extraExtensions",
@@ -5479,7 +5487,7 @@
               "required": false,
               "default": null,
               "description": "Additional TipTap extensions appended after the built-in UEditor extensions.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:139"
+              "source": "packages/underverse/src/components/UEditor/types.ts:141"
             },
             {
               "name": "showMenuBar",
@@ -5487,7 +5495,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:140"
+              "source": "packages/underverse/src/components/UEditor/types.ts:142"
             },
             {
               "name": "showPreviewButton",
@@ -5495,7 +5503,7 @@
               "required": false,
               "default": "true",
               "description": "Whether to show the preview button at the end of the menu bar. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:142"
+              "source": "packages/underverse/src/components/UEditor/types.ts:144"
             },
             {
               "name": "onSave",
@@ -5503,7 +5511,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:143"
+              "source": "packages/underverse/src/components/UEditor/types.ts:145"
             },
             {
               "name": "onExport",
@@ -5511,7 +5519,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:144"
+              "source": "packages/underverse/src/components/UEditor/types.ts:146"
             },
             {
               "name": "onSourceCode",
@@ -5519,7 +5527,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:145"
+              "source": "packages/underverse/src/components/UEditor/types.ts:147"
             },
             {
               "name": "onPreview",
@@ -5527,7 +5535,7 @@
               "required": false,
               "default": null,
               "description": "Fires when View > Preview or the eye button is clicked.\nReturn false to prevent the built-in preview dialog.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:150"
+              "source": "packages/underverse/src/components/UEditor/types.ts:152"
             }
           ]
         }

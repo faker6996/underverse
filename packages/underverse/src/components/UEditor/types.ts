@@ -111,6 +111,8 @@ export interface UEditorProps {
   /** Preferred side for the selection bubble menu. Defaults to `"auto"`. */
   bubbleMenuPlacement?: UEditorBubbleMenuPlacement;
   showFloatingMenu?: boolean;
+  /** Enables slash, emoji, formula, and typed Markdown-style autocomplete. Defaults to `true`. */
+  enableAutocomplete?: boolean;
   showCharacterCount?: boolean;
   /** Whether to show the editor footer. Defaults to `true`. */
   showFooter?: boolean;
