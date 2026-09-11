@@ -375,6 +375,103 @@ export const CustomTableHeader = TableHeader.extend({
   },
 });
 
+export type UEditorBulletStyle = "disc" | "dash" | "circle" | "square";
+
+declare module "@tiptap/core" {
+  interface Commands<ReturnType> {
+    bulletListStyle: {
+      setBulletListStyle: (style: UEditorBulletStyle) => ReturnType;
+      toggleBulletListStyle: (style: UEditorBulletStyle) => ReturnType;
+    };
+  }
+}
+
+export function parseBulletStyle(value: string | null | undefined): UEditorBulletStyle {
+  if (!value) return "disc";
+  const val = String(value).trim().toLowerCase();
+  if (val === "dash" || val === "'- '" || val === "'-'") return "dash";
+  if (val === "circle") return "circle";
+  if (val === "square") return "square";
+  return "disc";
+}
+
+export function getBulletStyleCss(style: UEditorBulletStyle): string {
+  switch (style) {
+    case "dash":
+      return "list-style-type: '- ';";
+    case "circle":
+      return "list-style-type: circle;";
+    case "square":
+      return "list-style-type: square;";
+    case "disc":
+    default:
+      return "list-style-type: disc;";
+  }
+}
+
+export const CustomBulletList = BulletList.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      bulletStyle: {
+        default: "disc",
+        parseHTML: (element) => {
+          if (!(element instanceof HTMLElement)) return "disc";
+          const dataStyle = element.getAttribute("data-bullet-style");
+          if (dataStyle) return parseBulletStyle(dataStyle);
+          const style = element.style.listStyleType;
+          return parseBulletStyle(style);
+        },
+        renderHTML: (attributes) => {
+          const style = parseBulletStyle(attributes.bulletStyle);
+          return {
+            "data-bullet-style": style,
+            style: getBulletStyleCss(style),
+          };
+        },
+      },
+    };
+  },
+
+  addCommands() {
+    return {
+      ...this.parent?.(),
+      setBulletListStyle: (style: UEditorBulletStyle) => ({ commands }) => {
+        return commands.updateAttributes(this.name, { bulletStyle: style });
+      },
+      toggleBulletListStyle: (style: UEditorBulletStyle) => ({ editor, commands }) => {
+        if (editor.isActive(this.name, { bulletStyle: style })) {
+          return commands.toggleList(this.name, "listItem");
+        }
+        if (editor.isActive(this.name)) {
+          return commands.updateAttributes(this.name, { bulletStyle: style });
+        }
+        return commands.toggleList(this.name, "listItem", undefined, { bulletStyle: style });
+      },
+    };
+  },
+
+  addInputRules() {
+    return [
+      wrappingInputRule({
+        find: /^\s*(-)\s$/,
+        type: this.type,
+        getAttributes: () => ({ bulletStyle: "dash" }),
+      }),
+      wrappingInputRule({
+        find: /^\s*(\*)\s$/,
+        type: this.type,
+        getAttributes: () => ({ bulletStyle: "disc" }),
+      }),
+      wrappingInputRule({
+        find: /^\s*(\+)\s$/,
+        type: this.type,
+        getAttributes: () => ({ bulletStyle: "circle" }),
+      }),
+    ];
+  },
+});
+
 const CustomTaskList = TaskList.extend({
   addInputRules() {
     return [
@@ -489,9 +586,9 @@ export function buildUEditorExtensions({
     Heading.configure({
       levels: [1, 2, 3],
     }),
-    BulletList.configure({
+    CustomBulletList.configure({
       HTMLAttributes: {
-        class: "list-disc pl-6 my-2 space-y-1",
+        class: "pl-6 my-2 space-y-1",
       },
     }),
     OrderedList.configure({

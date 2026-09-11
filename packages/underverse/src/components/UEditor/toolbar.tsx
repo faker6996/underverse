@@ -13,7 +13,9 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Circle,
   CircleCheckBig,
+  CircleDot,
   FileCode,
   Heading1 as Heading1Icon,
   Heading2 as Heading2Icon,
@@ -24,10 +26,12 @@ import {
   List as ListIcon,
   ListOrdered as ListOrderedIcon,
   ListTodo,
+  Minus,
   PanelTopClose,
   PanelTopOpen,
   Quote as QuoteIcon,
   RotateCcw,
+  Square,
   SquareCheckBig,
   TableCellsMerge,
   Trash2,
@@ -542,13 +546,42 @@ export const EditorToolbar = ({
         <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")} title={t("toolbar.italic")}>
           <FigmaItalicIcon className="h-4 w-4" />
         </ToolbarButton>
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-          active={editor.isActive("bulletList")}
-          title={t("toolbar.bulletList")}
+        <DropdownMenu
+          trigger={
+            <ToolbarButton
+              onClick={() => editor.chain().focus().toggleBulletList().run()}
+              active={editor.isActive("bulletList")}
+              title={t("toolbar.bulletList")}
+            >
+              <FigmaListIcon className="h-4 w-4" />
+            </ToolbarButton>
+          }
         >
-          <FigmaListIcon className="h-4 w-4" />
-        </ToolbarButton>
+          <DropdownMenuItem
+            icon={CircleDot}
+            label={t("toolbar.bulletStyleDisc")}
+            onClick={() => editor.chain().focus().toggleBulletListStyle("disc").run()}
+            active={editor.isActive("bulletList", { bulletStyle: "disc" })}
+          />
+          <DropdownMenuItem
+            icon={Minus}
+            label={t("toolbar.bulletStyleDash")}
+            onClick={() => editor.chain().focus().toggleBulletListStyle("dash").run()}
+            active={editor.isActive("bulletList", { bulletStyle: "dash" })}
+          />
+          <DropdownMenuItem
+            icon={Circle}
+            label={t("toolbar.bulletStyleCircle")}
+            onClick={() => editor.chain().focus().toggleBulletListStyle("circle").run()}
+            active={editor.isActive("bulletList", { bulletStyle: "circle" })}
+          />
+          <DropdownMenuItem
+            icon={Square}
+            label={t("toolbar.bulletStyleSquare")}
+            onClick={() => editor.chain().focus().toggleBulletListStyle("square").run()}
+            active={editor.isActive("bulletList", { bulletStyle: "square" })}
+          />
+        </DropdownMenu>
         <ToolbarButton
           onClick={() => editor.chain().focus().decreaseIndent().run()}
           disabled={!editorUiState.can.decreaseIndent}
@@ -1059,11 +1092,28 @@ export const EditorToolbar = ({
         }
       >
         <DropdownMenuItem
-          icon={ListIcon}
-          label={t("toolbar.bulletList")}
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-          active={editor.isActive("bulletList")}
-          shortcut="Ctrl+Shift+8"
+          icon={CircleDot}
+          label={t("toolbar.bulletStyleDisc")}
+          onClick={() => editor.chain().focus().toggleBulletListStyle("disc").run()}
+          active={editor.isActive("bulletList", { bulletStyle: "disc" })}
+        />
+        <DropdownMenuItem
+          icon={Minus}
+          label={t("toolbar.bulletStyleDash")}
+          onClick={() => editor.chain().focus().toggleBulletListStyle("dash").run()}
+          active={editor.isActive("bulletList", { bulletStyle: "dash" })}
+        />
+        <DropdownMenuItem
+          icon={Circle}
+          label={t("toolbar.bulletStyleCircle")}
+          onClick={() => editor.chain().focus().toggleBulletListStyle("circle").run()}
+          active={editor.isActive("bulletList", { bulletStyle: "circle" })}
+        />
+        <DropdownMenuItem
+          icon={Square}
+          label={t("toolbar.bulletStyleSquare")}
+          onClick={() => editor.chain().focus().toggleBulletListStyle("square").run()}
+          active={editor.isActive("bulletList", { bulletStyle: "square" })}
         />
         <DropdownMenuItem
           icon={ListOrderedIcon}
