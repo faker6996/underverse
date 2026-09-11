@@ -24,7 +24,9 @@
     "headerAlign": "Căn chỉnh tiêu đề",
     "alignLeft": "Căn trái",
     "alignCenter": "Căn giữa",
-    "alignRight": "Căn phải"
+    "alignRight": "Căn phải",
+    "sortBy": "Sắp xếp theo",
+    "filterBy": "Lọc theo"
   },
   "ValidationInput": {
     "required": "Trường này là bắt buộc.",

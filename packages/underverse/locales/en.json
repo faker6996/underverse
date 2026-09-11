@@ -24,7 +24,9 @@
     "headerAlign": "Header alignment",
     "alignLeft": "Align left",
     "alignCenter": "Align center",
-    "alignRight": "Align right"
+    "alignRight": "Align right",
+    "sortBy": "Sort by",
+    "filterBy": "Filter by"
   },
   "ValidationInput": {
     "required": "This field is required",

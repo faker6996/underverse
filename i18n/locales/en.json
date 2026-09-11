@@ -28,7 +28,9 @@
     "tagInputPlaceholderWithTags": "Ctrl+Enter to search",
     "showingResults": "Showing {startItem}–{endItem} of {totalItems}",
     "itemsPerPage": "Items per page",
-    "items": "items"
+    "items": "items",
+    "sortBy": "Sort by",
+    "filterBy": "Filter by"
   },
   "ValidationInput": {
     "required": "This field is required",

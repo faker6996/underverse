@@ -28,7 +28,9 @@
     "tagInputPlaceholderWithTags": "Ctrl+Enter để tìm kiếm",
     "showingResults": "Hiển thị {startItem}–{endItem} trong tổng {totalItems}",
     "itemsPerPage": "Số mục/trang",
-    "items": "mục"
+    "items": "mục",
+    "sortBy": "Sắp xếp theo",
+    "filterBy": "Lọc theo"
   },
   "ValidationInput": {
     "required": "Trường này là bắt buộc.",

@@ -28,7 +28,9 @@
     "tagInputPlaceholderWithTags": "Ctrl+Enter로 검색",
     "showingResults": "{totalItems}개 중 {startItem}–{endItem} 표시",
     "itemsPerPage": "페이지당 항목",
-    "items": "개 항목"
+    "items": "개 항목",
+    "sortBy": "정렬 기준",
+    "filterBy": "필터:"
   },
   "ValidationInput": {
     "required": "필수 입력 항목입니다",

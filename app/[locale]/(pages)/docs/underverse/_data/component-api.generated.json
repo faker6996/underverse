@@ -12394,7 +12394,7 @@
         {
           "name": "DataTable",
           "kind": "component",
-          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, columnColorGroups, borderMode, getPortalContainer, paginationVariant, }: DataTableProps<T>) => React.JSX.Element",
+          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, sortByLabel, columnColorGroups, borderMode, getPortalContainer, paginationVariant, }: DataTableProps<T>) => React.JSX.Element",
           "source": "packages/underverse/src/components/DataTable/DataTable.tsx",
           "props": [
             {
@@ -12670,12 +12670,20 @@
               "source": "packages/underverse/src/components/DataTable/types.ts:170"
             },
             {
+              "name": "sortByLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Optional override for sort button label prefix across all sortable column headers",
+              "source": "packages/underverse/src/components/DataTable/types.ts:172"
+            },
+            {
               "name": "borderMode",
               "type": "BorderMode",
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:171"
+              "source": "packages/underverse/src/components/DataTable/types.ts:173"
             },
             {
               "name": "getPortalContainer",
@@ -12683,7 +12691,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive table dropdown portals.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:173"
+              "source": "packages/underverse/src/components/DataTable/types.ts:175"
             },
             {
               "name": "paginationVariant",
@@ -12691,7 +12699,7 @@
               "required": false,
               "default": "\"default\"",
               "description": "Pagination variant: \"default\" (ellipsis) or \"classic\" (blocks of 10 with fast forward/backward)",
-              "source": "packages/underverse/src/components/DataTable/types.ts:175"
+              "source": "packages/underverse/src/components/DataTable/types.ts:177"
             }
           ]
         }

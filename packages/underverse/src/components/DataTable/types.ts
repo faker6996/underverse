@@ -168,6 +168,8 @@ export interface DataTableProps<T> {
   /** Double-click leaf headers to auto-fit column width based on visible content. Default: true */
   enableHeaderAutoFit?: boolean;
   labels?: DataTableLabels;
+  /** Optional override for sort button label prefix across all sortable column headers */
+  sortByLabel?: string;
   borderMode?: BorderMode;
   /** Resolve the document element that should receive table dropdown portals. */
   getPortalContainer?: () => HTMLElement | null;

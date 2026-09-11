@@ -133,6 +133,7 @@ export function DataTable<T extends Record<string, any>>({
   paginationRange,
   enableHeaderAutoFit = true,
   labels,
+  sortByLabel,
   columnColorGroups,
   borderMode,
   getPortalContainer,
@@ -366,7 +367,7 @@ export function DataTable<T extends Record<string, any>>({
                 enableHeaderAutoFit={enableHeaderAutoFit}
                 getStickyHeaderClass={getStickyHeaderClass}
                 getStickyHeaderCellStyle={getStickyHeaderCellStyle}
-                sortByLabel={labels?.sortBy}
+                sortByLabel={sortByLabel ?? labels?.sortBy}
                 t={t}
                 columnColorGroups={columnColorGroups}
                 getPortalContainer={getPortalContainer}

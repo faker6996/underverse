@@ -159,9 +159,50 @@ export function DataTableHeader<T extends Record<string, any>>({
       const isRightAlign = resolvedHeaderAlign === "right";
       const isCenterAlign = resolvedHeaderAlign === "center";
       const columnLabel = getColumnLabel(col.title) || col.key;
-      const sortByText = sortByLabel ?? gi18n.sortBy ?? "Sort by";
-      const sortLabel = `${sortByText} ${columnLabel}`;
+      const sortByText = sortByLabel ?? gi18n.sortBy ?? (t("sortBy") !== "sortBy" ? t("sortBy") : undefined);
+      const sortLabel = sortByText ? `${sortByText} ${columnLabel}` : columnLabel;
+      const hasSortTooltip = Boolean(sortByText);
       const useEndIcon = (col.iconPosition ?? "end") === "end";
+
+      const sortButton = (
+        <button
+          type="button"
+          className={cn(
+            "p-1 rounded-lg transition-all duration-200 hover:bg-foreground/10",
+            useEndIcon && isCenterAlign && "col-start-3 justify-self-end",
+            sort?.key === col.key ? "opacity-100 bg-foreground/10" : "opacity-60 hover:opacity-100",
+          )}
+          onClick={() => {
+            setCurPage(1);
+            setSort((current) => {
+              if (!current || current.key !== col.key) return { key: col.key, order: "asc" };
+              if (current.order === "asc") return { key: col.key, order: "desc" };
+              return null;
+            });
+          }}
+          aria-label={sortLabel}
+          title={hasSortTooltip ? sortLabel : undefined}
+        >
+          <svg viewBox="0 0 20 20" fill="none" className={cn("inline-block", sortIconClass)}>
+            <path
+              d="M5 7.5l5-5 5 5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={sort?.key === col.key && sort.order === "asc" ? 1 : 0.4}
+            />
+            <path
+              d="M5 12.5l5 5 5-5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={sort?.key === col.key && sort.order === "desc" ? 1 : 0.4}
+            />
+          </svg>
+        </button>
+      );
 
       const titleContent = (
         <div
@@ -184,49 +225,40 @@ export function DataTableHeader<T extends Record<string, any>>({
             {col.title}
           </span>
           {col.sortable && (
-            <Tooltip
-              placement="top"
-              content={<span className="text-xs font-medium">{sortLabel}</span>}
-            >
-              <button
-                type="button"
-                className={cn(
-                  "p-1 rounded-lg transition-all duration-200 hover:bg-foreground/10",
-                  useEndIcon && isCenterAlign && "col-start-3 justify-self-end",
-                  sort?.key === col.key ? "opacity-100 bg-foreground/10" : "opacity-60 hover:opacity-100",
-                )}
-                onClick={() => {
-                  setCurPage(1);
-                  setSort((current) => {
-                    if (!current || current.key !== col.key) return { key: col.key, order: "asc" };
-                    if (current.order === "asc") return { key: col.key, order: "desc" };
-                    return null;
-                  });
-                }}
-                aria-label={sortLabel}
+            hasSortTooltip ? (
+              <Tooltip
+                placement="top"
+                content={<span className="text-xs font-medium">{sortLabel}</span>}
               >
-                <svg viewBox="0 0 20 20" fill="none" className={cn("inline-block", sortIconClass)}>
-                  <path
-                    d="M5 7.5l5-5 5 5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity={sort?.key === col.key && sort.order === "asc" ? 1 : 0.4}
-                  />
-                  <path
-                    d="M5 12.5l5 5 5-5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity={sort?.key === col.key && sort.order === "desc" ? 1 : 0.4}
-                  />
-                </svg>
-              </button>
-            </Tooltip>
+                {sortButton}
+              </Tooltip>
+            ) : (
+              sortButton
+            )
           )}
         </div>
+      );
+
+      const filterText = gi18n.filterByColumn
+        ? gi18n.filterByColumn(columnLabel)
+        : (t("filterByColumn") !== "filterByColumn"
+            ? t("filterByColumn").replace("{column}", columnLabel)
+            : (t("filterBy") !== "filterBy" ? `${t("filterBy")} ${columnLabel}` : undefined));
+      const filterLabel = filterText ?? columnLabel;
+      const hasFilterTooltip = Boolean(filterText);
+
+      const filterButton = (
+        <button
+          type="button"
+          title={hasFilterTooltip ? filterLabel : undefined}
+          className={cn(
+            "p-1.5 rounded-lg transition-all duration-200 hover:bg-foreground/10",
+            filters[col.key] ? "bg-foreground/10 opacity-100" : "opacity-60 hover:opacity-100",
+          )}
+          aria-label={filterLabel}
+        >
+          <FilterIcon className="w-4 h-4" />
+        </button>
       );
 
       const filterContent = col.filter ? (
@@ -235,22 +267,16 @@ export function DataTableHeader<T extends Record<string, any>>({
           placement="bottom-start"
           trigger={
             <span className="inline-flex">
-              <Tooltip
-                placement="top"
-                content={<span className="text-xs font-medium">{gi18n.filterByColumn ? gi18n.filterByColumn(columnLabel) : `Filter by ${columnLabel}`}</span>}
-              >
-                <button
-                  type="button"
-                  title={gi18n.filterByColumn ? gi18n.filterByColumn(columnLabel) : `Filter by ${columnLabel}`}
-                  className={cn(
-                    "p-1.5 rounded-lg transition-all duration-200 hover:bg-foreground/10",
-                    filters[col.key] ? "bg-foreground/10 opacity-100" : "opacity-60 hover:opacity-100",
-                  )}
-                  aria-label={gi18n.filterByColumn ? gi18n.filterByColumn(columnLabel) : `Filter by ${columnLabel}`}
+              {hasFilterTooltip ? (
+                <Tooltip
+                  placement="top"
+                  content={<span className="text-xs font-medium">{filterLabel}</span>}
                 >
-                  <FilterIcon className="w-4 h-4" />
-                </button>
-              </Tooltip>
+                  {filterButton}
+                </Tooltip>
+              ) : (
+                filterButton
+              )}
             </span>
           }
         >
@@ -357,14 +383,19 @@ export function DataTableHeader<T extends Record<string, any>>({
                 )}
               >
                 {renderHeaderContent(col, isLeaf)}
-                {isLeaf && enableHeaderAutoFit && (
-                  <Tooltip
-                    placement="top"
-                    content={<span className="text-xs font-medium">Double click to auto-fit</span>}
-                  >
+                {isLeaf && enableHeaderAutoFit && (() => {
+                  const autoFitTooltipText = t("doubleClickToAutoFit") !== "doubleClickToAutoFit" ? t("doubleClickToAutoFit") : undefined;
+                  const autoFitAriaLabel = gi18n.autoFitColumn
+                    ? gi18n.autoFitColumn(String(col.title))
+                    : (t("autoFitColumn") !== "autoFitColumn"
+                        ? t("autoFitColumn").replace("{column}", String(col.title))
+                        : (autoFitTooltipText ? `${autoFitTooltipText} ${String(col.title)}` : `Auto fit ${String(col.title)}`));
+
+                  const autoFitButton = (
                     <button
                       type="button"
-                      aria-label={gi18n.autoFitColumn ? gi18n.autoFitColumn(String(col.title)) : `Auto fit ${String(col.title)}`}
+                      aria-label={autoFitAriaLabel}
+                      title={autoFitTooltipText}
                       onClick={(event) => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -382,8 +413,19 @@ export function DataTableHeader<T extends Record<string, any>>({
                         "hover:after:bg-primary/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary",
                       )}
                     />
-                  </Tooltip>
-                )}
+                  );
+
+                  return autoFitTooltipText ? (
+                    <Tooltip
+                      placement="top"
+                      content={<span className="text-xs font-medium">{autoFitTooltipText}</span>}
+                    >
+                      {autoFitButton}
+                    </Tooltip>
+                  ) : (
+                    autoFitButton
+                  );
+                })()}
               </TableHead>
             );
           })}

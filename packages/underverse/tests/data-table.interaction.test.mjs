@@ -46,7 +46,7 @@ test("DataTable supports client-side sort, filter, and pagination interactions",
   assert.deepEqual(getBodyTexts(body).map((text) => text.trim()), ["Charliearchived", "Alphaactive"]);
 
   const sortButton = view.getByRole("button", { name: "Sort by Name" });
-  assert.equal(sortButton.getAttribute("title"), null);
+  assert.equal(sortButton.getAttribute("title"), "Sort by Name");
   fireEvent.focus(sortButton);
   assert.equal((await body.findByRole("tooltip")).textContent?.trim(), "Sort by Name");
 
@@ -426,7 +426,7 @@ test("DataTable derives accessible labels from JSX column titles", async () => {
 
   await user.click(filterButton);
   await body.findByPlaceholderText("Search Status Label");
-  assert.equal(sortButton.getAttribute("title"), null);
+  assert.equal(sortButton.getAttribute("title"), "Sort by Status Label");
   assert.equal(filterButton.getAttribute("title"), "Filter by Status Label");
 });
 
@@ -663,3 +663,114 @@ test("DataTable can virtualize large body row sets", async () => {
   assert.ok(renderCount < 80, `Expected virtualized rendering to avoid all rows, got ${renderCount}`);
   assert.equal(view.container.textContent.includes("Row 1000"), false);
 });
+
+test("DataTable sortable header tooltips support Vietnamese (vi), Korean (ko), and English (en) without mixed-language fallbacks", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "DataTable/index.ts"));
+  const DataTable = mod.default;
+  const translationMod = await importTsModule(path.join(componentsRoot, "../contexts/TranslationContext.tsx"));
+  const TranslationProvider = translationMod.TranslationProvider;
+
+  // 1. Vietnamese locale
+  const viView = render(
+    React.createElement(
+      TranslationProvider,
+      { locale: "vi" },
+      React.createElement(DataTable, {
+        columns: [{ key: "holiday", title: "Tên ngày nghỉ", sortable: true }],
+        data: [{ holiday: "Tết Nguyên Đán" }],
+        rowKey: "holiday",
+      }),
+    ),
+  );
+  const viSortButton = viView.getByRole("button", { name: "Sắp xếp theo Tên ngày nghỉ" });
+  assert.equal(viSortButton.getAttribute("aria-label"), "Sắp xếp theo Tên ngày nghỉ");
+  assert.equal(viSortButton.getAttribute("title"), "Sắp xếp theo Tên ngày nghỉ");
+  assert.equal(viView.container.textContent.includes("Sort by"), false, "Vietnamese header must not contain 'Sort by'");
+  viView.unmount();
+
+  // 2. Korean locale
+  const koView = render(
+    React.createElement(
+      TranslationProvider,
+      { locale: "ko" },
+      React.createElement(DataTable, {
+        columns: [{ key: "holiday", title: "휴일명", sortable: true }],
+        data: [{ holiday: "설날" }],
+        rowKey: "holiday",
+      }),
+    ),
+  );
+  const koSortButton = koView.getByRole("button", { name: "정렬 기준 휴일명" });
+  assert.equal(koSortButton.getAttribute("aria-label"), "정렬 기준 휴일명");
+  assert.equal(koSortButton.getAttribute("title"), "정렬 기준 휴일명");
+  assert.equal(koView.container.textContent.includes("Sort by"), false, "Korean header must not contain 'Sort by'");
+  koView.unmount();
+
+  // 3. English locale
+  const enView = render(
+    React.createElement(
+      TranslationProvider,
+      { locale: "en" },
+      React.createElement(DataTable, {
+        columns: [{ key: "holiday", title: "Holiday Name", sortable: true }],
+        data: [{ holiday: "New Year" }],
+        rowKey: "holiday",
+      }),
+    ),
+  );
+  const enSortButton = enView.getByRole("button", { name: "Sort by Holiday Name" });
+  assert.equal(enSortButton.getAttribute("aria-label"), "Sort by Holiday Name");
+  assert.equal(enSortButton.getAttribute("title"), "Sort by Holiday Name");
+  enView.unmount();
+});
+
+test("DataTable sortable header tooltips support sortByLabel prop override and no-translation omission", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "DataTable/index.ts"));
+  const DataTable = mod.default;
+  const translationMod = await importTsModule(path.join(componentsRoot, "../contexts/TranslationContext.tsx"));
+  const TranslationProvider = translationMod.TranslationProvider;
+  const user = userEvent.setup({ document: window.document });
+
+  // Custom sortByLabel override
+  const customView = render(
+    React.createElement(DataTable, {
+      columns: [{ key: "name", title: "Tên ngày nghỉ", dataIndex: "name", sortable: true }],
+      data: [{ name: "Charlie" }],
+      rowKey: "name",
+      sortByLabel: "Sắp xếp theo",
+    }),
+  );
+  const customSortButton = customView.getByRole("button", { name: "Sắp xếp theo Tên ngày nghỉ" });
+  assert.equal(customSortButton.getAttribute("title"), "Sắp xếp theo Tên ngày nghỉ");
+  customView.unmount();
+
+  // Omitted translation: no sortBy text provided in context or prop
+  const noTransView = render(
+    React.createElement(
+      TranslationProvider,
+      {
+        locale: "vi",
+        translations: { vi: { Common: { sortBy: "" } } },
+        i18n: { sortBy: "" },
+      },
+      React.createElement(DataTable, {
+        columns: [{ key: "name", title: "Tên ngày nghỉ", dataIndex: "name", sortable: true }],
+        data: [{ id: "2", name: "Bravo" }, { id: "1", name: "Alpha" }],
+        rowKey: "id",
+      }),
+    ),
+  );
+  const noTransButton = noTransView.container.querySelector('[data-underverse-datatable-header-content="name"] button');
+  assert.ok(noTransButton, "Sort button should exist when column is sortable");
+  assert.equal(noTransButton.getAttribute("aria-label"), "Tên ngày nghỉ");
+  assert.equal(noTransButton.getAttribute("title"), null);
+
+  // Sorting functionality still works
+  await user.click(noTransButton);
+  const body = within(window.document.body);
+  await waitFor(() => {
+    assert.deepEqual(getBodyTexts(body).map((t) => t.trim()), ["Alpha", "Bravo"]);
+  });
+  noTransView.unmount();
+});
+

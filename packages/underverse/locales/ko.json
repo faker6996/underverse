@@ -24,7 +24,9 @@
     "headerAlign": "헤더 정렬",
     "alignLeft": "왼쪽 정렬",
     "alignCenter": "가운데 정렬",
-    "alignRight": "오른쪽 정렬"
+    "alignRight": "오른쪽 정렬",
+    "sortBy": "정렬 기준",
+    "filterBy": "필터:"
   },
   "ValidationInput": {
     "required": "필수 입력 항목입니다",

@@ -28,7 +28,9 @@
     "tagInputPlaceholderWithTags": "Ctrl+Enterで検索",
     "showingResults": "{totalItems}件中 {startItem}–{endItem} を表示",
     "itemsPerPage": "1ページあたり",
-    "items": "件"
+    "items": "件",
+    "sortBy": "並び替え",
+    "filterBy": "絞り込み:"
   },
   "ValidationInput": {
     "required": "必須項目です",
