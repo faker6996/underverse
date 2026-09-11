@@ -19,7 +19,7 @@ import {
   dynamicColumnResizing,
 } from "./table-column-resize";
 import { findTableNodeInfoFromState } from "./table-align-utils";
-import { isRowResizeHotspot, isRowResizingGlobal, resolveEventElement } from "./table-dom-utils";
+import { isCrossRealmHTMLElement, isRowResizeHotspot, isRowResizingGlobal, resolveEventElement } from "./table-dom-utils";
 import {
   DEFAULT_RESPONSIVE_TABLE_WIDTH_BP,
   clampResponsiveTableWidthBp,

@@ -6506,3 +6506,51 @@ test("UEditor column duplication respects absolute and mixed formula references"
     assert.equal(cells[2]?.getAttribute("data-formula"), "=$A1+B$1+$A$1");
   });
 });
+
+test("UEditor resolveRowResizeTarget and resolveColumnResizeTarget support cross-realm elements", async () => {
+  const domUtils = await importTsModule(path.join(componentsRoot, "UEditor/table-dom-utils.ts"));
+
+  const table = document.createElement("table");
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  tr.appendChild(td);
+  table.appendChild(tr);
+  document.body.appendChild(table);
+
+  // Mock getBoundingClientRect for cell
+  td.getBoundingClientRect = () => ({
+    top: 100,
+    bottom: 200,
+    left: 100,
+    right: 300,
+    width: 200,
+    height: 100,
+    x: 100,
+    y: 100,
+    toJSON: () => {},
+  });
+
+  // Create adopted elements simulating cross-realm window
+  Object.defineProperty(td, "ownerDocument", {
+    value: {
+      defaultView: {
+        // Different global constructors to simulate popup realm mismatch
+        HTMLTableRowElement: class FakeHTMLTableRowElement {},
+        HTMLTableCellElement: class FakeHTMLTableCellElement {},
+      },
+    },
+    configurable: true,
+  });
+
+  const rowTarget = domUtils.resolveRowResizeTarget(td, 200, 198);
+  assert.ok(rowTarget);
+  assert.equal(rowTarget.row, tr);
+  assert.equal(rowTarget.cell, td);
+
+  const colTarget = domUtils.resolveColumnResizeTarget(td, 298, 150);
+  assert.ok(colTarget);
+  assert.equal(colTarget.row, tr);
+  assert.equal(colTarget.cell, td);
+
+  document.body.removeChild(table);
+});

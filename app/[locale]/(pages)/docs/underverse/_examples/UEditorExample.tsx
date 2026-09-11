@@ -1,11 +1,67 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import UEditor from "@/components/ui/UEditor";
+import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import CodeBlock from "../_components/CodeBlock";
 import { Tabs } from "@/components/ui/Tab";
 import { PropsDocsTable, type PropsRow } from "./PropsDocsTabPattern";
+
+function BrowserWindowPopup({
+  isOpen,
+  onClose,
+  children,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const [container, setContainer] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const popupWindow = window.open("", "_blank", "width=960,height=680,left=150,top=150");
+    if (!popupWindow) {
+      alert("Trình duyệt đã chặn cửa sổ Popup. Vui lòng cho phép Popup cho trang này.");
+      onClose();
+      return undefined;
+    }
+
+    popupWindow.document.title = "UEditor Popup Window Test";
+
+    Array.from(document.querySelectorAll("style, link[rel='stylesheet']")).forEach((node) => {
+      popupWindow.document.head.appendChild(node.cloneNode(true));
+    });
+
+    const rootElement = popupWindow.document.createElement("div");
+    rootElement.className = "p-6 bg-background text-foreground min-h-screen";
+    popupWindow.document.body.appendChild(rootElement);
+    popupWindow.document.body.style.margin = "0";
+    setContainer(rootElement);
+
+    const checkClosedInterval = setInterval(() => {
+      if (popupWindow.closed) {
+        clearInterval(checkClosedInterval);
+        onClose();
+      }
+    }, 500);
+
+    return () => {
+      clearInterval(checkClosedInterval);
+      if (!popupWindow.closed) {
+        popupWindow.close();
+      }
+      setContainer(null);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !container) return null;
+  return createPortal(children, container);
+}
 
 export default function UEditorExample() {
   const t = useTranslations("DocsUnderverse");
@@ -23,6 +79,31 @@ export default function UEditorExample() {
     <blockquote><p>${t("examples.ueditor.samples.readOnlyQuote")}</p></blockquote>
   `;
   const [content, setContent] = useState(initialContent);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+  const tableTestContent = `
+    <p>Di chuột vào viền dưới hàng (bottom border) hoặc viền phải cột để kiểm thử resize trên Popup Window:</p>
+    <table data-table-width-mode="fixed" style="width: 500px;">
+      <tbody>
+        <tr>
+          <th><p>Hạng mục</p></th>
+          <th><p>Số lượng</p></th>
+          <th><p>Trạng thái</p></th>
+        </tr>
+        <tr>
+          <td><p>Hàng 1 - Thiết kế UI</p></td>
+          <td><p>12</p></td>
+          <td><p>Hoàn thành</p></td>
+        </tr>
+        <tr>
+          <td><p>Hàng 2 - Code Component</p></td>
+          <td><p>24</p></td>
+          <td><p>Đang thực hiện</p></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
 
   const code =
     `import { useState } from 'react'\n` +
@@ -69,6 +150,63 @@ export default function UEditorExample() {
           showFloatingMenu={false}
           minHeight={220}
         />
+      </div>
+
+      <div className="space-y-4" data-doc-preview="plain">
+        <p className="text-sm font-medium">Popup & Modal Window Test (Kiểm thử Cửa sổ Popup)</p>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          Mở UEditor bên trong Dialog Modal hoặc Cửa sổ Popup riêng biệt (window.open) để kiểm tra tính năng resize hàng & cột trên Cross-Realm DOM.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button onClick={() => setIsModalOpen(true)} variant="outline">
+            Mở Editor trong Modal Dialog
+          </Button>
+          <Button onClick={() => setIsPopupOpen(true)} variant="default">
+            Mở Editor trong Cửa sổ Popup (window.open)
+          </Button>
+        </div>
+
+        <Modal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          title="UEditor Modal Test"
+          size="xl"
+        >
+          <div className="p-2 space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Thử nghiệm UEditor trong Modal. Rê chuột vào viền hàng hoặc cột của bảng bên dưới:
+            </p>
+            <UEditor
+              content={tableTestContent}
+              variant="notion"
+              showMenuBar
+              showCharacterCount
+              minHeight={250}
+            />
+          </div>
+        </Modal>
+
+        <BrowserWindowPopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)}>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h2 className="text-lg font-semibold">UEditor Popup Window Test (window.open)</h2>
+              <Button onClick={() => setIsPopupOpen(false)} variant="outline" size="sm">
+                Đóng Cửa sổ
+              </Button>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Editor bên dưới được render trong document của cửa sổ Popup mới thông qua React Portal.
+              Rê chuột vào viền hàng (bottom border) hoặc viền cột (right border) để kiểm tra resize:
+            </p>
+            <UEditor
+              content={tableTestContent}
+              variant="notion"
+              showMenuBar
+              showCharacterCount
+              minHeight={320}
+            />
+          </div>
+        </BrowserWindowPopup>
       </div>
 
       <div className="space-y-4" data-doc-preview="plain">

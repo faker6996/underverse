@@ -127,8 +127,7 @@ export function resolveRowResizeTarget(
 ): { row: HTMLTableRowElement; cell: HTMLTableCellElement } | null {
   const rect = cell.getBoundingClientRect();
   const row = cell.closest("tr");
-  const realm = cell.ownerDocument.defaultView;
-  if (!realm || !(row instanceof realm.HTMLTableRowElement) || !(cell instanceof realm.HTMLTableCellElement)) {
+  if (!isCrossRealmTableRow(row) || !isCrossRealmTableCell(cell)) {
     return null;
   }
 
@@ -147,10 +146,10 @@ export function resolveRowResizeTarget(
 
   if (distToTop <= TABLE_RESIZE_HIT_ZONE) {
     const prevRow = row.previousElementSibling;
-    if (prevRow instanceof realm.HTMLTableRowElement) {
+    if (isCrossRealmTableRow(prevRow)) {
       const cellIndex = cell.cellIndex;
       const prevCell = (prevRow.children[cellIndex] ?? prevRow.firstElementChild) as HTMLTableCellElement | null;
-      if (prevCell instanceof realm.HTMLTableCellElement) {
+      if (isCrossRealmTableCell(prevCell)) {
         return { row: prevRow, cell: prevCell };
       }
     }
@@ -166,8 +165,7 @@ export function resolveColumnResizeTarget(
 ): { row: HTMLTableRowElement; cell: HTMLTableCellElement } | null {
   const rect = cell.getBoundingClientRect();
   const row = cell.closest("tr");
-  const realm = cell.ownerDocument.defaultView;
-  if (!realm || !(row instanceof realm.HTMLTableRowElement) || !(cell instanceof realm.HTMLTableCellElement)) {
+  if (!isCrossRealmTableRow(row) || !isCrossRealmTableCell(cell)) {
     return null;
   }
 
@@ -186,7 +184,7 @@ export function resolveColumnResizeTarget(
 
   if (distToLeft <= TABLE_RESIZE_HIT_ZONE) {
     const prevCell = cell.previousElementSibling;
-    if (prevCell instanceof realm.HTMLTableCellElement) {
+    if (isCrossRealmTableCell(prevCell)) {
       return { row, cell: prevCell };
     }
   }
