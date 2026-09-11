@@ -15,7 +15,7 @@ const MAX_UEDITOR_INITIAL_BYTES = 580_000;
 
 async function bundleConsumer(name, source, { bundleLowlight = false } = {}) {
   const external = peerDependencies
-    .filter((dependency) => !bundleLowlight || dependency !== "lowlight")
+    .filter((dependency) => !bundleLowlight || (dependency !== "lowlight" && dependency !== "highlight.js"))
     .flatMap((dependency) => [dependency, `${dependency}/*`]);
   const result = await build({
     stdin: {
