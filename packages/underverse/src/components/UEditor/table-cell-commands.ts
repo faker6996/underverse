@@ -2,7 +2,7 @@ import type { ChainedCommands, Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 import { selectedRect, TableMap } from "@tiptap/pm/tables";
-import { MIN_TABLE_ROW_HEIGHT, UEDITOR_TABLE_LAYOUT_CHANGE_EVENT } from "./table-dom-utils";
+import { MIN_TABLE_ROW_HEIGHT, UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, isCrossRealmHTMLElement, isCrossRealmTable } from "./table-dom-utils";
 import { MIN_RESIZED_TABLE_COLUMN_WIDTH } from "./table-column-resize";
 import { createTableSizeSnapshot, normalizeWeightsToTotal } from "./table-size-utils";
 import {
@@ -446,27 +446,54 @@ export function expandTableFromCell(editor: Editor, activeCellPos: number, rows:
 }
 
 function getExistingTableWidth(tableNode: ProseMirrorNode, tableEl: HTMLElement | null): number {
-  const domWidth = tableEl?.getBoundingClientRect().width ?? 0;
-  if (domWidth > 0) return Math.round(domWidth);
-
+  const isResponsive = normalizeTableWidthMode(tableNode.attrs.widthMode) === "responsive";
   const map = TableMap.get(tableNode);
-  let total = 0;
+
+  let colwidthSum = 0;
+  let hasColwidths = true;
   const firstRow = tableNode.firstChild;
   if (firstRow) {
     firstRow.forEach((cell) => {
       const colwidth = cell.attrs.colwidth as number[] | null | undefined;
-      if (Array.isArray(colwidth)) {
-        total += colwidth.reduce((sum, val) => sum + (Number(val) || 0), 0);
+      if (Array.isArray(colwidth) && colwidth.length > 0 && colwidth[0] > 0) {
+        colwidthSum += colwidth.reduce((sum, val) => sum + (Number(val) || 0), 0);
       } else {
-        total += 100;
+        hasColwidths = false;
       }
     });
+  } else {
+    hasColwidths = false;
   }
-  return total > 0 ? total : map.width * 100;
+
+  if (!isResponsive && hasColwidths && colwidthSum > 0) {
+    return Math.round(colwidthSum);
+  }
+
+  const actualTable = tableEl
+    ? (isCrossRealmTable(tableEl)
+      ? tableEl
+      : isCrossRealmHTMLElement(tableEl)
+        ? tableEl.querySelector("table") ?? tableEl
+        : null)
+    : null;
+
+  const domWidth = actualTable?.getBoundingClientRect().width ?? 0;
+  if (domWidth > 0) return Math.round(domWidth);
+
+  if (colwidthSum > 0) return Math.round(colwidthSum);
+  return map.width * 100;
 }
 
 function getExistingTableHeight(tableNode: ProseMirrorNode, tableEl: HTMLElement | null): number {
-  const domHeight = tableEl?.getBoundingClientRect().height ?? 0;
+  const actualTable = tableEl
+    ? (isCrossRealmTable(tableEl)
+      ? tableEl
+      : isCrossRealmHTMLElement(tableEl)
+        ? tableEl.querySelector("table") ?? tableEl
+        : null)
+    : null;
+
+  const domHeight = actualTable?.getBoundingClientRect().height ?? 0;
   if (domHeight > 0) return Math.round(domHeight);
 
   let total = 0;
@@ -535,6 +562,48 @@ export function distributeTableColumnsEqually(editor: Editor, cellPos?: number |
   return true;
 }
 
+function calculateTargetRowHeights(
+  tableNode: ProseMirrorNode,
+  tableEl: HTMLElement | null,
+): number[] {
+  const rowCount = tableNode.childCount;
+  if (rowCount === 0) return [];
+
+  const actualTable = tableEl
+    ? (isCrossRealmTable(tableEl)
+      ? tableEl
+      : isCrossRealmHTMLElement(tableEl)
+        ? tableEl.querySelector("table") ?? tableEl
+        : null)
+    : null;
+
+  const trElements = actualTable ? Array.from(actualTable.querySelectorAll("tr")) : [];
+  const naturalHeights: number[] = [];
+
+  tableNode.forEach((row, _offset, index) => {
+    const trEl = trElements[index] as HTMLTableRowElement | undefined;
+    if (trEl && isCrossRealmHTMLElement(trEl)) {
+      const oldHeight = trEl.style.height;
+      const oldMinHeight = trEl.style.minHeight;
+      trEl.style.height = "auto";
+      trEl.style.minHeight = "0px";
+      const naturalHeight = Math.ceil(trEl.getBoundingClientRect().height);
+      trEl.style.height = oldHeight;
+      trEl.style.minHeight = oldMinHeight;
+      naturalHeights.push(Math.max(MIN_TABLE_ROW_HEIGHT, naturalHeight));
+    } else {
+      naturalHeights.push(Math.max(MIN_TABLE_ROW_HEIGHT, Number(row.attrs.rowHeight) || 30));
+    }
+  });
+
+  const currentTotalHeight = getExistingTableHeight(tableNode, actualTable);
+  const averageHeight = Math.round(currentTotalHeight / rowCount);
+  const maxNaturalHeight = Math.max(...naturalHeights, MIN_TABLE_ROW_HEIGHT);
+
+  const targetHeight = Math.max(averageHeight, maxNaturalHeight);
+  return Array.from({ length: rowCount }, () => targetHeight);
+}
+
 export function distributeTableRowsEqually(editor: Editor, cellPos?: number | null): boolean {
   const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
   if (targetPos == null) return false;
@@ -546,16 +615,8 @@ export function distributeTableRowsEqually(editor: Editor, cellPos?: number | nu
   if (tableMap.height <= 1) return false;
 
   const tableEl = editor.view.nodeDOM(tableInfo.tablePos) as HTMLElement | null;
-  const currentHeight = getExistingTableHeight(tableInfo.table, tableEl);
-
-  const snapshot = createTableSizeSnapshot(editor, targetPos, 600, currentHeight);
-  if (!snapshot) return false;
-
-  const equalRowHeights = normalizeWeightsToTotal(
-    Array.from({ length: tableMap.height }, () => 1),
-    snapshot.startHeight,
-    MIN_TABLE_ROW_HEIGHT,
-  );
+  const equalRowHeights = calculateTargetRowHeights(tableInfo.table, tableEl);
+  if (equalRowHeights.length === 0) return false;
 
   const tr = editor.state.tr;
   const tableStart = tableInfo.tablePos + 1;
@@ -631,11 +692,7 @@ export function distributeTableRowsAndColumnsEqually(editor: Editor, cellPos?: n
   }
 
   if (tableMap.height > 1) {
-    const equalRowHeights = normalizeWeightsToTotal(
-      Array.from({ length: tableMap.height }, () => 1),
-      snapshot.startHeight,
-      MIN_TABLE_ROW_HEIGHT,
-    );
+    const equalRowHeights = calculateTargetRowHeights(tableInfo.table, tableEl);
 
     tableInfo.table.forEach((row, offset, rowIndex) => {
       const rowHeight = equalRowHeights[rowIndex];

@@ -215,3 +215,44 @@ test("distributeTableRowsAndColumnsEqually distributes both columns and rows eve
   });
   assert.deepEqual(colwidths, [100, 100]);
 });
+
+test("distributeTableRowsEqually is idempotent and does not grow table height on repeated calls", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor/index.ts"));
+  const tableCellCmds = await importTsModule(path.join(componentsRoot, "UEditor/table-cell-commands.ts"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  const initialHtml = `<table>
+    <tbody>
+      <tr data-row-height="50"><td><p>Row 1</p></td></tr>
+      <tr data-row-height="50"><td><p>Row 2</p></td></tr>
+      <tr data-row-height="50"><td><p>Row 3</p></td></tr>
+    </tbody>
+  </table>`;
+
+  render(React.createElement(UEditor, {
+    ref,
+    content: initialHtml,
+    showToolbar: false,
+    showBubbleMenu: false,
+    showFloatingMenu: false,
+  }));
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  const editor = ref.current.editor;
+  const firstCellPos = findFirstCellPos(editor);
+
+  // First call
+  tableCellCmds.distributeTableRowsEqually(editor, firstCellPos);
+  const table1 = findTableNode(editor);
+  const heights1 = [];
+  table1.forEach((row) => heights1.push(row.attrs.rowHeight));
+
+  // Second call
+  tableCellCmds.distributeTableRowsEqually(editor, firstCellPos);
+  const table2 = findTableNode(editor);
+  const heights2 = [];
+  table2.forEach((row) => heights2.push(row.attrs.rowHeight));
+
+  assert.deepEqual(heights1, heights2);
+});
