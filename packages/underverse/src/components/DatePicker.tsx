@@ -28,6 +28,8 @@ export interface DatePickerProps {
   id?: string;
   value?: Date;
   onChange: (date: Date | undefined) => void;
+  /** Custom date display formatter function */
+  formatDate?: (date: Date) => string;
   placeholder?: string;
   className?: string;
   disabled?: boolean;
@@ -58,6 +60,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   id,
   value,
   onChange,
+  formatDate,
   placeholder,
   className,
   disabled = false,
@@ -293,6 +296,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   };
 
   const formatDateDisplay = (date: Date): string => {
+    if (formatDate) {
+      return formatDate(date);
+    }
     // Use locale for date formatting
     return date.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", {
       day: "numeric",
@@ -785,6 +791,8 @@ export interface DateRangePickerProps {
   startDate?: Date;
   endDate?: Date | null;
   onChange: (start: Date | undefined, end: Date | null | undefined) => void;
+  /** Custom date display formatter function applied to both start and end date */
+  formatDate?: (date: Date) => string;
   placeholder?: string;
   className?: string;
   label?: string;
@@ -809,6 +817,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   startDate,
   endDate,
   onChange,
+  formatDate,
   placeholder = "Select date range...",
   className,
   label,
@@ -846,10 +855,11 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   const getRangeString = React.useCallback((s: Date | null | undefined, e: Date | null | undefined) => {
     if (!s) return "";
-    const startStr = formatDateShort(s, locale);
+    const startStr = formatDate ? formatDate(s) : formatDateShort(s, locale);
     if (!e) return `${startStr} - `;
-    return `${startStr} - ${formatDateShort(e, locale)}`;
-  }, [locale]);
+    const endStr = formatDate ? formatDate(e) : formatDateShort(e, locale);
+    return `${startStr} - ${endStr}`;
+  }, [locale, formatDate]);
 
   React.useEffect(() => {
     setInputValue((currentInput) => {
@@ -1456,7 +1466,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     </div>
   );
 
-  const displayFormat = (date: Date) => formatDateShort(date);
+  const displayFormat = (date: Date) => formatDate ? formatDate(date) : formatDateShort(date);
 
   const displayLabel =
     tempStart && tempEnd ? `${displayFormat(tempStart)} - ${displayFormat(tempEnd)}` : tempStart ? `${displayFormat(tempStart)} - ...` : placeholder;

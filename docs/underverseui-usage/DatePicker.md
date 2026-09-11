@@ -120,6 +120,8 @@ export interface DatePickerProps {
   id?: string;
   value?: Date;
   onChange: (date: Date | undefined) => void;
+  /** Custom date display formatter function */
+  formatDate?: (date: Date) => string;
   placeholder?: string;
   className?: string;
   disabled?: boolean;
@@ -177,6 +179,39 @@ export function Example() {
 }
 ```
 
+### Custom Display Formatting (formatDate)
+
+Sử dụng prop `formatDate` để tùy chỉnh định dạng chuỗi ngày hiển thị trên trigger/input sau khi chọn ngày:
+
+```tsx
+import React from "react";
+import { DatePicker, DateRangePicker, LunarDatePicker, LunarDateRangePicker } from "@underverse-ui/underverse";
+
+export function CustomFormattingExample() {
+  const [date, setDate] = React.useState<Date>();
+  const [range, setRange] = React.useState<{ start?: Date; end?: Date | null }>({});
+
+  return (
+    <div className="space-y-4">
+      {/* Lịch dương: dd/MM/yyyy */}
+      <DatePicker
+        value={date}
+        onChange={setDate}
+        formatDate={(d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`}
+      />
+
+      {/* DateRangePicker: áp dụng formatDate cho cả start và end date */}
+      <DateRangePicker
+        startDate={range.start}
+        endDate={range.end}
+        onChange={(start, end) => setRange({ start, end })}
+        formatDate={(d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`}
+      />
+    </div>
+  );
+}
+```
+
 ## DateRangePicker
 
 Props type: `DateRangePickerProps`
@@ -218,6 +253,8 @@ type DateRangePickerProps = {
   startDate?: Date;
   endDate?: Date | null;
   onChange: (start: Date | undefined, end: Date | null | undefined) => void;
+  /** Custom date display formatter function applied to both start and end date */
+  formatDate?: (date: Date) => string;
   placeholder?: string;
   className?: string;
   label?: string;

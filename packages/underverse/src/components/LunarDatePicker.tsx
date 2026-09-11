@@ -24,6 +24,8 @@ export interface LunarDatePickerProps {
   id?: string;
   value?: LunarPickerValue;
   onChange: (date: LunarPickerValue | undefined) => void;
+  /** Custom date display formatter function */
+  formatDate?: (date: LunarPickerValue) => string;
   placeholder?: string;
   className?: string;
   disabled?: boolean;
@@ -145,6 +147,7 @@ export const LunarDatePicker: React.FC<LunarDatePickerProps> = ({
   id,
   value,
   onChange,
+  formatDate,
   placeholder,
   className,
   disabled = false,
@@ -381,6 +384,9 @@ export const LunarDatePicker: React.FC<LunarDatePickerProps> = ({
 
   const formatDateDisplay = (date: LunarPickerValue | undefined): string => {
     if (!date) return "";
+    if (formatDate) {
+      return formatDate(date);
+    }
     const formatStr = date.is_leap_month ? t("lunarLeapFormat") : t("lunarFormat");
     return formatStr.replace("{day}", String(date.day)).replace("{month}", String(date.month)).replace("{year}", String(date.year));
   };
@@ -887,6 +893,8 @@ export interface LunarDateRangePickerProps {
   startDate?: LunarPickerValue;
   endDate?: LunarPickerValue | null;
   onChange: (start: LunarPickerValue | undefined, end: LunarPickerValue | null | undefined) => void;
+  /** Custom date display formatter function applied to both start and end date */
+  formatDate?: (date: LunarPickerValue) => string;
   placeholder?: string;
   className?: string;
   label?: string;
@@ -907,6 +915,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   startDate,
   endDate,
   onChange,
+  formatDate,
   placeholder = "Select lunar date range...",
   className,
   label,
@@ -1397,6 +1406,9 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   );
 
   const displayFormat = (date: LunarPickerValue) => {
+    if (formatDate) {
+      return formatDate(date);
+    }
     const formatStr = date.is_leap_month ? t("lunarLeapFormat") : t("lunarFormat");
     return formatStr.replace("{day}", String(date.day)).replace("{month}", String(date.month)).replace("{year}", String(date.year));
   };
