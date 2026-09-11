@@ -11,9 +11,12 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Columns,
   Copy,
+  Grid,
   Minimize2,
   Paintbrush,
+  Rows,
   Table as TableIcon,
   Trash2,
 } from "lucide-react";
@@ -22,6 +25,9 @@ import { applyTableAlignment } from "./table-align-utils";
 import {
   clearTableColumnAt,
   clearTableRowAt,
+  distributeTableColumnsEqually,
+  distributeTableRowsAndColumnsEqually,
+  distributeTableRowsEqually,
   duplicateTableColumnAt,
   duplicateTableRowAt,
   expandTableFromCell,
@@ -946,6 +952,21 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         onClick: () => applyTableAlignment(editor, "right", layout.cellPos),
       },
       {
+        label: t("tableMenu.distributeColumns"),
+        icon: Columns,
+        onClick: () => distributeTableColumnsEqually(editor, layout.cellPos),
+      },
+      {
+        label: t("tableMenu.distributeRows"),
+        icon: Rows,
+        onClick: () => distributeTableRowsEqually(editor, layout.cellPos),
+      },
+      {
+        label: t("tableMenu.distributeBoth"),
+        icon: Grid,
+        onClick: () => distributeTableRowsAndColumnsEqually(editor, layout.cellPos),
+      },
+      {
         label: t("tableMenu.addColumnBefore"),
         icon: ArrowLeft,
         onClick: () => runAtActiveCell((chain) => chain.addColumnBefore()),
@@ -1013,6 +1034,11 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       onClick: () => duplicateRowAt(rowHandle.index, rowHandle.cellPos),
     },
     {
+      label: t("tableMenu.distributeRows"),
+      icon: Rows,
+      onClick: () => distributeTableRowsEqually(editor, rowHandle.cellPos),
+    },
+    {
       label: t("tableMenu.clearRowContents"),
       icon: TableIcon,
       onClick: () => clearRowAt(rowHandle.index, rowHandle.cellPos),
@@ -1023,7 +1049,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       onClick: () => runAtCellPos(rowHandle.cellPos, (chain) => chain.deleteRow()),
       destructive: true,
     },
-  ]), [clearRowAt, duplicateRowAt, runAtCellPos, t]);
+  ]), [clearRowAt, duplicateRowAt, editor, runAtCellPos, t]);
 
   const getColumnHandleMenuItems = React.useCallback((columnHandle: TableAxisHandle) => ([
     {
@@ -1042,6 +1068,11 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       onClick: () => duplicateColumnAt(columnHandle.index, columnHandle.cellPos),
     },
     {
+      label: t("tableMenu.distributeColumns"),
+      icon: Columns,
+      onClick: () => distributeTableColumnsEqually(editor, columnHandle.cellPos),
+    },
+    {
       label: t("tableMenu.clearColumnContents"),
       icon: TableIcon,
       onClick: () => clearColumnAt(columnHandle.index, columnHandle.cellPos),
@@ -1052,7 +1083,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       onClick: () => runAtCellPos(columnHandle.cellPos, (chain) => chain.deleteColumn()),
       destructive: true,
     },
-  ]), [clearColumnAt, duplicateColumnAt, runAtCellPos, t]);
+  ]), [clearColumnAt, duplicateColumnAt, editor, runAtCellPos, t]);
 
   if (!layout) {
     return null;

@@ -17,10 +17,12 @@ import {
   Image as ImageIcon,
   Italic as ItalicIcon,
   Link as LinkIcon,
+  Columns,
   ListTodo,
   Maximize2,
   Quote as QuoteIcon,
   Redo as RedoIcon,
+  Rows,
   Scissors,
   Strikethrough as StrikethroughIcon,
   Subscript as SubscriptIcon,
@@ -33,7 +35,13 @@ import {
   CircleDot,
   CircleCheckBig,
   Upload,
+  Grid,
 } from "lucide-react";
+import {
+  distributeTableColumnsEqually,
+  distributeTableRowsAndColumnsEqually,
+  distributeTableRowsEqually,
+} from "./table-cell-commands";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { cn } from "../../utils/cn";
 import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, useDropdownMenuClose } from "../DropdownMenu";
@@ -512,6 +520,27 @@ function buildTableMenuItems(t: (k: string) => string, editor: Editor, onInsertT
           onClick: () => editor.chain().focus().deleteColumn().run(),
         },
       ],
+    },
+    {
+      type: "action",
+      label: t("menubar.distributeColumns"),
+      icon: Columns,
+      disabled: !inTable,
+      onClick: () => distributeTableColumnsEqually(editor),
+    },
+    {
+      type: "action",
+      label: t("menubar.distributeRows"),
+      icon: Rows,
+      disabled: !inTable,
+      onClick: () => distributeTableRowsEqually(editor),
+    },
+    {
+      type: "action",
+      label: t("menubar.distributeBoth"),
+      icon: Grid,
+      disabled: !inTable,
+      onClick: () => distributeTableRowsAndColumnsEqually(editor),
     },
     {
       type: "sub",

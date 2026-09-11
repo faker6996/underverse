@@ -48,7 +48,7 @@ function positiveMetric(value: unknown, fallback: number) {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
-function normalizeWeightsToTotal(values: number[], total: number, minimum: number) {
+export function normalizeWeightsToTotal(values: number[], total: number, minimum: number) {
   if (values.length === 0) return [];
 
   const safeTotal = Math.max(values.length * minimum, Math.round(total));

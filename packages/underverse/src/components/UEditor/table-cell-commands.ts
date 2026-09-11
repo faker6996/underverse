@@ -2,11 +2,14 @@ import type { ChainedCommands, Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 import { selectedRect, TableMap } from "@tiptap/pm/tables";
-import { UEDITOR_TABLE_LAYOUT_CHANGE_EVENT } from "./table-dom-utils";
+import { MIN_TABLE_ROW_HEIGHT, UEDITOR_TABLE_LAYOUT_CHANGE_EVENT } from "./table-dom-utils";
+import { MIN_RESIZED_TABLE_COLUMN_WIDTH } from "./table-column-resize";
+import { createTableSizeSnapshot, normalizeWeightsToTotal } from "./table-size-utils";
 import {
   getResponsiveTableWidthBp,
   getTableColumnRatios,
   insertResponsiveColumnLayout,
+  normalizeColumnRatios,
   normalizeTableWidthMode,
   resolveResponsiveTableOffsetBp,
 } from "./table-width-model";
@@ -25,6 +28,23 @@ function getCellSelectionPositions(selection: unknown): { anchor: number; head: 
   const anchor = value.$anchorCell?.pos;
   const head = value.$headCell?.pos;
   return typeof anchor === "number" && typeof head === "number" ? { anchor, head } : null;
+}
+
+function getSelectedTableAnchorCellPos(editor: Editor): number | null {
+  const selection = editor.state.selection;
+  const cellSelection = getCellSelectionPositions(selection);
+  if (cellSelection) {
+    return cellSelection.anchor;
+  }
+  const { from } = selection;
+  const $pos = editor.state.doc.resolve(from);
+  for (let depth = $pos.depth; depth > 0; depth -= 1) {
+    const node = $pos.node(depth);
+    if (node.type.name === "tableCell" || node.type.name === "tableHeader") {
+      return $pos.before(depth);
+    }
+  }
+  return null;
 }
 
 function findTableInfoFromCellPos(editor: Editor, cellPos: number) {
@@ -421,6 +441,213 @@ export function expandTableFromCell(editor: Editor, activeCellPos: number, rows:
     if (cornerCellPos == null) return false;
   }
 
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+function getExistingTableWidth(tableNode: ProseMirrorNode, tableEl: HTMLElement | null): number {
+  const domWidth = tableEl?.getBoundingClientRect().width ?? 0;
+  if (domWidth > 0) return Math.round(domWidth);
+
+  const map = TableMap.get(tableNode);
+  let total = 0;
+  const firstRow = tableNode.firstChild;
+  if (firstRow) {
+    firstRow.forEach((cell) => {
+      const colwidth = cell.attrs.colwidth as number[] | null | undefined;
+      if (Array.isArray(colwidth)) {
+        total += colwidth.reduce((sum, val) => sum + (Number(val) || 0), 0);
+      } else {
+        total += 100;
+      }
+    });
+  }
+  return total > 0 ? total : map.width * 100;
+}
+
+function getExistingTableHeight(tableNode: ProseMirrorNode, tableEl: HTMLElement | null): number {
+  const domHeight = tableEl?.getBoundingClientRect().height ?? 0;
+  if (domHeight > 0) return Math.round(domHeight);
+
+  let total = 0;
+  tableNode.forEach((row) => {
+    total += Number(row.attrs.rowHeight) || 30;
+  });
+  return total > 0 ? total : tableNode.childCount * 30;
+}
+
+export function distributeTableColumnsEqually(editor: Editor, cellPos?: number | null): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const tableMap = TableMap.get(tableInfo.table);
+  if (tableMap.width <= 1) return false;
+
+  const tableEl = editor.view.nodeDOM(tableInfo.tablePos) as HTMLElement | null;
+  const currentWidth = getExistingTableWidth(tableInfo.table, tableEl);
+
+  const snapshot = createTableSizeSnapshot(editor, targetPos, currentWidth, 200);
+  if (!snapshot) return false;
+
+  const equalColumnWidths = normalizeWeightsToTotal(
+    Array.from({ length: tableMap.width }, () => 1),
+    snapshot.startWidth,
+    MIN_RESIZED_TABLE_COLUMN_WIDTH,
+  );
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+
+  if (snapshot.widthMode === "responsive") {
+    const equalColumnRatios = normalizeColumnRatios(
+      Array.from({ length: tableMap.width }, () => 1),
+      tableMap.width,
+    );
+    tr.setNodeMarkup(tableInfo.tablePos, undefined, {
+      ...tableInfo.table.attrs,
+      columnRatios: equalColumnRatios,
+    });
+  }
+
+  const seenCellPositions = new Set<number>();
+  for (const relativeCellPos of tableMap.map) {
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cell = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cell) continue;
+
+    const cellRect = tableMap.findCell(relativeCellPos);
+    const colwidth = equalColumnWidths.slice(cellRect.left, cellRect.right);
+
+    tr.setNodeMarkup(tableStart + relativeCellPos, undefined, {
+      ...cell.attrs,
+      colwidth,
+    });
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function distributeTableRowsEqually(editor: Editor, cellPos?: number | null): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const tableMap = TableMap.get(tableInfo.table);
+  if (tableMap.height <= 1) return false;
+
+  const tableEl = editor.view.nodeDOM(tableInfo.tablePos) as HTMLElement | null;
+  const currentHeight = getExistingTableHeight(tableInfo.table, tableEl);
+
+  const snapshot = createTableSizeSnapshot(editor, targetPos, 600, currentHeight);
+  if (!snapshot) return false;
+
+  const equalRowHeights = normalizeWeightsToTotal(
+    Array.from({ length: tableMap.height }, () => 1),
+    snapshot.startHeight,
+    MIN_TABLE_ROW_HEIGHT,
+  );
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+
+  tableInfo.table.forEach((row, offset, rowIndex) => {
+    const rowHeight = equalRowHeights[rowIndex];
+    tr.setNodeMarkup(tableStart + offset, undefined, {
+      ...row.attrs,
+      rowHeight,
+    });
+  });
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function distributeTableRowsAndColumnsEqually(editor: Editor, cellPos?: number | null): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const tableMap = TableMap.get(tableInfo.table);
+  if (tableMap.width <= 1 && tableMap.height <= 1) return false;
+
+  const tableEl = editor.view.nodeDOM(tableInfo.tablePos) as HTMLElement | null;
+  const currentWidth = getExistingTableWidth(tableInfo.table, tableEl);
+  const currentHeight = getExistingTableHeight(tableInfo.table, tableEl);
+
+  const snapshot = createTableSizeSnapshot(editor, targetPos, currentWidth, currentHeight);
+  if (!snapshot) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+
+  if (tableMap.width > 1) {
+    const equalColumnWidths = normalizeWeightsToTotal(
+      Array.from({ length: tableMap.width }, () => 1),
+      snapshot.startWidth,
+      MIN_RESIZED_TABLE_COLUMN_WIDTH,
+    );
+
+    if (snapshot.widthMode === "responsive") {
+      const equalColumnRatios = normalizeColumnRatios(
+        Array.from({ length: tableMap.width }, () => 1),
+        tableMap.width,
+      );
+      tr.setNodeMarkup(tableInfo.tablePos, undefined, {
+        ...tableInfo.table.attrs,
+        columnRatios: equalColumnRatios,
+      });
+    }
+
+    const seenCellPositions = new Set<number>();
+    for (const relativeCellPos of tableMap.map) {
+      if (seenCellPositions.has(relativeCellPos)) continue;
+      seenCellPositions.add(relativeCellPos);
+
+      const cell = tableInfo.table.nodeAt(relativeCellPos);
+      if (!cell) continue;
+
+      const cellRect = tableMap.findCell(relativeCellPos);
+      const colwidth = equalColumnWidths.slice(cellRect.left, cellRect.right);
+
+      tr.setNodeMarkup(tableStart + relativeCellPos, undefined, {
+        ...cell.attrs,
+        colwidth,
+      });
+    }
+  }
+
+  if (tableMap.height > 1) {
+    const equalRowHeights = normalizeWeightsToTotal(
+      Array.from({ length: tableMap.height }, () => 1),
+      snapshot.startHeight,
+      MIN_TABLE_ROW_HEIGHT,
+    );
+
+    tableInfo.table.forEach((row, offset, rowIndex) => {
+      const rowHeight = equalRowHeights[rowIndex];
+      tr.setNodeMarkup(tableStart + offset, undefined, {
+        ...row.attrs,
+        rowHeight,
+      });
+    });
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
   dispatchTableLayoutChange(editor);
   return true;
 }
