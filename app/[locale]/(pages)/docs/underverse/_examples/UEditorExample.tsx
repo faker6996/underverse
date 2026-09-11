@@ -41,7 +41,9 @@ function BrowserWindowPopup({
     rootElement.className = "p-6 bg-background text-foreground min-h-screen";
     popupWindow.document.body.appendChild(rootElement);
     popupWindow.document.body.style.margin = "0";
-    setContainer(rootElement);
+    queueMicrotask(() => {
+      setContainer(rootElement);
+    });
 
     const checkClosedInterval = setInterval(() => {
       if (popupWindow.closed) {
