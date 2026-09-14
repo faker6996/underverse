@@ -257,6 +257,7 @@ const BubbleMenuContent = ({
   onKeepOpenChange,
   onLinkInputOpenChange,
   onRequestClose,
+  defaultFontSize,
   fontSizes,
   lineHeights,
   initialShowLinkInput = false,
@@ -266,6 +267,7 @@ const BubbleMenuContent = ({
   onKeepOpenChange?: (keepOpen: boolean) => void;
   onLinkInputOpenChange?: (open: boolean) => void;
   onRequestClose?: () => void;
+  defaultFontSize?: string | number;
   fontSizes?: UEditorFontSizeOption[];
   lineHeights?: UEditorLineHeightOption[];
   initialShowLinkInput?: boolean;
@@ -1205,11 +1207,13 @@ const LinkPreviewContent = ({ editor, onEdit }: { editor: Editor; onEdit: () => 
 export const CustomBubbleMenu = ({
   editor,
   placement = "auto",
+  defaultFontSize,
   fontSizes,
   lineHeights,
 }: {
   editor: Editor;
   placement?: UEditorBubbleMenuPlacement;
+  defaultFontSize?: string | number;
   fontSizes?: UEditorFontSizeOption[];
   lineHeights?: UEditorLineHeightOption[];
 }) => {
@@ -1457,6 +1461,7 @@ export const CustomBubbleMenu = ({
           onKeepOpenChange={setKeepOpen}
           onLinkInputOpenChange={setLinkInputOpen}
           onRequestClose={closeBubbleMenu}
+          defaultFontSize={defaultFontSize}
           fontSizes={fontSizes}
           lineHeights={lineHeights}
           initialShowLinkInput={linkInputOpen}

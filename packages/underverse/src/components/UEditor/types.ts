@@ -152,6 +152,8 @@ export interface UEditorProps {
   /** Default font family for the editor. Defaults to `"Inter"`. */
   defaultFontFamily?: UEditorBuiltinFontFamily;
   fontSizes?: UEditorFontSizeOption[];
+  /** Default font size for the editor. Defaults to `"13"` ("13px"). */
+  defaultFontSize?: string | number;
   lineHeights?: UEditorLineHeightOption[];
   letterSpacings?: UEditorLetterSpacingOption[];
   fetchMetadata?: (url: string) => Promise<{ title?: string; description?: string; image?: string; publisher?: string }>;

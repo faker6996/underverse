@@ -404,7 +404,8 @@ export const EditorToolbar = ({
   fontFamilies,
   showFontFamilyControl = false,
   disableFontFamilyControl = false,
-  defaultFontFamily = "Inter",
+  defaultFontFamily,
+  defaultFontSize = "13",
   fontSizes,
   lineHeights,
   letterSpacings,
@@ -423,6 +424,7 @@ export const EditorToolbar = ({
   showFontFamilyControl?: boolean;
   disableFontFamilyControl?: boolean;
   defaultFontFamily?: string;
+  defaultFontSize?: string | number;
   fontSizes?: UEditorFontSizeOption[];
   lineHeights?: UEditorLineHeightOption[];
   letterSpacings?: UEditorLetterSpacingOption[];
@@ -438,6 +440,10 @@ export const EditorToolbar = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
+
+  const rawDefaultFontSize = defaultFontSize != null && String(defaultFontSize).trim() !== "" ? String(defaultFontSize).trim() : "13";
+  const defaultFontSizeValue = rawDefaultFontSize.endsWith("px") ? rawDefaultFontSize : `${rawDefaultFontSize}px`;
+  const defaultFontSizeLabel = defaultFontSizeValue.replace(/px$/i, "");
 
   const isImageSelected = editor.isActive("image");
   const imageAttrs = editor.getAttributes("image") as { imageLayout?: string; imageWidthPreset?: UEditorImageWidthPreset | null };
@@ -480,7 +486,7 @@ export const EditorToolbar = ({
     availableFontFamilies.find((option) => fontFamilyOptionMatches(option, currentFontFamily))?.label ??
     (currentFontFamilyDisplayValue || t("toolbar.fontDefault"));
   const currentFontSizeLabel =
-    availableFontSizes.find((option) => normalizeStyleValue(option.value) === currentFontSize)?.label ?? (currentFontSize.replace(/px$/i, "") || "13");
+    availableFontSizes.find((option) => normalizeStyleValue(option.value) === currentFontSize)?.label ?? (currentFontSize.replace(/px$/i, "") || defaultFontSizeLabel);
   const currentLineHeightLabel =
     availableLineHeights.find((option) => normalizeStyleValue(option.value) === currentLineHeight)?.label ?? t("toolbar.lineHeightDefault");
   const currentLetterSpacingLabel =
@@ -489,8 +495,8 @@ export const EditorToolbar = ({
   const defaultFontFamilyValue = defaultFontFamilyOption?.value ?? defaultFontFamily ?? "Inter";
   const displayedFontFamilyLabel = currentFontFamily ? currentFontFamilyLabel : (defaultFontFamilyOption?.label ?? defaultFontFamily ?? t("toolbar.fontDefault"));
   const displayedFontFamilyValue = currentFontFamily || defaultFontFamilyValue;
-  const displayedFontSizeLabel = currentFontSize ? currentFontSizeLabel : "13";
-  const activeFontSize = currentFontSize || "13px";
+  const displayedFontSizeLabel = currentFontSize ? currentFontSizeLabel : defaultFontSizeLabel;
+  const activeFontSize = currentFontSize || defaultFontSizeValue;
   const isMedium = variant === "medium";
   const isMediumFull = variant === "medium-full";
   const isFull = variant === "default" || variant === "full" || variant === "notion" || !variant;

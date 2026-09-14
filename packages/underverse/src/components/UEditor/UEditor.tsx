@@ -97,6 +97,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   disallowedFontFamilyBehavior = "preserve",
   onDisallowedFontFamily,
   defaultFontFamily = "Inter",
+  defaultFontSize = "13",
   fontSizes,
   lineHeights,
   letterSpacings,
@@ -533,6 +534,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
               showFontFamilyControl={showFontFamilyControl}
               disableFontFamilyControl={disableFontFamilyControl}
               defaultFontFamily={resolvedDefaultFontFamily}
+              defaultFontSize={defaultFontSize}
               fontSizes={fontSizes as UEditorFontSizeOption[] | undefined}
               lineHeights={lineHeights as UEditorLineHeightOption[] | undefined}
               letterSpacings={letterSpacings as UEditorLetterSpacingOption[] | undefined}
@@ -543,6 +545,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
             <CustomBubbleMenu
               editor={editor}
               placement={bubbleMenuPlacement}
+              defaultFontSize={defaultFontSize}
               fontSizes={fontSizes as UEditorFontSizeOption[] | undefined}
               lineHeights={lineHeights as UEditorLineHeightOption[] | undefined}
             />

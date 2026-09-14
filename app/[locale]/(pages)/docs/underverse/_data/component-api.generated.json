@@ -5490,12 +5490,20 @@
               "source": "packages/underverse/src/components/UEditor/types.ts:154"
             },
             {
+              "name": "defaultFontSize",
+              "type": "string | number",
+              "required": false,
+              "default": "\"13\"",
+              "description": "Default font size for the editor. Defaults to `\"13\"` (\"13px\").",
+              "source": "packages/underverse/src/components/UEditor/types.ts:156"
+            },
+            {
               "name": "lineHeights",
               "type": "UEditorLineHeightOption[]",
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:155"
+              "source": "packages/underverse/src/components/UEditor/types.ts:157"
             },
             {
               "name": "letterSpacings",
@@ -5503,7 +5511,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:156"
+              "source": "packages/underverse/src/components/UEditor/types.ts:158"
             },
             {
               "name": "fetchMetadata",
@@ -5511,7 +5519,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:157"
+              "source": "packages/underverse/src/components/UEditor/types.ts:159"
             },
             {
               "name": "uploadFile",
@@ -5519,7 +5527,7 @@
               "required": false,
               "default": null,
               "description": "Uploads file cards immediately after insertion when available.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:159"
+              "source": "packages/underverse/src/components/UEditor/types.ts:161"
             },
             {
               "name": "uploadFileForSave",
@@ -5527,7 +5535,7 @@
               "required": false,
               "default": null,
               "description": "Uploads embedded/base64 file cards during `prepareContentForSave`; falls back to `uploadImageForSave` if omitted.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:161"
+              "source": "packages/underverse/src/components/UEditor/types.ts:163"
             },
             {
               "name": "extraExtensions",
@@ -5535,7 +5543,7 @@
               "required": false,
               "default": null,
               "description": "Additional TipTap extensions appended after the built-in UEditor extensions.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:163"
+              "source": "packages/underverse/src/components/UEditor/types.ts:165"
             },
             {
               "name": "showMenuBar",
@@ -5543,7 +5551,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:164"
+              "source": "packages/underverse/src/components/UEditor/types.ts:166"
             },
             {
               "name": "showPreviewButton",
@@ -5551,7 +5559,7 @@
               "required": false,
               "default": "true",
               "description": "Whether to show the preview button at the end of the menu bar. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:166"
+              "source": "packages/underverse/src/components/UEditor/types.ts:168"
             },
             {
               "name": "onSave",
@@ -5559,7 +5567,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:167"
+              "source": "packages/underverse/src/components/UEditor/types.ts:169"
             },
             {
               "name": "onExport",
@@ -5567,7 +5575,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:168"
+              "source": "packages/underverse/src/components/UEditor/types.ts:170"
             },
             {
               "name": "onSourceCode",
@@ -5575,7 +5583,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:169"
+              "source": "packages/underverse/src/components/UEditor/types.ts:171"
             },
             {
               "name": "onPreview",
@@ -5583,7 +5591,7 @@
               "required": false,
               "default": null,
               "description": "Fires when View > Preview or the eye button is clicked.\nReturn false to prevent the built-in preview dialog.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:174"
+              "source": "packages/underverse/src/components/UEditor/types.ts:176"
             }
           ]
         }
