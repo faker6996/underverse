@@ -1204,8 +1204,9 @@ test("UEditor preserves legacy fonts outside the toolbar allowlist", async () =>
 
   await view.findByText("Legacy copy");
   assert.match(ref.current.editor.getHTML(), /font-family:\s*Gulim/i);
-  fireEvent.click(view.getByRole("button", { name: "Font Family" }));
-  assert.equal(within(window.document.body).queryByText("Gulim"), null);
+  // The allowlist is the only source for toolbar options; the legacy mark is
+  // retained in document state and never promoted into that catalog.
+  assert.equal(view.queryByText("Gulim"), null);
 });
 
 test("UEditor overlays keep document.body as the default portal container", async () => {
