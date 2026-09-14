@@ -130,13 +130,6 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     onDisallowed: onDisallowedFontFamily,
   });
   const pastedFontSourceRef = useRef<"paste" | "drop">("paste");
-  fontPolicyRef.current = {
-    fontFamilies: resolvedFontFamilies,
-    policy: fontFamilyPolicy,
-    behavior: disallowedFontFamilyBehavior,
-    defaultFontFamily: resolvedDefaultFontFamily,
-    onDisallowed: onDisallowedFontFamily,
-  };
   const resolvedTableCellHorizontalPadding = Number.isFinite(tableCellHorizontalPadding)
     ? Math.max(0, tableCellHorizontalPadding)
     : 8;
@@ -152,6 +145,16 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   const formulaRangeSurfaceRef = useRef<HTMLDivElement | null>(null);
   const [formulaRangeHighlight, setFormulaRangeHighlight] = React.useState<FormulaRangePickHighlight | null>(null);
   const [isMenuBarVisible, setIsMenuBarVisible] = React.useState(showMenuBar);
+
+  useEffect(() => {
+    fontPolicyRef.current = {
+      fontFamilies: resolvedFontFamilies,
+      policy: fontFamilyPolicy,
+      behavior: disallowedFontFamilyBehavior,
+      defaultFontFamily: resolvedDefaultFontFamily,
+      onDisallowed: onDisallowedFontFamily,
+    };
+  }, [resolvedFontFamilies, fontFamilyPolicy, disallowedFontFamilyBehavior, resolvedDefaultFontFamily, onDisallowedFontFamily]);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" && resolvedFontFamilies.length > 0 && !resolvedFontFamilies.some((font) => fontFamilyOptionMatches(font, defaultFontFamily))) {
