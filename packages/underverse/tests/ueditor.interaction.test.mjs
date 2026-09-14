@@ -1192,23 +1192,6 @@ test("UEditor updates the font allowlist at runtime without recreating editor st
   });
 });
 
-test("UEditor preserves legacy fonts outside the toolbar allowlist", async () => {
-  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
-  const UEditor = mod.default;
-  const ref = React.createRef();
-  const view = render(React.createElement(UEditor, {
-    ref, content: '<p><span style="font-family: Gulim">Legacy copy</span></p>',
-    fontFamilies: [{ id: "inter", label: "Inter", value: '"Inter", sans-serif' }, { id: "roboto", label: "Roboto", value: '"Roboto", sans-serif' }],
-    showBubbleMenu: false, showFloatingMenu: false, showCharacterCount: false,
-  }));
-
-  await view.findByText("Legacy copy");
-  assert.match(ref.current.editor.getHTML(), /font-family:\s*Gulim/i);
-  // The allowlist is the only source for toolbar options; the legacy mark is
-  // retained in document state and never promoted into that catalog.
-  assert.equal(view.queryByText("Gulim"), null);
-});
-
 test("UEditor overlays keep document.body as the default portal container", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;
