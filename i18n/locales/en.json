@@ -921,7 +921,8 @@
         "useToast": "Hook returning addToast function.",
         "position": "Toast position on screen.",
         "maxToasts": "Maximum number of toasts to display.",
-        "overflowHidden": "Per-toast clipping flag for the outer surface."
+        "overflowHidden": "Per-toast clipping flag for the outer surface.",
+        "showProgress": "Toggle countdown progress bar for toasts."
       },
       "loading": {
         "GlobalLoading": "Full-screen loading overlay.",

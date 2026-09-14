@@ -921,7 +921,8 @@
         "useToast": "addToast 함수를 반환하는 훅.",
         "position": "토스트 위치.",
         "maxToasts": "동시 표시 최대 개수.",
-        "overflowHidden": "토스트 바깥 표면의 clip 여부를 개별 토스트마다 제어합니다."
+        "overflowHidden": "토스트 바깥 표면의 clip 여부를 개별 토스트마다 제어합니다.",
+        "showProgress": "토스트의 카운트다운 프로그레스 바 표시 여부를 제어합니다."
       },
       "loading": {
         "GlobalLoading": "전체 화면 로딩 오버레이.",

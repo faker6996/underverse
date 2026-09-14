@@ -142,6 +142,24 @@ export default function ToastExample() {
           Toast without clipping
         </Button>
       </div>
+
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Progress Bar Off</p>
+        <Button
+          onClick={() =>
+            addToast({
+              type: "info",
+              title: "No Progress Bar",
+              message: "Hide the countdown progress bar.",
+              showProgress: false,
+            })
+          }
+          variant="outline"
+          size="sm"
+        >
+          Toast without progress bar
+        </Button>
+      </div>
     </div>
   );
 
@@ -151,9 +169,11 @@ export default function ToastExample() {
     { property: "position", description: t("props.toast.position"), type: '"top-left" | "top-right" | "bottom-left" | "bottom-right"', default: '"top-right"' },
     { property: "maxToasts", description: t("props.toast.maxToasts"), type: "number", default: "5" },
     { property: "viewportClassName", description: "Additional className for the fixed toast viewport", type: "string", default: "—" },
+    { property: "showProgress", description: t("props.toast.showProgress"), type: "boolean", default: "true" },
     { property: "addToast(...).overflowHidden", description: t("props.toast.overflowHidden"), type: "boolean", default: "true" },
+    { property: "addToast(...).showProgress", description: t("props.toast.showProgress"), type: "boolean", default: "true" },
   ];
-  const order = ["ToastProvider", "useToast", "position", "maxToasts", "viewportClassName", "addToast(...).overflowHidden"];
+  const order = ["ToastProvider", "useToast", "position", "maxToasts", "viewportClassName", "showProgress", "addToast(...).overflowHidden", "addToast(...).showProgress"];
   const docs = <PropsDocsTable rows={rows} order={order} markdownFile="Toast.md" />;
 
   return (

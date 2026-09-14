@@ -20,6 +20,7 @@ interface Toast {
   };
   dismissible?: boolean;
   overflowHidden?: boolean;
+  showProgress?: boolean;
 }
 
 interface ToastContextType {
@@ -44,6 +45,7 @@ export interface ToastProviderProps {
   position?: ToastPosition;
   maxToasts?: number;
   viewportClassName?: string;
+  showProgress?: boolean;
 }
 
 export const ToastProvider: React.FC<ToastProviderProps> = ({
@@ -51,6 +53,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
   position = "top-right",
   maxToasts = 5,
   viewportClassName,
+  showProgress = true,
 }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const idRef = useRef(0);
@@ -92,7 +95,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
         aria-atomic
       >
         {toasts.map((toast) => (
-          <ToastComponent key={toast.id} toast={toast} onRemove={removeToast} />
+          <ToastComponent key={toast.id} toast={toast} onRemove={removeToast} defaultShowProgress={showProgress} />
         ))}
       </div>
     </ToastContext.Provider>
@@ -103,9 +106,10 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
 interface ToastComponentProps {
   toast: Toast;
   onRemove: (id: string) => void;
+  defaultShowProgress?: boolean;
 }
 
-const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove }) => {
+const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove, defaultShowProgress = true }) => {
   const gi18n = useGlobalI18n();
   const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(100);
@@ -166,6 +170,8 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove }) => {
 
   const config = typeConfig[toast.type];
   const Icon = config.icon;
+
+  const shouldShowProgress = toast.showProgress ?? defaultShowProgress;
 
   return (
     <div
@@ -228,8 +234,8 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove }) => {
         )}
       </div>
       {/* Progress bar */}
-      {toast.duration !== 0 && (
-        <div className="absolute left-0 right-0 bottom-0 h-1 bg-transparent">
+      {shouldShowProgress && toast.duration !== 0 && (
+        <div className="absolute left-0 right-0 bottom-0 h-1 bg-transparent" data-testid="toast-progress-bar">
           <div
             className={cn(
               "h-full bg-current/30",

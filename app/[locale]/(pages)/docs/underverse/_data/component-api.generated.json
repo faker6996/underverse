@@ -9728,7 +9728,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:43"
+              "source": "packages/underverse/src/components/Toast.tsx:44"
             },
             {
               "name": "position",
@@ -9736,7 +9736,7 @@
               "required": false,
               "default": "\"top-right\"",
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:44"
+              "source": "packages/underverse/src/components/Toast.tsx:45"
             },
             {
               "name": "maxToasts",
@@ -9744,7 +9744,7 @@
               "required": false,
               "default": "5",
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:45"
+              "source": "packages/underverse/src/components/Toast.tsx:46"
             },
             {
               "name": "viewportClassName",
@@ -9752,7 +9752,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:46"
+              "source": "packages/underverse/src/components/Toast.tsx:47"
+            },
+            {
+              "name": "showProgress",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:48"
             }
           ]
         },

@@ -921,7 +921,8 @@
         "useToast": "Hook trả về hàm addToast.",
         "position": "Vị trí hiển thị toast.",
         "maxToasts": "Số toast tối đa hiển thị.",
-        "overflowHidden": "Cờ clip theo từng toast cho bề mặt ngoài."
+        "overflowHidden": "Cờ clip theo từng toast cho bề mặt ngoài.",
+        "showProgress": "Ẩn/hiện thanh đếm thời gian (progress bar) của toast."
       },
       "loading": {
         "GlobalLoading": "Overlay toàn màn hình.",
