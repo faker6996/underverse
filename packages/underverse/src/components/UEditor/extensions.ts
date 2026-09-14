@@ -560,6 +560,7 @@ export function buildUEditorExtensions({
   onImageUploadError,
   editable = true,
   fetchMetadata,
+  enableAutocomplete = true,
 }: {
   getPortalContainer?: UEditorPortalContainerGetter;
   placeholder: string;
@@ -574,6 +575,7 @@ export function buildUEditorExtensions({
   onImageUploadError?: (error: Error, file: File) => void;
   editable?: boolean;
   fetchMetadata?: (url: string) => Promise<{ title?: string; description?: string; image?: string; publisher?: string }>;
+  enableAutocomplete?: boolean;
 }) {
   return [
     Document,
@@ -708,7 +710,7 @@ export function buildUEditorExtensions({
       getPortalContainer,
     }),
     FormulaSuggestion.configure({ getPortalContainer }),
-    EmojiSuggestion.configure({ getPortalContainer }),
+    ...(enableAutocomplete ? [EmojiSuggestion.configure({ getPortalContainer })] : []),
     Callout,
     Bookmark.configure({
       fetchMetadata,

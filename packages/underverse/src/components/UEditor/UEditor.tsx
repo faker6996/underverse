@@ -170,10 +170,11 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
         onImageUploadError,
         editable,
         fetchMetadata,
+        enableAutocomplete,
       }),
       ...(extraExtensions ?? []),
     ],
-    [getPortalContainer, effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, onImageUploadError, editable, fetchMetadata, extraExtensions],
+    [getPortalContainer, effectivePlaceholder, t, maxCharacters, uploadImage, resolvedUploadFile, imageInsertMode, maxImageFileSize, allowedImageMimeTypes, fallbackToDataUrl, onImageUploadError, editable, fetchMetadata, enableAutocomplete, extraExtensions],
   );
 
   const syncFormulaRangeHighlight = React.useCallback((pickState: FormulaRangePickState | null) => {
