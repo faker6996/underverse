@@ -81,6 +81,7 @@ import {
   getDefaultFontSizes,
   getDefaultLetterSpacings,
   getDefaultLineHeights,
+  fontFamilyOptionMatches,
   normalizeStyleValue,
 } from "./typography-options";
 
@@ -472,7 +473,7 @@ export const EditorToolbar = ({
   const availableLetterSpacings = React.useMemo<UEditorLetterSpacingOption[]>(() => letterSpacings ?? getDefaultLetterSpacings(), [letterSpacings]);
   const currentFontFamilyDisplayValue = currentFontFamily.split(",")[0]?.trim() ?? currentFontFamily;
   const currentFontFamilyLabel =
-    availableFontFamilies.find((option) => normalizeStyleValue(option.value) === currentFontFamily)?.label ??
+    availableFontFamilies.find((option) => fontFamilyOptionMatches(option, currentFontFamily))?.label ??
     (currentFontFamilyDisplayValue || t("toolbar.fontDefault"));
   const currentFontSizeLabel =
     availableFontSizes.find((option) => normalizeStyleValue(option.value) === currentFontSize)?.label ?? (currentFontSize.replace(/px$/i, "") || "13");
@@ -675,7 +676,7 @@ export const EditorToolbar = ({
       role="toolbar"
       className="flex min-h-9 flex-wrap items-center gap-0.5 border-b border-[rgba(196,197,213,0.6)] bg-[#F4F4F4] px-1.5 py-1 dark:bg-muted/60"
     >
-      {isFull && (
+      {isFull && availableFontFamilies.length > 1 && (
         <DropdownMenu
           trigger={
             <ToolbarButton
@@ -696,7 +697,7 @@ export const EditorToolbar = ({
               key={option.value}
               label={option.label}
               onClick={() => editor.chain().focus().setFontFamily(option.value).run()}
-              active={normalizeStyleValue(option.value) === (currentFontFamily || normalizeStyleValue(defaultFontFamilyValue))}
+              active={fontFamilyOptionMatches(option, currentFontFamily || defaultFontFamilyValue)}
               className="font-medium"
             />
           ))}

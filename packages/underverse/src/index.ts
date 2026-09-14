@@ -342,14 +342,19 @@ export { useSmartTranslations, useSmartLocale, ForceInternalTranslationsProvider
 export { default as UEditor } from "./components/UEditor";
 export {
   extractImageSrcsFromHtml,
+  getDefaultUEditorFontFamilies,
   normalizeImageUrl,
   prepareUEditorContentForSave,
+  UEDITOR_DEFAULT_FONT_FAMILIES,
   UEditorPrepareContentForSaveError,
 } from "./components/UEditor";
 /** Public props, ref, upload helpers, and formatting option types for `UEditor`. */
 export type {
   UEditorBubbleMenuPlacement,
   UEditorFontFamilyOption,
+  UEditorFontFamilyPolicy,
+  UEditorDisallowedFontFamilyBehavior,
+  UEditorDisallowedFontFamilyEvent,
   UEditorFontSizeOption,
   UEditorLetterSpacingOption,
   UEditorLineHeightOption,

@@ -45,6 +45,8 @@ import { sanitizeUEditorUrl } from "./url-safety";
 import { TableFormulaBar } from "./table-formula-bar";
 import { useUEditorOutput } from "./use-editor-output";
 import { UEditorPortalProvider } from "./portal-context";
+import { getDefaultUEditorFontFamilies, fontFamilyOptionMatches } from "./typography-options";
+import { sanitizePastedFontFamilies } from "./font-family-policy";
 
 const LazyMenuBar = React.lazy(async () => {
   const { MenuBar } = await import("./menu-bar");
@@ -88,6 +90,10 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   variant = "default",
   rounded = true,
   fontFamilies,
+  allowedFontFamilyIds,
+  fontFamilyPolicy = "toolbar-only",
+  disallowedFontFamilyBehavior = "preserve",
+  onDisallowedFontFamily,
   defaultFontFamily = "Inter",
   fontSizes,
   lineHeights,
@@ -105,6 +111,32 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
 }: UEditorProps, ref) => {
   const t = useSmartTranslations("UEditor");
   const effectivePlaceholder = placeholder ?? t("placeholder");
+  const resolvedFontFamilies = useMemo(() => {
+    const catalog = fontFamilies ?? getDefaultUEditorFontFamilies();
+    return allowedFontFamilyIds
+      ? catalog.filter((font) => font.id && allowedFontFamilyIds.includes(font.id))
+      : catalog;
+  }, [fontFamilies, allowedFontFamilyIds]);
+  const resolvedDefaultFontFamily = useMemo(() => {
+    return resolvedFontFamilies.find((font) => fontFamilyOptionMatches(font, defaultFontFamily))?.value
+      ?? resolvedFontFamilies[0]?.value
+      ?? defaultFontFamily;
+  }, [defaultFontFamily, resolvedFontFamilies]);
+  const fontPolicyRef = useRef({
+    fontFamilies: resolvedFontFamilies,
+    policy: fontFamilyPolicy,
+    behavior: disallowedFontFamilyBehavior,
+    defaultFontFamily: resolvedDefaultFontFamily,
+    onDisallowed: onDisallowedFontFamily,
+  });
+  const pastedFontSourceRef = useRef<"paste" | "drop">("paste");
+  fontPolicyRef.current = {
+    fontFamilies: resolvedFontFamilies,
+    policy: fontFamilyPolicy,
+    behavior: disallowedFontFamilyBehavior,
+    defaultFontFamily: resolvedDefaultFontFamily,
+    onDisallowed: onDisallowedFontFamily,
+  };
   const resolvedTableCellHorizontalPadding = Number.isFinite(tableCellHorizontalPadding)
     ? Math.max(0, tableCellHorizontalPadding)
     : 8;
@@ -120,6 +152,12 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   const formulaRangeSurfaceRef = useRef<HTMLDivElement | null>(null);
   const [formulaRangeHighlight, setFormulaRangeHighlight] = React.useState<FormulaRangePickHighlight | null>(null);
   const [isMenuBarVisible, setIsMenuBarVisible] = React.useState(showMenuBar);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && resolvedFontFamilies.length > 0 && !resolvedFontFamilies.some((font) => fontFamilyOptionMatches(font, defaultFontFamily))) {
+      console.warn("[UEditor] defaultFontFamily is not in fontFamilies; using the first allowed font.");
+    }
+  }, [defaultFontFamily, resolvedFontFamilies]);
 
   useEffect(() => {
     setIsMenuBarVisible(showMenuBar);
@@ -190,7 +228,25 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     autofocus,
     enableInputRules: enableAutocomplete,
     editorProps: {
+      transformPastedHTML: (html, view) => {
+        const policy = fontPolicyRef.current;
+        if (policy.policy !== "sanitize-paste" || policy.behavior === "preserve") return html;
+        return sanitizePastedFontFamilies(
+          html,
+          view.dom.ownerDocument,
+          policy.fontFamilies,
+          policy.behavior,
+          policy.defaultFontFamily,
+          (fontFamily) => policy.onDisallowed?.({ fontFamily, source: pastedFontSourceRef.current }),
+        );
+      },
       handleDOMEvents: {
+        drop: () => {
+          // ProseMirror uses the same HTML parse pipeline for drops and paste.
+          pastedFontSourceRef.current = "drop";
+          queueMicrotask(() => { pastedFontSourceRef.current = "paste"; });
+          return false;
+        },
         mousedown: (view, event) => {
           const MouseEventCtor = view.dom.ownerDocument.defaultView?.MouseEvent;
           if (!MouseEventCtor || !(event instanceof MouseEventCtor)) return false;
@@ -468,8 +524,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
               allowedImageMimeTypes={allowedImageMimeTypes}
               onImageUploadError={onImageUploadError}
               fallbackToDataUrl={fallbackToDataUrl}
-              fontFamilies={fontFamilies as UEditorFontFamilyOption[] | undefined}
-              defaultFontFamily={defaultFontFamily}
+              fontFamilies={resolvedFontFamilies as UEditorFontFamilyOption[]}
+              defaultFontFamily={resolvedDefaultFontFamily}
               fontSizes={fontSizes as UEditorFontSizeOption[] | undefined}
               lineHeights={lineHeights as UEditorLineHeightOption[] | undefined}
               letterSpacings={letterSpacings as UEditorLetterSpacingOption[] | undefined}
@@ -499,7 +555,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           expandWideTables && "[&_.tableWrapper]:!overflow-visible [&_.tableWrapper]:!pb-0",
         )}
         style={{
-          fontFamily: defaultFontFamily,
+          fontFamily: resolvedDefaultFontFamily,
           minHeight: editable ? minHeight : undefined,
           maxHeight,
           "--ueditor-table-cell-padding-x": `${resolvedTableCellHorizontalPadding}px`,

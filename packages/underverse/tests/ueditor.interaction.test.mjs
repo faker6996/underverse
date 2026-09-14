@@ -1162,6 +1162,52 @@ test("UEditor toolbar applies font family, font size, line height, and letter sp
   });
 });
 
+test("UEditor updates the font allowlist at runtime without recreating editor state", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const firstFonts = [
+    { id: "inter", label: "Inter", value: '"Inter", sans-serif' },
+    { id: "roboto", label: "Roboto", value: '"Roboto", sans-serif' },
+  ];
+  const view = render(React.createElement(UEditor, {
+    ref, content: "<p>Persistent text</p>", fontFamilies: firstFonts,
+    showBubbleMenu: false, showFloatingMenu: false, showCharacterCount: false,
+  }));
+
+  await view.findByText("Persistent text");
+  const initialEditor = ref.current.editor;
+  initialEditor.commands.focus("end");
+  const selection = initialEditor.state.selection.from;
+  view.rerender(React.createElement(UEditor, {
+    ref, content: "<p>Persistent text</p>", fontFamilies: [{ id: "inter", label: "Inter", value: '"Inter", sans-serif' }],
+    showBubbleMenu: false, showFloatingMenu: false, showCharacterCount: false,
+  }));
+
+  await waitFor(() => {
+    assert.equal(ref.current.editor, initialEditor);
+    assert.equal(ref.current.editor.state.selection.from, selection);
+    assert.match(ref.current.editor.getHTML(), /Persistent text/);
+    assert.equal(view.queryByRole("button", { name: "Font Family" }), null);
+  });
+});
+
+test("UEditor preserves legacy fonts outside the toolbar allowlist", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+  const view = render(React.createElement(UEditor, {
+    ref, content: '<p><span style="font-family: Gulim">Legacy copy</span></p>',
+    fontFamilies: [{ id: "inter", label: "Inter", value: '"Inter", sans-serif' }, { id: "roboto", label: "Roboto", value: '"Roboto", sans-serif' }],
+    showBubbleMenu: false, showFloatingMenu: false, showCharacterCount: false,
+  }));
+
+  await view.findByText("Legacy copy");
+  assert.match(ref.current.editor.getHTML(), /font-family:\s*Gulim/i);
+  fireEvent.click(view.getByRole("button", { name: "Font Family" }));
+  assert.equal(within(window.document.body).queryByText("Gulim"), null);
+});
+
 test("UEditor overlays keep document.body as the default portal container", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const UEditor = mod.default;

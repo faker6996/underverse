@@ -9,31 +9,50 @@ export function normalizeStyleValue(value: unknown) {
   return typeof value === "string" ? value.trim().replace(/^['"]|['"]$/g, "") : "";
 }
 
-export function getDefaultFontFamilies(t: (key: string) => string): UEditorFontFamilyOption[] {
-  return [
-    { label: "Inter", value: '"Inter", "Noto Sans", "Noto Sans CJK KR", "Noto Sans CJK JP", "Segoe UI", sans-serif' },
-    { label: "굴림", value: '"Gulim", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
-    { label: "굴림체", value: '"GulimChe", "Gulim", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
-    { label: "궁서", value: '"Gungsuh", "Nanum Myeongjo", serif' },
-    { label: "궁서체", value: '"GungsuhChe", "Gungsuh", "Nanum Myeongjo", serif' },
-    { label: "돋움", value: '"Dotum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
-    { label: "돋움체", value: '"DotumChe", "Dotum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
-    { label: "바탕", value: '"Batang", "Nanum Myeongjo", serif' },
-    { label: "바탕체", value: '"BatangChe", "Batang", "Nanum Myeongjo", serif' },
-    { label: "맑은고딕", value: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
-    { label: "나눔명조", value: '"Nanum Myeongjo", "Batang", serif' },
-    { label: "System UI", value: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
-    { label: "Roboto", value: '"Roboto", "Noto Sans", "Apple SD Gothic Neo", "Hiragino Kaku Gothic ProN", sans-serif' },
-    { label: "Lexend", value: '"Lexend", "Be Vietnam Pro", "Segoe UI", sans-serif' },
-    { label: "Montserrat", value: '"Montserrat", "Segoe UI", sans-serif' },
-    { label: "Lora", value: '"Lora", "Georgia", "Times New Roman", "Nanum Myeongjo", "BIZ UDPMincho", serif' },
-    { label: "Playfair Display", value: '"Playfair Display", "Times New Roman", "Nanum Myeongjo", serif' },
-    { label: "Georgia", value: 'Georgia, "Nanum Myeongjo", "Batang", "Times New Roman", serif' },
-    { label: "Times New Roman", value: '"Times New Roman", Times, "BIZ UDPMincho", serif' },
-    { label: "Meiryo (JA)", value: '"Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif' },
-    { label: "Apple SD Gothic Neo (KO)", value: '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif' },
-    { label: "JetBrains Mono", value: '"JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Noto Sans Mono CJK KR", "Noto Sans Mono CJK JP", monospace' },
-  ];
+/** Compares CSS font stacks by their first family, ignoring quotes and case. */
+export function getPrimaryFontFamily(value: unknown) {
+  const first = typeof value === "string" ? value.split(",")[0] ?? "" : "";
+  return normalizeStyleValue(first).trim().toLocaleLowerCase();
+}
+
+export function fontFamilyOptionMatches(option: UEditorFontFamilyOption, value: unknown) {
+  const primary = getPrimaryFontFamily(value);
+  return primary !== "" && [option.value, ...(option.aliases ?? [])].some((candidate) => getPrimaryFontFamily(candidate) === primary);
+}
+
+export const UEDITOR_DEFAULT_FONT_FAMILIES: readonly UEditorFontFamilyOption[] = [
+    { id: "inter", label: "Inter", value: '"Inter", "Noto Sans", "Noto Sans CJK KR", "Noto Sans CJK JP", "Segoe UI", sans-serif', aliases: ["Inter"] },
+    { id: "gulim", label: "굴림", value: '"Gulim", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif', aliases: ["Gulim"] },
+    { id: "gulim-che", label: "굴림체", value: '"GulimChe", "Gulim", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
+    { id: "gungsuh", label: "궁서", value: '"Gungsuh", "Nanum Myeongjo", serif' },
+    { id: "gungsuh-che", label: "궁서체", value: '"GungsuhChe", "Gungsuh", "Nanum Myeongjo", serif' },
+    { id: "dotum", label: "돋움", value: '"Dotum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
+    { id: "dotum-che", label: "돋움체", value: '"DotumChe", "Dotum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
+    { id: "batang", label: "바탕", value: '"Batang", "Nanum Myeongjo", serif' },
+    { id: "batang-che", label: "바탕체", value: '"BatangChe", "Batang", "Nanum Myeongjo", serif' },
+    { id: "malgun-gothic", label: "맑은고딕", value: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif' },
+    { id: "nanum-myeongjo", label: "나눔명조", value: '"Nanum Myeongjo", "Batang", serif' },
+    { id: "system-ui", label: "System UI", value: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
+    { id: "roboto", label: "Roboto", value: '"Roboto", "Noto Sans", "Apple SD Gothic Neo", "Hiragino Kaku Gothic ProN", sans-serif' },
+    { id: "lexend", label: "Lexend", value: '"Lexend", "Be Vietnam Pro", "Segoe UI", sans-serif' },
+    { id: "montserrat", label: "Montserrat", value: '"Montserrat", "Segoe UI", sans-serif' },
+    { id: "lora", label: "Lora", value: '"Lora", "Georgia", "Times New Roman", "Nanum Myeongjo", "BIZ UDPMincho", serif' },
+    { id: "playfair-display", label: "Playfair Display", value: '"Playfair Display", "Times New Roman", "Nanum Myeongjo", serif' },
+    { id: "georgia", label: "Georgia", value: 'Georgia, "Nanum Myeongjo", "Batang", "Times New Roman", serif' },
+    { id: "times-new-roman", label: "Times New Roman", value: '"Times New Roman", Times, "BIZ UDPMincho", serif' },
+    { id: "meiryo", label: "Meiryo (JA)", value: '"Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif' },
+    { id: "apple-sd-gothic-neo", label: "Apple SD Gothic Neo (KO)", value: '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif' },
+    { id: "jetbrains-mono", label: "JetBrains Mono", value: '"JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Noto Sans Mono CJK KR", "Noto Sans Mono CJK JP", monospace' },
+];
+
+/** Returns a fresh array so consumers cannot mutate the shared catalog. */
+export function getDefaultUEditorFontFamilies(): UEditorFontFamilyOption[] {
+  return UEDITOR_DEFAULT_FONT_FAMILIES.map((font) => ({ ...font, aliases: font.aliases ? [...font.aliases] : undefined }));
+}
+
+/** @deprecated Use getDefaultUEditorFontFamilies; retained for compatibility. */
+export function getDefaultFontFamilies(_t: (key: string) => string): UEditorFontFamilyOption[] {
+  return getDefaultUEditorFontFamilies();
 }
 
 export function getDefaultFontSizes(): UEditorFontSizeOption[] {

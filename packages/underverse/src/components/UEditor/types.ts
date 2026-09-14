@@ -44,8 +44,19 @@ export type UEditorBuiltinFontFamily =
   | (string & {});
 
 export type UEditorFontFamilyOption = {
+  /** Stable identifier for tenant configuration. IDs are never inferred from labels. */
+  id?: string;
   label: string;
   value: string;
+  /** Alternative primary-family names accepted when matching pasted HTML. */
+  aliases?: string[];
+};
+
+export type UEditorFontFamilyPolicy = "toolbar-only" | "sanitize-paste";
+export type UEditorDisallowedFontFamilyBehavior = "preserve" | "remove" | "replace-default";
+export type UEditorDisallowedFontFamilyEvent = {
+  fontFamily: string;
+  source: "paste" | "drop" | "set-content" | "command";
 };
 
 export type UEditorFontSizeOption = {
@@ -127,6 +138,13 @@ export interface UEditorProps {
   /** Whether the editor has rounded corners. Defaults to `true`. */
   rounded?: boolean;
   fontFamilies?: UEditorFontFamilyOption[];
+  /** Restricts the supplied catalog by stable IDs (after `fontFamilies` is resolved). */
+  allowedFontFamilyIds?: string[];
+  /** `toolbar-only` preserves all imported markup; `sanitize-paste` filters pasted HTML only. */
+  fontFamilyPolicy?: UEditorFontFamilyPolicy;
+  /** How disallowed pasted font families are handled. Defaults to `preserve`. */
+  disallowedFontFamilyBehavior?: UEditorDisallowedFontFamilyBehavior;
+  onDisallowedFontFamily?: (event: UEditorDisallowedFontFamilyEvent) => void;
   /** Default font family for the editor. Defaults to `"Inter"`. */
   defaultFontFamily?: UEditorBuiltinFontFamily;
   fontSizes?: UEditorFontSizeOption[];
