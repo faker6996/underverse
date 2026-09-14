@@ -1,8 +1,8 @@
 {
   "package": "@underverse-ui/underverse",
-  "version": "2.0.45",
+  "version": "2.0.46",
   "sourceEntry": "src/index.ts",
-  "totalExports": 264,
+  "totalExports": 269,
   "exports": [
     {
       "name": "*",
@@ -656,6 +656,13 @@
       "name": "getAnimationStyles",
       "kind": "value",
       "source": "./utils/animations",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "getDefaultUEditorFontFamilies",
+      "kind": "value",
+      "source": "./components/UEditor",
       "reexport": true,
       "local": false
     },
@@ -1605,6 +1612,13 @@
       "aliasOf": "default"
     },
     {
+      "name": "UEDITOR_DEFAULT_FONT_FAMILIES",
+      "kind": "value",
+      "source": "./components/UEditor",
+      "reexport": true,
+      "local": false
+    },
+    {
       "name": "UEditorBubbleMenuPlacement",
       "kind": "type",
       "source": "./components/UEditor",
@@ -1612,7 +1626,28 @@
       "local": false
     },
     {
+      "name": "UEditorDisallowedFontFamilyBehavior",
+      "kind": "type",
+      "source": "./components/UEditor",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "UEditorDisallowedFontFamilyEvent",
+      "kind": "type",
+      "source": "./components/UEditor",
+      "reexport": true,
+      "local": false
+    },
+    {
       "name": "UEditorFontFamilyOption",
+      "kind": "type",
+      "source": "./components/UEditor",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "UEditorFontFamilyPolicy",
       "kind": "type",
       "source": "./components/UEditor",
       "reexport": true,
