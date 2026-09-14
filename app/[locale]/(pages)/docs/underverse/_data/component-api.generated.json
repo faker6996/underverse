@@ -9785,7 +9785,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:44"
+              "source": "packages/underverse/src/components/Toast.tsx:50"
             },
             {
               "name": "position",
@@ -9793,7 +9793,7 @@
               "required": false,
               "default": "\"top-right\"",
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:45"
+              "source": "packages/underverse/src/components/Toast.tsx:51"
             },
             {
               "name": "maxToasts",
@@ -9801,7 +9801,7 @@
               "required": false,
               "default": "5",
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:46"
+              "source": "packages/underverse/src/components/Toast.tsx:52"
             },
             {
               "name": "viewportClassName",
@@ -9809,7 +9809,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:47"
+              "source": "packages/underverse/src/components/Toast.tsx:53"
             },
             {
               "name": "showProgress",
@@ -9817,23 +9817,23 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:48"
+              "source": "packages/underverse/src/components/Toast.tsx:54"
             },
             {
               "name": "duration",
               "type": "number",
               "required": false,
-              "default": "5000",
-              "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:50"
+              "default": null,
+              "description": "Default duration in milliseconds for toasts before auto-dismissing. Defaults to 5000.",
+              "source": "packages/underverse/src/components/Toast.tsx:56"
             },
             {
               "name": "time",
               "type": "number",
               "required": false,
-              "default": "5000",
-              "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx:52"
+              "default": null,
+              "description": "Alias for duration in milliseconds. Defaults to 5000.",
+              "source": "packages/underverse/src/components/Toast.tsx:58"
             }
           ]
         },
@@ -9851,20 +9851,60 @@
           "source": "packages/underverse/src/components/Toast.tsx",
           "props": [
             {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "default": "\"toast-standalone\"",
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:126"
+            },
+            {
+              "name": "onRemove",
+              "type": "(id: string) => void",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:127"
+            },
+            {
+              "name": "onClose",
+              "type": "() => void",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:128"
+            },
+            {
+              "name": "defaultShowProgress",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:129"
+            },
+            {
+              "name": "defaultDuration",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:130"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:131"
+            },
+            {
               "name": "type",
               "type": "ToastType",
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
-            },
-            {
-              "name": "message",
-              "type": "string",
-              "required": true,
-              "default": null,
-              "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
+              "source": "packages/underverse/src/components/Toast.tsx:12"
             },
             {
               "name": "title",
@@ -9872,55 +9912,63 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
+              "source": "packages/underverse/src/components/Toast.tsx:13"
             },
             {
-              "name": "time",
-              "type": "number",
-              "required": false,
-              "default": "5000",
+              "name": "message",
+              "type": "string",
+              "required": true,
+              "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
+              "source": "packages/underverse/src/components/Toast.tsx:14"
             },
             {
               "name": "duration",
               "type": "number",
               "required": false,
-              "default": "5000",
-              "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
+              "default": null,
+              "description": "Duration in milliseconds before auto-dismissal. 0 = persistent.",
+              "source": "packages/underverse/src/components/Toast.tsx:16"
             },
             {
-              "name": "showProgress",
-              "type": "boolean",
+              "name": "time",
+              "type": "number",
               "required": false,
-              "default": "true",
+              "default": null,
+              "description": "Time in milliseconds before auto-dismissal (alias for duration). 0 = persistent.",
+              "source": "packages/underverse/src/components/Toast.tsx:18"
+            },
+            {
+              "name": "action",
+              "type": "{ label: string; onClick: () => void; }",
+              "required": false,
+              "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
+              "source": "packages/underverse/src/components/Toast.tsx:19"
             },
             {
               "name": "dismissible",
               "type": "boolean",
               "required": false,
-              "default": "true",
-              "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
-            },
-            {
-              "name": "action",
-              "type": "{ label: string; onClick: () => void }",
-              "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
+              "source": "packages/underverse/src/components/Toast.tsx:23"
             },
             {
               "name": "overflowHidden",
               "type": "boolean",
               "required": false,
-              "default": "true",
+              "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Toast.tsx"
+              "source": "packages/underverse/src/components/Toast.tsx:24"
+            },
+            {
+              "name": "showProgress",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Toast.tsx:25"
             }
           ]
         }
