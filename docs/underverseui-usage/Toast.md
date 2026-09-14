@@ -61,6 +61,9 @@ interface ToastProviderProps {
   position?: ToastPosition;
   maxToasts?: number;
   viewportClassName?: string;
+  showProgress?: boolean;
+  duration?: number;
+  time?: number;
 }
 ```
 
@@ -72,8 +75,10 @@ type AddToastOptions = {
   title?: string;
   message: string;
   duration?: number;
+  time?: number;
   dismissible?: boolean;
   overflowHidden?: boolean;
+  showProgress?: boolean;
 }
 ```
 

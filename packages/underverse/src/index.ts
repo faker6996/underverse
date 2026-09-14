@@ -64,9 +64,9 @@ export * from "./components/Progress";
 // Feedback / overlays
 /** Modal dialog for centered overlay workflows. */
 export { default as Modal } from "./components/Modal";
-/** Toast provider and hook for transient notification messages. */
-export { default as ToastProvider, useToast } from "./components/Toast";
-export type { ToastProviderProps } from "./components/Toast";
+/** Toast provider, standalone Toast component, and hook for transient notification messages. */
+export { default as ToastProvider, useToast, Toast } from "./components/Toast";
+export type { ToastProviderProps, ToastOptions, ToastProps } from "./components/Toast";
 /** Tooltip overlay for contextual hints and microcopy. */
 export { Tooltip } from "./components/Tooltip";
 /** Popover overlay anchored to a trigger element. */

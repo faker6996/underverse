@@ -87,7 +87,7 @@ export const DOCS_REGISTRY: readonly ComponentDocItem[] = [
   component("category-tree-select", "categoryTreeSelect", "pickers", ["CategoryTreeSelect"], "components/CategoryTreeSelect.tsx", "updated"),
 
   component("modal", "modal", "feedback", ["Modal"], "components/Modal.tsx"),
-  component("toast", "toast", "feedback", ["ToastProvider", "useToast"], "components/Toast.tsx"),
+  component("toast", "toast", "feedback", ["ToastProvider", "useToast", "Toast"], "components/Toast.tsx", "updated"),
   component("alert", "alert", "feedback", ["Alert"], "components/Alert.tsx"),
   component("tooltip", "tooltip", "feedback", ["Tooltip"], "components/Tooltip.tsx"),
   component("popover", "popover", "feedback", ["Popover"], "components/Popover.tsx"),

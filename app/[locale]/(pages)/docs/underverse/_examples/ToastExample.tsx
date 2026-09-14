@@ -29,9 +29,10 @@ export default function ToastExample() {
     `    message: 'New update available',\n` +
     `    action: { label: 'Update', onClick: () => console.log('Updating...') }\n` +
     `  })\n\n` +
-    `  // Custom Duration\n` +
-    `  addToast({ type: 'success', message: 'Short toast', duration: 2000 })\n` +
-    `  addToast({ type: 'info', message: 'Persistent toast', duration: 0 }) // 0 = no auto-dismiss\n\n` +
+    `  // Custom Duration / Time (Progress Countdown)\n` +
+    `  addToast({ type: 'success', message: 'Tự tắt sau 3s (đếm ngược progress)', time: 3000 })\n` +
+    `  addToast({ type: 'info', message: 'Short toast', duration: 2000 })\n` +
+    `  addToast({ type: 'info', message: 'Persistent toast', time: 0 }) // 0 = no auto-dismiss\n\n` +
     `  // Non-dismissible\n` +
     `  addToast({ type: 'warning', message: 'Cannot dismiss', dismissible: false })\n\n` +
     `  // Disable toast clipping when needed\n` +
@@ -93,21 +94,24 @@ export default function ToastExample() {
         </Button>
       </div>
 
-      {/* Custom Duration */}
+      {/* Custom Duration / Time */}
       <div className="space-y-2">
-        <p className="text-sm font-medium">Custom Duration</p>
+        <p className="text-sm font-medium">Custom Duration / Time (Progress Countdown)</p>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => addToast({ type: "success", message: "Short toast (2s)", duration: 2000 })} variant="outline" size="sm">
-            Short (2s)
+          <Button onClick={() => addToast({ type: "success", message: "Đếm ngược tắt sau 3s", time: 3000 })} variant="success" size="sm">
+            Time 3s (Progress)
           </Button>
-          <Button onClick={() => addToast({ type: "info", message: "Default (5s)", duration: 5000 })} variant="outline" size="sm">
-            Default (5s)
+          <Button onClick={() => addToast({ type: "success", message: "Short toast (2s)", duration: 2000 })} variant="outline" size="sm">
+            Duration (2s)
+          </Button>
+          <Button onClick={() => addToast({ type: "info", message: "Đếm ngược tắt sau 6s", time: 6000 })} variant="outline" size="sm">
+            Time 6s
           </Button>
           <Button onClick={() => addToast({ type: "warning", message: "Long toast (10s)", duration: 10000 })} variant="outline" size="sm">
             Long (10s)
           </Button>
-          <Button onClick={() => addToast({ type: "error", message: "Persistent (click to close)", duration: 0 })} variant="outline" size="sm">
-            Persistent
+          <Button onClick={() => addToast({ type: "error", message: "Persistent (click to close)", time: 0 })} variant="outline" size="sm">
+            Persistent (time: 0)
           </Button>
         </div>
       </div>
@@ -166,14 +170,29 @@ export default function ToastExample() {
   const rows: PropsRow[] = [
     { property: "ToastProvider", description: t("props.toast.ToastProvider"), type: "Component", default: "—" },
     { property: "useToast", description: t("props.toast.useToast"), type: "() => { addToast: (opts) => void }", default: "—" },
+    { property: "Toast", description: t("props.toast.Toast"), type: "React.FC<ToastProps>", default: "—" },
     { property: "position", description: t("props.toast.position"), type: '"top-left" | "top-right" | "bottom-left" | "bottom-right"', default: '"top-right"' },
     { property: "maxToasts", description: t("props.toast.maxToasts"), type: "number", default: "5" },
     { property: "viewportClassName", description: "Additional className for the fixed toast viewport", type: "string", default: "—" },
     { property: "showProgress", description: t("props.toast.showProgress"), type: "boolean", default: "true" },
+    { property: "time", description: t("props.toast.time"), type: "number", default: "5000" },
+    { property: "duration", description: t("props.toast.duration"), type: "number", default: "5000" },
     { property: "addToast(...).overflowHidden", description: t("props.toast.overflowHidden"), type: "boolean", default: "true" },
     { property: "addToast(...).showProgress", description: t("props.toast.showProgress"), type: "boolean", default: "true" },
   ];
-  const order = ["ToastProvider", "useToast", "position", "maxToasts", "viewportClassName", "showProgress", "addToast(...).overflowHidden", "addToast(...).showProgress"];
+  const order = [
+    "ToastProvider",
+    "useToast",
+    "Toast",
+    "position",
+    "maxToasts",
+    "viewportClassName",
+    "showProgress",
+    "time",
+    "duration",
+    "addToast(...).overflowHidden",
+    "addToast(...).showProgress",
+  ];
   const docs = <PropsDocsTable rows={rows} order={order} markdownFile="Toast.md" />;
 
   return (

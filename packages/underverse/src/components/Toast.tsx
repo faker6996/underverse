@@ -5,15 +5,17 @@ import { cn } from "../utils/cn";
 import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 
-type ToastType = "success" | "error" | "warning" | "info";
-type ToastPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "top-center" | "bottom-center";
+export type ToastType = "success" | "error" | "warning" | "info";
+export type ToastPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "top-center" | "bottom-center";
 
-interface Toast {
-  id: string;
+export interface ToastOptions {
   type: ToastType;
   title?: string;
   message: string;
+  /** Duration in milliseconds before auto-dismissal. 0 = persistent. */
   duration?: number;
+  /** Time in milliseconds before auto-dismissal (alias for duration). 0 = persistent. */
+  time?: number;
   action?: {
     label: string;
     onClick: () => void;
@@ -23,8 +25,12 @@ interface Toast {
   showProgress?: boolean;
 }
 
-interface ToastContextType {
-  addToast: (toast: Omit<Toast, "id">) => void;
+export interface Toast extends ToastOptions {
+  id: string;
+}
+
+export interface ToastContextType {
+  addToast: (toast: ToastOptions) => void;
   removeToast: (id: string) => void;
   toasts: Toast[];
 }
@@ -46,6 +52,10 @@ export interface ToastProviderProps {
   maxToasts?: number;
   viewportClassName?: string;
   showProgress?: boolean;
+  /** Default duration in milliseconds for toasts before auto-dismissing. Defaults to 5000. */
+  duration?: number;
+  /** Alias for duration in milliseconds. Defaults to 5000. */
+  time?: number;
 }
 
 export const ToastProvider: React.FC<ToastProviderProps> = ({
@@ -54,7 +64,10 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
   maxToasts = 5,
   viewportClassName,
   showProgress = true,
+  duration,
+  time,
 }) => {
+  const defaultDuration = time ?? duration ?? 5000;
   const [toasts, setToasts] = useState<Toast[]>([]);
   const idRef = useRef(0);
 
@@ -63,9 +76,9 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
   }, []);
 
   const addToast = useCallback(
-    (toast: Omit<Toast, "id">) => {
+    (toast: ToastOptions) => {
       const id = `toast-${++idRef.current}`;
-      const newToast = { ...toast, id };
+      const newToast: Toast = { ...toast, id };
 
       setToasts((prev) => {
         const updated = [newToast, ...prev];
@@ -95,37 +108,69 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
         aria-atomic
       >
         {toasts.map((toast) => (
-          <ToastComponent key={toast.id} toast={toast} onRemove={removeToast} defaultShowProgress={showProgress} />
+          <ToastComponent
+            key={toast.id}
+            toast={toast}
+            onRemove={removeToast}
+            defaultShowProgress={showProgress}
+            defaultDuration={defaultDuration}
+          />
         ))}
       </div>
     </ToastContext.Provider>
   );
 };
 
-/** Public props for the `ToastComponent` component. */
+/** Public props for the `ToastComponent` / `Toast` component. */
+export interface ToastProps extends ToastOptions {
+  id?: string;
+  onRemove?: (id: string) => void;
+  onClose?: () => void;
+  defaultShowProgress?: boolean;
+  defaultDuration?: number;
+  className?: string;
+}
+
 interface ToastComponentProps {
   toast: Toast;
   onRemove: (id: string) => void;
+  onClose?: () => void;
   defaultShowProgress?: boolean;
+  defaultDuration?: number;
+  className?: string;
 }
 
-const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove, defaultShowProgress = true }) => {
+const ToastComponent: React.FC<ToastComponentProps> = ({
+  toast,
+  onRemove,
+  onClose,
+  defaultShowProgress = true,
+  defaultDuration = 5000,
+  className,
+}) => {
   const gi18n = useGlobalI18n();
   const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(100);
   const [paused, setPaused] = useState(false);
-  const total = toast.duration && toast.duration > 0 ? toast.duration : 5000;
+
+  const isPersistent = toast.time === 0 || toast.duration === 0;
+  const configuredTime = toast.time ?? toast.duration ?? defaultDuration;
+  const total = isPersistent ? 0 : (configuredTime > 0 ? configuredTime : 5000);
+
   const endTsRef = useRef<number>(0);
   const remainingRef = useRef<number>(total);
   const pausedRef = useRef(false);
 
   const handleRemove = useCallback(() => {
     setIsVisible(false);
-    setTimeout(() => onRemove(toast.id), 150);
-  }, [onRemove, toast.id]);
+    setTimeout(() => {
+      onRemove(toast.id);
+      onClose?.();
+    }, 150);
+  }, [onRemove, onClose, toast.id]);
 
   useEffect(() => {
-    if (toast.duration === 0) return;
+    if (isPersistent || total <= 0) return;
     remainingRef.current = total;
     endTsRef.current = Date.now() + total;
     const intervalId = window.setInterval(() => {
@@ -139,7 +184,7 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove, defaul
       }
     }, 50);
     return () => window.clearInterval(intervalId);
-  }, [handleRemove, toast.duration, total]);
+  }, [handleRemove, isPersistent, total]);
 
   const typeConfig = {
     success: {
@@ -171,7 +216,7 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove, defaul
   const config = typeConfig[toast.type];
   const Icon = config.icon;
 
-  const shouldShowProgress = toast.showProgress ?? defaultShowProgress;
+  const shouldShowProgress = (toast.showProgress ?? defaultShowProgress) && !isPersistent && total > 0;
 
   return (
     <div
@@ -182,18 +227,20 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove, defaul
         toast.overflowHidden !== false && "overflow-hidden",
         config.containerClassName,
         isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-full",
+        className,
       )}
       role="status"
       data-variant={toast.type}
+      data-duration={total}
       aria-live={toast.type === "error" ? "assertive" : "polite"}
       onMouseEnter={() => {
-        if (toast.duration === 0) return;
+        if (isPersistent || total <= 0) return;
         pausedRef.current = true;
         remainingRef.current = Math.max(endTsRef.current - Date.now(), 0);
         setPaused(true);
       }}
       onMouseLeave={() => {
-        if (toast.duration === 0) return;
+        if (isPersistent || total <= 0) return;
         pausedRef.current = false;
         endTsRef.current = Date.now() + remainingRef.current;
         setPaused(false);
@@ -234,7 +281,7 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove, defaul
         )}
       </div>
       {/* Progress bar */}
-      {shouldShowProgress && toast.duration !== 0 && (
+      {shouldShowProgress && (
         <div className="absolute left-0 right-0 bottom-0 h-1 bg-transparent" data-testid="toast-progress-bar">
           <div
             className={cn(
@@ -249,6 +296,31 @@ const ToastComponent: React.FC<ToastComponentProps> = ({ toast, onRemove, defaul
         </div>
       )}
     </div>
+  );
+};
+
+/**
+ * Standalone Toast component for rendering an individual toast notification.
+ */
+export const Toast: React.FC<ToastProps> = ({
+  id = "toast-standalone",
+  onRemove,
+  onClose,
+  defaultShowProgress = true,
+  defaultDuration,
+  className,
+  ...options
+}) => {
+  const toast: Toast = { id, ...options };
+  return (
+    <ToastComponent
+      toast={toast}
+      onRemove={onRemove ?? (() => {})}
+      onClose={onClose}
+      defaultShowProgress={defaultShowProgress}
+      defaultDuration={defaultDuration}
+      className={className}
+    />
   );
 };
 

@@ -919,8 +919,11 @@
       "toast": {
         "ToastProvider": "Provider bọc ứng dụng để dùng toast.",
         "useToast": "Hook trả về hàm addToast.",
+        "Toast": "Component toast hiển thị thông báo độc lập.",
         "position": "Vị trí hiển thị toast.",
         "maxToasts": "Số toast tối đa hiển thị.",
+        "time": "Thời gian đếm ngược (mili-giây) trước khi tự động đóng toast.",
+        "duration": "Thời gian hiển thị (mili-giây) trước khi tự động đóng. Đặt 0 để không tự tắt.",
         "overflowHidden": "Cờ clip theo từng toast cho bề mặt ngoài.",
         "showProgress": "Ẩn/hiện thanh đếm thời gian (progress bar) của toast."
       },

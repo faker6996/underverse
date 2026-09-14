@@ -2,7 +2,7 @@
   "package": "@underverse-ui/underverse",
   "version": "2.0.48",
   "sourceEntry": "src/index.ts",
-  "totalExports": 269,
+  "totalExports": 272,
   "exports": [
     {
       "name": "*",
@@ -1550,6 +1550,27 @@
       "name": "TimePickerProps",
       "kind": "type",
       "source": "./components/TimePicker",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "Toast",
+      "kind": "value",
+      "source": "./components/Toast",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "ToastOptions",
+      "kind": "type",
+      "source": "./components/Toast",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "ToastProps",
+      "kind": "type",
+      "source": "./components/Toast",
       "reexport": true,
       "local": false
     },

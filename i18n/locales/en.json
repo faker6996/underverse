@@ -919,8 +919,11 @@
       "toast": {
         "ToastProvider": "Provider that enables toasts across the app.",
         "useToast": "Hook returning addToast function.",
+        "Toast": "Standalone toast component.",
         "position": "Toast position on screen.",
         "maxToasts": "Maximum number of toasts to display.",
+        "time": "Duration in milliseconds before auto-dismissing (countdown timer).",
+        "duration": "Duration in milliseconds before auto-dismissal. Set 0 for persistent toasts.",
         "overflowHidden": "Per-toast clipping flag for the outer surface.",
         "showProgress": "Toggle countdown progress bar for toasts."
       },

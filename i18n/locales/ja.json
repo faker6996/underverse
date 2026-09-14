@@ -919,10 +919,13 @@
       "toast": {
         "ToastProvider": "アプリ全体で toast を有効にする Provider。",
         "useToast": "addToast を返すフック。",
+        "Toast": "個別の通知をレンダリングする独立したトーストコンポーネント。",
         "position": "画面上の表示位置。",
         "maxToasts": "表示する最大トースト数。",
+        "time": "トーストが自動的に閉じるまでのカウントダウン時間（ミリ秒）。",
+        "duration": "自動的に閉じるまでの表示時間（ミリ秒）。0 を設定すると自動終了しません。",
         "overflowHidden": "各 toast ごとに外側表面の clip を制御します。",
-        "showProgress": "トーストのカウントダウンプログ레스バーの表示／非表示を切り替えます。"
+        "showProgress": "トーストのカウントダウンプログレスバーの表示／非表示を切り替えます。"
       },
       "loading": {
         "GlobalLoading": "全画面のローディングオーバーレイ。",
