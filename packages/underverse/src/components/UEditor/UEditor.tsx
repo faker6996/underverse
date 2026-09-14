@@ -90,6 +90,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   variant = "default",
   rounded = true,
   fontFamilies,
+  showFontFamilyControl = false,
+  disableFontFamilyControl = false,
   allowedFontFamilyIds,
   fontFamilyPolicy = "toolbar-only",
   disallowedFontFamilyBehavior = "preserve",
@@ -528,6 +530,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
               onImageUploadError={onImageUploadError}
               fallbackToDataUrl={fallbackToDataUrl}
               fontFamilies={resolvedFontFamilies as UEditorFontFamilyOption[]}
+              showFontFamilyControl={showFontFamilyControl}
+              disableFontFamilyControl={disableFontFamilyControl}
               defaultFontFamily={resolvedDefaultFontFamily}
               fontSizes={fontSizes as UEditorFontSizeOption[] | undefined}
               lineHeights={lineHeights as UEditorLineHeightOption[] | undefined}

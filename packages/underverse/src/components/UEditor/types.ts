@@ -138,6 +138,10 @@ export interface UEditorProps {
   /** Whether the editor has rounded corners. Defaults to `true`. */
   rounded?: boolean;
   fontFamilies?: UEditorFontFamilyOption[];
+  /** Show the font selector even when the resolved catalog has one font. */
+  showFontFamilyControl?: boolean;
+  /** Show the font selector as read-only; users cannot open or change it. */
+  disableFontFamilyControl?: boolean;
   /** Restricts the supplied catalog by stable IDs (after `fontFamilies` is resolved). */
   allowedFontFamilyIds?: string[];
   /** `toolbar-only` preserves all imported markup; `sanitize-paste` filters pasted HTML only. */

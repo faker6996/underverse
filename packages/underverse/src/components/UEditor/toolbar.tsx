@@ -402,6 +402,8 @@ export const EditorToolbar = ({
   onImageUploadError,
   fallbackToDataUrl = true,
   fontFamilies,
+  showFontFamilyControl = false,
+  disableFontFamilyControl = false,
   defaultFontFamily = "Inter",
   fontSizes,
   lineHeights,
@@ -418,6 +420,8 @@ export const EditorToolbar = ({
   onImageUploadError?: (error: Error, file: File) => void;
   fallbackToDataUrl?: boolean;
   fontFamilies?: UEditorFontFamilyOption[];
+  showFontFamilyControl?: boolean;
+  disableFontFamilyControl?: boolean;
   defaultFontFamily?: string;
   fontSizes?: UEditorFontSizeOption[];
   lineHeights?: UEditorLineHeightOption[];
@@ -676,11 +680,13 @@ export const EditorToolbar = ({
       role="toolbar"
       className="flex min-h-9 flex-wrap items-center gap-0.5 border-b border-[rgba(196,197,213,0.6)] bg-[#F4F4F4] px-1.5 py-1 dark:bg-muted/60"
     >
-      {isFull && availableFontFamilies.length > 1 && (
+      {isFull && (availableFontFamilies.length > 1 || showFontFamilyControl) && (
         <DropdownMenu
+          disabled={disableFontFamilyControl}
           trigger={
             <ToolbarButton
               onClick={() => {}}
+              disabled={disableFontFamilyControl}
               title={t("toolbar.fontFamily")}
               className="h-7 w-40 max-w-40 justify-between gap-1.5 border border-[rgba(196,197,213,0.6)] bg-white px-2 text-[#404040] shadow-[0_1px_2px_rgba(0,0,0,0.07)] hover:bg-white hover:text-[#404040] dark:bg-background dark:text-foreground"
             >
