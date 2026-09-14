@@ -185,7 +185,7 @@ function parsePixelWidth(value: string | null | undefined) {
 
 function getDomColumnWidths(editor: Editor, rect: TableRectInfo) {
   const tableDom = editor.view.nodeDOM(rect.tableStart - 1);
-  if (!(tableDom instanceof HTMLTableElement)) return null;
+  if (!isCrossRealmTable(tableDom)) return null;
 
   const cols = Array.from(tableDom.querySelectorAll<HTMLTableColElement>("colgroup > col"));
   if (cols.length === 0) return null;

@@ -409,6 +409,8 @@ export function getBulletStyleCss(style: UEditorBulletStyle): string {
   }
 }
 
+import { isCrossRealmHTMLElement } from "./table-dom-utils";
+
 export const CustomBulletList = BulletList.extend({
   addAttributes() {
     return {
@@ -416,7 +418,7 @@ export const CustomBulletList = BulletList.extend({
       bulletStyle: {
         default: "disc",
         parseHTML: (element) => {
-          if (!(element instanceof HTMLElement)) return "disc";
+          if (!isCrossRealmHTMLElement(element)) return "disc";
           const dataStyle = element.getAttribute("data-bullet-style");
           if (dataStyle) return parseBulletStyle(dataStyle);
           const style = element.style.listStyleType;

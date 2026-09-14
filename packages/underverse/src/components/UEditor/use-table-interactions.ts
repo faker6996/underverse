@@ -204,8 +204,12 @@ export function useUEditorTableInteractions(editor: Editor | null, editable = tr
     if (!editor || !editable) return undefined;
 
     const proseMirror = editor.view.dom as HTMLElement;
-    const editorDocument = proseMirror.ownerDocument;
-    const editorWindow = editorDocument.defaultView;
+    const editorDocument = editorContentRef.current?.ownerDocument ?? editor?.view.dom.ownerDocument ?? document;
+    const editorWindow = editorDocument.defaultView ?? window;
+
+    if (editor?.view && editor.view.root !== editorDocument) {
+      editor.view.updateRoot();
+    }
     if (!editorWindow) return undefined;
     const surface = editorContentRef.current;
     let selectionSyncFrameId = 0;

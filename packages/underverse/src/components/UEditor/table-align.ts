@@ -221,7 +221,7 @@ const UEditorTable = Table.extend({
           textAlign: {
             default: null,
             parseHTML: (element) => {
-              if (!(element instanceof HTMLElement)) return null;
+              if (!isCrossRealmHTMLElement(element)) return null;
               return parseTableAlign(element);
             },
             renderHTML: (attributes) => {
@@ -236,7 +236,7 @@ const UEditorTable = Table.extend({
           widthMode: {
             default: "fixed",
             parseHTML: (element) => {
-              if (!(element instanceof HTMLElement)) return "fixed";
+              if (!isCrossRealmHTMLElement(element)) return "fixed";
               return parseTableWidthMode(element);
             },
             renderHTML: (attributes) => {
@@ -250,7 +250,7 @@ const UEditorTable = Table.extend({
           widthBp: {
             default: null,
             parseHTML: (element) => {
-              if (!(element instanceof HTMLElement) || parseTableWidthMode(element) !== "responsive") return null;
+              if (!isCrossRealmHTMLElement(element) || parseTableWidthMode(element) !== "responsive") return null;
               const stored = Number(element.getAttribute("data-table-width-bp"));
               if (Number.isFinite(stored) && stored > 0) return clampResponsiveTableWidthBp(stored);
               return parsePercentageToBasisPoints(element.getAttribute("data-table-width") ?? element.style.width)
@@ -261,7 +261,7 @@ const UEditorTable = Table.extend({
           offsetBp: {
             default: null,
             parseHTML: (element) => {
-              if (!(element instanceof HTMLElement) || parseTableWidthMode(element) !== "responsive") return null;
+              if (!isCrossRealmHTMLElement(element) || parseTableWidthMode(element) !== "responsive") return null;
               const storedValue = element.getAttribute("data-table-offset-bp");
               const stored = Number(storedValue);
               if (storedValue !== null && Number.isFinite(stored) && stored >= 0) return Math.round(stored);
@@ -281,7 +281,7 @@ const UEditorTable = Table.extend({
           columnRatios: {
             default: null,
             parseHTML: (element) => {
-              if (!(element instanceof HTMLElement)) return null;
+              if (!isCrossRealmHTMLElement(element)) return null;
               const storedRatios = parseColumnRatios(
                 element.getAttribute("data-table-column-ratios")
                 ?? element.getAttribute("data-column-ratios"),
@@ -524,7 +524,7 @@ const UEditorTable = Table.extend({
               if (event.button !== 0) return false;
               const target = resolveEventElement(event.target);
               const cell = target?.closest("th,td");
-              if (cell instanceof HTMLElement && isRowResizeHotspot(cell, event.clientX, event.clientY)) {
+              if (isCrossRealmHTMLElement(cell) && isRowResizeHotspot(cell, event.clientX, event.clientY)) {
                 isRowResizingGlobal.active = true;
                 return true;
               }

@@ -7,6 +7,7 @@ import {
   parsePercentageToBasisPoints,
   resolveResponsiveTableOffsetBp,
 } from "./table-width-model.ts";
+import { isCrossRealmHTMLElement, isCrossRealmTable, isCrossRealmTableCell } from "./table-dom-utils.ts";
 
 type ClipboardDataLike = {
   getData: (type: string) => string;
@@ -651,7 +652,7 @@ function getClipboardCellText(node: Node): string {
     return node.textContent ?? "";
   }
 
-  if (!(node instanceof HTMLElement)) {
+  if (!isCrossRealmHTMLElement(node)) {
     return "";
   }
 
@@ -677,7 +678,7 @@ function getClipboardCellSegments(
     return [{ text: node.textContent ?? "", marks: inheritedMarks }];
   }
 
-  if (!(node instanceof HTMLElement)) {
+  if (!isCrossRealmHTMLElement(node)) {
     return [];
   }
 
@@ -723,7 +724,7 @@ function getHtmlTableRows(table: HTMLTableElement, styleMap: ClipboardStyleMap):
     ({
       attrs: getTableRowAttrs(row, getElementStyleDeclarations(row, styleMap)),
       cells: Array.from(row.children)
-        .filter((cell): cell is HTMLTableCellElement => cell instanceof HTMLTableCellElement)
+        .filter((cell): cell is HTMLTableCellElement => isCrossRealmTableCell(cell))
         .map((cell) => {
           const styles = getElementStyleDeclarations(cell, styleMap);
           const textColor = normalizeTextColorValue(styles.get("color")) ?? DEFAULT_HTML_TABLE_TEXT_COLOR;
@@ -970,7 +971,7 @@ export function getClipboardTableContent(dataTransfer: ClipboardDataLike) {
   if (tables.length !== 1 || hasMeaningfulContentOutsideTable(sourceBody)) return null;
 
   const table = tables[0];
-  if (!(table instanceof HTMLTableElement)) return null;
+  if (!isCrossRealmTable(table)) return null;
   const storedWidthValue = table.getAttribute("data-table-width-bp");
   const storedOffsetValue = table.getAttribute("data-table-offset-bp");
   const storedWidthBp = Number(storedWidthValue);

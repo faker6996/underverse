@@ -1,5 +1,5 @@
 import { TableRow } from "@tiptap/extension-table-row";
-import { DEFAULT_TABLE_ROW_HEIGHT, MIN_TABLE_ROW_HEIGHT } from "./table-dom-utils";
+import { DEFAULT_TABLE_ROW_HEIGHT, MIN_TABLE_ROW_HEIGHT, isCrossRealmHTMLElement } from "./table-dom-utils";
 
 function parseRowHeight(value: string | null | undefined) {
   if (!value) return null;
@@ -22,7 +22,7 @@ const UEditorTableRow = TableRow.extend({
       rowHeight: {
         default: DEFAULT_TABLE_ROW_HEIGHT,
         parseHTML: (element) => {
-          if (!(element instanceof HTMLElement)) return null;
+          if (!isCrossRealmHTMLElement(element)) return null;
           return (
             parseRowHeight(element.getAttribute("data-row-height"))
             ?? parseRowHeight(element.style.height)
