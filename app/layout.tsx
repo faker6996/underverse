@@ -8,7 +8,7 @@ import { getOrganizationSchema, getSoftwareApplicationSchema } from "@/lib/seo/s
 
 // Bundle the font with the app so production builds do not depend on Google Fonts.
 const inter = localFont({
-  src: "../public/fonts/Inter-Variable.ttf",
+  src: "../public/fonts/Inter-Variable.woff2",
   display: "swap",
   variable: "--font-inter",
   weight: "100 900",

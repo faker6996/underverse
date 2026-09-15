@@ -45,6 +45,11 @@ output/
 *.log
 *.tgz
 
-# Emojis local asset assets
+# Temporary & scratch files
+tmp/
+
+# Emojis & stickers local assets (served via CDN)
 public/emojis/
 packages/underverse/emojis/
+public/stickers/
+packages/underverse/stickers/

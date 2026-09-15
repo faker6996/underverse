@@ -38,6 +38,15 @@ const nextConfig: NextConfig = {
     ],
     qualities: [50, 75, 80, 90, 100],
   },
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "@tiptap/core",
+      "@tiptap/react",
+      "@tiptap/pm",
+      "overlayscrollbars",
+    ],
+  },
   webpack: (config, { isServer }) => {
     // Configure for FFmpeg WASM
     if (!isServer) {
@@ -49,9 +58,12 @@ const nextConfig: NextConfig = {
       };
     }
 
-    // Local alias to use the in-repo package during docs build
+    // Local aliases to use the in-repo package and subpaths during docs build
     config.resolve.alias = {
       ...config.resolve.alias,
+      ["@underverse-ui/underverse/ueditor"]: join(process.cwd(), "packages/underverse/src/components/UEditor/index.ts"),
+      ["@underverse-ui/underverse/data-table"]: join(process.cwd(), "packages/underverse/src/components/DataTable/index.ts"),
+      ["@underverse-ui/underverse/calendar-timeline"]: join(process.cwd(), "packages/underverse/src/components/CalendarTimeline.tsx"),
       ["@underverse-ui/underverse"]: join(process.cwd(), "packages/underverse/src/index.ts"),
     };
 
