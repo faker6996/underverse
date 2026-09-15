@@ -53,7 +53,11 @@ Hiệu quả nhất khi table có **50+ rows**.
 Props type: `DataTableProps<T>`
 
 ```tsx
+// Root import (tương thích ngược):
 import { DataTable } from "@underverse-ui/underverse";
+
+// Hoặc Subpath import (tối ưu bundle size & code-splitting):
+import DataTable, { type DataTableProps, type DataTableColumn } from "@underverse-ui/underverse/data-table";
 
 export function Example() {
   return <DataTable />;

@@ -27,11 +27,19 @@ export function setStickerBaseUrl(url: string) {
  */
 export function getStickerImageUrl(packId: string, stickerId: string, options: StickerImageUrlOptions = {}): string {
   const variant = options.variant ?? "original";
+  const pack = STICKER_PACKS.find((p) => p.id === packId);
+
+  if (pack?.cdnBaseUrl) {
+    if (variant === "thumb") {
+      return `${pack.cdnBaseUrl}/96/${stickerId}.webp`;
+    }
+    return `${pack.cdnBaseUrl}/${stickerId}.webp`;
+  }
+
   if (variant === "thumb" || variant === "display") {
     return `${globalStickerBaseUrl}/${packId}/${variant}/${stickerId}.webp`;
   }
 
-  const pack = STICKER_PACKS.find((p) => p.id === packId);
   const sticker = pack?.stickers.find((s) => s.id === stickerId);
   const ext = sticker?.ext || "png";
   return `${globalStickerBaseUrl}/${packId}/${stickerId}.${ext}`;

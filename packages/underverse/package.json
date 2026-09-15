@@ -47,17 +47,11 @@
     "AGENTS.md",
     "api-reference.json",
     "llms.txt",
-    "agent-recipes.json",
-    "stickers/*/thumb/*.webp",
-    "stickers/*/display/*.webp",
-    "scripts/prepare-stickers.mjs",
-    "scripts/copy-stickers.mjs"
+    "agent-recipes.json"
   ],
   "sideEffects": false,
   "scripts": {
-    "postinstall": "node ./scripts/copy-stickers.mjs",
     "dev": "tsup --config tsup.config.ts --watch",
-    "prepare:stickers": "node ./scripts/prepare-stickers.mjs",
     "typecheck": "tsc -p tsconfig.tsup.json --noEmit --incremental false",
     "generate:api": "node ./scripts/generate-api-reference.mjs",
     "verify:agent-metadata": "npm run generate:api && node ./scripts/verify-agent-metadata.mjs",
@@ -92,7 +86,7 @@
     "test:smoke": "npm run test:public-api && npm run test:components-smoke",
     "build": "npm run typecheck && npm run check:boundaries && npm run generate:api && tsup --config tsup.config.ts && npm run verify:package-exports && npm run verify:root-tree-shaking",
     "clean": "rimraf dist",
-    "prepublishOnly": "npm run clean && npm run prepare:stickers && npm run build",
+    "prepublishOnly": "npm run clean && npm run build",
     "release": "node ./scripts/release.mjs",
     "release:patch": "node ./scripts/release.mjs patch",
     "release:minor": "node ./scripts/release.mjs minor",

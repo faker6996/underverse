@@ -2,11 +2,26 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
-## Unreleased
+## [2.0.50] - 2026-09-15
+
+### Added
+
+- **Subpath Exports**: Added `@underverse-ui/underverse/data-table` and `@underverse-ui/underverse/calendar-timeline` entry points for fine-grained tree-shaking and isolated imports alongside `@underverse-ui/underverse/ueditor`.
+- **Telegram WebP Stickers**: Replaced local sticker collections with 7 curated Telegram WebP sticker packs (336 stickers total: Pepe, Broken Cats, Spotty Dog, Memes, Hamsters, Waddles, Monkey) delivered on-demand via direct Cloudflare CDN with thumbnail (`96/`) and full display variants.
+- Exported `getStickerImageUrl` and `setStickerBaseUrl` for runtime customization of sticker CDN endpoints.
+
+### Changed
+
+- **Package Size Optimization**: Reduced npm package tarball from 29.3 MB down to **1.3 MB** (-95.6%) and unpacked size from 42.1 MB down to **6.9 MB** (-83.6%), cutting total packaged files from 4,234 to 46.
+- **Emoji Delivery**: Apple Glossy emojis are now resolved directly from jsDelivr CDN (`emoji-datasource-apple@15.1.2`) on demand, eliminating 26 MB of local image files from the package.
+- **Zero Local Footprint**: Removed `postinstall` script and deleted all local sticker/emoji asset directories (`packages/underverse/stickers`, `public/stickers`).
+- **Sourcemap Optimization**: Disabled default production sourcemap generation in `tsup.config.ts` (active only during `--watch`), eliminating 10.5 MB of sourcemap bloat.
+- Root bundle `dist/index.js` reduced from 905 KB to 505 KB through entry-point chunking.
 
 ### Fixed
 
 - `DataTable` sortable headers now keep their titles visually centered while the sort control remains aligned to the trailing edge.
+- Package export verification (`verify-package-exports.mjs`) and smoke tests updated to cover all subpath entries in both ESM and CJS environments.
 
 ## [2.0.32] - 2026-09-09
 

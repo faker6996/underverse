@@ -12,7 +12,11 @@ Props type: `CalendarTimelineProps`
 
 ```tsx
 import * as React from "react";
+// Root import (tương thích ngược):
 import { CalendarTimeline } from "@underverse-ui/underverse";
+
+// Hoặc Subpath import (tối ưu bundle size & code-splitting):
+import CalendarTimeline, { type CalendarTimelineProps } from "@underverse-ui/underverse/calendar-timeline";
 
 export function Example() {
   return (

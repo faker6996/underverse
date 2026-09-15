@@ -62,10 +62,10 @@ test("StickerPicker filters sticker results and calls onStickerSelect", async ()
     assert.ok(input);
     return input;
   });
-  await user.type(searchInput, "thumbs");
+  await user.type(searchInput, "Pepe 1");
 
   const matchingStickerButton = await waitFor(() => {
-    const buttons = within(window.document.body).getAllByRole("button", { name: "Thumbs Up" });
+    const buttons = within(window.document.body).getAllByRole("button", { name: "Pepe 1" });
     const button = buttons[0];
     assert.ok(button);
     return button;
@@ -75,24 +75,27 @@ test("StickerPicker filters sticker results and calls onStickerSelect", async ()
   fireEvent.click(matchingStickerButton);
 
   assert.equal(selections.length, 1);
-  assert.equal(selections[0].id, "thumbs_up");
-  assert.equal(selections[0].name, "Thumbs Up");
-  assert.equal(selections[0].packId, "memoji_apple");
-  assert.equal(selections[0].url, "/stickers/memoji_apple/display/thumbs_up.webp");
+  assert.equal(selections[0].id, "1");
+  assert.equal(selections[0].name, "Pepe 1");
+  assert.equal(selections[0].packId, "pepe");
+  assert.equal(selections[0].url, "https://tlgrm.eu/_/stickers/4dd/300/4dd300fd-0a89-3f3d-ac53-8ec93976495e/1.webp");
   assert.equal(searchInput.value, "");
 });
 
-test("getStickerImageUrl keeps original PNG default and supports optimized variants", async () => {
+test("getStickerImageUrl resolves CDN URLs for Telegram sticker packs and supports variants", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "sticker-ui.tsx"));
 
-  assert.equal(mod.getStickerImageUrl("memoji_apple", "thumbs_up"), "/stickers/memoji_apple/thumbs_up.png");
   assert.equal(
-    mod.getStickerImageUrl("memoji_apple", "thumbs_up", { variant: "thumb" }),
-    "/stickers/memoji_apple/thumb/thumbs_up.webp",
+    mod.getStickerImageUrl("pepe", "1"),
+    "https://tlgrm.eu/_/stickers/4dd/300/4dd300fd-0a89-3f3d-ac53-8ec93976495e/1.webp",
   );
   assert.equal(
-    mod.getStickerImageUrl("memoji_apple", "thumbs_up", { variant: "display" }),
-    "/stickers/memoji_apple/display/thumbs_up.webp",
+    mod.getStickerImageUrl("pepe", "1", { variant: "thumb" }),
+    "https://tlgrm.eu/_/stickers/4dd/300/4dd300fd-0a89-3f3d-ac53-8ec93976495e/96/1.webp",
+  );
+  assert.equal(
+    mod.getStickerImageUrl("pepe", "1", { variant: "display" }),
+    "https://tlgrm.eu/_/stickers/4dd/300/4dd300fd-0a89-3f3d-ac53-8ec93976495e/1.webp",
   );
 });
 

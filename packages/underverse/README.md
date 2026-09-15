@@ -190,18 +190,33 @@ For the complete light/dark palette, see the [Underverse color system](https://g
 The root entry is the standard public API:
 
 ```tsx
-import { Button, DataTable, UEditor } from "@underverse-ui/underverse";
+import { Button, DataTable, UEditor, CalendarTimeline } from "@underverse-ui/underverse";
 ```
 
-It is tree-shakeable and protected by a package bundle budget. Existing applications do not need to change their imports when upgrading.
+It is tree-shakeable, backward-compatible, and protected by package bundle budgets. Existing applications do not need to change their imports when upgrading.
 
-For an application that only uses the editor, the explicit UEditor entry creates a smaller, clearer module boundary:
+### Subpath Entries (Code-Splitting)
+
+For applications prioritizing minimal bundle overhead or explicit module boundaries, dedicated subpath entries are available:
 
 ```tsx
+// Rich-text editor
 import UEditor, { type UEditorRef } from "@underverse-ui/underverse/ueditor";
+
+// Data table & virtualized table utilities
+import DataTable, { type DataTableProps, type DataTableColumn } from "@underverse-ui/underverse/data-table";
+
+// Resource calendar & timeline scheduling
+import CalendarTimeline, { type CalendarTimelineProps } from "@underverse-ui/underverse/calendar-timeline";
 ```
 
-Do not deep-import files under `dist` or `src`; only the root and `/ueditor` entries are public contracts.
+Do not deep-import files under `dist` or `src`; only the root (`.`), `/ueditor`, `/data-table`, and `/calendar-timeline` entries are public contracts.
+
+### Zero-Footprint Media Assets (CDN-Powered)
+
+- **Emojis**: 740+ Apple Glossy 3D emojis are served on-demand via jsDelivr global CDN (`emoji-datasource-apple@15.1.2`) with immutable browser caching. Customize the base URL anytime using `setEmojiBaseUrl()`.
+- **Stickers**: 336 high-resolution WebP stickers across 7 popular Telegram packs (Pepe, Broken Cats, Spotty Dog, Memes, Hamsters, Waddles, Monkey) are served directly via Cloudflare CDN. Customize the base URL using `setStickerBaseUrl()`.
+- **No Local Bloat**: The package contains zero local image bloat and requires no `postinstall` asset copying scripts.
 
 ## UEditor
 

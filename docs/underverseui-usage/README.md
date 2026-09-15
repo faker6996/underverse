@@ -65,6 +65,8 @@ Underverse UI là thư viện UI components cho React/Next.js với hỗ trợ �
 | [CategoryTreeSelect](./CategoryTreeSelect.md) | Tree select           | ✅ᵍ  |
 | [ColorPicker](./ColorPicker.md)               | Color picker          | ✅ᵍ  |
 | [MonthYearPicker](./MonthYearPicker.md)       | Month/Year picker     | ✅ᵍ  |
+| [EmojiPicker](./EmojiPicker.md)               | Apple Glossy emojis   | ✅   |
+| [StickerPicker](./StickerPicker.md)           | Telegram WebP sticker | ✅   |
 
 ### Feedback & Overlays
 
