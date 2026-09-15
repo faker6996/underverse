@@ -25,6 +25,7 @@ type ClipboardTableCellAttrs = {
   numberFormat?: string;
   formula?: string;
   computedValue?: string;
+  rawValue?: string;
   colspan?: number;
   rowspan?: number;
   colwidth?: number[];
@@ -485,6 +486,7 @@ function getTableCellAttrs(
   if (cell.getAttribute("data-number-format")) attrs.numberFormat = cell.getAttribute("data-number-format") ?? undefined;
   if (cell.getAttribute("data-formula")) attrs.formula = cell.getAttribute("data-formula") ?? undefined;
   if (cell.getAttribute("data-computed-value")) attrs.computedValue = cell.getAttribute("data-computed-value") ?? undefined;
+  if (cell.getAttribute("data-raw-value")) attrs.rawValue = cell.getAttribute("data-raw-value") ?? undefined;
   if (colspan > 1) attrs.colspan = colspan;
   if (rowspan > 1) attrs.rowspan = rowspan;
   if (colwidth) attrs.colwidth = colwidth;

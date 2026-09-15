@@ -30,7 +30,25 @@ export type TableFormulaDependencyGraph = {
   formulas: Map<string, string>;
 };
 
-export type TableNumberFormat = "text" | "number" | "currency" | "percent" | "date";
+export type TableDateFormatSeparator = "/" | "-";
+export type TableDateFormatPattern = "YYYY/MM/DD" | "YYYY-MM-DD" | "DD/MM/YYYY" | "DD-MM-YYYY";
+
+export type TableNumberFormat =
+  | "text"
+  | "number"
+  | "currency"
+  | "percent"
+  | "date"
+  | "date-slash"
+  | "date-hyphen";
+
+export type TableFormatOptions = {
+  dateSeparator?: TableDateFormatSeparator;
+  dateFormat?: TableDateFormatPattern;
+  currency?: string;
+  locale?: string;
+  decimals?: number;
+};
 
 type FormulaToken =
   | { type: "number"; value: number }
@@ -150,12 +168,109 @@ export function formatFormulaError(error: NonNullable<FormulaEvaluationResult["e
 }
 
 export function normalizeTableNumberFormat(format: unknown): TableNumberFormat {
-  return format === "text" || format === "number" || format === "currency" || format === "percent" || format === "date"
+  return format === "text" ||
+    format === "number" ||
+    format === "currency" ||
+    format === "percent" ||
+    format === "date" ||
+    format === "date-slash" ||
+    format === "date-hyphen"
     ? format
     : "text";
 }
 
-export function formatTableFormulaDisplayValue(value: string | number, numberFormat: unknown) {
+export function parseDateValue(value: string | number | null | undefined): Date | null {
+  if (value == null || value === "") return null;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return null;
+    if (value > 10000000000) {
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+    if (value > 1000000000) {
+      const d = new Date(value * 1000);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+    // Excel epoch: days since 1899-12-30
+    const excelEpochMs = Date.UTC(1899, 11, 30);
+    const d = new Date(excelEpochMs + Math.round(value * 24 * 60 * 60 * 1000));
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  const str = String(value).trim();
+  if (!str) return null;
+
+  // Check numeric string representing Excel serial days or epoch timestamp
+  if (/^\d{4,13}$/.test(str)) {
+    const num = Number(str);
+    if (Number.isFinite(num)) {
+      return parseDateValue(num);
+    }
+  }
+
+  // Check ISO / YYYY-MM-DD or YYYY/MM/DD
+  const isoMatch = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/.exec(str);
+  if (isoMatch) {
+    const year = parseInt(isoMatch[1], 10);
+    const month = parseInt(isoMatch[2], 10) - 1;
+    const day = parseInt(isoMatch[3], 10);
+    const d = new Date(Date.UTC(year, month, day));
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  // Check DD/MM/YYYY or DD-MM-YYYY
+  const dmyMatch = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.exec(str);
+  if (dmyMatch) {
+    const day = parseInt(dmyMatch[1], 10);
+    const month = parseInt(dmyMatch[2], 10) - 1;
+    const year = parseInt(dmyMatch[3], 10);
+    const d = new Date(Date.UTC(year, month, day));
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  const d = new Date(str);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+export function formatTableDateValue(
+  date: Date,
+  options?: {
+    separator?: TableDateFormatSeparator;
+    pattern?: TableDateFormatPattern;
+  },
+): string {
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const year = String(date.getUTCFullYear());
+
+  const sep = options?.separator ?? "/";
+  const pattern = options?.pattern;
+
+  if (pattern === "YYYY/MM/DD") {
+    return `${year}/${month}/${day}`;
+  }
+  if (pattern === "YYYY-MM-DD") {
+    return `${year}-${month}-${day}`;
+  }
+  if (pattern === "DD/MM/YYYY") {
+    return `${day}/${month}/${year}`;
+  }
+  if (pattern === "DD-MM-YYYY") {
+    return `${day}-${month}-${year}`;
+  }
+
+  // Year-month-day (năm-tháng-ngày) default as requested
+  if (sep === "-") {
+    return `${year}-${month}-${day}`;
+  }
+  return `${year}/${month}/${day}`;
+}
+
+export function formatTableFormulaDisplayValue(
+  value: string | number,
+  numberFormat: unknown,
+  options?: TableFormatOptions,
+) {
   const stringValue = String(value);
   if (stringValue.startsWith("#")) {
     return stringValue;
@@ -166,42 +281,63 @@ export function formatTableFormulaDisplayValue(value: string | number, numberFor
     return stringValue;
   }
 
-  const numericValue = typeof value === "number" ? value : Number.parseFloat(stringValue.replace(/,/g, ""));
-  if (!Number.isFinite(numericValue)) {
+  if (
+    normalizedFormat === "date" ||
+    normalizedFormat === "date-slash" ||
+    normalizedFormat === "date-hyphen"
+  ) {
+    const date = parseDateValue(value);
+    if (!date) return stringValue;
+
+    const separator: TableDateFormatSeparator =
+      normalizedFormat === "date-slash"
+        ? "/"
+        : normalizedFormat === "date-hyphen"
+        ? "-"
+        : options?.dateSeparator ?? "/";
+
+    const pattern: TableDateFormatPattern | undefined =
+      normalizedFormat === "date-slash"
+        ? (options?.dateFormat ?? (separator === "/" ? "YYYY/MM/DD" : "YYYY-MM-DD"))
+        : normalizedFormat === "date-hyphen"
+        ? (options?.dateFormat ?? "YYYY-MM-DD")
+        : options?.dateFormat ?? (separator === "-" ? "YYYY-MM-DD" : "YYYY/MM/DD");
+
+    return formatTableDateValue(date, { separator, pattern });
+  }
+
+  const numericValue = typeof value === "number" ? value : parseTableCellNumericValue(stringValue);
+  if (numericValue == null || !Number.isFinite(numericValue)) {
     return stringValue;
   }
 
   if (normalizedFormat === "number") {
-    return new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }).format(numericValue);
+    const decimals = options?.decimals ?? 6;
+    return new Intl.NumberFormat(options?.locale || "en-US", { maximumFractionDigits: decimals }).format(numericValue);
   }
 
   if (normalizedFormat === "currency") {
-    return new Intl.NumberFormat("en-US", {
+    const currency = options?.currency || "USD";
+    const decimals = options?.decimals ?? 2;
+    if (currency === "VND" || currency === "₫") {
+      return `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: decimals }).format(numericValue)} ₫`;
+    }
+    return new Intl.NumberFormat(options?.locale || "en-US", {
       style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 2,
+      currency,
+      maximumFractionDigits: decimals,
     }).format(numericValue);
   }
 
   if (normalizedFormat === "percent") {
-    return new Intl.NumberFormat("en-US", {
+    const decimals = options?.decimals ?? 2;
+    return new Intl.NumberFormat(options?.locale || "en-US", {
       style: "percent",
-      maximumFractionDigits: 2,
+      maximumFractionDigits: decimals,
     }).format(numericValue);
   }
 
-  const excelEpochMs = Date.UTC(1899, 11, 30);
-  const date = new Date(excelEpochMs + numericValue * 24 * 60 * 60 * 1000);
-  if (Number.isNaN(date.getTime())) {
-    return stringValue;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    timeZone: "UTC",
-  }).format(date);
+  return stringValue;
 }
 
 export function getTableFormulaReferences(formula: string) {
@@ -470,7 +606,7 @@ function toFiniteFormulaResult(value: number): FormulaEvaluationResult {
   return Number.isFinite(value) ? { value, error: null } : { value: null, error: "invalid-formula" };
 }
 
-function parseTableCellNumericValue(value: string | number | null | undefined) {
+export function parseTableCellNumericValue(value: string | number | null | undefined): number | null {
   if (typeof value === "number") {
     return Number.isFinite(value) ? value : null;
   }
@@ -481,18 +617,28 @@ function parseTableCellNumericValue(value: string | number | null | undefined) {
   const isPercent = normalized.endsWith("%");
   if (isPercent) normalized = normalized.slice(0, -1).trim();
 
-  const currencyMatch = normalized.match(/^([+-]?)\$(.+)$/);
-  if (currencyMatch) {
-    normalized = `${currencyMatch[1] ?? ""}${currencyMatch[2] ?? ""}`.trim();
-  }
+  // Strip common currency symbols ($ ₫ € ¥ £ VND USD) and whitespace from start or end
+  normalized = normalized
+    .replace(/^[+-]?\s*[\$₫€¥£]|[\$₫€¥£]\s*$/g, "")
+    .replace(/^(VND|USD|EUR|GBP)\s*|\s*(VND|USD|EUR|GBP)$/gi, "")
+    .trim();
 
   const groupedNumber = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?$/;
   const plainNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-  if (!groupedNumber.test(normalized) && !plainNumber.test(normalized)) return null;
+  if (groupedNumber.test(normalized) || plainNumber.test(normalized)) {
+    const parsed = Number(normalized.replace(/,/g, ""));
+    if (Number.isFinite(parsed)) return isPercent ? parsed / 100 : parsed;
+  }
 
-  const parsed = Number(normalized.replace(/,/g, ""));
-  if (!Number.isFinite(parsed)) return null;
-  return isPercent ? parsed / 100 : parsed;
+  // Check if it's a date string, convert to Excel serial number (days since 1899-12-30)
+  const date = parseDateValue(normalized);
+  if (date) {
+    const excelEpochMs = Date.UTC(1899, 11, 30);
+    const diffDays = (date.getTime() - excelEpochMs) / (24 * 60 * 60 * 1000);
+    if (Number.isFinite(diffDays)) return diffDays;
+  }
+
+  return null;
 }
 
 class FormulaParser {

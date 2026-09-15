@@ -13,10 +13,30 @@ import {
   indexToColumnName,
   isDraftTableFormula,
   normalizeTableFormula,
+  parseDateValue,
+  parseTableCellNumericValue,
+  type TableFormatOptions,
 } from "./table-formula";
 
 export const UEDITOR_TABLE_FORMULA_RECALCULATE_META = "ueditorTableFormulaRecalculate";
 const TABLE_FORMULA_PLAN_CACHE_LIMIT = 50;
+
+export function getEditorTableFormatOptions(editor: Editor): TableFormatOptions | undefined {
+  const storage = (editor.storage ?? {}) as unknown as {
+    tableFormatting?: TableFormatOptions;
+  };
+  return storage.tableFormatting;
+}
+
+export function setEditorTableFormatOptions(editor: Editor, options: TableFormatOptions) {
+  const storage = (editor.storage ?? {}) as unknown as {
+    tableFormatting?: TableFormatOptions;
+  };
+  storage.tableFormatting = {
+    ...storage.tableFormatting,
+    ...options,
+  };
+}
 
 type TableFormulaPlan = {
   circular: Set<string>;
@@ -136,7 +156,7 @@ function getSelectionTableCellNodeFromState(state: EditorState) {
   return null;
 }
 
-function getSelectionTableCellNode(editor: Editor) {
+export function getSelectionTableCellNode(editor: Editor) {
   return getSelectionTableCellNodeFromState(editor.state);
 }
 
@@ -360,7 +380,7 @@ export function getSingleChangedActiveTableCellLabel(
   return oldLabel;
 }
 
-function getSelectionTableCellLabel(editor: Editor) {
+export function getSelectionTableCellLabel(editor: Editor) {
   return getSelectionTableCellLabelFromState(editor.state);
 }
 
@@ -449,13 +469,22 @@ export function convertSelectedTableCellFormulaToValue(editor: Editor) {
   return removeSelectedTableCellFormula(editor, false);
 }
 
-export function setSelectedTableCellNumberFormat(editor: Editor, numberFormat: string | null) {
+export function setSelectedTableCellNumberFormat(
+  editor: Editor,
+  numberFormat: string | null,
+  options?: TableFormatOptions,
+) {
+  if (options) {
+    setEditorTableFormatOptions(editor, options);
+  }
+  const selectionAnchor = getSelectionTableCellAnchor(editor);
   const value = numberFormat && numberFormat !== "text" ? numberFormat : null;
   const { state, view } = editor;
   const applied = setCellAttr("numberFormat", value)(state, view.dispatch.bind(view));
   if (!applied) return false;
 
   recalculateSelectedTable(editor);
+  if (selectionAnchor) restoreSelectionAtTableCell(editor, selectionAnchor);
   view.focus();
   dispatchTableLayoutChange(editor);
   return true;
@@ -512,7 +541,11 @@ function getPromotedFormulaCell(cellNode: ProseMirrorNode) {
 
 function recalculateTableCells(
   tableNode: ProseMirrorNode,
-  options?: { changedLabels?: Iterable<string> | null },
+  options?: {
+    activeCellLabel?: string | null;
+    changedLabels?: Iterable<string> | null;
+    formatOptions?: TableFormatOptions;
+  },
 ): RelativeTableCellReplacement[] {
   const map = TableMap.get(tableNode);
   const labelsByRelativePos = buildTableCellLabelIndex(map);
@@ -523,13 +556,14 @@ function recalculateTableCells(
     relativePos: number;
   }>();
   const replacementsByRelativePos = new Map<number, RelativeTableCellReplacement>();
+  const formatOptions = options?.formatOptions;
 
   for (const rowInfo of getTableRows(tableNode)) {
     for (const entry of rowInfo.cells) {
       const label = labelsByRelativePos.get(entry.relativePos);
       if (!label) continue;
 
-      const node = getPromotedFormulaCell(entry.node);
+      let node = getPromotedFormulaCell(entry.node);
       if (node !== entry.node) {
         replacementsByRelativePos.set(entry.relativePos, {
           node,
@@ -538,16 +572,81 @@ function recalculateTableCells(
         });
       }
 
-      const computedValue = node.attrs.computedValue;
-      values.set(label, typeof computedValue === "string" && computedValue.trim() ? computedValue : getCellText(node));
-
       const formula = typeof node.attrs.formula === "string" ? node.attrs.formula.trim() : "";
-      if (!formula) continue;
-      formulaEntries.set(label, {
-        formula,
-        node,
-        relativePos: entry.relativePos,
-      });
+      if (formula) {
+        const computedValue = node.attrs.computedValue;
+        values.set(label, typeof computedValue === "string" && computedValue.trim() ? computedValue : getCellText(node));
+        formulaEntries.set(label, {
+          formula,
+          node,
+          relativePos: entry.relativePos,
+        });
+        continue;
+      }
+
+      const isCellActive = Boolean(options?.activeCellLabel && options.activeCellLabel === label);
+      const numberFormat = node.attrs.numberFormat;
+      const text = getCellText(node).trim();
+
+      if (numberFormat && numberFormat !== "text" && text && !text.startsWith("=")) {
+        const displayValue = formatTableFormulaDisplayValue(text, numberFormat, formatOptions);
+        let rawValue = node.attrs.rawValue;
+
+        if (numberFormat === "date" || numberFormat === "date-slash" || numberFormat === "date-hyphen") {
+          const parsedDate = parseDateValue(text);
+          if (parsedDate) {
+            rawValue = parsedDate.toISOString().slice(0, 10);
+          }
+        } else if (numberFormat === "number" || numberFormat === "currency" || numberFormat === "percent") {
+          const parsedNum = parseTableCellNumericValue(text);
+          if (parsedNum != null) {
+            rawValue = String(parsedNum);
+          }
+        }
+
+        const contentMatches = getCellText(node) === displayValue;
+        const rawMatches = node.attrs.rawValue === (rawValue ?? null);
+
+        if ((!contentMatches || !rawMatches) && !isCellActive) {
+          node = node.type.create(
+            {
+              ...node.attrs,
+              rawValue: rawValue ?? node.attrs.rawValue ?? null,
+            },
+            createCellDisplayContent(node, displayValue),
+            node.marks,
+          );
+          replacementsByRelativePos.set(entry.relativePos, {
+            node,
+            previousNode: replacementsByRelativePos.get(entry.relativePos)?.previousNode ?? entry.node,
+            relativePos: entry.relativePos,
+          });
+        }
+      } else if ((!numberFormat || numberFormat === "text") && node.attrs.rawValue && !isCellActive) {
+        node = node.type.create(
+          {
+            ...node.attrs,
+            rawValue: null,
+          },
+          node.content,
+          node.marks,
+        );
+        replacementsByRelativePos.set(entry.relativePos, {
+          node,
+          previousNode: replacementsByRelativePos.get(entry.relativePos)?.previousNode ?? entry.node,
+          relativePos: entry.relativePos,
+        });
+      }
+
+      const effectiveValue =
+        isCellActive && (node.attrs.numberFormat && node.attrs.numberFormat !== "text")
+          ? (parseTableCellNumericValue(text) != null ? String(parseTableCellNumericValue(text)) : (parseDateValue(text)?.toISOString().slice(0, 10) ?? getCellText(node)))
+          : typeof node.attrs.rawValue === "string" && node.attrs.rawValue.trim()
+          ? node.attrs.rawValue
+          : typeof node.attrs.computedValue === "string" && node.attrs.computedValue.trim()
+          ? node.attrs.computedValue
+          : getCellText(node);
+      values.set(label, effectiveValue);
     }
   }
 
@@ -583,7 +682,7 @@ function recalculateTableCells(
 
     const currentNode = replacementsByRelativePos.get(entry.relativePos)?.node ?? entry.node;
     const normalizedComputedValue = String(computedValue);
-    const displayValue = formatTableFormulaDisplayValue(normalizedComputedValue, currentNode.attrs.numberFormat);
+    const displayValue = formatTableFormulaDisplayValue(normalizedComputedValue, currentNode.attrs.numberFormat, formatOptions);
     const contentMatchesComputedValue = getCellText(currentNode) === displayValue;
     if (currentNode.attrs.computedValue === normalizedComputedValue && contentMatchesComputedValue) continue;
 
@@ -639,22 +738,30 @@ function dispatchTableCellReplacements(editor: Editor, replacements: TableCellRe
 
 export function createActiveTableFormulaRecalculationTransaction(
   state: EditorState,
-  options?: { changedLabels?: Iterable<string> | null },
+  options?: {
+    activeCellLabel?: string | null;
+    changedLabels?: Iterable<string> | null;
+    formatOptions?: TableFormatOptions;
+  },
 ) {
   if (isEditingTableFormulaTextInState(state)) return null;
 
   const tableInfo = getSelectionTableInfoFromState(state);
   if (!tableInfo) return null;
 
-  const activeCellLabel = getSelectionTableCellLabelFromState(state);
+  const activeCellLabel = options && "activeCellLabel" in options
+    ? options.activeCellLabel
+    : getSelectionTableCellLabelFromState(state);
   const replacements = resolveTableCellReplacements(
     tableInfo.pos,
     recalculateTableCells(tableInfo.node, {
+      activeCellLabel,
       changedLabels: options && "changedLabels" in options
         ? options.changedLabels
         : activeCellLabel
           ? [activeCellLabel]
           : null,
+      formatOptions: options?.formatOptions,
     }),
   );
   if (replacements.length === 0) return null;
@@ -669,23 +776,36 @@ export function recalculateSelectedTable(editor: Editor) {
 
   return dispatchTableCellReplacements(
     editor,
-    resolveTableCellReplacements(rect.tableStart - 1, recalculateTableCells(tableNode)),
+    resolveTableCellReplacements(
+      rect.tableStart - 1,
+      recalculateTableCells(tableNode, { formatOptions: getEditorTableFormatOptions(editor) }),
+    ),
   );
 }
 
-export function recalculateActiveTableFormulas(editor: Editor) {
+export function recalculateActiveTableFormulas(
+  editor: Editor,
+  options?: {
+    activeCellLabel?: string | null;
+    changedLabels?: Iterable<string> | null;
+  },
+) {
   const tableInfo = getSelectionTableInfo(editor);
   if (!tableInfo) {
     return recalculateAllTableFormulas(editor);
   }
 
-  const activeCellLabel = getSelectionTableCellLabel(editor);
+  const activeCellLabel = options && "activeCellLabel" in options
+    ? options.activeCellLabel
+    : getSelectionTableCellLabel(editor);
   return dispatchTableCellReplacements(
     editor,
     resolveTableCellReplacements(
       tableInfo.pos,
       recalculateTableCells(tableInfo.node, {
-        changedLabels: activeCellLabel ? [activeCellLabel] : null,
+        activeCellLabel,
+        changedLabels: options?.changedLabels ?? null,
+        formatOptions: getEditorTableFormatOptions(editor),
       }),
     ),
   );
@@ -693,11 +813,12 @@ export function recalculateActiveTableFormulas(editor: Editor) {
 
 export function recalculateAllTableFormulas(editor: Editor) {
   const replacements: TableCellReplacement[] = [];
+  const formatOptions = getEditorTableFormatOptions(editor);
 
   editor.state.doc.descendants((node, pos) => {
     if (node.type.name !== "table") return true;
 
-    replacements.push(...resolveTableCellReplacements(pos, recalculateTableCells(node)));
+    replacements.push(...resolveTableCellReplacements(pos, recalculateTableCells(node, { formatOptions })));
 
     return false;
   });

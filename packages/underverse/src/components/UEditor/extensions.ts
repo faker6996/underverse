@@ -95,6 +95,20 @@ function getTableCellTextWrapStyle(value: unknown) {
     : "white-space: normal; overflow-wrap: anywhere; word-break: normal";
 }
 
+function getTableCellAlignmentStyle(numberFormat: unknown): string {
+  if (!numberFormat) return "";
+  if (numberFormat === "number" || numberFormat === "currency" || numberFormat === "percent") {
+    return "; text-align: right";
+  }
+  if (numberFormat === "date" || numberFormat === "date-slash" || numberFormat === "date-hyphen") {
+    return "; text-align: center";
+  }
+  if (numberFormat === "text") {
+    return "; text-align: left";
+  }
+  return "";
+}
+
 export const CustomTableCell = TableCell.extend({
   addAttributes() {
     return {
@@ -181,6 +195,16 @@ export const CustomTableCell = TableCell.extend({
           };
         },
       },
+      rawValue: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-raw-value") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.rawValue) return {};
+          return {
+            "data-raw-value": attributes.rawValue,
+          };
+        },
+      },
       verticalAlign: {
         default: null,
         parseHTML: (element) => element.style.verticalAlign || element.getAttribute("data-vertical-align") || null,
@@ -216,6 +240,7 @@ export const CustomTableCell = TableCell.extend({
     const verticalAlign = HTMLAttributes["data-vertical-align"];
     const textDirection = HTMLAttributes["data-text-direction"];
     const textWrap = HTMLAttributes["data-text-wrap"];
+    const numberFormat = HTMLAttributes["data-number-format"];
 
     let mergedStyle = style;
     if (bg) mergedStyle += `; background-color: ${bg}`;
@@ -224,6 +249,9 @@ export const CustomTableCell = TableCell.extend({
     if (borderWidth) mergedStyle += `; border-width: ${borderWidth}`;
     if (verticalAlign) mergedStyle += `; vertical-align: ${verticalAlign}`;
     if (textDirection === "vertical") mergedStyle += "; writing-mode: sideways-lr; text-orientation: mixed";
+    if (numberFormat && !/text-align\s*:/i.test(style)) {
+      mergedStyle += getTableCellAlignmentStyle(numberFormat);
+    }
     mergedStyle += `; ${getTableCellTextWrapStyle(textWrap)}`;
     mergedStyle = mergedStyle.replace(/^;/, "").trim();
 
@@ -321,6 +349,16 @@ export const CustomTableHeader = TableHeader.extend({
           };
         },
       },
+      rawValue: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-raw-value") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.rawValue) return {};
+          return {
+            "data-raw-value": attributes.rawValue,
+          };
+        },
+      },
       verticalAlign: {
         default: null,
         parseHTML: (element) => element.style.verticalAlign || element.getAttribute("data-vertical-align") || null,
@@ -356,6 +394,7 @@ export const CustomTableHeader = TableHeader.extend({
     const verticalAlign = HTMLAttributes["data-vertical-align"];
     const textDirection = HTMLAttributes["data-text-direction"];
     const textWrap = HTMLAttributes["data-text-wrap"];
+    const numberFormat = HTMLAttributes["data-number-format"];
 
     let mergedStyle = style;
     if (bg) mergedStyle += `; background-color: ${bg}`;
@@ -364,6 +403,9 @@ export const CustomTableHeader = TableHeader.extend({
     if (borderWidth) mergedStyle += `; border-width: ${borderWidth}`;
     if (verticalAlign) mergedStyle += `; vertical-align: ${verticalAlign}`;
     if (textDirection === "vertical") mergedStyle += "; writing-mode: sideways-lr; text-orientation: mixed";
+    if (numberFormat && !/text-align\s*:/i.test(style)) {
+      mergedStyle += getTableCellAlignmentStyle(numberFormat);
+    }
     mergedStyle += `; ${getTableCellTextWrapStyle(textWrap)}`;
     mergedStyle = mergedStyle.replace(/^;/, "").trim();
 

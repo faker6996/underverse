@@ -134,6 +134,12 @@ export interface UEditorProps {
   tableCellHorizontalPadding?: number;
   /** Let wide tables overflow through the editor content scrollbar rather than a scrollbar inside each table. Defaults to `true`. */
   expandWideTables?: boolean;
+  /** Date delimiter used for table cell date formatting. Defaults to `"/"`. */
+  tableDateFormatSeparator?: "/" | "-";
+  /** Date format pattern for table cell date formatting. Supported: `"DD/MM/YYYY"`, `"DD-MM-YYYY"`, `"YYYY-MM-DD"`. */
+  tableDateFormat?: "YYYY/MM/DD" | "YYYY-MM-DD" | "DD/MM/YYYY" | "DD-MM-YYYY";
+  /** Currency symbol used for table cell currency formatting. Defaults to `"$"` or locale currency. */
+  tableCurrencySymbol?: string;
   variant?: "default" | "minimal" | "medium" | "medium-full" | "full" | "notion";
   /** Whether the editor has rounded corners. Defaults to `true`. */
   rounded?: boolean;

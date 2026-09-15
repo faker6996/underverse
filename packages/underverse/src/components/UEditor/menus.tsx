@@ -44,7 +44,13 @@ import { applyImageLayout, applyImageWidthPreset, deleteSelectedImage, resetImag
 import { buildSlashCommandItems, buildSlashCommandMessages, SlashCommandList, type SlashCommandListRef } from "./slash-command";
 import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
 import { applyTableCellBorders, type TableBorderPosition } from "./table-border-commands";
-import { clearSelectedTableCellFormula, recalculateSelectedTable, setSelectedTableCellFormula, setSelectedTableCellNumberFormat } from "./table-formula-commands";
+import {
+  clearSelectedTableCellFormula,
+  getEditorTableFormatOptions,
+  recalculateSelectedTable,
+  setSelectedTableCellFormula,
+  setSelectedTableCellNumberFormat,
+} from "./table-formula-commands";
 import type { UEditorBubbleMenuPlacement, UEditorFontSizeOption, UEditorLineHeightOption } from "./types";
 import { getDefaultFontSizes, getDefaultLineHeights, normalizeStyleValue } from "./typography-options";
 import { sanitizeUEditorUrl } from "./url-safety";
@@ -284,6 +290,7 @@ const BubbleMenuContent = ({
 
   const [showTypographyPanel, setShowTypographyPanel] = useState(false);
   const [showFormulaPanel, setShowFormulaPanel] = useState(false);
+  const [showNumberFormatPanel, setShowNumberFormatPanel] = useState(false);
   const [formulaDraft, setFormulaDraft] = useState("");
   const [showFontSizeOptions, setShowFontSizeOptions] = useState(false);
   const [fontSizeDraft, setFontSizeDraft] = useState("");
@@ -779,11 +786,11 @@ const BubbleMenuContent = ({
           </div>
           <div className="grid grid-cols-5 gap-1">
             {[
-              ["text", "Text"],
+              ["text", t("tableMenu.formatText") || "Text"],
               ["number", "123"],
               ["currency", "$"],
               ["percent", "%"],
-              ["date", "Date"],
+              ["date", t("tableMenu.formatDate") || "Date"],
             ].map(([format, label]) => (
               <button
                 key={format}
@@ -791,12 +798,17 @@ const BubbleMenuContent = ({
                 onClick={() => setSelectedTableCellNumberFormat(editor, format)}
                 className={cn(
                   "h-8 rounded-md text-[11px] font-semibold transition-colors hover:bg-muted",
-                  currentCellNumberFormat === format || (format === "text" && !currentCellNumberFormat)
+                  currentCellNumberFormat === format ||
+                    (format === "text" && (!currentCellNumberFormat || currentCellNumberFormat === "text")) ||
+                    (format === "date" &&
+                      (currentCellNumberFormat === "date" ||
+                        currentCellNumberFormat === "date-slash" ||
+                        currentCellNumberFormat === "date-hyphen"))
                     ? "bg-primary/10 text-primary"
                     : "bg-muted/40 text-foreground",
                 )}
               >
-                {format === "text" ? t("tableMenu.formatText") || label : format === "date" ? t("tableMenu.formatDate") || label : label}
+                {label}
               </button>
             ))}
           </div>
@@ -831,6 +843,66 @@ const BubbleMenuContent = ({
           >
             {t("tableMenu.recalculate") || "Recalc"}
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (showNumberFormatPanel && isInTable) {
+    const formatOptions = getEditorTableFormatOptions(editor);
+    const dateSep = formatOptions?.dateSeparator ?? "/";
+    return (
+      <div className="w-64 p-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            {t("tableMenu.numberFormat") || "Number format"}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setShowNumberFormatPanel(false);
+              onKeepOpenChange?.(false);
+            }}
+            className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            {t("colors.done")}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1.5">
+          {[
+            { id: "text", label: t("tableMenu.formatText") || "Text", desc: "ABC" },
+            { id: "number", label: t("tableMenu.formatNumber") || "Number", desc: "1,234.56" },
+            { id: "currency", label: t("tableMenu.formatCurrency") || "Currency", desc: "$ / ₫" },
+            { id: "percent", label: t("tableMenu.formatPercent") || "Percent", desc: "%" },
+            { id: "date-slash", label: t("tableMenu.formatDateSlash") || "Date (/)", desc: "2026/09/15" },
+            { id: "date-hyphen", label: t("tableMenu.formatDateHyphen") || "Date (-)", desc: "2026-09-15" },
+          ].map((item) => {
+            const isSelected =
+              currentCellNumberFormat === item.id ||
+              (item.id === "text" && (!currentCellNumberFormat || currentCellNumberFormat === "text")) ||
+              (item.id === (dateSep === "-" ? "date-hyphen" : "date-slash") && currentCellNumberFormat === "date");
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setSelectedTableCellNumberFormat(editor, item.id);
+                  setShowNumberFormatPanel(false);
+                  onKeepOpenChange?.(false);
+                }}
+                className={cn(
+                  "flex flex-col items-start rounded-md p-1.5 text-left transition-colors hover:bg-muted",
+                  isSelected
+                    ? "bg-primary/10 text-primary border border-primary/20"
+                    : "bg-muted/40 text-foreground",
+                )}
+              >
+                <span className="text-xs font-semibold">{item.label}</span>
+                <span className="text-[10px] text-muted-foreground">{item.desc}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     );
@@ -1029,6 +1101,16 @@ const BubbleMenuContent = ({
           title={t("tableMenu.formula") || "Formula"}
         >
           <Sigma className="w-4 h-4" />
+        </ToolbarButton>
+        <ToolbarButton
+          onMouseDown={() => onKeepOpenChange?.(true)}
+          onClick={() => {
+            setShowNumberFormatPanel(true);
+          }}
+          active={Boolean(currentCellNumberFormat && currentCellNumberFormat !== "text")}
+          title={t("tableMenu.numberFormat") || "Number format"}
+        >
+          <span className="text-[11px] font-bold tracking-tighter">123</span>
         </ToolbarButton>
         <ToolbarButton
           onClick={() => {

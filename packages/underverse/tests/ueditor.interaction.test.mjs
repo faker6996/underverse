@@ -2154,6 +2154,129 @@ test("UEditor table formula command writes formula metadata and computed value",
   assert.match(result.html, /<td[^>]*data-number-format="currency"[^>]*data-formula="=SUM\(A1:A2\)"[^>]*data-computed-value="30"/);
 });
 
+test("UEditor table cell formatting formats dates with slash and hyphen separators and raw numeric cells", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const formulaCommands = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-commands.ts"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: '<table><tbody><tr><td>2026-09-15</td><td>1500000</td><td data-formula="=B1*2">3000000</td></tr></tbody></table>',
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+      tableDateFormatSeparator: "/",
+    }),
+  );
+
+  const cell0Node = view.container.querySelectorAll("td")[0]?.querySelector("p")?.firstChild;
+  assert.ok(cell0Node);
+  const cell0Pos = ref.current.editor.view.posAtDOM(cell0Node, 0);
+  suppressTextSelectionEndpointWarning(() => {
+    ref.current.editor.commands.setTextSelection({ from: cell0Pos, to: cell0Pos + 4 });
+  });
+
+  assert.equal(formulaCommands.setSelectedTableCellNumberFormat(ref.current.editor, "date-slash"), true);
+  await waitFor(() => {
+    const cell = view.container.querySelectorAll("td")[0];
+    assert.equal(cell?.getAttribute("data-number-format"), "date-slash");
+    assert.equal(cell?.textContent?.trim(), "2026/09/15");
+    assert.match(cell?.getAttribute("style") ?? "", /text-align:\s*center/);
+  });
+
+  assert.equal(formulaCommands.setSelectedTableCellNumberFormat(ref.current.editor, "date-hyphen"), true);
+  await waitFor(() => {
+    const cell = view.container.querySelectorAll("td")[0];
+    assert.equal(cell?.getAttribute("data-number-format"), "date-hyphen");
+    assert.equal(cell?.textContent?.trim(), "2026-09-15");
+    assert.match(cell?.getAttribute("style") ?? "", /text-align:\s*center/);
+  });
+
+  const cell1Node = view.container.querySelectorAll("td")[1]?.querySelector("p")?.firstChild;
+  assert.ok(cell1Node);
+  const cell1Pos = ref.current.editor.view.posAtDOM(cell1Node, 0);
+  suppressTextSelectionEndpointWarning(() => {
+    ref.current.editor.commands.setTextSelection({ from: cell1Pos, to: cell1Pos + 4 });
+  });
+
+  assert.equal(formulaCommands.setSelectedTableCellNumberFormat(ref.current.editor, "currency"), true);
+  await waitFor(() => {
+    const cell = view.container.querySelectorAll("td")[1];
+    assert.equal(cell?.getAttribute("data-number-format"), "currency");
+    assert.equal(cell?.textContent?.trim(), "$1,500,000.00");
+    assert.match(cell?.getAttribute("style") ?? "", /text-align:\s*right/);
+  });
+
+  await waitFor(() => {
+    const formulaCell = view.container.querySelectorAll("td")[2];
+    assert.equal(formulaCell?.textContent?.trim(), "3000000");
+  });
+});
+
+test("UEditor keeps formatted cell editable while typing without jumping to the next cell and formats on exit", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const formulaCommands = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-commands.ts"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: '<table><tbody><tr><td>10</td><td>NextCell</td></tr></tbody></table>',
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+
+  const textPos = findTextPosition(ref.current.editor, "10");
+  suppressTextSelectionEndpointWarning(() => {
+    ref.current.editor.commands.setTextSelection({ from: textPos, to: textPos + 2 });
+  });
+  ref.current.editor.commands.focus();
+
+  assert.equal(formulaCommands.setSelectedTableCellNumberFormat(ref.current.editor, "number"), true);
+
+  // Select "10" and replace with "5"
+  const textPos2 = findTextPosition(ref.current.editor, "10");
+  suppressTextSelectionEndpointWarning(() => {
+    ref.current.editor.commands.setTextSelection({ from: textPos2, to: textPos2 + 2 });
+  });
+  ref.current.editor.commands.insertContent("5");
+
+  // Verify the cursor is STILL inside the first cell (not jumped to NextCell)
+  const selectionCellNode = formulaCommands.getSelectionTableCellNode(ref.current.editor);
+  assert.ok(selectionCellNode);
+  assert.equal(selectionCellNode.attrs.numberFormat, "number");
+
+  // Type more digits
+  ref.current.editor.commands.insertContent("000");
+
+  // Check that the cell text contains what the user typed without being replaced mid-typing
+  const activeCell = view.container.querySelectorAll("td")[0];
+  assert.equal(activeCell?.textContent?.trim(), "5000");
+
+  // Now move to the next cell
+  const nextPos = findTextPosition(ref.current.editor, "NextCell");
+  suppressTextSelectionEndpointWarning(() => {
+    ref.current.editor.commands.setTextSelection(nextPos);
+  });
+
+  // After leaving the cell, cell 0 should now be formatted (5,000)
+  await waitFor(() => {
+    const formattedCell = view.container.querySelectorAll("td")[0];
+    assert.equal(formattedCell?.textContent?.trim(), "5,000");
+    assert.equal(formattedCell?.getAttribute("data-raw-value"), "5000");
+    assert.match(formattedCell?.getAttribute("style") ?? "", /text-align:\s*right/);
+  });
+});
+
 test("UEditor table formula command recalculates dependent cells", async () => {
   const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
   const formulaCommands = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-commands.ts"));
@@ -2591,7 +2714,7 @@ test("UEditor formats formula display values without changing raw computed value
     assert.equal(cells[2]?.getAttribute("data-computed-value"), "0.125");
     assert.equal(cells[2]?.textContent?.trim(), "12.5%");
     assert.equal(cells[3]?.getAttribute("data-computed-value"), "45658");
-    assert.equal(cells[3]?.textContent?.trim(), "01/01/2025");
+    assert.equal(cells[3]?.textContent?.trim(), "2025/01/01");
   });
 });
 

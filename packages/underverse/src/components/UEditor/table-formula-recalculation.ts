@@ -3,6 +3,7 @@ import { Plugin } from "@tiptap/pm/state";
 import {
   createActiveTableFormulaRecalculationTransaction,
   getChangedActiveTableCellLabels,
+  getEditorTableFormatOptions,
   getSingleChangedActiveTableCellLabel,
   UEDITOR_TABLE_FORMULA_RECALCULATE_META,
 } from "./table-formula-commands";
@@ -25,7 +26,10 @@ export const TableFormulaRecalculation = Extension.create({
             : getChangedActiveTableCellLabels(oldState, newState);
           if (changedLabels?.size === 0) return null;
 
-          return createActiveTableFormulaRecalculationTransaction(newState, { changedLabels });
+          return createActiveTableFormulaRecalculationTransaction(newState, {
+            changedLabels,
+            formatOptions: getEditorTableFormatOptions(this.editor),
+          });
         },
       }),
     ];

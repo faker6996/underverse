@@ -175,9 +175,42 @@ test("UEditor table formula utilities format computed display values", async () 
 
   assert.equal(formula.formatTableFormulaDisplayValue("1234.5", "number"), "1,234.5");
   assert.equal(formula.formatTableFormulaDisplayValue("1234.5", "currency"), "$1,234.50");
+  assert.equal(formula.formatTableFormulaDisplayValue("1234.5", "currency", { currency: "VND" }), "1.234,5 ₫");
   assert.equal(formula.formatTableFormulaDisplayValue("0.125", "percent"), "12.5%");
-  assert.equal(formula.formatTableFormulaDisplayValue("45658", "date"), "01/01/2025");
+  assert.equal(formula.formatTableFormulaDisplayValue("45658", "date"), "2025/01/01");
+  assert.equal(formula.formatTableFormulaDisplayValue("2026-09-15", "date"), "2026/09/15");
+  assert.equal(formula.formatTableFormulaDisplayValue("2026-09-15", "date-slash"), "2026/09/15");
+  assert.equal(formula.formatTableFormulaDisplayValue("2026-09-15", "date-hyphen"), "2026-09-15");
+  assert.equal(formula.formatTableFormulaDisplayValue("2026-09-15", "date", { dateSeparator: "-" }), "2026-09-15");
+  assert.equal(formula.formatTableFormulaDisplayValue("15/09/2026", "date-hyphen"), "2026-09-15");
+  assert.equal(formula.formatTableFormulaDisplayValue("15-09-2026", "date-slash"), "2026/09/15");
+  assert.equal(formula.formatTableFormulaDisplayValue("2026-09-15", "date-hyphen", { dateFormat: "DD-MM-YYYY" }), "15-09-2026");
   assert.equal(formula.formatTableFormulaDisplayValue("#INVALID-REFERENCE", "currency"), "#INVALID-REFERENCE");
+});
+
+test("UEditor table formula utilities parse date and numeric cell values", async () => {
+  const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
+
+  const d1 = formula.parseDateValue("2026-09-15");
+  assert.ok(d1);
+  assert.equal(d1.getUTCFullYear(), 2026);
+  assert.equal(d1.getUTCMonth(), 8);
+  assert.equal(d1.getUTCDate(), 15);
+
+  const d2 = formula.parseDateValue("15/09/2026");
+  assert.ok(d2);
+  assert.equal(d2.getUTCDate(), 15);
+  assert.equal(d2.getUTCMonth(), 8);
+
+  const d3 = formula.parseDateValue("15-09-2026");
+  assert.ok(d3);
+  assert.equal(d3.getUTCDate(), 15);
+  assert.equal(d3.getUTCMonth(), 8);
+
+  assert.equal(formula.parseTableCellNumericValue("$1,234.50"), 1234.5);
+  assert.equal(formula.parseTableCellNumericValue("1234.5 ₫"), 1234.5);
+  assert.equal(formula.parseTableCellNumericValue("25%"), 0.25);
+  assert.equal(typeof formula.parseTableCellNumericValue("2026-09-15"), "number");
 });
 
 test("UEditor table formula utilities return controlled errors", async () => {

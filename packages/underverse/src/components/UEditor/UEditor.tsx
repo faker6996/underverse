@@ -26,9 +26,12 @@ import { useFormulaCoordinateOverlay } from "./use-formula-coordinate-overlay";
 import {
   clearSelectedTableCellFormula,
   getSelectedTableFormulaCell,
+  getSelectionTableCellLabel,
+  getSelectionTableCellNode,
   isEditingTableFormulaText,
   recalculateActiveTableFormulas,
   recalculateAllTableFormulas,
+  setEditorTableFormatOptions,
   UEDITOR_TABLE_FORMULA_RECALCULATE_META,
 } from "./table-formula-commands";
 import {
@@ -87,6 +90,9 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   maxHeight = "auto",
   tableCellHorizontalPadding = 8,
   expandWideTables = true,
+  tableDateFormatSeparator = "/",
+  tableDateFormat,
+  tableCurrencySymbol,
   variant = "default",
   rounded = true,
   fontFamilies,
@@ -143,6 +149,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   const lastAppliedContentRef = useRef(content ?? "");
   const scheduledFormulaRecalculateRef = useRef(false);
   const pendingFormulaTextRecalculateRef = useRef(false);
+  const dirtyTableCellLabelRef = useRef<string | null>(null);
   const editorInstanceRef = useRef<NonNullable<ReturnType<typeof useEditor>> | null>(null);
   const formulaRangePickRef = useRef<FormulaRangePickState | null>(null);
   const formulaRangeSurfaceRef = useRef<HTMLDivElement | null>(null);
@@ -362,13 +369,25 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
         } else {
           pendingFormulaTextRecalculateRef.current = false;
         }
+        const cellNode = getSelectionTableCellNode(editor);
+        const cellLabel = getSelectionTableCellLabel(editor);
+        if (cellNode && (cellNode.attrs.numberFormat || cellNode.attrs.formula || isEditingTableFormulaText(editor))) {
+          dirtyTableCellLabelRef.current = cellLabel;
+        }
       }
 
       scheduleOutputUpdate(editor);
     },
     onSelectionUpdate: ({ editor }) => {
+      const currentCellLabel = getSelectionTableCellLabel(editor);
+      const isStillInSameCell = Boolean(dirtyTableCellLabelRef.current && currentCellLabel === dirtyTableCellLabelRef.current);
+
       if (pendingFormulaTextRecalculateRef.current && !isEditingTableFormulaText(editor)) {
         pendingFormulaTextRecalculateRef.current = false;
+        dirtyTableCellLabelRef.current = null;
+        scheduleFormulaRecalculate(editor);
+      } else if (dirtyTableCellLabelRef.current && !isStillInSameCell) {
+        dirtyTableCellLabelRef.current = null;
         scheduleFormulaRecalculate(editor);
       }
     },
@@ -376,8 +395,9 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
       const nextTarget = event.relatedTarget;
       const editorWindow = editor.view.dom.ownerDocument.defaultView;
       if (editorWindow && nextTarget instanceof editorWindow.Element && nextTarget.closest("[data-ueditor-formula-bar]")) return;
-      const shouldRecalculate = pendingFormulaTextRecalculateRef.current;
+      const shouldRecalculate = pendingFormulaTextRecalculateRef.current || Boolean(dirtyTableCellLabelRef.current);
       pendingFormulaTextRecalculateRef.current = false;
+      dirtyTableCellLabelRef.current = null;
       if (shouldRecalculate) scheduleFormulaRecalculate(editor, { force: true });
       // Formula recalculation is queued first. Flushing in the following
       // microtask emits the final computed document before focus leaves.
@@ -390,6 +410,15 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
       if (editorInstanceRef.current === editor) editorInstanceRef.current = null;
     };
   }, [editor]);
+
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    setEditorTableFormatOptions(editor, {
+      dateSeparator: tableDateFormatSeparator,
+      dateFormat: tableDateFormat,
+      currency: tableCurrencySymbol,
+    });
+  }, [editor, tableDateFormatSeparator, tableDateFormat, tableCurrencySymbol]);
 
   const {
     editorContentRef,
