@@ -6,5 +6,5 @@
 /.github/workflows/ @faker6996
 
 # Documentation and localization contracts.
-/app/\[locale\]/(pages)/docs/underverse/ @faker6996
+/app/*/(pages)/docs/underverse/ @faker6996
 /i18n/ @faker6996

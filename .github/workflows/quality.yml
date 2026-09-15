@@ -46,6 +46,10 @@ jobs:
       - name: Run lint, types, docs, i18n, and interaction tests
         run: npm run check
 
+      - name: Verify agent-readable metadata
+        run: npm run verify:agent-metadata
+        working-directory: packages/underverse
+
       - name: Build documentation application
         run: npm run build
 
@@ -78,6 +82,10 @@ jobs:
 
       - name: Typecheck package
         run: npm run typecheck
+        working-directory: packages/underverse
+
+      - name: Build package artifacts required by smoke tests
+        run: npm run build
         working-directory: packages/underverse
 
       - name: Run package smoke tests
