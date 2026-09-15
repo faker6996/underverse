@@ -76,7 +76,12 @@ test("overlay controls expose the optional portal container getter", () => {
   assert.match(sourceEntry, /DropdownMenuProps, DropdownMenuItemProps, SelectDropdownProps/);
 
   if (fs.existsSync(builtRootTypesPath)) {
-    const builtTypes = fs.readFileSync(builtRootTypesPath, "utf8");
+    const distDir = path.dirname(builtRootTypesPath);
+    const builtTypes = fs
+      .readdirSync(distDir)
+      .filter((file) => file.endsWith(".d.ts"))
+      .map((file) => fs.readFileSync(path.join(distDir, file), "utf8"))
+      .join("\n");
     for (const interfaceName of [
       "DatePickerProps",
       "DateRangePickerProps",

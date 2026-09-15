@@ -1,6 +1,6 @@
 "use client";
 
-export { default } from "./CalendarTimeline/CalendarTimeline";
+export { default, default as CalendarTimeline } from "./CalendarTimeline/CalendarTimeline";
 export type {
   CalendarTimelineDayRangeMode,
   CalendarTimelineDateInput,

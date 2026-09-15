@@ -12,10 +12,12 @@ export default defineConfig({
   entry: {
     index: "src/index.ts",
     ueditor: "src/components/UEditor/index.ts",
+    "data-table": "src/components/DataTable/index.ts",
+    "calendar-timeline": "src/components/CalendarTimeline.tsx",
   },
   format: ["esm", "cjs"],
   dts: true,
-  sourcemap: true,
+  sourcemap: process.argv.includes("--watch"),
   clean: true,
   tsconfig: "./tsconfig.tsup.json",
   alias: {

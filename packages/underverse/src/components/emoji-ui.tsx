@@ -32,7 +32,9 @@ export function getEmojiUnifiedCode(emoji: string): string {
   return codePoints.join("-");
 }
 
-let globalEmojiBaseUrl = "/emojis";
+const DEFAULT_EMOJI_BASE_URL = "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64";
+
+let globalEmojiBaseUrl = DEFAULT_EMOJI_BASE_URL;
 
 /**
  * Configure a custom base URL for loading emoji image assets (e.g. `/emojis` for local offline storage).
