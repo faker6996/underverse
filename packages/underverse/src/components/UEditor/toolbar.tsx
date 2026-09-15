@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
 import type { Editor } from "@tiptap/core";
+import { setCellAttr } from "@tiptap/pm/tables";
 import { useEditorState } from "@tiptap/react";
-import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import {
   AlignCenter,
   AlignJustify,
@@ -23,7 +22,6 @@ import {
   IndentDecrease,
   IndentIncrease,
   Link as LinkIcon,
-  List as ListIcon,
   ListOrdered as ListOrderedIcon,
   ListTodo,
   Minus,
@@ -39,21 +37,14 @@ import {
   Upload,
   WrapText,
 } from "lucide-react";
-import { setCellAttr } from "@tiptap/pm/tables";
+import React, { useRef, useState } from "react";
+import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { cn } from "../../utils/cn";
 import { DropdownMenu, DropdownMenuItem } from "../DropdownMenu";
 import { Tooltip } from "../Tooltip";
-import { EditorColorPalette, HighlightColorIcon, TextColorIcon, useEditorColors } from "./colors";
-import { DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE, DEFAULT_UEDITOR_IMAGE_MIME_TYPES } from "./clipboard-images";
-import { applyImageLayout, applyImageWidthPreset, deleteSelectedImage, resetImageSize, type UEditorImageWidthPreset } from "./image-commands";
-import { ImageInput, LinkInput } from "./inputs";
-import { applyEditorLink } from "./link-commands";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
-import { resolveUEditorImageFiles } from "./image-file-upload";
-import { findTableNodeInfoFromState } from "./table-align-utils";
-import { isCrossRealmTableCell, isValidProseMirrorPosition, resolveEventElement } from "./table-dom-utils";
-import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
-import { TableVerticalAlignBottomIcon, TableVerticalAlignMiddleIcon, TableVerticalAlignTopIcon } from "./table-vertical-align-icons";
+import { DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE, DEFAULT_UEDITOR_IMAGE_MIME_TYPES } from "./clipboard-images";
+import { EditorColorPalette, HighlightColorIcon, TextColorIcon, useEditorColors } from "./colors";
 import {
   FigmaAlignLeftIcon,
   FigmaBoldIcon,
@@ -75,13 +66,21 @@ import {
   FigmaUnderlineIcon,
   FigmaUndoIcon,
 } from "./figma-toolbar-icons";
+import { applyImageLayout, applyImageWidthPreset, deleteSelectedImage, resetImageSize, type UEditorImageWidthPreset } from "./image-commands";
+import { resolveUEditorImageFiles } from "./image-file-upload";
+import { ImageInput, LinkInput } from "./inputs";
+import { applyEditorLink } from "./link-commands";
+import { findTableNodeInfoFromState } from "./table-align-utils";
+import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
+import { isCrossRealmTableCell, isValidProseMirrorPosition, resolveEventElement } from "./table-dom-utils";
+import { TableVerticalAlignBottomIcon, TableVerticalAlignMiddleIcon, TableVerticalAlignTopIcon } from "./table-vertical-align-icons";
 import type { UEditorFontFamilyOption, UEditorFontSizeOption, UEditorLetterSpacingOption, UEditorLineHeightOption, UEditorVariant } from "./types";
 import {
+  fontFamilyOptionMatches,
   getDefaultFontFamilies,
   getDefaultFontSizes,
   getDefaultLetterSpacings,
   getDefaultLineHeights,
-  fontFamilyOptionMatches,
   normalizeStyleValue,
 } from "./typography-options";
 
@@ -97,20 +96,14 @@ export function getTableAnchorPos(editor: Editor) {
   const selectionCell = selectionAnchor?.closest?.("th,td");
   if (isCrossRealmTableCell(selectionCell) && editor.view.dom.contains(selectionCell)) {
     const cellPos = editor.view.posAtDOM(selectionCell, 0);
-    return isValidProseMirrorPosition(editor.state.doc, cellPos)
-      && isValidProseMirrorPosition(editor.state.doc, cellPos + 1)
-      ? cellPos + 1
-      : null;
+    return isValidProseMirrorPosition(editor.state.doc, cellPos) && isValidProseMirrorPosition(editor.state.doc, cellPos + 1) ? cellPos + 1 : null;
   }
 
   const activeElement = editorWindow && editorDocument.activeElement instanceof editorWindow.Element ? editorDocument.activeElement : null;
   const activeCell = activeElement?.closest?.("th,td");
   if (isCrossRealmTableCell(activeCell) && editor.view.dom.contains(activeCell)) {
     const cellPos = editor.view.posAtDOM(activeCell, 0);
-    return isValidProseMirrorPosition(editor.state.doc, cellPos)
-      && isValidProseMirrorPosition(editor.state.doc, cellPos + 1)
-      ? cellPos + 1
-      : null;
+    return isValidProseMirrorPosition(editor.state.doc, cellPos) && isValidProseMirrorPosition(editor.state.doc, cellPos + 1) ? cellPos + 1 : null;
   }
 
   const tables = editor.view.dom.querySelectorAll("table");
@@ -119,10 +112,7 @@ export function getTableAnchorPos(editor: Editor) {
   const firstCell = tables[0]?.querySelector("th,td");
   if (!isCrossRealmTableCell(firstCell) || !editor.view.dom.contains(firstCell)) return null;
   const cellPos = editor.view.posAtDOM(firstCell, 0);
-  return isValidProseMirrorPosition(editor.state.doc, cellPos)
-    && isValidProseMirrorPosition(editor.state.doc, cellPos + 1)
-    ? cellPos + 1
-    : null;
+  return isValidProseMirrorPosition(editor.state.doc, cellPos) && isValidProseMirrorPosition(editor.state.doc, cellPos + 1) ? cellPos + 1 : null;
 }
 
 const EDITOR_UI_ACTIVE_MARKS = [
@@ -201,10 +191,13 @@ function computeEditorUiRenderState(editor: Editor) {
 }
 
 type EditorUiRenderState = ReturnType<typeof computeEditorUiRenderState>;
-const editorUiRenderStateCache = new WeakMap<Editor, {
-  state: Editor["state"];
-  value: EditorUiRenderState;
-}>();
+const editorUiRenderStateCache = new WeakMap<
+  Editor,
+  {
+    state: Editor["state"];
+    value: EditorUiRenderState;
+  }
+>();
 
 /**
  * Returns only the editor state that can change toolbar, menu bar or bubble-menu UI.
@@ -227,23 +220,13 @@ const EditorUiRenderStateContext = React.createContext<{
   value: EditorUiRenderState;
 } | null>(null);
 
-export function EditorUiRenderStateProvider({
-  children,
-  editor,
-}: {
-  children: React.ReactNode;
-  editor: Editor;
-}) {
+export function EditorUiRenderStateProvider({ children, editor }: { children: React.ReactNode; editor: Editor }) {
   const value = useEditorState({
     editor,
     selector: ({ editor: currentEditor }) => getEditorUiRenderState(currentEditor),
   });
 
-  return (
-    <EditorUiRenderStateContext.Provider value={{ editor, value }}>
-      {children}
-    </EditorUiRenderStateContext.Provider>
-  );
+  return <EditorUiRenderStateContext.Provider value={{ editor, value }}>{children}</EditorUiRenderStateContext.Provider>;
 }
 
 export function useSharedEditorUiRenderState(editor: Editor) {
@@ -346,22 +329,13 @@ export const TableInsertGrid = ({
                 onMouseEnter={() => setSelection({ rows, cols })}
                 onFocus={() => setSelection({ rows, cols })}
                 onKeyDown={(event) => {
-                  const nextRows = event.key === "ArrowUp"
-                    ? Math.max(1, rows - 1)
-                    : event.key === "ArrowDown"
-                      ? Math.min(maxRows, rows + 1)
-                      : rows;
-                  const nextCols = event.key === "ArrowLeft"
-                    ? Math.max(1, cols - 1)
-                    : event.key === "ArrowRight"
-                      ? Math.min(maxCols, cols + 1)
-                      : cols;
+                  const nextRows = event.key === "ArrowUp" ? Math.max(1, rows - 1) : event.key === "ArrowDown" ? Math.min(maxRows, rows + 1) : rows;
+                  const nextCols =
+                    event.key === "ArrowLeft" ? Math.max(1, cols - 1) : event.key === "ArrowRight" ? Math.min(maxCols, cols + 1) : cols;
                   if (nextRows === rows && nextCols === cols) return;
                   event.preventDefault();
                   setSelection({ rows: nextRows, cols: nextCols });
-                  event.currentTarget.parentElement
-                    ?.querySelector<HTMLButtonElement>(`[data-table-grid-cell="${nextRows}-${nextCols}"]`)
-                    ?.focus();
+                  event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-table-grid-cell="${nextRows}-${nextCols}"]`)?.focus();
                 }}
                 onClick={() => onInsert(rows, cols)}
                 className={cn(
@@ -486,14 +460,18 @@ export const EditorToolbar = ({
     availableFontFamilies.find((option) => fontFamilyOptionMatches(option, currentFontFamily))?.label ??
     (currentFontFamilyDisplayValue || t("toolbar.fontDefault"));
   const currentFontSizeLabel =
-    availableFontSizes.find((option) => normalizeStyleValue(option.value) === currentFontSize)?.label ?? (currentFontSize.replace(/px$/i, "") || defaultFontSizeLabel);
+    availableFontSizes.find((option) => normalizeStyleValue(option.value) === currentFontSize)?.label ??
+    (currentFontSize.replace(/px$/i, "") || defaultFontSizeLabel);
   const currentLineHeightLabel =
     availableLineHeights.find((option) => normalizeStyleValue(option.value) === currentLineHeight)?.label ?? t("toolbar.lineHeightDefault");
   const currentLetterSpacingLabel =
     availableLetterSpacings.find((option) => normalizeStyleValue(option.value) === currentLetterSpacing)?.label ?? t("toolbar.letterSpacingDefault");
-  const defaultFontFamilyOption = availableFontFamilies.find((opt) => normalizeStyleValue(opt.value) === normalizeStyleValue(defaultFontFamily)) ?? availableFontFamilies[0];
+  const defaultFontFamilyOption =
+    availableFontFamilies.find((opt) => normalizeStyleValue(opt.value) === normalizeStyleValue(defaultFontFamily)) ?? availableFontFamilies[0];
   const defaultFontFamilyValue = defaultFontFamilyOption?.value ?? defaultFontFamily ?? "Inter";
-  const displayedFontFamilyLabel = currentFontFamily ? currentFontFamilyLabel : (defaultFontFamilyOption?.label ?? defaultFontFamily ?? t("toolbar.fontDefault"));
+  const displayedFontFamilyLabel = currentFontFamily
+    ? currentFontFamilyLabel
+    : (defaultFontFamilyOption?.label ?? defaultFontFamily ?? t("toolbar.fontDefault"));
   const displayedFontFamilyValue = currentFontFamily || defaultFontFamilyValue;
   const displayedFontSizeLabel = currentFontSize ? currentFontSizeLabel : defaultFontSizeLabel;
   const activeFontSize = currentFontSize || defaultFontSizeValue;
@@ -678,8 +656,8 @@ export const EditorToolbar = ({
     currentCellVerticalAlign === "middle"
       ? TableVerticalAlignMiddleIcon
       : currentCellVerticalAlign === "bottom"
-      ? TableVerticalAlignBottomIcon
-      : TableVerticalAlignTopIcon;
+        ? TableVerticalAlignBottomIcon
+        : TableVerticalAlignTopIcon;
 
   return (
     <div
@@ -1179,7 +1157,11 @@ export const EditorToolbar = ({
       </DropdownMenu>
 
       {isMediumFull && (
-        <ToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")} title={t("toolbar.quote")}>
+        <ToolbarButton
+          onClick={() => editor.chain().focus().toggleBlockquote().run()}
+          active={editor.isActive("blockquote")}
+          title={t("toolbar.quote")}
+        >
           <FigmaQuoteIcon className="h-4 w-4" />
         </ToolbarButton>
       )}
