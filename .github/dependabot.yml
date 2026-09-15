@@ -9,22 +9,51 @@ updates:
       prefix: "ci"
       include: "scope"
 
-  # Maintain dependencies for root application
+  # Maintain dependencies for root Next.js application
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "deps"
       include: "scope"
+    # Ignore breaking major upgrades that conflict with Next.js peerDependencies
+    ignore:
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+    # Group related packages into single PRs to prevent ERESOLVE conflicts
+    groups:
+      next-and-react:
+        patterns:
+          - "next*"
+          - "@next/*"
+          - "eslint-config-next"
+          - "react*"
+          - "@types/react*"
+      eslint-tooling:
+        patterns:
+          - "eslint*"
+          - "@typescript-eslint/*"
+      tiptap:
+        patterns:
+          - "@tiptap/*"
+      test-tools:
+        patterns:
+          - "@testing-library/*"
+          - "@playwright/*"
+          - "jsdom"
 
   # Maintain dependencies for published @underverse-ui/underverse package
   - package-ecosystem: "npm"
     directory: "/packages/underverse"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "deps(package)"
       include: "scope"
+    groups:
+      tiptap-peers:
+        patterns:
+          - "@tiptap/*"
