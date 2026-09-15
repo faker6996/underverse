@@ -139,7 +139,7 @@
     "eslint": "^9.39.4",
     "eslint-config-next": "16.1.6",
     "eslint-plugin-react-hooks": "7.0.1",
-    "jsdom": "^28.1.0",
+    "jsdom": "^30.0.1",
     "typescript": "^5"
   }
 }
