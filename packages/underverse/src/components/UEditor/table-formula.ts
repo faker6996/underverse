@@ -13,10 +13,17 @@ export type FormulaEvaluationResult =
   | {
       value: number;
       error: null;
+      empty?: false;
+    }
+  | {
+      value: null;
+      error: null;
+      empty: true;
     }
   | {
       value: null;
       error: "empty" | "invalid-reference" | "invalid-formula" | "division-by-zero" | "circular-reference";
+      empty?: false;
     };
 
 export type TableFormulaCell = {
@@ -664,6 +671,10 @@ class FormulaParser {
 
       const right = this.parseTerm();
       if (right.error) return right;
+      if (left.empty || right.empty) {
+        left = { value: null, error: null, empty: true };
+        continue;
+      }
       left = toFiniteFormulaResult(operator.value === "+" ? left.value + right.value : left.value - right.value);
     }
 
@@ -680,6 +691,10 @@ class FormulaParser {
 
       const right = this.parseFactor();
       if (right.error) return right;
+      if (left.empty || right.empty) {
+        left = { value: null, error: null, empty: true };
+        continue;
+      }
       if (operator.value === "/" && right.value === 0) {
         return { value: null, error: "division-by-zero" };
       }
@@ -699,6 +714,7 @@ class FormulaParser {
       this.index += 1;
       const value = this.parseFactor();
       if (value.error) return value;
+      if (value.empty) return value;
       return toFiniteFormulaResult(token.value === "-" ? -value.value : value.value);
     }
 
@@ -763,7 +779,7 @@ class FormulaParser {
       } else {
         const value = this.parseExpression();
         if (value.error) return value;
-        values.push(value.value);
+        if (!value.empty && value.value != null) values.push(value.value);
       }
 
       if (this.consumeComma()) {
@@ -779,7 +795,7 @@ class FormulaParser {
     if (name === "AVG") {
       return values.length > 0
         ? toFiniteFormulaResult(values.reduce((sum, value) => sum + value, 0) / values.length)
-        : { value: null, error: "division-by-zero" };
+        : { value: null, error: null, empty: true };
     }
     if (name === "MIN") return toFiniteFormulaResult(values.length > 0 ? Math.min(...values) : 0);
     if (name === "MAX") return toFiniteFormulaResult(values.length > 0 ? Math.max(...values) : 0);
@@ -798,7 +814,7 @@ class FormulaParser {
       return { value: null, error: "invalid-reference" };
     }
     if (typeof raw === "string" && !raw.trim()) {
-      return { value: 0, error: null };
+      return { value: null, error: null, empty: true };
     }
     const parsed = parseTableCellNumericValue(raw);
     if (parsed == null) {

@@ -671,7 +671,11 @@ function recalculateTableCells(
     const entry = formulaEntries.get(label);
     if (!entry) continue;
     const result = evaluateBasicTableFormula(entry.formula, getCellValue);
-    const computedValue = result.error ? formatFormulaError(result.error) : String(result.value);
+    const computedValue = result.error
+      ? formatFormulaError(result.error)
+      : result.empty
+      ? ""
+      : String(result.value);
     values.set(label, computedValue);
   }
 
@@ -682,7 +686,9 @@ function recalculateTableCells(
 
     const currentNode = replacementsByRelativePos.get(entry.relativePos)?.node ?? entry.node;
     const normalizedComputedValue = String(computedValue);
-    const displayValue = formatTableFormulaDisplayValue(normalizedComputedValue, currentNode.attrs.numberFormat, formatOptions);
+    const displayValue = normalizedComputedValue === ""
+      ? ""
+      : formatTableFormulaDisplayValue(normalizedComputedValue, currentNode.attrs.numberFormat, formatOptions);
     const contentMatchesComputedValue = getCellText(currentNode) === displayValue;
     if (currentNode.attrs.computedValue === normalizedComputedValue && contentMatchesComputedValue) continue;
 

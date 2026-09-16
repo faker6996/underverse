@@ -2336,8 +2336,8 @@ test("UEditor table formula command recalculates dependent cells", async () => {
     assert.equal(cells[1]?.getAttribute("data-formula"), null);
     assert.equal(cells[1]?.getAttribute("data-computed-value"), null);
     assert.equal(cells[1]?.textContent?.trim(), "");
-    assert.equal(cells[2]?.getAttribute("data-computed-value"), "1");
-    assert.equal(cells[2]?.textContent?.trim(), "1");
+    assert.equal(cells[2]?.getAttribute("data-computed-value"), null);
+    assert.equal(cells[2]?.textContent?.trim(), "");
   });
 
   assert.equal(formulaCommands.setSelectedTableCellFormula(ref.current.editor, "=A1*4"), true);
@@ -3335,8 +3335,8 @@ test("UEditor clears an invalid formula cell with Backspace and recalculates dep
     assert.equal(cells[1]?.getAttribute("data-computed-value"), null);
     assert.equal(cells[1]?.textContent?.trim(), "");
     assert.equal(cells[2]?.getAttribute("data-formula"), "=B1+1");
-    assert.equal(cells[2]?.getAttribute("data-computed-value"), "1");
-    assert.equal(cells[2]?.textContent?.trim(), "1");
+    assert.equal(cells[2]?.getAttribute("data-computed-value"), null);
+    assert.equal(cells[2]?.textContent?.trim(), "");
     assert.equal(view.container.querySelector("[data-ueditor-formula-bar]"), null);
   });
 });
