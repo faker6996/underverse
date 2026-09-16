@@ -5402,12 +5402,36 @@
               "source": "packages/underverse/src/components/UEditor/types.ts:136"
             },
             {
+              "name": "tableDateFormatSeparator",
+              "type": "\"/\" | \"-\"",
+              "required": false,
+              "default": "\"/\"",
+              "description": "Date delimiter used for table cell date formatting. Defaults to `\"/\"`.",
+              "source": "packages/underverse/src/components/UEditor/types.ts:138"
+            },
+            {
+              "name": "tableDateFormat",
+              "type": "\"YYYY/MM/DD\" | \"YYYY-MM-DD\" | \"DD/MM/YYYY\" | \"DD-MM-YYYY\"",
+              "required": false,
+              "default": null,
+              "description": "Date format pattern for table cell date formatting. Supported: `\"DD/MM/YYYY\"`, `\"DD-MM-YYYY\"`, `\"YYYY-MM-DD\"`.",
+              "source": "packages/underverse/src/components/UEditor/types.ts:140"
+            },
+            {
+              "name": "tableCurrencySymbol",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Currency symbol used for table cell currency formatting. Defaults to `\"$\"` or locale currency.",
+              "source": "packages/underverse/src/components/UEditor/types.ts:142"
+            },
+            {
               "name": "variant",
               "type": "\"default\" | \"minimal\" | \"medium\" | \"medium-full\" | \"full\" | \"notion\"",
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:137"
+              "source": "packages/underverse/src/components/UEditor/types.ts:143"
             },
             {
               "name": "rounded",
@@ -5415,7 +5439,7 @@
               "required": false,
               "default": "true",
               "description": "Whether the editor has rounded corners. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:139"
+              "source": "packages/underverse/src/components/UEditor/types.ts:145"
             },
             {
               "name": "fontFamilies",
@@ -5423,7 +5447,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:140"
+              "source": "packages/underverse/src/components/UEditor/types.ts:146"
             },
             {
               "name": "showFontFamilyControl",
@@ -5431,7 +5455,7 @@
               "required": false,
               "default": "false",
               "description": "Show the font selector even when the resolved catalog has one font.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:142"
+              "source": "packages/underverse/src/components/UEditor/types.ts:148"
             },
             {
               "name": "disableFontFamilyControl",
@@ -5439,7 +5463,7 @@
               "required": false,
               "default": "false",
               "description": "Show the font selector as read-only; users cannot open or change it.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:144"
+              "source": "packages/underverse/src/components/UEditor/types.ts:150"
             },
             {
               "name": "allowedFontFamilyIds",
@@ -5447,7 +5471,7 @@
               "required": false,
               "default": null,
               "description": "Restricts the supplied catalog by stable IDs (after `fontFamilies` is resolved).",
-              "source": "packages/underverse/src/components/UEditor/types.ts:146"
+              "source": "packages/underverse/src/components/UEditor/types.ts:152"
             },
             {
               "name": "fontFamilyPolicy",
@@ -5455,7 +5479,7 @@
               "required": false,
               "default": "\"toolbar-only\"",
               "description": "`toolbar-only` preserves all imported markup; `sanitize-paste` filters pasted HTML only.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:148"
+              "source": "packages/underverse/src/components/UEditor/types.ts:154"
             },
             {
               "name": "disallowedFontFamilyBehavior",
@@ -5463,7 +5487,7 @@
               "required": false,
               "default": "\"preserve\"",
               "description": "How disallowed pasted font families are handled. Defaults to `preserve`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:150"
+              "source": "packages/underverse/src/components/UEditor/types.ts:156"
             },
             {
               "name": "onDisallowedFontFamily",
@@ -5471,7 +5495,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:151"
+              "source": "packages/underverse/src/components/UEditor/types.ts:157"
             },
             {
               "name": "defaultFontFamily",
@@ -5479,7 +5503,7 @@
               "required": false,
               "default": "\"Inter\"",
               "description": "Default font family for the editor. Defaults to `\"Inter\"`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:153"
+              "source": "packages/underverse/src/components/UEditor/types.ts:159"
             },
             {
               "name": "fontSizes",
@@ -5487,7 +5511,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:154"
+              "source": "packages/underverse/src/components/UEditor/types.ts:160"
             },
             {
               "name": "defaultFontSize",
@@ -5495,7 +5519,7 @@
               "required": false,
               "default": "\"13\"",
               "description": "Default font size for the editor. Defaults to `\"13\"` (\"13px\").",
-              "source": "packages/underverse/src/components/UEditor/types.ts:156"
+              "source": "packages/underverse/src/components/UEditor/types.ts:162"
             },
             {
               "name": "lineHeights",
@@ -5503,7 +5527,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:157"
+              "source": "packages/underverse/src/components/UEditor/types.ts:163"
             },
             {
               "name": "letterSpacings",
@@ -5511,7 +5535,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:158"
+              "source": "packages/underverse/src/components/UEditor/types.ts:164"
             },
             {
               "name": "fetchMetadata",
@@ -5519,7 +5543,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:159"
+              "source": "packages/underverse/src/components/UEditor/types.ts:165"
             },
             {
               "name": "uploadFile",
@@ -5527,7 +5551,7 @@
               "required": false,
               "default": null,
               "description": "Uploads file cards immediately after insertion when available.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:161"
+              "source": "packages/underverse/src/components/UEditor/types.ts:167"
             },
             {
               "name": "uploadFileForSave",
@@ -5535,7 +5559,7 @@
               "required": false,
               "default": null,
               "description": "Uploads embedded/base64 file cards during `prepareContentForSave`; falls back to `uploadImageForSave` if omitted.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:163"
+              "source": "packages/underverse/src/components/UEditor/types.ts:169"
             },
             {
               "name": "extraExtensions",
@@ -5543,7 +5567,7 @@
               "required": false,
               "default": null,
               "description": "Additional TipTap extensions appended after the built-in UEditor extensions.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:165"
+              "source": "packages/underverse/src/components/UEditor/types.ts:171"
             },
             {
               "name": "showMenuBar",
@@ -5551,7 +5575,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:166"
+              "source": "packages/underverse/src/components/UEditor/types.ts:172"
             },
             {
               "name": "showPreviewButton",
@@ -5559,7 +5583,7 @@
               "required": false,
               "default": "true",
               "description": "Whether to show the preview button at the end of the menu bar. Defaults to `true`.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:168"
+              "source": "packages/underverse/src/components/UEditor/types.ts:174"
             },
             {
               "name": "onSave",
@@ -5567,7 +5591,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:169"
+              "source": "packages/underverse/src/components/UEditor/types.ts:175"
             },
             {
               "name": "onExport",
@@ -5575,7 +5599,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:170"
+              "source": "packages/underverse/src/components/UEditor/types.ts:176"
             },
             {
               "name": "onSourceCode",
@@ -5583,7 +5607,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/UEditor/types.ts:171"
+              "source": "packages/underverse/src/components/UEditor/types.ts:177"
             },
             {
               "name": "onPreview",
@@ -5591,7 +5615,7 @@
               "required": false,
               "default": null,
               "description": "Fires when View > Preview or the eye button is clicked.\nReturn false to prevent the built-in preview dialog.",
-              "source": "packages/underverse/src/components/UEditor/types.ts:176"
+              "source": "packages/underverse/src/components/UEditor/types.ts:182"
             }
           ]
         }
