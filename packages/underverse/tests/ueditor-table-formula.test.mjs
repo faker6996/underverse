@@ -253,9 +253,26 @@ test("UEditor table formula utilities evaluate arithmetic with empty cells as ze
   assert.deepEqual(formula.evaluateBasicTableFormula("=A2 * B2", getCellValue), { value: 0, error: null });
   assert.deepEqual(formula.evaluateBasicTableFormula("=A2 * B1", getCellValue), { value: 0, error: null });
   assert.deepEqual(formula.evaluateBasicTableFormula("=A1 + A2", getCellValue), { value: 10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A2 + B1", getCellValue), { value: 0, error: null });
   assert.deepEqual(formula.evaluateBasicTableFormula("=A1 - A2", getCellValue), { value: 10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A2 - A1", getCellValue), { value: -10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A2 - B1", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A2 / B2", getCellValue), { value: 0, error: null });
   assert.deepEqual(formula.evaluateBasicTableFormula("=A1 / A2", getCellValue), { value: null, error: "division-by-zero" });
   assert.deepEqual(formula.evaluateBasicTableFormula("=A1 * Z99", getCellValue), { value: null, error: "invalid-reference" });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A2", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=-A2", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=(A1 + A2) * B2", getCellValue), { value: 50, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=(A1 + A2) * B1", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=SUM(A1, A2)", getCellValue), { value: 10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=SUM(A2, B1)", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=MIN(A1, A2)", getCellValue), { value: 10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=MIN(A2, B1)", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=MAX(A1, A2)", getCellValue), { value: 10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=MAX(A2, B1)", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=COUNT(A1, A2)", getCellValue), { value: 1, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=COUNT(A2, B1)", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=AVG(A1, A2)", getCellValue), { value: 10, error: null });
 });
 
 test("UEditor table formula utilities build dependency order and detect cycles", async () => {

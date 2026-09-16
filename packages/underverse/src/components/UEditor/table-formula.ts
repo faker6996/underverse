@@ -603,7 +603,8 @@ function tokenizeFormula(formula: string): FormulaToken[] | null {
 }
 
 function toFiniteFormulaResult(value: number): FormulaEvaluationResult {
-  return Number.isFinite(value) ? { value, error: null } : { value: null, error: "invalid-formula" };
+  const normalizedValue = value === 0 ? 0 : value;
+  return Number.isFinite(normalizedValue) ? { value: normalizedValue, error: null } : { value: null, error: "invalid-formula" };
 }
 
 export function parseTableCellNumericValue(value: string | number | null | undefined): number | null {
