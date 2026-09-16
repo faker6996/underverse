@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
+import { Selection, TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
 import { selectedRect, setCellAttr, TableMap } from "@tiptap/pm/tables";
 import { dispatchTableLayoutChange } from "./table-cell-commands";
 import {
@@ -359,6 +359,26 @@ function getSelectionTableCellBoundsFromState(state: EditorState) {
   return null;
 }
 
+function getSelectionTableCellRelativePosFromState(state: EditorState) {
+  const { $from } = state.selection;
+  let cellDepth = -1;
+  let tableDepth = -1;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (cellDepth < 0 && (node.type.name === "tableCell" || node.type.name === "tableHeader")) {
+      cellDepth = depth;
+    }
+    if (node.type.name === "table") {
+      tableDepth = depth;
+      break;
+    }
+  }
+
+  if (cellDepth < 0 || tableDepth < 0) return null;
+  return $from.before(cellDepth) - $from.start(tableDepth);
+}
+
 /** Fast path for the overwhelmingly common single-cell text transaction. */
 export function getSingleChangedActiveTableCellLabel(
   transactions: readonly Transaction[],
@@ -413,6 +433,7 @@ function removeSelectedTableCellFormula(editor: Editor, clearContent: boolean) {
       ...selectedCell.node.attrs,
       formula: null,
       computedValue: null,
+      numberFormat: clearContent ? null : selectedCell.node.attrs.numberFormat,
     },
     clearContent ? createCellDisplayContent(selectedCell.node, "") : selectedCell.node.content,
     selectedCell.node.marks,
@@ -447,8 +468,13 @@ export function setSelectedTableCellFormula(editor: Editor, formula: string) {
     return clearSelectedTableCellFormula(editor);
   }
 
+  const currentCellNode = getSelectionTableCellNode(editor);
+  const currentFormat = currentCellNode?.attrs.numberFormat;
   const appliedFormula = setCellAttr("formula", normalized)(state, view.dispatch.bind(view));
   const clearedValue = setCellAttr("computedValue", null)(editor.state, view.dispatch.bind(view));
+  if (!currentFormat || currentFormat === "text") {
+    setCellAttr("numberFormat", "number")(editor.state, view.dispatch.bind(view));
+  }
 
   if (appliedFormula || clearedValue) {
     recalculateActiveTableFormulas(editor);
@@ -478,7 +504,11 @@ export function setSelectedTableCellNumberFormat(
     setEditorTableFormatOptions(editor, options);
   }
   const selectionAnchor = getSelectionTableCellAnchor(editor);
-  const value = numberFormat && numberFormat !== "text" ? numberFormat : null;
+  const currentCellNode = getSelectionTableCellNode(editor);
+  const isFormula = Boolean(currentCellNode?.attrs.formula);
+  const value = numberFormat && numberFormat !== "text"
+    ? numberFormat
+    : (isFormula && numberFormat === "text" ? "text" : null);
   const { state, view } = editor;
   const applied = setCellAttr("numberFormat", value)(state, view.dispatch.bind(view));
   if (!applied) return false;
@@ -519,6 +549,9 @@ function getPromotedFormulaCell(cellNode: ProseMirrorNode) {
       {
         ...cellNode.attrs,
         formula,
+        numberFormat: cellNode.attrs.numberFormat && cellNode.attrs.numberFormat !== "text"
+          ? cellNode.attrs.numberFormat
+          : "number",
         computedValue: null,
       },
       cellNode.content,
@@ -543,6 +576,7 @@ function recalculateTableCells(
   tableNode: ProseMirrorNode,
   options?: {
     activeCellLabel?: string | null;
+    activeCellRelativePos?: number | null;
     changedLabels?: Iterable<string> | null;
     formatOptions?: TableFormatOptions;
   },
@@ -584,7 +618,10 @@ function recalculateTableCells(
         continue;
       }
 
-      const isCellActive = Boolean(options?.activeCellLabel && options.activeCellLabel === label);
+      const isCellActive = Boolean(
+        (options?.activeCellLabel && options.activeCellLabel === label) ||
+        (options?.activeCellRelativePos != null && options.activeCellRelativePos === entry.relativePos)
+      );
       const numberFormat = node.attrs.numberFormat;
       const text = getCellText(node).trim();
 
@@ -724,8 +761,52 @@ function resolveTableCellReplacements(
 }
 
 function applyTableCellReplacements(transaction: Transaction, replacements: TableCellReplacement[]) {
+  const initialSelection = transaction.selection;
+  const initialFrom = initialSelection.from;
+  const initialTo = initialSelection.to;
+
+  let activeCellReplacement: {
+    from: number;
+    to: number;
+    relativeFrom: number;
+    relativeTo: number;
+  } | null = null;
+
+  for (const replacement of replacements) {
+    if (initialFrom >= replacement.from && initialTo <= replacement.to) {
+      activeCellReplacement = {
+        from: replacement.from,
+        to: replacement.to,
+        relativeFrom: initialFrom - replacement.from,
+        relativeTo: initialTo - replacement.from,
+      };
+      break;
+    }
+  }
+
   for (const replacement of [...replacements].sort((left, right) => right.from - left.from)) {
     transaction = transaction.replaceWith(replacement.from, replacement.to, replacement.node);
+  }
+
+  if (activeCellReplacement) {
+    const mappedFrom = transaction.mapping.map(activeCellReplacement.from);
+    const cellNode = transaction.doc.nodeAt(mappedFrom);
+    if (cellNode) {
+      const cellInnerStart = mappedFrom + 1;
+      const cellInnerEnd = mappedFrom + cellNode.nodeSize - 1;
+      const targetFrom = Math.max(cellInnerStart, Math.min(mappedFrom + activeCellReplacement.relativeFrom, cellInnerEnd));
+      const targetTo = Math.max(cellInnerStart, Math.min(mappedFrom + activeCellReplacement.relativeTo, cellInnerEnd));
+
+      try {
+        const textSel = TextSelection.between(
+          transaction.doc.resolve(targetFrom),
+          transaction.doc.resolve(targetTo),
+        );
+        transaction = transaction.setSelection(textSel);
+      } catch {
+        transaction = transaction.setSelection(Selection.near(transaction.doc.resolve(cellInnerStart)));
+      }
+    }
   }
 
   return transaction;
@@ -746,6 +827,7 @@ export function createActiveTableFormulaRecalculationTransaction(
   state: EditorState,
   options?: {
     activeCellLabel?: string | null;
+    activeCellRelativePos?: number | null;
     changedLabels?: Iterable<string> | null;
     formatOptions?: TableFormatOptions;
   },
@@ -758,10 +840,14 @@ export function createActiveTableFormulaRecalculationTransaction(
   const activeCellLabel = options && "activeCellLabel" in options
     ? options.activeCellLabel
     : getSelectionTableCellLabelFromState(state);
+  const activeCellRelativePos = options && "activeCellRelativePos" in options
+    ? options.activeCellRelativePos
+    : getSelectionTableCellRelativePosFromState(state);
   const replacements = resolveTableCellReplacements(
     tableInfo.pos,
     recalculateTableCells(tableInfo.node, {
       activeCellLabel,
+      activeCellRelativePos,
       changedLabels: options && "changedLabels" in options
         ? options.changedLabels
         : activeCellLabel
@@ -793,6 +879,7 @@ export function recalculateActiveTableFormulas(
   editor: Editor,
   options?: {
     activeCellLabel?: string | null;
+    activeCellRelativePos?: number | null;
     changedLabels?: Iterable<string> | null;
   },
 ) {
@@ -804,12 +891,16 @@ export function recalculateActiveTableFormulas(
   const activeCellLabel = options && "activeCellLabel" in options
     ? options.activeCellLabel
     : getSelectionTableCellLabel(editor);
+  const activeCellRelativePos = options && "activeCellRelativePos" in options
+    ? options.activeCellRelativePos
+    : getSelectionTableCellRelativePosFromState(editor.state);
   return dispatchTableCellReplacements(
     editor,
     resolveTableCellReplacements(
       tableInfo.pos,
       recalculateTableCells(tableInfo.node, {
         activeCellLabel,
+        activeCellRelativePos,
         changedLabels: options?.changedLabels ?? null,
         formatOptions: getEditorTableFormatOptions(editor),
       }),

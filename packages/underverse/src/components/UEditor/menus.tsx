@@ -798,8 +798,9 @@ const BubbleMenuContent = ({
                 onClick={() => setSelectedTableCellNumberFormat(editor, format)}
                 className={cn(
                   "h-8 rounded-md text-[11px] font-semibold transition-colors hover:bg-muted",
-                  currentCellNumberFormat === format ||
-                    (format === "text" && (!currentCellNumberFormat || currentCellNumberFormat === "text")) ||
+                  (currentCellNumberFormat && currentCellNumberFormat !== "text"
+                    ? currentCellNumberFormat === format
+                    : format === "number") ||
                     (format === "date" &&
                       (currentCellNumberFormat === "date" ||
                         currentCellNumberFormat === "date-slash" ||

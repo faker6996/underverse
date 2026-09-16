@@ -2392,7 +2392,7 @@ test("UEditor keeps the selected formula cell after earlier dependent values res
   await waitFor(() => {
     const cells = view.container.querySelectorAll("td");
     assert.equal(cells[1]?.textContent?.trim(), "1000001");
-    assert.equal(cells[2]?.textContent?.trim(), "1000000");
+    assert.equal(cells[2]?.textContent?.trim(), "1,000,000");
   });
 
   const selectedCell = formulaCommands.getSelectedTableFormulaCell(ref.current.editor);
@@ -2405,7 +2405,7 @@ test("UEditor keeps the selected formula cell after earlier dependent values res
     assert.equal(cells[1]?.getAttribute("data-formula"), "=C1+1");
     assert.equal(cells[1]?.textContent?.trim(), "1000001");
     assert.equal(cells[2]?.getAttribute("data-formula"), null);
-    assert.equal(cells[2]?.textContent?.trim(), "1000000");
+    assert.equal(cells[2]?.textContent?.trim(), "1,000,000");
   });
 });
 
@@ -6707,3 +6707,104 @@ test("UEditor resolveRowResizeTarget and resolveColumnResizeTarget support cross
 
   document.body.removeChild(table);
 });
+
+test("UEditor retains selection inside table cell and does not jump out during number editing", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: '<table><tbody><tr><td>10</td><td data-formula="=A1*2" data-computed-value="20">20</td></tr></tbody></table><p>outside table</p>',
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  const sourceCell = await waitFor(() => {
+    const element = view.container.querySelector("td");
+    assert.ok(element);
+    return element;
+  });
+  await waitFor(() => {
+    assert.ok(ref.current?.editor);
+  });
+
+  const editor = ref.current.editor;
+  const sourceTextNode = sourceCell.querySelector("p")?.firstChild;
+  assert.ok(sourceTextNode);
+  const sourceTextPos = editor.view.posAtDOM(sourceTextNode, 0);
+
+  editor.commands.focus();
+  suppressTextSelectionEndpointWarning(() => {
+    editor.commands.setTextSelection({ from: sourceTextPos + 2, to: sourceTextPos + 2 });
+  });
+
+  // Type a number into the cell
+  editor.commands.insertContent("5");
+
+  // Selection must still be inside the table cell, not in the paragraph outside
+  const selection = editor.state.selection;
+  const $from = selection.$from;
+  let insideCell = false;
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    if ($from.node(depth).type.name === "tableCell") {
+      insideCell = true;
+      break;
+    }
+  }
+  assert.ok(insideCell, "Selection should remain inside the table cell after typing");
+
+  await waitFor(() => {
+    const formulaCell = view.container.querySelectorAll("td")[1];
+    assert.equal(formulaCell?.getAttribute("data-computed-value"), "1020");
+  });
+});
+
+test("UEditor automatically sets number format and right-aligns when applying table formula", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const formulaCommands = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-commands.ts"));
+  const UEditor = mod.default;
+  const ref = React.createRef();
+
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: '<table><tbody><tr><td>1,232,132</td><td>12</td><td></td></tr></tbody></table>',
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  const editor = ref.current.editor;
+
+  const targetCell = view.container.querySelectorAll("td")[2];
+  assert.ok(targetCell);
+  const targetP = targetCell.querySelector("p");
+  assert.ok(targetP);
+  const targetPos = editor.view.posAtDOM(targetP, 0);
+
+  editor.commands.focus();
+  suppressTextSelectionEndpointWarning(() => {
+    editor.commands.setTextSelection(targetPos);
+  });
+
+  // Apply formula =A1*B1 to the cell
+  assert.equal(formulaCommands.setSelectedTableCellFormula(editor, "=A1*B1"), true);
+
+  await waitFor(() => {
+    const formulaCell = view.container.querySelectorAll("td")[2];
+    assert.equal(formulaCell?.getAttribute("data-formula"), "=A1*B1");
+    assert.equal(formulaCell?.getAttribute("data-number-format"), "number");
+    assert.equal(formulaCell?.getAttribute("data-computed-value"), "14785584");
+    assert.equal(formulaCell?.textContent?.trim(), "14,785,584");
+    assert.match(formulaCell?.getAttribute("style") ?? "", /text-align:\s*right/);
+  });
+});
+

@@ -478,11 +478,29 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     const nextContent = content ?? "";
     if (lastAppliedContentRef.current === nextContent) return;
 
+    const editorDoc = editor.view?.dom?.ownerDocument;
+    const isFocusedInRealm = Boolean(
+      editor.isFocused ||
+        (editorDoc?.activeElement && editor.view?.dom?.contains(editorDoc.activeElement))
+    );
+
+    if (isFocusedInRealm) {
+      lastAppliedContentRef.current = nextContent;
+      return;
+    }
+
     lastAppliedContentRef.current = nextContent;
     if (editor.getHTML() !== nextContent) {
       // Schedule content update in a microtask to avoid flushSync warning during React rendering/effects phase
       Promise.resolve().then(() => {
         if (!editor.isDestroyed) {
+          const currentDoc = editor.view?.dom?.ownerDocument;
+          const stillFocused = Boolean(
+            editor.isFocused ||
+              (currentDoc?.activeElement && editor.view?.dom?.contains(currentDoc.activeElement))
+          );
+          if (stillFocused) return;
+
           editor.commands.setContent(nextContent, { emitUpdate: false });
           queueMicrotask(() => {
             if (!editor.isDestroyed) {
