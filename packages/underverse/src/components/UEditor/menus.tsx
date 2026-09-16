@@ -64,7 +64,7 @@ const FloatingSlashCommandMenu = ({ editor, onClose }: { editor: Editor; onClose
   const items = useMemo(() => buildSlashCommandItems({ query: "", messages }), [messages]);
   const listRef = useRef<SlashCommandListRef>(null);
   const getPortalContainer = useUEditorPortalContainerGetter();
-  const portalDocument = resolveUEditorPortalContainer(getPortalContainer)?.ownerDocument;
+  const portalDocument = resolveUEditorPortalContainer(getPortalContainer, undefined, editor.view.dom.ownerDocument)?.ownerDocument;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -1315,10 +1315,10 @@ export const CustomBubbleMenu = ({
   const [keepOpen, setKeepOpenState] = useState(false);
   const showTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressShowUntilRef = useRef(0);
-  const getPortalContainer = useUEditorPortalContainerGetter();
-  const portalContainer = isVisible ? resolveUEditorPortalContainer(getPortalContainer) : null;
   const editorDocument = editor.view.dom.ownerDocument;
   const editorWindow = editorDocument.defaultView;
+  const getPortalContainer = useUEditorPortalContainerGetter();
+  const portalContainer = isVisible ? resolveUEditorPortalContainer(getPortalContainer, undefined, editorDocument) : null;
   const portalDocument = portalContainer?.ownerDocument ?? null;
   const portalWindow = portalDocument?.defaultView ?? null;
   const setKeepOpen = useCallback((next: boolean) => {
@@ -1559,8 +1559,9 @@ export const CustomFloatingMenu = ({ editor }: { editor: Editor }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const getPortalContainer = useUEditorPortalContainerGetter();
-  const portalContainer = isVisible ? resolveUEditorPortalContainer(getPortalContainer) : null;
-  const editorWindow = editor.view.dom.ownerDocument.defaultView;
+  const editorDocument = editor.view.dom.ownerDocument;
+  const portalContainer = isVisible ? resolveUEditorPortalContainer(getPortalContainer, undefined, editorDocument) : null;
+  const editorWindow = editorDocument.defaultView;
 
   useEffect(() => {
     const updatePosition = () => {

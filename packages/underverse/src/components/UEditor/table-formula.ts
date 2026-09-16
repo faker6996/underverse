@@ -789,7 +789,17 @@ class FormulaParser {
 
   private readCellNumber(label: string): FormulaEvaluationResult {
     const address = parseTableCellAddress(label);
-    const parsed = address ? parseTableCellNumericValue(this.getCellValue(address.label)) : null;
+    if (!address) {
+      return { value: null, error: "invalid-reference" };
+    }
+    const raw = this.getCellValue(address.label);
+    if (raw === undefined || raw === null) {
+      return { value: null, error: "invalid-reference" };
+    }
+    if (typeof raw === "string" && !raw.trim()) {
+      return { value: 0, error: null };
+    }
+    const parsed = parseTableCellNumericValue(raw);
     if (parsed == null) {
       return { value: null, error: "invalid-reference" };
     }

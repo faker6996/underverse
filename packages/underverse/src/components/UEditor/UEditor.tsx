@@ -189,7 +189,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     queueMicrotask(() => {
       scheduledFormulaRecalculateRef.current = false;
       if (!editor.isDestroyed && (options?.force || !isEditingTableFormulaText(editor))) {
-        recalculateActiveTableFormulas(editor);
+        recalculateActiveTableFormulas(editor, options?.force ? { activeCellLabel: null } : undefined);
       }
     });
   }, []);
@@ -494,9 +494,15 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     }
   }, [content, editor]);
 
+  const fallbackGetPortalContainer = React.useCallback(
+    () => editorContentRef.current?.ownerDocument?.body ?? null,
+    [editorContentRef],
+  );
+  const effectiveGetPortalContainer = getPortalContainer ?? fallbackGetPortalContainer;
+
   if (!editor) {
     return (
-      <UEditorPortalProvider getPortalContainer={getPortalContainer}>
+      <UEditorPortalProvider getPortalContainer={effectiveGetPortalContainer}>
         <div
           role="status"
           aria-live="polite"
@@ -510,7 +516,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   }
 
   return (
-    <UEditorPortalProvider getPortalContainer={getPortalContainer}>
+    <UEditorPortalProvider getPortalContainer={effectiveGetPortalContainer}>
       <div data-ueditor-width-boundary="" className="w-full">
       <div
         className={cn(

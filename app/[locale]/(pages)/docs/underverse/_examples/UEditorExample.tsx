@@ -95,12 +95,12 @@ export default function UEditorExample() {
         </tr>
         <tr>
           <td><p>Hàng 1 - Thiết kế UI</p></td>
-          <td><p>12</p></td>
+          <td><p>1250</p></td>
           <td><p>Hoàn thành</p></td>
         </tr>
         <tr>
           <td><p>Hàng 2 - Code Component</p></td>
-          <td><p>24</p></td>
+          <td><p>2400</p></td>
           <td><p>Đang thực hiện</p></td>
         </tr>
       </tbody>

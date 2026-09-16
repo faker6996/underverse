@@ -239,6 +239,25 @@ test("UEditor table formula utilities handle text references in aggregates", asy
   assert.deepEqual(formula.evaluateBasicTableFormula("=COUNT(A1)", getCellValue), { value: 0, error: null });
 });
 
+test("UEditor table formula utilities evaluate arithmetic with empty cells as zero", async () => {
+  const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
+  const values = new Map([
+    ["A1", "10"],
+    ["A2", ""],
+    ["B1", " "],
+    ["B2", 5],
+  ]);
+  const getCellValue = (label) => values.get(label);
+
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A1 * A2", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A2 * B2", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A2 * B1", getCellValue), { value: 0, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A1 + A2", getCellValue), { value: 10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A1 - A2", getCellValue), { value: 10, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A1 / A2", getCellValue), { value: null, error: "division-by-zero" });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=A1 * Z99", getCellValue), { value: null, error: "invalid-reference" });
+});
+
 test("UEditor table formula utilities build dependency order and detect cycles", async () => {
   const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
 
