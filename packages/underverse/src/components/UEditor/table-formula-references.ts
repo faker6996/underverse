@@ -125,3 +125,17 @@ export function shiftCopiedTableNodeFormulaReferences(
     };
   });
 }
+
+export function shiftFormulaReferences(
+  formula: string,
+  deltaColumn: number,
+  deltaRow: number,
+): string {
+  return rewriteTableFormulaReferences(formula, (coordinate) => {
+    const nextCol = coordinate.columnAbsolute ? coordinate.column : coordinate.column + deltaColumn;
+    const nextRow = coordinate.rowAbsolute ? coordinate.row : coordinate.row + deltaRow;
+    if (nextCol < 0 || nextRow < 0) return null;
+    return { column: nextCol, row: nextRow };
+  });
+}
+

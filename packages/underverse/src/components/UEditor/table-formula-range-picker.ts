@@ -46,7 +46,10 @@ export function getFormulaEditingTableContext(view: EditorView) {
   for (let depth = $from.depth; depth > 0; depth -= 1) {
     const node = $from.node(depth);
     if (node.type.name !== "tableCell" && node.type.name !== "tableHeader") continue;
-    if (!getCellText(node).startsWith("=")) return null;
+    const text = getCellText(node);
+    const rawFormula = typeof node.attrs.formula === "string" ? node.attrs.formula.trim() : "";
+    const isEditing = text.startsWith("=");
+    if (!isEditing && !rawFormula) return null;
 
     const cellPos = $from.before(depth);
     const cellDom = view.nodeDOM(cellPos);
@@ -64,11 +67,14 @@ export function getFormulaEditingTableContext(view: EditorView) {
       cellContentEnd: $from.end(depth),
       cellContentStart: $from.start(depth),
       cellDom,
-      formula: getCellText(node),
+      column: formulaCellRect.left,
+      formula: isEditing ? text : rawFormula,
+      formulaCellLabel: `${indexToColumnName(formulaCellRect.left)}${formulaCellRect.top + 1}`,
+      isEditing,
+      row: formulaCellRect.top,
       tableDom,
       tableNode,
       tablePos: $from.before(tableDepth),
-      formulaCellLabel: `${indexToColumnName(formulaCellRect.left)}${formulaCellRect.top + 1}`,
     };
   }
 
@@ -247,7 +253,7 @@ export function beginFormulaRangePick(view: EditorView, event: MouseEvent): Form
   if (event.button !== 0) return null;
 
   const formulaCell = getFormulaEditingTableContext(view);
-  if (!formulaCell) return null;
+  if (!formulaCell || !formulaCell.isEditing) return null;
 
   const picked = getFormulaTableCellInfo(view, event.target, formulaCell.tablePos);
   if (!picked || picked.cell === formulaCell.cellDom) return null;

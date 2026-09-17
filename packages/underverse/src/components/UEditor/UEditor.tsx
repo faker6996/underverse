@@ -19,6 +19,7 @@ import { CustomBubbleMenu, CustomFloatingMenu } from "./menus";
 import { CharacterCountDisplay } from "./CharacterCount";
 import { prepareUEditorContentForSave, UEditorPrepareContentForSaveError } from "./prepare-content-for-save";
 import { TableControls } from "./table-controls";
+import { TableAutoFillHandle } from "./table-autofill-handle";
 import { UEDITOR_PROSEMIRROR_CLASS_NAME } from "./editor-styles";
 import { resolveEventElement } from "./table-dom-utils";
 import { useUEditorTableInteractions } from "./use-table-interactions";
@@ -298,7 +299,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           const KeyboardEventCtor = _view.dom.ownerDocument.defaultView?.KeyboardEvent;
           if (!KeyboardEventCtor || !(event instanceof KeyboardEventCtor)) return false;
           const formulaContext = getFormulaEditingTableContext(_view);
-          if (formulaContext && event.key === "Enter") {
+          if (formulaContext?.isEditing && event.key === "Enter") {
             event.preventDefault();
             event.stopPropagation();
             const activeEditor = editorInstanceRef.current;
@@ -307,7 +308,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
             }
             return true;
           }
-          if (formulaContext && event.key === "Escape") {
+          if (formulaContext?.isEditing && event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
             cancelFormulaEditing(_view);
@@ -669,6 +670,12 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
             editor={editor}
             containerRef={editorContentRef}
             showCellInspector={showBubbleMenu}
+          />
+        )}
+        {editable && (
+          <TableAutoFillHandle
+            editor={editor}
+            containerRef={editorContentRef}
           />
         )}
         <EditorContent

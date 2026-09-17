@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 
+import { installJSDOM } from "./helpers/setup-jsdom.mjs";
 import { importTsModule } from "./helpers/import-ts-module.mjs";
+
+const restoreDom = installJSDOM();
+after(() => restoreDom());
 
 const componentsRoot = path.resolve(import.meta.dirname, "../src/components");
 
@@ -420,4 +424,476 @@ test("UEditor table formula dependency graph avoids stack overflow for reverse-o
   assert.equal(order.order[0], "A2");
   assert.equal(order.order.at(-1), `A${cellCount + 1}`);
   assert.equal(order.circular.size, 0);
+});
+
+test("UEditor table formula shiftFormulaReferences shifts relative and preserves absolute references", async () => {
+  const references = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-references.ts"));
+
+  // Basic row shifting
+  assert.equal(references.shiftFormulaReferences("=A1+B1", 0, 1), "=A2+B2");
+  assert.equal(references.shiftFormulaReferences("=SUM(A1:A3)", 0, 2), "=SUM(A3:A5)");
+
+  // Basic column shifting
+  assert.equal(references.shiftFormulaReferences("=A1+B1", 1, 0), "=B1+C1");
+  assert.equal(references.shiftFormulaReferences("=A1*2", 2, 0), "=C1*2");
+
+  // Diagonal shifting (both row and column)
+  assert.equal(references.shiftFormulaReferences("=A1+B2", 2, 3), "=C4+D5");
+
+  // Absolute references preservation
+  assert.equal(references.shiftFormulaReferences("=$A$1+B1", 1, 2), "=$A$1+C3");
+  assert.equal(references.shiftFormulaReferences("=A$1+$B2", 1, 2), "=B$1+$B4");
+
+  // Out of bounds shifts to negative index -> #REF!
+  assert.equal(references.shiftFormulaReferences("=A1", -1, 0), "=#REF!");
+  assert.equal(references.shiftFormulaReferences("=A1", 0, -1), "=#REF!");
+  assert.equal(references.shiftFormulaReferences("=B2+A1", -1, -1), "=A1+#REF!");
+});
+
+test("UEditor table formula clipboard serializes and parses grid with formulas and coordinates", async () => {
+  const clipboard = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-clipboard.ts"));
+
+  const grid = {
+    sourceCol: 2,
+    sourceRow: 0,
+    colCount: 1,
+    rowCount: 2,
+    cells: [
+      [{ formula: "=A1+B1", numberFormat: "number", computedValue: "30", text: "30" }],
+      [{ formula: "=A2+B2", numberFormat: "number", computedValue: "50", text: "50" }],
+    ],
+    plainText: "30\n50",
+  };
+
+  const html = clipboard.serializeTableGridToHtml(grid);
+  assert.ok(html.includes('data-formula="=A1+B1"'));
+  assert.ok(html.includes('data-source-col="2"'));
+  assert.ok(html.includes('data-source-row="0"'));
+
+  const parsed = clipboard.parseTableGridFromHtml(html);
+  assert.ok(parsed);
+  assert.equal(parsed.sourceCol, 2);
+  assert.equal(parsed.sourceRow, 0);
+  assert.equal(parsed.colCount, 1);
+  assert.equal(parsed.rowCount, 2);
+  assert.equal(parsed.cells[0][0].formula, "=A1+B1");
+  assert.equal(parsed.cells[1][0].formula, "=A2+B2");
+});
+
+test("UEditor formula range picker detects existing formula cell as isEditing: false", async () => {
+  const { Editor } = await import("@tiptap/core");
+  const { default: Document } = await import("@tiptap/extension-document");
+  const { default: Paragraph } = await import("@tiptap/extension-paragraph");
+  const { default: Text } = await import("@tiptap/extension-text");
+
+  const { CustomTableCell, CustomTableHeader } = await importTsModule(path.join(componentsRoot, "UEditor/extensions.ts"));
+  const { default: UEditorTable } = await importTsModule(path.join(componentsRoot, "UEditor/table-align.ts"));
+  const { default: UEditorTableRow } = await importTsModule(path.join(componentsRoot, "UEditor/table-row.ts"));
+  const { getFormulaEditingTableContext } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-range-picker.ts"));
+
+  const editor = new Editor({
+    extensions: [
+      Document,
+      Paragraph,
+      Text,
+      UEditorTable,
+      UEditorTableRow,
+      CustomTableCell,
+      CustomTableHeader,
+    ],
+    content: `
+      <table>
+        <tbody>
+          <tr>
+            <td>10</td>
+            <td>20</td>
+            <td data-formula="=A1+B1" data-computed-value="30">30</td>
+          </tr>
+          <tr>
+            <td>30</td>
+            <td>40</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    `,
+  });
+
+  // Find pos inside cell C1 (which has formula)
+  let formulaPos = null;
+  editor.state.doc.descendants((node, pos) => {
+    if (formulaPos != null) return false;
+    if (node.type.name === "tableCell" && node.attrs.formula === "=A1+B1") {
+      formulaPos = pos + 2; // inside paragraph
+      return false;
+    }
+    return true;
+  });
+
+  assert.ok(formulaPos);
+  editor.commands.setTextSelection(formulaPos);
+
+  const context = getFormulaEditingTableContext(editor.view);
+  assert.ok(context);
+  assert.equal(context.isEditing, false);
+  assert.equal(context.formula, "=A1+B1");
+  assert.equal(context.column, 2);
+  assert.equal(context.row, 0);
+
+  // Now check a non-formula cell (A1)
+  let normalPos = null;
+  editor.state.doc.descendants((node, pos) => {
+    if (normalPos != null) return false;
+    if (node.type.name === "tableCell" && !node.attrs.formula) {
+      normalPos = pos + 2;
+      return false;
+    }
+    return true;
+  });
+
+  assert.ok(normalPos);
+  editor.commands.setTextSelection(normalPos);
+
+  const normalContext = getFormulaEditingTableContext(editor.view);
+  assert.equal(normalContext, null);
+
+  editor.destroy();
+});
+
+test("UEditor copyTableSelection and pasteTableSelection shifts relative formulas", async () => {
+  const { Editor } = await import("@tiptap/core");
+  const { default: Document } = await import("@tiptap/extension-document");
+  const { default: Paragraph } = await import("@tiptap/extension-paragraph");
+  const { default: Text } = await import("@tiptap/extension-text");
+
+  const { CustomTableCell, CustomTableHeader } = await importTsModule(path.join(componentsRoot, "UEditor/extensions.ts"));
+  const { default: UEditorTable } = await importTsModule(path.join(componentsRoot, "UEditor/table-align.ts"));
+  const { default: UEditorTableRow } = await importTsModule(path.join(componentsRoot, "UEditor/table-row.ts"));
+  const { TableFormulaRecalculation } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-recalculation.ts"));
+  const { TableFormulaClipboard, copyTableSelection, pasteTableSelection } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-clipboard.ts"));
+
+  const editor = new Editor({
+    extensions: [
+      Document,
+      Paragraph,
+      Text,
+      UEditorTable,
+      UEditorTableRow,
+      CustomTableCell,
+      CustomTableHeader,
+      TableFormulaRecalculation,
+      TableFormulaClipboard,
+    ],
+    content: `
+      <table>
+        <tbody>
+          <tr>
+            <td>10</td>
+            <td>20</td>
+            <td data-formula="=A1+B1" data-computed-value="30">30</td>
+          </tr>
+          <tr>
+            <td>100</td>
+            <td>200</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    `,
+  });
+
+  const { TableMap } = await import("@tiptap/pm/tables");
+  let tableNode = null;
+  let tableStart = 0;
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === "table") {
+      tableNode = node;
+      tableStart = pos + 1;
+      return false;
+    }
+    return true;
+  });
+
+  assert.ok(tableNode);
+  const map = TableMap.get(tableNode);
+  const c1Pos = tableStart + map.map[0 * map.width + 2] + 2;
+  const c2Pos = tableStart + map.map[1 * map.width + 2] + 2;
+
+  // Focus C1
+  editor.commands.setTextSelection(c1Pos);
+
+  // Mock clipboard event
+  const clipboardStore = new Map();
+  const mockClipboardEvent = {
+    clipboardData: {
+      setData: (type, val) => clipboardStore.set(type, val),
+      getData: (type) => clipboardStore.get(type) ?? "",
+      clearData: () => clipboardStore.clear(),
+    },
+    preventDefault: () => {},
+  };
+
+  // Copy C1
+  const copySuccess = copyTableSelection(editor.view, mockClipboardEvent, false);
+  assert.equal(copySuccess, true);
+
+  // Focus C2 (target cell)
+  editor.commands.setTextSelection(c2Pos);
+
+  // Paste into C2
+  const pasteSuccess = pasteTableSelection(editor.view, mockClipboardEvent, editor);
+  assert.equal(pasteSuccess, true);
+
+  // Verify C2 has shifted formula '=A2+B2' and computedValue '300'
+  let updatedC2Node = null;
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "tableCell" && node.attrs.formula === "=A2+B2") {
+      updatedC2Node = node;
+    }
+  });
+
+  assert.ok(updatedC2Node, "Expected C2 cell to have shifted formula =A2+B2");
+  assert.equal(updatedC2Node.attrs.formula, "=A2+B2");
+  assert.equal(updatedC2Node.attrs.computedValue, "300");
+
+  editor.destroy();
+});
+
+test("UEditor autofill propagates formula across rows and recalculates all cells", async () => {
+  const { Editor } = await import("@tiptap/core");
+  const { default: Document } = await import("@tiptap/extension-document");
+  const { default: Paragraph } = await import("@tiptap/extension-paragraph");
+  const { default: Text } = await import("@tiptap/extension-text");
+
+  const { CustomTableCell, CustomTableHeader } = await importTsModule(path.join(componentsRoot, "UEditor/extensions.ts"));
+  const { default: UEditorTable } = await importTsModule(path.join(componentsRoot, "UEditor/table-align.ts"));
+  const { default: UEditorTableRow } = await importTsModule(path.join(componentsRoot, "UEditor/table-row.ts"));
+  const { TableFormulaRecalculation } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-recalculation.ts"));
+  const { shiftFormulaReferences } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-references.ts"));
+  const { recalculateActiveTableFormulas } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-commands.ts"));
+  const { TableMap } = await import("@tiptap/pm/tables");
+
+  const editor = new Editor({
+    extensions: [
+      Document,
+      Paragraph,
+      Text,
+      UEditorTable,
+      UEditorTableRow,
+      CustomTableCell,
+      CustomTableHeader,
+      TableFormulaRecalculation,
+    ],
+    content: `
+      <table>
+        <tbody>
+          <tr>
+            <td>10</td>
+            <td>20</td>
+            <td data-formula="=A1+B1" data-computed-value="30">30</td>
+          </tr>
+          <tr>
+            <td>30</td>
+            <td>40</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>50</td>
+            <td>60</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    `,
+  });
+
+  let c1Pos = 0;
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === "tableCell" && node.attrs.formula === "=A1+B1") {
+      c1Pos = pos + 2;
+      return false;
+    }
+    return true;
+  });
+  assert.ok(c1Pos);
+  editor.commands.setTextSelection(c1Pos);
+
+  let tableNode = null;
+  let tableStart = 0;
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === "table") {
+      tableNode = node;
+      tableStart = pos + 1;
+      return false;
+    }
+    return true;
+  });
+
+  assert.ok(tableNode);
+  const map = TableMap.get(tableNode);
+  const sourceCol = 2;
+  const sourceRow = 0;
+  const sourceFormula = "=A1+B1";
+
+  // Simulate autofill drag down from row 0 to row 2
+  let tr = editor.state.tr;
+  for (let r = 1; r <= 2; r += 1) {
+    const deltaRow = r - sourceRow;
+    const cellPos = tableStart + map.map[r * map.width + sourceCol];
+    const targetNode = tr.doc.nodeAt(cellPos);
+    assert.ok(targetNode);
+    const shifted = shiftFormulaReferences(sourceFormula, 0, deltaRow);
+    tr = tr.setNodeMarkup(cellPos, undefined, {
+      ...targetNode.attrs,
+      formula: shifted,
+      computedValue: null,
+      numberFormat: "number",
+    });
+  }
+
+  editor.view.dispatch(tr);
+  recalculateActiveTableFormulas(editor);
+
+  let updatedTableNode = null;
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "table") {
+      updatedTableNode = node;
+      return false;
+    }
+    return true;
+  });
+
+  assert.ok(updatedTableNode);
+  const updatedMap = TableMap.get(updatedTableNode);
+
+  // Check C2 (=A2+B2 -> 30 + 40 = 70)
+  const c2Node = updatedTableNode.nodeAt(updatedMap.map[1 * updatedMap.width + 2]);
+  assert.equal(c2Node?.attrs.formula, "=A2+B2");
+  assert.equal(c2Node?.attrs.computedValue, "70");
+
+  // Check C3 (=A3+B3 -> 50 + 60 = 110)
+  const c3Node = updatedTableNode.nodeAt(updatedMap.map[2 * updatedMap.width + 2]);
+  assert.equal(c3Node?.attrs.formula, "=A3+B3");
+  assert.equal(c3Node?.attrs.computedValue, "110");
+
+  editor.destroy();
+});
+
+test("UEditor autofill propagates formula horizontally across columns and recalculates all cells", async () => {
+  const { Editor } = await import("@tiptap/core");
+  const { default: Document } = await import("@tiptap/extension-document");
+  const { default: Paragraph } = await import("@tiptap/extension-paragraph");
+  const { default: Text } = await import("@tiptap/extension-text");
+  const { CustomTableCell, CustomTableHeader } = await importTsModule(path.join(componentsRoot, "UEditor/extensions.ts"));
+  const { default: UEditorTable } = await importTsModule(path.join(componentsRoot, "UEditor/table-align.ts"));
+  const { default: UEditorTableRow } = await importTsModule(path.join(componentsRoot, "UEditor/table-row.ts"));
+  const { TableFormulaRecalculation } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-recalculation.ts"));
+  const { shiftFormulaReferences } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-references.ts"));
+  const { recalculateActiveTableFormulas } = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-commands.ts"));
+  const { TableMap } = await import("@tiptap/pm/tables");
+
+  const editor = new Editor({
+    extensions: [
+      Document,
+      Paragraph,
+      Text,
+      UEditorTable,
+      UEditorTableRow,
+      CustomTableCell,
+      CustomTableHeader,
+      TableFormulaRecalculation,
+    ],
+    content: `
+      <table>
+        <tbody>
+          <tr>
+            <td>10</td>
+            <td>20</td>
+            <td>30</td>
+          </tr>
+          <tr>
+            <td>40</td>
+            <td>50</td>
+            <td>60</td>
+          </tr>
+          <tr>
+            <td data-formula="=SUM(A1:A2)" data-computed-value="50">50</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    `,
+  });
+
+  let a3Pos = 0;
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === "tableCell" && node.attrs.formula === "=SUM(A1:A2)") {
+      a3Pos = pos + 2;
+      return false;
+    }
+    return true;
+  });
+  assert.ok(a3Pos);
+  editor.commands.setTextSelection(a3Pos);
+
+  let tableNode = null;
+  let tableStart = 0;
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === "table") {
+      tableNode = node;
+      tableStart = pos + 1;
+      return false;
+    }
+    return true;
+  });
+
+  assert.ok(tableNode);
+  const map = TableMap.get(tableNode);
+  const sourceCol = 0;
+  const sourceRow = 2;
+  const sourceFormula = "=SUM(A1:A2)";
+
+  // Simulate autofill drag right from col 0 to col 2 on row 2
+  let tr = editor.state.tr;
+  for (let c = 1; c <= 2; c += 1) {
+    const deltaCol = c - sourceCol;
+    const cellPos = tableStart + map.map[sourceRow * map.width + c];
+    const targetNode = tr.doc.nodeAt(cellPos);
+    assert.ok(targetNode);
+    const shifted = shiftFormulaReferences(sourceFormula, deltaCol, 0);
+    tr = tr.setNodeMarkup(cellPos, undefined, {
+      ...targetNode.attrs,
+      formula: shifted,
+      computedValue: null,
+      numberFormat: "number",
+    });
+  }
+
+  editor.view.dispatch(tr);
+  recalculateActiveTableFormulas(editor);
+
+  let updatedTableNode = null;
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "table") {
+      updatedTableNode = node;
+      return false;
+    }
+    return true;
+  });
+
+  assert.ok(updatedTableNode);
+  const updatedMap = TableMap.get(updatedTableNode);
+
+  // Check B3 (=SUM(B1:B2) -> 20 + 50 = 70)
+  const b3Node = updatedTableNode.nodeAt(updatedMap.map[2 * updatedMap.width + 1]);
+  assert.equal(b3Node?.attrs.formula, "=SUM(B1:B2)");
+  assert.equal(b3Node?.attrs.computedValue, "70");
+
+  // Check C3 (=SUM(C1:C2) -> 30 + 60 = 90)
+  const c3Node = updatedTableNode.nodeAt(updatedMap.map[2 * updatedMap.width + 2]);
+  assert.equal(c3Node?.attrs.formula, "=SUM(C1:C2)");
+  assert.equal(c3Node?.attrs.computedValue, "90");
+
+  editor.destroy();
 });

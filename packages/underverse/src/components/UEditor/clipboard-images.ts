@@ -1,5 +1,6 @@
 import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
+import { isInTable } from "@tiptap/pm/tables";
 import { getClipboardTableContent, getClipboardTsvTableContent, hasClipboardHtmlTable } from "./clipboard-tables";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
 import { resolveUEditorImageFiles } from "./image-file-upload";
@@ -90,21 +91,23 @@ export const ClipboardImages = Extension.create<ClipboardImagesOptions>({
           handlePaste: (_view, event) => {
             if (!event || !event.clipboardData) return false;
 
-            const tableContent = getClipboardTableContent(event.clipboardData);
-            if (tableContent) {
-              event.preventDefault();
-              editor.chain().focus().insertContent(tableContent).run();
-              return true;
-            }
+            if (!isInTable(editor.state)) {
+              const tableContent = getClipboardTableContent(event.clipboardData);
+              if (tableContent) {
+                event.preventDefault();
+                editor.chain().focus().insertContent(tableContent).run();
+                return true;
+              }
 
-            // Let ProseMirror preserve surrounding rich text and multiple tables.
-            if (hasClipboardHtmlTable(event.clipboardData)) return false;
+              // Let ProseMirror preserve surrounding rich text and multiple tables.
+              if (hasClipboardHtmlTable(event.clipboardData)) return false;
 
-            const tsvTableContent = getClipboardTsvTableContent(event.clipboardData);
-            if (tsvTableContent) {
-              event.preventDefault();
-              editor.chain().focus().insertContent(tsvTableContent).run();
-              return true;
+              const tsvTableContent = getClipboardTsvTableContent(event.clipboardData);
+              if (tsvTableContent) {
+                event.preventDefault();
+                editor.chain().focus().insertContent(tsvTableContent).run();
+                return true;
+              }
             }
 
             const files = getImageFiles(event.clipboardData);

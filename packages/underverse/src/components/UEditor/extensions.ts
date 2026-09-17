@@ -55,6 +55,7 @@ import { isSafeUEditorUrl } from "./url-safety";
 import { CodeBlockView } from "./CodeBlockView";
 import { createOptimizedLowlightPlugin, type LowlightInstance } from "./optimized-lowlight";
 import { TableFormulaRecalculation } from "./table-formula-recalculation";
+import { TableFormulaClipboard } from "./table-formula-clipboard";
 import type { UEditorPortalContainerGetter } from "./portal-context";
 
 function getFormulaStateAttributes(attributes: Record<string, unknown>) {
@@ -798,6 +799,7 @@ export function buildUEditorExtensions({
       },
     }),
     TableFormulaRecalculation,
+    TableFormulaClipboard,
     CharacterCount.configure({
       limit: maxCharacters,
     }),

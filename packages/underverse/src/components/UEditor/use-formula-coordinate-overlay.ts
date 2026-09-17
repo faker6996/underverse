@@ -27,12 +27,22 @@ function setPosition(element: HTMLElement, left: number, top: number, width?: nu
   if (height != null) element.style.height = `${Math.max(0, height)}px`;
 }
 
-function createCoordinateLabel(ownerDocument: Document, kind: "column" | "row", label: string) {
+function createCoordinateLabel(ownerDocument: Document, kind: "column" | "row", label: string, isActive = false) {
   const element = ownerDocument.createElement("span");
   element.dataset.ueditorFormulaCoordinate = kind;
+  if (isActive) element.dataset.active = "true";
   element.textContent = label;
+  element.className = isActive
+    ? "pointer-events-none absolute z-30 flex items-center justify-center rounded-[2px] border border-primary/40 bg-primary/15 px-1 font-mono text-[10px] font-semibold leading-none text-primary ring-1 ring-primary/20 select-none"
+    : "pointer-events-none absolute z-30 flex items-center justify-center rounded-[2px] border border-border/70 bg-muted/65 px-1 font-mono text-[10px] font-medium leading-none text-muted-foreground/90 select-none";
+  return element;
+}
+
+function createActiveCellHighlight(ownerDocument: Document, label: string) {
+  const element = ownerDocument.createElement("span");
+  element.dataset.ueditorFormulaActiveCell = label;
   element.className =
-    "pointer-events-none absolute z-30 flex items-center justify-center rounded-[3px] border border-primary/35 bg-primary/90 px-1 font-mono text-[10px] font-semibold leading-none text-primary-foreground shadow-sm";
+    "pointer-events-none absolute z-[20] rounded-[2px] border-2 border-primary/75 bg-primary/[0.04]";
   return element;
 }
 
@@ -143,54 +153,56 @@ export function useFormulaCoordinateOverlay(
       const fallbackRowHeight = map.height > 0 ? tableRect.height / map.height : 0;
       const children: HTMLElement[] = [];
 
-      const actions = editorDocument.createElement("div");
-      actions.dataset.ueditorFormulaActions = "";
-      actions.className =
-        "pointer-events-auto absolute z-50 flex items-center gap-1 rounded-md border border-border bg-background p-1 shadow-md";
-      const formulaCellRect = context.cellDom.getBoundingClientRect();
-      const formulaActionsHeight = 34;
-      const formulaActionsTop = formulaCellRect.bottom + 4 + formulaActionsHeight > tableRect.bottom
-        ? Math.max(containerRect.top + 4, formulaCellRect.top - formulaActionsHeight - 4)
-        : formulaCellRect.bottom + 4;
-      setPosition(
-        actions,
-        formulaCellRect.left - containerRect.left + container.scrollLeft,
-        formulaActionsTop - containerRect.top + container.scrollTop,
-      );
+      if (context.isEditing) {
+        const actions = editorDocument.createElement("div");
+        actions.dataset.ueditorFormulaActions = "";
+        actions.className =
+          "pointer-events-auto absolute z-50 flex items-center gap-1 rounded-md border border-border bg-background p-1 shadow-md";
+        const formulaCellRect = context.cellDom.getBoundingClientRect();
+        const formulaActionsHeight = 34;
+        const formulaActionsTop = formulaCellRect.bottom + 4 + formulaActionsHeight > tableRect.bottom
+          ? Math.max(containerRect.top + 4, formulaCellRect.top - formulaActionsHeight - 4)
+          : formulaCellRect.bottom + 4;
+        setPosition(
+          actions,
+          formulaCellRect.left - containerRect.left + container.scrollLeft,
+          formulaActionsTop - containerRect.top + container.scrollTop,
+        );
 
-      const applyButton = editorDocument.createElement("button");
-      applyButton.type = "button";
-      applyButton.dataset.ueditorFormulaApply = "";
-      applyButton.disabled = isDraftTableFormula(context.formula);
-      applyButton.textContent = `${applyButton.disabled ? "" : "✓ "}${labels.apply} (Enter)`;
-      applyButton.className =
-        "rounded bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45";
+        const applyButton = editorDocument.createElement("button");
+        applyButton.type = "button";
+        applyButton.dataset.ueditorFormulaApply = "";
+        applyButton.disabled = isDraftTableFormula(context.formula);
+        applyButton.textContent = `${applyButton.disabled ? "" : "✓ "}${labels.apply} (Enter)`;
+        applyButton.className =
+          "rounded bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45";
 
-      const cancelButton = editorDocument.createElement("button");
-      cancelButton.type = "button";
-      cancelButton.dataset.ueditorFormulaCancel = "";
-      cancelButton.textContent = `${labels.cancel} (Esc)`;
-      cancelButton.className =
-        "rounded px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted";
+        const cancelButton = editorDocument.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.dataset.ueditorFormulaCancel = "";
+        cancelButton.textContent = `${labels.cancel} (Esc)`;
+        cancelButton.className =
+          "rounded px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted";
 
-      const preserveSelection = (event: MouseEvent) => {
-        event.preventDefault();
-        event.stopPropagation();
-      };
-      applyButton.addEventListener("mousedown", preserveSelection);
-      cancelButton.addEventListener("mousedown", preserveSelection);
-      applyButton.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!applyButton.disabled) recalculateActiveTableFormulas(editor);
-      });
-      cancelButton.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        cancelFormulaEditing(editor.view);
-      });
-      actions.append(applyButton, cancelButton);
-      children.push(actions);
+        const preserveSelection = (event: MouseEvent) => {
+          event.preventDefault();
+          event.stopPropagation();
+        };
+        applyButton.addEventListener("mousedown", preserveSelection);
+        cancelButton.addEventListener("mousedown", preserveSelection);
+        applyButton.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!applyButton.disabled) recalculateActiveTableFormulas(editor);
+        });
+        cancelButton.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          cancelFormulaEditing(editor.view);
+        });
+        actions.append(applyButton, cancelButton);
+        children.push(actions);
+      }
 
       for (let column = 0; column < map.width; column += 1) {
         const segment = columnSegments[column] ?? {
@@ -198,7 +210,8 @@ export function useFormulaCoordinateOverlay(
           size: fallbackColumnWidth,
           span: map.width,
         };
-        const label = createCoordinateLabel(editorDocument, "column", indexToColumnName(column));
+        const isActive = context.column === column;
+        const label = createCoordinateLabel(editorDocument, "column", indexToColumnName(column), isActive);
         setPosition(label, segment.start, Math.max(0, tableTop - 22), segment.size, 20);
         children.push(label);
       }
@@ -209,7 +222,8 @@ export function useFormulaCoordinateOverlay(
           size: fallbackRowHeight,
           span: map.height,
         };
-        const label = createCoordinateLabel(editorDocument, "row", String(row + 1));
+        const isActive = context.row === row;
+        const label = createCoordinateLabel(editorDocument, "row", String(row + 1), isActive);
         setPosition(label, Math.max(0, tableLeft - 28), segment.start, 26, segment.size);
         children.push(label);
       }
@@ -219,7 +233,9 @@ export function useFormulaCoordinateOverlay(
       for (const info of cellInfos) {
         if (!info) continue;
         const cellRect = info.cell.getBoundingClientRect();
-        const highlight = info.label !== context.formulaCellLabel && blockedReferences.has(info.label)
+        const highlight = info.label === context.formulaCellLabel
+          ? createActiveCellHighlight(editorDocument, info.label)
+          : blockedReferences.has(info.label)
           ? createBlockedReferenceHighlight(editorDocument, info.label)
           : references.has(info.label)
             ? createReferenceHighlight(editorDocument, info.label)
