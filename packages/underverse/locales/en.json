@@ -293,7 +293,11 @@
       "avg": "Average values in a range",
       "min": "Smallest value in a range",
       "max": "Largest value in a range",
-      "count": "Count numeric cells in a range"
+      "count": "Count numeric cells in a range",
+      "round": "Round number to specified decimals",
+      "roundup": "Round number up (away from zero)",
+      "rounddown": "Round number down (toward zero)",
+      "abs": "Absolute value of a number"
     },
     "tableMenu": {
       "insert3x3": "Insert 3×3 Table",

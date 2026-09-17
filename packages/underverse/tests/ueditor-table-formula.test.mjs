@@ -48,6 +48,57 @@ test("UEditor table formula utilities evaluate basic formulas", async () => {
   assert.deepEqual(formula.evaluateBasicTableFormula("=COUNT(A1:A3)", getCellValue), { value: 3, error: null });
 });
 
+test("UEditor table formula utilities evaluate ROUND, ROUNDUP, ROUNDDOWN, and ABS", async () => {
+  const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
+
+  // Unit helper tests
+  assert.equal(formula.roundNumber(3.14159, 2), 3.14);
+  assert.equal(formula.roundNumber(3.5), 4);
+  assert.equal(formula.roundNumber(-3.5), -4);
+  assert.equal(formula.roundNumber(1250, -2), 1300);
+
+  assert.equal(formula.roundUp(3.2, 0), 4);
+  assert.equal(formula.roundUp(3.141, 2), 3.15);
+  assert.equal(formula.roundUp(-3.2, 0), -4);
+
+  assert.equal(formula.roundDown(3.8, 0), 3);
+  assert.equal(formula.roundDown(3.149, 2), 3.14);
+  assert.equal(formula.roundDown(-3.8, 0), -3);
+
+  // Formula evaluation tests
+  const values = new Map([
+    ["A1", "-15.556"],
+    ["A2", "3.2"],
+    ["A3", ""],
+    ["B1", "1250"],
+  ]);
+  const getCellValue = (label) => values.get(label);
+
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUND(3.14159, 2)", getCellValue), { value: 3.14, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUND(3.5)", getCellValue), { value: 4, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUND(B1, -2)", getCellValue), { value: 1300, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUND(A1, 2)", getCellValue), { value: -15.56, error: null });
+
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUNDUP(A2, 0)", getCellValue), { value: 4, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUNDUP(3.141, 2)", getCellValue), { value: 3.15, error: null });
+
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUNDDOWN(3.8, 0)", getCellValue), { value: 3, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUNDDOWN(3.149, 2)", getCellValue), { value: 3.14, error: null });
+
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ABS(-15)", getCellValue), { value: 15, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ABS(A1)", getCellValue), { value: 15.556, error: null });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ABS(10 - 25)", getCellValue), { value: 15, error: null });
+
+  // Empty cell returns empty
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUND(A3)", getCellValue), { value: null, error: null, empty: true });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ABS(A3)", getCellValue), { value: null, error: null, empty: true });
+
+  // Invalid formulas: ranges or wrong argument count
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUND(A1:A2)", getCellValue), { value: null, error: "invalid-formula" });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ABS(A1, 2)", getCellValue), { value: null, error: "invalid-formula" });
+  assert.deepEqual(formula.evaluateBasicTableFormula("=ROUND(1, 2, 3)", getCellValue), { value: null, error: "invalid-formula" });
+});
+
 test("UEditor table formula references follow structural insertions, deletions, and moves", async () => {
   const references = await importTsModule(path.join(componentsRoot, "UEditor/table-formula-references.ts"));
   const formula = await importTsModule(path.join(componentsRoot, "UEditor/table-formula.ts"));
@@ -141,7 +192,7 @@ test("UEditor table formula suggestions filter spreadsheet functions", async () 
 
   assert.deepEqual(
     suggestion.buildFormulaSuggestionItems({ query: "" }).map((item) => item.name),
-    ["SUM", "AVG", "MIN", "MAX", "COUNT"],
+    ["SUM", "AVG", "MIN", "MAX", "COUNT", "ROUND", "ROUNDUP", "ROUNDDOWN", "ABS"],
   );
   assert.deepEqual(
     suggestion.buildFormulaSuggestionItems({ query: "m" }).map((item) => item.name),
@@ -151,8 +202,18 @@ test("UEditor table formula suggestions filter spreadsheet functions", async () 
     suggestion.buildFormulaSuggestionItems({ query: "co" }).map((item) => item.name),
     ["COUNT"],
   );
+  assert.deepEqual(
+    suggestion.buildFormulaSuggestionItems({ query: "rou" }).map((item) => item.name),
+    ["ROUND", "ROUNDUP", "ROUNDDOWN"],
+  );
+  assert.deepEqual(
+    suggestion.buildFormulaSuggestionItems({ query: "ab" }).map((item) => item.name),
+    ["ABS"],
+  );
   assert.deepEqual(suggestion.buildFormulaSuggestionItems({ query: "unknown" }), []);
   assert.equal(suggestion.isFormulaFunctionSuggestionQuery("SUM"), true);
+  assert.equal(suggestion.isFormulaFunctionSuggestionQuery("ROUND"), true);
+  assert.equal(suggestion.isFormulaFunctionSuggestionQuery("ABS"), true);
   assert.equal(suggestion.isFormulaFunctionSuggestionQuery("SUM("), false);
   assert.equal(suggestion.isFormulaFunctionSuggestionQuery("SUM(A2:A3)"), false);
   assert.deepEqual(suggestion.buildFormulaSuggestionItems({ query: "SUM(A2:A3)" }), []);

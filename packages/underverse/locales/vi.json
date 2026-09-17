@@ -293,7 +293,11 @@
       "avg": "Tính trung bình các giá trị trong vùng",
       "min": "Giá trị nhỏ nhất trong vùng",
       "max": "Giá trị lớn nhất trong vùng",
-      "count": "Đếm các ô dạng số trong vùng"
+      "count": "Đếm các ô dạng số trong vùng",
+      "round": "Làm tròn số theo số chữ số thập phân",
+      "roundup": "Làm tròn số lên (hướng ra xa 0)",
+      "rounddown": "Làm tròn số xuống (hướng về 0)",
+      "abs": "Giá trị tuyệt đối của một số"
     },
     "tableMenu": {
       "insert3x3": "Chèn bảng 3×3",

@@ -59,6 +59,26 @@ const FORMULA_FUNCTIONS: FormulaSuggestionItem[] = [
     signature: "COUNT(range)",
     descriptionKey: "formulaSuggestion.count",
   },
+  {
+    name: "ROUND",
+    signature: "ROUND(number, [decimals])",
+    descriptionKey: "formulaSuggestion.round",
+  },
+  {
+    name: "ROUNDUP",
+    signature: "ROUNDUP(number, [decimals])",
+    descriptionKey: "formulaSuggestion.roundup",
+  },
+  {
+    name: "ROUNDDOWN",
+    signature: "ROUNDDOWN(number, [decimals])",
+    descriptionKey: "formulaSuggestion.rounddown",
+  },
+  {
+    name: "ABS",
+    signature: "ABS(number)",
+    descriptionKey: "formulaSuggestion.abs",
+  },
 ];
 
 function isInTableCell(editor: Editor) {

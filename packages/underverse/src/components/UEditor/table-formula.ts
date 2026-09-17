@@ -68,7 +68,41 @@ type FormulaToken =
 
 const CELL_ADDRESS_RE = /^(\$?)([A-Z]+)(\$?)([1-9]\d*)$/i;
 const CELL_RANGE_RE = /^(\$?[A-Z]+\$?[1-9]\d*):(\$?[A-Z]+\$?[1-9]\d*)$/i;
-const SUPPORTED_FUNCTIONS = new Set(["SUM", "AVG", "MIN", "MAX", "COUNT"]);
+const SUPPORTED_FUNCTIONS = new Set([
+  "SUM",
+  "AVG",
+  "MIN",
+  "MAX",
+  "COUNT",
+  "ROUND",
+  "ROUNDUP",
+  "ROUNDDOWN",
+  "ABS",
+]);
+
+export function roundNumber(value: number, decimals = 0): number {
+  if (!Number.isFinite(value)) return value;
+  const d = Math.trunc(decimals);
+  const sign = value < 0 ? -1 : 1;
+  const absValue = Math.abs(value);
+  return sign * Number(`${Math.round(Number(`${absValue}e${d}`))}e${-d}`);
+}
+
+export function roundUp(value: number, decimals = 0): number {
+  if (!Number.isFinite(value)) return value;
+  const d = Math.trunc(decimals);
+  const sign = value < 0 ? -1 : 1;
+  const absValue = Math.abs(value);
+  return sign * Number(`${Math.ceil(Number(`${absValue}e${d}`))}e${-d}`);
+}
+
+export function roundDown(value: number, decimals = 0): number {
+  if (!Number.isFinite(value)) return value;
+  const d = Math.trunc(decimals);
+  const sign = value < 0 ? -1 : 1;
+  const absValue = Math.abs(value);
+  return sign * Number(`${Math.floor(Number(`${absValue}e${d}`))}e${-d}`);
+}
 
 export function columnNameToIndex(columnName: string) {
   const normalized = columnName.trim().toUpperCase();
@@ -751,35 +785,54 @@ class FormulaParser {
       return { value: null, error: "invalid-formula" };
     }
 
+    const isAdvancedMath = name === "ROUND" || name === "ROUNDUP" || name === "ROUNDDOWN" || name === "ABS";
     const values: number[] = [];
+    let hasEmptyArg = false;
+    let argCount = 0;
+
     while (true) {
       const token = this.tokens[this.index];
       if (!token) {
         return { value: null, error: "invalid-formula" };
       }
 
+      argCount += 1;
+
       if (token.type === "range") {
+        if (isAdvancedMath) {
+          return { value: null, error: "invalid-formula" };
+        }
         this.index += 1;
         const range = parseTableCellRange(token.value);
         if (!range) return { value: null, error: "invalid-reference" };
         for (const label of getTableCellRangeLabels(range)) {
-          if (name === "COUNT") {
-            const cellValue = this.readOptionalCellNumber(label);
-            if (cellValue != null) values.push(cellValue);
-            continue;
-          }
-
           const cellValue = this.readOptionalCellNumber(label);
           if (cellValue != null) values.push(cellValue);
         }
-      } else if (token.type === "cell") {
+      } else if (token.type === "cell" && this.tokens[this.index + 1]?.type !== "operator") {
         this.index += 1;
-        const cellValue = this.readOptionalCellNumber(token.value);
-        if (cellValue != null) values.push(cellValue);
+        if (isAdvancedMath) {
+          const cellResult = this.readCellNumber(token.value);
+          if (cellResult.error) return cellResult;
+          if (cellResult.empty) {
+            hasEmptyArg = true;
+          } else if (cellResult.value != null) {
+            values.push(cellResult.value);
+          }
+        } else {
+          const cellValue = this.readOptionalCellNumber(token.value);
+          if (cellValue != null) values.push(cellValue);
+        }
       } else {
         const value = this.parseExpression();
         if (value.error) return value;
-        if (!value.empty && value.value != null) values.push(value.value);
+        if (value.empty) {
+          if (isAdvancedMath) {
+            hasEmptyArg = true;
+          }
+        } else if (value.value != null) {
+          values.push(value.value);
+        }
       }
 
       if (this.consumeComma()) {
@@ -800,6 +853,27 @@ class FormulaParser {
     if (name === "MIN") return toFiniteFormulaResult(values.length > 0 ? Math.min(...values) : 0);
     if (name === "MAX") return toFiniteFormulaResult(values.length > 0 ? Math.max(...values) : 0);
     if (name === "COUNT") return { value: values.length, error: null };
+
+    if (name === "ABS") {
+      if (argCount !== 1) return { value: null, error: "invalid-formula" };
+      if (hasEmptyArg) return { value: null, error: null, empty: true };
+      return toFiniteFormulaResult(Math.abs(values[0]));
+    }
+    if (name === "ROUND") {
+      if (argCount !== 1 && argCount !== 2) return { value: null, error: "invalid-formula" };
+      if (hasEmptyArg) return { value: null, error: null, empty: true };
+      return toFiniteFormulaResult(roundNumber(values[0], values[1] != null ? Math.trunc(values[1]) : 0));
+    }
+    if (name === "ROUNDUP") {
+      if (argCount !== 1 && argCount !== 2) return { value: null, error: "invalid-formula" };
+      if (hasEmptyArg) return { value: null, error: null, empty: true };
+      return toFiniteFormulaResult(roundUp(values[0], values[1] != null ? Math.trunc(values[1]) : 0));
+    }
+    if (name === "ROUNDDOWN") {
+      if (argCount !== 1 && argCount !== 2) return { value: null, error: "invalid-formula" };
+      if (hasEmptyArg) return { value: null, error: null, empty: true };
+      return toFiniteFormulaResult(roundDown(values[0], values[1] != null ? Math.trunc(values[1]) : 0));
+    }
 
     return { value: null, error: "invalid-formula" };
   }
