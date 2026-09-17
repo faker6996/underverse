@@ -25,6 +25,7 @@ import {
   CircleCheckBig,
   CircleDot,
   CalendarDays,
+  Image as ImageIcon,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { destroyTippyInstance, getFirstTippyInstance, hideTippyInstance, setTippyReferenceClientRect, tippy, type TippyInstanceResult } from "./tippy-interop";
@@ -33,6 +34,10 @@ import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from
 export type SlashCommandMessages = {
   noResults: string;
   basicBlocks: string;
+  style: string;
+  insert: string;
+  upload: string;
+  forms: string;
   text: string;
   textDesc: string;
   heading1: string;
@@ -61,6 +66,8 @@ export type SlashCommandMessages = {
   calloutDesc: string;
   bookmark: string;
   bookmarkDesc: string;
+  image: string;
+  imageDesc: string;
   fileCard: string;
   fileCardDesc: string;
   formCheckbox: string;
@@ -74,6 +81,10 @@ export type SlashCommandMessages = {
 const DEFAULT_MESSAGES: SlashCommandMessages = {
   noResults: "No results",
   basicBlocks: "Basic Blocks",
+  style: "Style",
+  insert: "Insert",
+  upload: "Upload",
+  forms: "Forms",
   text: "Text",
   textDesc: "Start writing with plain text",
   heading1: "Heading 1",
@@ -102,6 +113,8 @@ const DEFAULT_MESSAGES: SlashCommandMessages = {
   calloutDesc: "Highlight key info with a callout block",
   bookmark: "Bookmark Card",
   bookmarkDesc: "Embed a link as a bookmark card",
+  image: "Image",
+  imageDesc: "Upload or embed an image",
   fileCard: "File Attachment",
   fileCardDesc: "Upload a file card attachment",
   formCheckbox: "Form Checkbox",
@@ -121,6 +134,8 @@ export type SlashCommandItem = {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   description: string;
+  category?: "style" | "insert" | "upload" | "forms" | string;
+  badge?: string;
   searchTerms?: string[];
   command: (ctx: SlashCommandExecutionContext) => void;
 };
@@ -162,6 +177,12 @@ export function buildSlashCommandMessages(translate: (key: string) => string): S
   return {
     noResults: translate("slashCommand.noResults"),
     basicBlocks: translate("slashCommand.basicBlocks"),
+    style: translate("slashCommand.style") || "Style",
+    insert: translate("slashCommand.insert") || "Insert",
+    upload: translate("slashCommand.upload") || "Upload",
+    forms: translate("slashCommand.forms") || "Forms",
+    image: translate("slashCommand.image") || "Image",
+    imageDesc: translate("slashCommand.imageDesc") || "Upload or embed an image",
     text: translate("slashCommand.text"),
     textDesc: translate("slashCommand.textDesc"),
     heading1: translate("slashCommand.heading1"),
@@ -211,10 +232,13 @@ export function buildSlashCommandItems({
   const run = (handler: (ctx: SlashCommandExecutionContext) => void) => handler;
 
   return [
+    // --- Style ---
     {
       icon: Type,
       title: messages.text,
       description: messages.textDesc,
+      category: "style",
+      searchTerms: ["p", "paragraph", "text", "van ban", "vanban"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setParagraph().run();
       }),
@@ -223,6 +247,8 @@ export function buildSlashCommandItems({
       icon: Heading1,
       title: messages.heading1,
       description: messages.heading1Desc,
+      category: "style",
+      searchTerms: ["h1", "heading1", "tieu de 1", "tieude1"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setNode("heading", { level: 1 }).run();
       }),
@@ -231,6 +257,8 @@ export function buildSlashCommandItems({
       icon: Heading2,
       title: messages.heading2,
       description: messages.heading2Desc,
+      category: "style",
+      searchTerms: ["h2", "heading2", "tieu de 2", "tieude2"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setNode("heading", { level: 2 }).run();
       }),
@@ -239,6 +267,8 @@ export function buildSlashCommandItems({
       icon: Heading3,
       title: messages.heading3,
       description: messages.heading3Desc,
+      category: "style",
+      searchTerms: ["h3", "heading3", "tieu de 3", "tieude3"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setNode("heading", { level: 3 }).run();
       }),
@@ -247,6 +277,8 @@ export function buildSlashCommandItems({
       icon: List,
       title: messages.bulletList,
       description: messages.bulletListDesc,
+      category: "style",
+      searchTerms: ["ul", "bullet", "danh sach", "danhsach"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).toggleBulletList().run();
       }),
@@ -255,6 +287,8 @@ export function buildSlashCommandItems({
       icon: ListOrdered,
       title: messages.orderedList,
       description: messages.orderedListDesc,
+      category: "style",
+      searchTerms: ["ol", "number", "so", "thutu"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).toggleOrderedList().run();
       }),
@@ -263,6 +297,8 @@ export function buildSlashCommandItems({
       icon: ListTodo,
       title: messages.todoList,
       description: messages.todoListDesc,
+      category: "style",
+      searchTerms: ["todo", "task", "cong viec", "congviec", "checkbox"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).toggleTaskList().run();
       }),
@@ -271,6 +307,8 @@ export function buildSlashCommandItems({
       icon: Quote,
       title: messages.quote,
       description: messages.quoteDesc,
+      category: "style",
+      searchTerms: ["blockquote", "quote", "trich dan", "trichdan"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).toggleBlockquote().run();
       }),
@@ -279,31 +317,20 @@ export function buildSlashCommandItems({
       icon: FileCode,
       title: messages.codeBlock,
       description: messages.codeBlockDesc,
+      category: "style",
+      searchTerms: ["code", "pre", "ma", "laptrinh"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).toggleCodeBlock().run();
       }),
     },
-    {
-      icon: Minus,
-      title: messages.divider,
-      description: messages.dividerDesc,
-      command: run(({ editor, range }) => {
-        getCommandChain(editor, range).setHorizontalRule().run();
-      }),
-    },
-    {
-      icon: CalendarDays,
-      title: messages.date,
-      description: messages.dateDesc,
-      searchTerms: ["calendar", "date"],
-      command: run(({ editor, range }) => {
-        getCommandChain(editor, range).setDatePicker().run();
-      }),
-    },
+
+    // --- Insert ---
     {
       icon: Table,
       title: messages.table,
       description: messages.tableDesc,
+      category: "insert",
+      searchTerms: ["table", "grid", "bang"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
       }),
@@ -312,14 +339,38 @@ export function buildSlashCommandItems({
       icon: Info,
       title: messages.callout || "Callout",
       description: messages.calloutDesc || "Highlight key info with a callout block",
+      category: "insert",
+      searchTerms: ["callout", "alert", "note", "chu thich", "chuthich"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setCallout().run();
+      }),
+    },
+    {
+      icon: Minus,
+      title: messages.divider,
+      description: messages.dividerDesc,
+      category: "insert",
+      searchTerms: ["divider", "hr", "line", "phan cach", "phancach"],
+      command: run(({ editor, range }) => {
+        getCommandChain(editor, range).setHorizontalRule().run();
+      }),
+    },
+    {
+      icon: CalendarDays,
+      title: messages.date,
+      description: messages.dateDesc,
+      category: "insert",
+      searchTerms: ["calendar", "date", "ngay", "lich"],
+      command: run(({ editor, range }) => {
+        getCommandChain(editor, range).setDatePicker().run();
       }),
     },
     {
       icon: BookmarkIcon,
       title: messages.bookmark || "Bookmark Card",
       description: messages.bookmarkDesc || "Embed a link as a bookmark card",
+      category: "insert",
+      searchTerms: ["bookmark", "link", "the lien ket", "lienket"],
       command: run(({ editor, range }) => {
         const url = window.prompt("Enter URL for bookmark:");
         if (url) {
@@ -327,14 +378,41 @@ export function buildSlashCommandItems({
         }
       }),
     },
+
+    // --- Upload ---
+    {
+      icon: ImageIcon,
+      title: messages.image || "Image",
+      description: messages.imageDesc || "Upload or embed an image",
+      category: "upload",
+      searchTerms: ["image", "photo", "picture", "anh", "hinh anh"],
+      command: run(({ editor, range }) => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.onchange = () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = reader.result as string;
+            getCommandChain(editor, range).setImage({ src: dataUrl }).run();
+          };
+          reader.readAsDataURL(file);
+        };
+        input.click();
+      }),
+    },
     {
       icon: Paperclip,
       title: messages.fileCard || "File Attachment",
       description: messages.fileCardDesc || "Upload a file card attachment",
+      category: "upload",
+      searchTerms: ["file", "attachment", "tep", "dinh kem"],
       command: run(({ editor, range }) => {
         const input = document.createElement("input");
         input.type = "file";
-        input.onchange = async () => {
+        input.onchange = () => {
           const file = input.files?.[0];
           if (!file) return;
           const reader = new FileReader();
@@ -352,11 +430,14 @@ export function buildSlashCommandItems({
         input.click();
       }),
     },
+
+    // --- Forms ---
     {
       icon: CheckSquare,
       title: messages.formCheckbox,
       description: messages.formCheckboxDesc,
-      searchTerms: ["checkbox", "square checkbox"],
+      category: "forms",
+      searchTerms: ["checkbox", "square checkbox", "bieu mau", "o vuong"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setFormCheckbox().run();
       }),
@@ -365,7 +446,8 @@ export function buildSlashCommandItems({
       icon: CircleCheckBig,
       title: messages.roundCheckbox,
       description: messages.roundCheckboxDesc,
-      searchTerms: ["roundcheckbox", "round checkbox", "circle checkbox"],
+      category: "forms",
+      searchTerms: ["roundcheckbox", "round checkbox", "circle checkbox", "checkbox tron"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setFormCheckbox({ variant: "circle" }).run();
       }),
@@ -374,6 +456,8 @@ export function buildSlashCommandItems({
       icon: CircleDot,
       title: messages.formRadio,
       description: messages.formRadioDesc,
+      category: "forms",
+      searchTerms: ["radio", "form radio", "nut tron"],
       command: run(({ editor, range }) => {
         getCommandChain(editor, range).setFormRadio().run();
       }),
@@ -425,7 +509,14 @@ export const SlashCommandList = forwardRef<SlashCommandListRef, SlashCommandList
   }));
 
   if (props.items.length === 0) {
-    return <div role="status" className="w-72 p-4 text-center text-sm text-muted-foreground">{props.messages.noResults}</div>;
+    return (
+      <div
+        role="status"
+        className="w-[268px] p-3 text-center text-xs font-medium text-muted-foreground bg-popover/95 backdrop-blur-md border border-border/60 rounded-2xl shadow-xl select-none"
+      >
+        {props.messages.noResults}
+      </div>
+    );
   }
 
   return (
@@ -435,43 +526,86 @@ export const SlashCommandList = forwardRef<SlashCommandListRef, SlashCommandList
       role="listbox"
       aria-label={props.messages.basicBlocks}
       aria-activedescendant={`${listId}-option-${selectedIndex}`}
-      className="w-72 max-h-80 overflow-y-auto bg-card border border-border/50 rounded-2xl shadow-lg"
+      className="w-[268px] max-h-80 overflow-y-auto bg-popover/95 backdrop-blur-md text-popover-foreground border border-border/60 rounded-2xl p-1.5 shadow-2xl select-none focus:outline-none scrollbar-thin [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/20 hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/40"
     >
-      <div className="px-3 py-2 border-b">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{props.messages.basicBlocks}</span>
-      </div>
-      <div className="p-1">
-        {props.items.map((item, index) => (
-          <button
-            key={item.title}
-            type="button"
-            id={`${listId}-option-${index}`}
-            role="option"
-            aria-selected={selectedIndex === index}
-            tabIndex={-1}
-            data-index={index}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => props.command(item)}
-            className={cn(
-              "flex items-center w-full px-3 py-2.5 rounded-lg transition-colors group",
-              selectedIndex === index ? "bg-accent" : "hover:bg-accent/50",
+      {props.items.map((item, index) => {
+        const resolveCategoryKey = (cat?: string) => {
+          if (cat === "insert") return "insert";
+          if (cat === "upload") return "upload";
+          if (cat === "forms") return "forms";
+          return "style";
+        };
+
+        const currentCatKey = resolveCategoryKey(item.category);
+        const prevCatKey = index > 0 ? resolveCategoryKey(props.items[index - 1]?.category) : null;
+        const isFirstInCategory = prevCatKey !== currentCatKey;
+
+        const categoryLabel =
+          currentCatKey === "insert"
+            ? props.messages.insert || "Insert"
+            : currentCatKey === "upload"
+              ? props.messages.upload || "Upload"
+              : currentCatKey === "forms"
+                ? props.messages.forms || "Forms"
+                : props.messages.style || "Style";
+
+        return (
+          <React.Fragment key={`${item.title}-${index}`}>
+            {isFirstInCategory && (
+              <>
+                {index > 0 && <div className="my-1.5 mx-1 border-t border-border/40" />}
+                <div className="px-2.5 pt-2 pb-1 select-none">
+                  <span className="text-xs font-semibold text-muted-foreground/80">
+                    {categoryLabel}
+                  </span>
+                </div>
+              </>
             )}
-          >
-            <div
+            <button
+              type="button"
+              id={`${listId}-option-${index}`}
+              role="option"
+              aria-selected={selectedIndex === index}
+              tabIndex={-1}
+              data-index={index}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => props.command(item)}
+              onMouseEnter={() => setSelectedIndex(index)}
               className={cn(
-                "flex items-center justify-center w-10 h-10 rounded-lg mr-3 transition-colors",
-                selectedIndex === index ? "bg-primary/10" : "bg-muted/50 group-hover:bg-muted",
+                "group flex items-center w-full gap-2.5 px-2.5 py-1.5 rounded-xl text-left text-sm transition-colors cursor-pointer select-none",
+                selectedIndex === index
+                  ? "bg-accent text-accent-foreground font-medium"
+                  : "text-foreground/85 hover:bg-accent/50 hover:text-foreground",
               )}
             >
-              <item.icon aria-hidden="true" className={cn("w-5 h-5", selectedIndex === index ? "text-primary" : "text-muted-foreground")} />
-            </div>
-            <div className="text-left">
-              <div className={cn("text-sm font-medium", selectedIndex === index && "text-primary")}>{item.title}</div>
-              <div className="text-xs text-muted-foreground">{item.description}</div>
-            </div>
-          </button>
-        ))}
-      </div>
+              <item.icon
+                aria-hidden="true"
+                className={cn(
+                  "w-4 h-4 shrink-0 transition-colors",
+                  selectedIndex === index
+                    ? "text-accent-foreground"
+                    : "text-muted-foreground group-hover:text-foreground",
+                )}
+              />
+              <span className="truncate leading-none text-[13.5px]">
+                {item.title}
+              </span>
+              {item.badge && (
+                <span
+                  className={cn(
+                    "ml-auto text-[10.5px] font-mono tracking-tight transition-colors shrink-0",
+                    selectedIndex === index
+                      ? "text-accent-foreground/70"
+                      : "text-muted-foreground/60 group-hover:text-muted-foreground",
+                  )}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          </React.Fragment>
+        );
+      })}
     </div>
   );
 });

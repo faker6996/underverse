@@ -2,7 +2,15 @@ import type { ChainedCommands, Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 import { selectedRect, TableMap } from "@tiptap/pm/tables";
-import { MIN_TABLE_ROW_HEIGHT, UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, isCrossRealmHTMLElement, isCrossRealmTable } from "./table-dom-utils";
+import {
+  MIN_TABLE_ROW_HEIGHT,
+  UEDITOR_TABLE_LAYOUT_CHANGE_EVENT,
+  dispatchTableLayoutChange as dispatchTableLayoutChangeEvent,
+  isCrossRealmHTMLElement,
+  isCrossRealmTable,
+} from "./table-dom-utils";
+import { parseDateValue, parseTableCellNumericValue } from "./table-formula";
+import { recalculateAllTableFormulas } from "./table-formula-commands";
 import { MIN_RESIZED_TABLE_COLUMN_WIDTH } from "./table-column-resize";
 import { createTableSizeSnapshot, normalizeWeightsToTotal } from "./table-size-utils";
 import {
@@ -17,6 +25,7 @@ import {
   rewriteTableNodeFormulaReferencesForInsertion,
   shiftCopiedTableNodeFormulaReferences,
 } from "./table-formula-references";
+import { normalizeStyleValue } from "./typography-options";
 
 type TableRectInfo = ReturnType<typeof selectedRect>;
 
@@ -242,7 +251,7 @@ function getSelectedColumnWidths(editor: Editor, rect: TableRectInfo) {
 }
 
 export function dispatchTableLayoutChange(editor: Editor) {
-  editor.view.dom.dispatchEvent(new CustomEvent(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, { bubbles: true }));
+  dispatchTableLayoutChangeEvent(editor);
 }
 
 export function mergeTableCellsPreservingColumnWidths(editor: Editor) {
@@ -708,3 +717,1100 @@ export function distributeTableRowsAndColumnsEqually(editor: Editor, cellPos?: n
   dispatchTableLayoutChange(editor);
   return true;
 }
+
+
+
+interface CellSortValue {
+  isEmpty: boolean;
+  num?: number;
+  date?: number;
+  str: string;
+  originalIndex: number;
+}
+
+function getCellSortValue(cellNode: ProseMirrorNode | null | undefined, rowIndex: number): CellSortValue {
+  if (!cellNode) {
+    return { isEmpty: true, str: "", originalIndex: rowIndex };
+  }
+  const rawText = cellNode.textBetween(0, cellNode.content.size, "\n").trim();
+  const rawAttr = typeof cellNode.attrs.rawValue === "string" ? cellNode.attrs.rawValue.trim() : "";
+  const compAttr = typeof cellNode.attrs.computedValue === "string" ? cellNode.attrs.computedValue.trim() : "";
+  const text = rawAttr || compAttr || rawText;
+
+  if (!text) {
+    return { isEmpty: true, str: "", originalIndex: rowIndex };
+  }
+
+  const parsedNum = parseTableCellNumericValue(text);
+  if (parsedNum != null) {
+    return { isEmpty: false, num: parsedNum, str: text, originalIndex: rowIndex };
+  }
+
+  const parsedDate = parseDateValue(text);
+  if (parsedDate != null) {
+    return { isEmpty: false, date: parsedDate.getTime(), str: text, originalIndex: rowIndex };
+  }
+
+  return { isEmpty: false, str: text, originalIndex: rowIndex };
+}
+
+export function sortTableRowOrder(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+  direction: "asc" | "desc" = "asc",
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return false;
+  if (map.height <= 1) return false;
+
+  const rows = collectChildren(tableInfo.table);
+  if (rows.length <= 1) return false;
+
+  const firstRow = rows[0];
+  let hasHeaderRow = false;
+  firstRow.forEach((cell) => {
+    if (cell.type.name === "tableHeader") {
+      hasHeaderRow = true;
+    }
+  });
+
+  const startRowIndex = hasHeaderRow ? 1 : 0;
+  const dataRowCount = rows.length - startRowIndex;
+  if (dataRowCount <= 1) return false;
+
+  for (let r = startRowIndex; r < rows.length; r++) {
+    for (let c = 0; c < rows[r].childCount; c++) {
+      const cell = rows[r].child(c);
+      if ((Number(cell.attrs.rowspan) || 1) > 1) {
+        return false;
+      }
+    }
+  }
+
+  const dataRowItems: Array<{ rowNode: ProseMirrorNode; sortValue: CellSortValue }> = [];
+  for (let r = startRowIndex; r < rows.length; r++) {
+    const relativeCellPos = map.map[r * map.width + columnIndex];
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    dataRowItems.push({
+      rowNode: rows[r],
+      sortValue: getCellSortValue(cellNode, r),
+    });
+  }
+
+  dataRowItems.sort((a, b) => {
+    const sa = a.sortValue;
+    const sb = b.sortValue;
+
+    if (sa.isEmpty && sb.isEmpty) return sa.originalIndex - sb.originalIndex;
+    if (sa.isEmpty) return 1;
+    if (sb.isEmpty) return -1;
+
+    let cmp = 0;
+    if (sa.num != null && sb.num != null) {
+      cmp = sa.num - sb.num;
+    } else if (sa.date != null && sb.date != null) {
+      cmp = sa.date - sb.date;
+    } else {
+      cmp = sa.str.localeCompare(sb.str, undefined, { numeric: true, sensitivity: "base" });
+    }
+
+    if (cmp === 0) {
+      cmp = sa.originalIndex - sb.originalIndex;
+    }
+
+    return direction === "asc" ? cmp : -cmp;
+  });
+
+  let changed = false;
+  for (let i = 0; i < dataRowItems.length; i++) {
+    if (dataRowItems[i].sortValue.originalIndex !== startRowIndex + i) {
+      changed = true;
+      break;
+    }
+  }
+  if (!changed) return false;
+
+  const newRows = hasHeaderRow
+    ? [firstRow, ...dataRowItems.map((item) => item.rowNode)]
+    : dataRowItems.map((item) => item.rowNode);
+
+  const newTable = tableInfo.table.type.create(tableInfo.table.attrs, newRows, tableInfo.table.marks);
+
+  const tr = editor.state.tr.replaceWith(tableInfo.tablePos, tableInfo.tablePos + tableInfo.table.nodeSize, newTable);
+  const safePos = Math.min(tr.doc.content.size - 1, Math.max(0, tableInfo.tablePos + 2));
+  tr.setSelection(TextSelection.near(tr.doc.resolve(safePos)));
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+
+  recalculateAllTableFormulas(editor);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function setTableColumnBackgroundColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+  color: string | null,
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+
+  for (let row = 0; row < map.height; row++) {
+    const relativeCellPos = map.map[row * map.width + columnIndex];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    tr.setNodeMarkup(tableStart + relativeCellPos, undefined, {
+      ...cellNode.attrs,
+      backgroundColor: color || null,
+    });
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function setTableRowBackgroundColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  rowIndex: number,
+  color: string | null,
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (rowIndex < 0 || rowIndex >= map.height) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+
+  for (let col = 0; col < map.width; col++) {
+    const relativeCellPos = map.map[rowIndex * map.width + col];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    tr.setNodeMarkup(tableStart + relativeCellPos, undefined, {
+      ...cellNode.attrs,
+      backgroundColor: color || null,
+    });
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function getTableColumnBackgroundColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+): string {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return "";
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return "";
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return "";
+
+  const relativeCellPos = map.map[columnIndex];
+  const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+  return typeof cellNode?.attrs?.backgroundColor === "string" ? cellNode.attrs.backgroundColor : "";
+}
+
+export function getTableRowBackgroundColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  rowIndex: number,
+): string {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return "";
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return "";
+
+  const map = TableMap.get(tableInfo.table);
+  if (rowIndex < 0 || rowIndex >= map.height) return "";
+
+  const relativeCellPos = map.map[rowIndex * map.width];
+  const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+  return typeof cellNode?.attrs?.backgroundColor === "string" ? cellNode.attrs.backgroundColor : "";
+}
+
+export function setTableRowTextColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  rowIndex: number,
+  color: string | null,
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (rowIndex < 0 || rowIndex >= map.height) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+  const textStyleType = editor.schema.marks.textStyle;
+  const targetColor = color && color !== "inherit" ? color : null;
+
+  for (let col = 0; col < map.width; col++) {
+    const relativeCellPos = map.map[rowIndex * map.width + col];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    const cellStart = tableStart + relativeCellPos;
+    const cellEnd = cellStart + cellNode.nodeSize;
+
+    if ("textColor" in cellNode.attrs) {
+      tr.setNodeMarkup(cellStart, undefined, {
+        ...cellNode.attrs,
+        textColor: targetColor,
+      });
+    }
+
+    if (textStyleType && cellNode.nodeSize > 2) {
+      tr.doc.nodesBetween(cellStart + 1, cellEnd - 1, (node, pos) => {
+        if (!node.isText) return true;
+        const currentTextStyle = node.marks.find((m) => m.type === textStyleType);
+        if (!targetColor) {
+          if (currentTextStyle) {
+            tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+            const otherAttrs = { ...currentTextStyle.attrs, color: null };
+            const hasRemaining = Object.values(otherAttrs).some((v) => v != null);
+            if (hasRemaining) {
+              tr.addMark(pos, pos + node.nodeSize, textStyleType.create(otherAttrs));
+            }
+          }
+        } else {
+          if (currentTextStyle) {
+            tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+          }
+          tr.addMark(
+            pos,
+            pos + node.nodeSize,
+            textStyleType.create({
+              ...(currentTextStyle?.attrs ?? {}),
+              color: targetColor,
+            }),
+          );
+        }
+        return false;
+      });
+    }
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function setTableColumnTextColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+  color: string | null,
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+  const textStyleType = editor.schema.marks.textStyle;
+  const targetColor = color && color !== "inherit" ? color : null;
+
+  for (let row = 0; row < map.height; row++) {
+    const relativeCellPos = map.map[row * map.width + columnIndex];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    const cellStart = tableStart + relativeCellPos;
+    const cellEnd = cellStart + cellNode.nodeSize;
+
+    if ("textColor" in cellNode.attrs) {
+      tr.setNodeMarkup(cellStart, undefined, {
+        ...cellNode.attrs,
+        textColor: targetColor,
+      });
+    }
+
+    if (textStyleType && cellNode.nodeSize > 2) {
+      tr.doc.nodesBetween(cellStart + 1, cellEnd - 1, (node, pos) => {
+        if (!node.isText) return true;
+        const currentTextStyle = node.marks.find((m) => m.type === textStyleType);
+        if (!targetColor) {
+          if (currentTextStyle) {
+            tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+            const otherAttrs = { ...currentTextStyle.attrs, color: null };
+            const hasRemaining = Object.values(otherAttrs).some((v) => v != null);
+            if (hasRemaining) {
+              tr.addMark(pos, pos + node.nodeSize, textStyleType.create(otherAttrs));
+            }
+          }
+        } else {
+          if (currentTextStyle) {
+            tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+          }
+          tr.addMark(
+            pos,
+            pos + node.nodeSize,
+            textStyleType.create({
+              ...(currentTextStyle?.attrs ?? {}),
+              color: targetColor,
+            }),
+          );
+        }
+        return false;
+      });
+    }
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function getTableRowTextColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  rowIndex: number,
+): string {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return "inherit";
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return "inherit";
+
+  const map = TableMap.get(tableInfo.table);
+  if (rowIndex < 0 || rowIndex >= map.height) return "inherit";
+
+  const tableStart = tableInfo.tablePos + 1;
+  const textStyleType = editor.schema.marks.textStyle;
+
+  for (let col = 0; col < map.width; col++) {
+    const relativeCellPos = map.map[rowIndex * map.width + col];
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    if (typeof cellNode.attrs?.textColor === "string" && cellNode.attrs.textColor) {
+      return cellNode.attrs.textColor;
+    }
+
+    const cellStart = tableStart + relativeCellPos;
+    let foundColor: string | null = null;
+    if (textStyleType && cellNode.nodeSize > 2) {
+      editor.state.doc.nodesBetween(cellStart + 1, cellStart + cellNode.nodeSize - 1, (node) => {
+        if (foundColor) return false;
+        if (node.isText) {
+          const mark = node.marks.find((m) => m.type === textStyleType);
+          if (mark?.attrs?.color) {
+            foundColor = mark.attrs.color;
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+    if (foundColor) return foundColor;
+  }
+
+  return "inherit";
+}
+
+export function getTableColumnTextColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+): string {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return "inherit";
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return "inherit";
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return "inherit";
+
+  const tableStart = tableInfo.tablePos + 1;
+  const textStyleType = editor.schema.marks.textStyle;
+
+  for (let row = 0; row < map.height; row++) {
+    const relativeCellPos = map.map[row * map.width + columnIndex];
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    if (typeof cellNode.attrs?.textColor === "string" && cellNode.attrs.textColor) {
+      return cellNode.attrs.textColor;
+    }
+
+    const cellStart = tableStart + relativeCellPos;
+    let foundColor: string | null = null;
+    if (textStyleType && cellNode.nodeSize > 2) {
+      editor.state.doc.nodesBetween(cellStart + 1, cellStart + cellNode.nodeSize - 1, (node) => {
+        if (foundColor) return false;
+        if (node.isText) {
+          const mark = node.marks.find((m) => m.type === textStyleType);
+          if (mark?.attrs?.color) {
+            foundColor = mark.attrs.color;
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+    if (foundColor) return foundColor;
+  }
+
+  return "inherit";
+}
+
+export function setTableRowHighlightColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  rowIndex: number,
+  color: string | null,
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (rowIndex < 0 || rowIndex >= map.height) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+  const highlightType = editor.schema.marks.highlight;
+  const targetColor = color && color !== "" ? color : null;
+
+  for (let col = 0; col < map.width; col++) {
+    const relativeCellPos = map.map[rowIndex * map.width + col];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    const cellStart = tableStart + relativeCellPos;
+    const cellEnd = cellStart + cellNode.nodeSize;
+
+    if ("highlightColor" in cellNode.attrs || "textColor" in cellNode.attrs) {
+      tr.setNodeMarkup(cellStart, undefined, {
+        ...cellNode.attrs,
+        highlightColor: targetColor,
+      });
+    }
+
+    if (highlightType && cellNode.nodeSize > 2) {
+      tr.doc.nodesBetween(cellStart + 1, cellEnd - 1, (node, pos) => {
+        if (!node.isText) return true;
+        const currentHighlight = node.marks.find((m) => m.type === highlightType);
+        if (!targetColor) {
+          if (currentHighlight) {
+            tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+          }
+        } else {
+          if (currentHighlight) {
+            tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+          }
+          tr.addMark(pos, pos + node.nodeSize, highlightType.create({ color: targetColor }));
+        }
+        return false;
+      });
+    }
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function setTableColumnHighlightColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+  color: string | null,
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+  const highlightType = editor.schema.marks.highlight;
+  const targetColor = color && color !== "" ? color : null;
+
+  for (let row = 0; row < map.height; row++) {
+    const relativeCellPos = map.map[row * map.width + columnIndex];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    const cellStart = tableStart + relativeCellPos;
+    const cellEnd = cellStart + cellNode.nodeSize;
+
+    if ("highlightColor" in cellNode.attrs || "textColor" in cellNode.attrs) {
+      tr.setNodeMarkup(cellStart, undefined, {
+        ...cellNode.attrs,
+        highlightColor: targetColor,
+      });
+    }
+
+    if (highlightType && cellNode.nodeSize > 2) {
+      tr.doc.nodesBetween(cellStart + 1, cellEnd - 1, (node, pos) => {
+        if (!node.isText) return true;
+        const currentHighlight = node.marks.find((m) => m.type === highlightType);
+        if (!targetColor) {
+          if (currentHighlight) {
+            tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+          }
+        } else {
+          if (currentHighlight) {
+            tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+          }
+          tr.addMark(pos, pos + node.nodeSize, highlightType.create({ color: targetColor }));
+        }
+        return false;
+      });
+    }
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function getTableRowHighlightColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  rowIndex: number,
+): string {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return "";
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return "";
+
+  const map = TableMap.get(tableInfo.table);
+  if (rowIndex < 0 || rowIndex >= map.height) return "";
+
+  const tableStart = tableInfo.tablePos + 1;
+  const highlightType = editor.schema.marks.highlight;
+  if (!highlightType) return "";
+
+  for (let col = 0; col < map.width; col++) {
+    const relativeCellPos = map.map[rowIndex * map.width + col];
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    if (typeof cellNode.attrs?.highlightColor === "string" && cellNode.attrs.highlightColor) {
+      return cellNode.attrs.highlightColor;
+    }
+
+    if (cellNode.nodeSize <= 2) continue;
+
+    const cellStart = tableStart + relativeCellPos;
+    let foundColor: string | null = null;
+    editor.state.doc.nodesBetween(cellStart + 1, cellStart + cellNode.nodeSize - 1, (node) => {
+      if (foundColor) return false;
+      if (node.isText) {
+        const mark = node.marks.find((m) => m.type === highlightType);
+        if (mark?.attrs?.color) {
+          foundColor = mark.attrs.color;
+          return false;
+        }
+      }
+      return true;
+    });
+    if (foundColor) return foundColor;
+  }
+
+  return "";
+}
+
+export function getTableColumnHighlightColor(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+): string {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return "";
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return "";
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return "";
+
+  const tableStart = tableInfo.tablePos + 1;
+  const highlightType = editor.schema.marks.highlight;
+  if (!highlightType) return "";
+
+  for (let row = 0; row < map.height; row++) {
+    const relativeCellPos = map.map[row * map.width + columnIndex];
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    if (typeof cellNode.attrs?.highlightColor === "string" && cellNode.attrs.highlightColor) {
+      return cellNode.attrs.highlightColor;
+    }
+
+    if (cellNode.nodeSize <= 2) continue;
+
+    const cellStart = tableStart + relativeCellPos;
+    let foundColor: string | null = null;
+    editor.state.doc.nodesBetween(cellStart + 1, cellStart + cellNode.nodeSize - 1, (node) => {
+      if (foundColor) return false;
+      if (node.isText) {
+        const mark = node.marks.find((m) => m.type === highlightType);
+        if (mark?.attrs?.color) {
+          foundColor = mark.attrs.color;
+          return false;
+        }
+      }
+      return true;
+    });
+    if (foundColor) return foundColor;
+  }
+
+  return "";
+}
+
+export function setTableColumnAlignment(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  columnIndex: number,
+  alignment: "left" | "center" | "right",
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (columnIndex < 0 || columnIndex >= map.width) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+
+  for (let row = 0; row < map.height; row++) {
+    const relativeCellPos = map.map[row * map.width + columnIndex];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    tr.setNodeMarkup(tableStart + relativeCellPos, undefined, {
+      ...cellNode.attrs,
+      textAlign: alignment,
+    });
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function setTableRowAlignment(
+  editor: Editor,
+  cellPos: number | null | undefined,
+  rowIndex: number,
+  alignment: "left" | "center" | "right",
+): boolean {
+  const targetPos = typeof cellPos === "number" ? cellPos : getSelectedTableAnchorCellPos(editor);
+  if (targetPos == null) return false;
+
+  const tableInfo = findTableInfoFromCellPos(editor, targetPos);
+  if (!tableInfo) return false;
+
+  const map = TableMap.get(tableInfo.table);
+  if (rowIndex < 0 || rowIndex >= map.height) return false;
+
+  const tr = editor.state.tr;
+  const tableStart = tableInfo.tablePos + 1;
+  const seenCellPositions = new Set<number>();
+
+  for (let col = 0; col < map.width; col++) {
+    const relativeCellPos = map.map[rowIndex * map.width + col];
+    if (seenCellPositions.has(relativeCellPos)) continue;
+    seenCellPositions.add(relativeCellPos);
+
+    const cellNode = tableInfo.table.nodeAt(relativeCellPos);
+    if (!cellNode) continue;
+
+    tr.setNodeMarkup(tableStart + relativeCellPos, undefined, {
+      ...cellNode.attrs,
+      textAlign: alignment,
+    });
+  }
+
+  if (!tr.docChanged) return false;
+  editor.view.dispatch(tr);
+  dispatchTableLayoutChange(editor);
+  return true;
+}
+
+export function resolveEffectiveTextColor(editor: Editor): string {
+  if (!editor?.state) return "inherit";
+  const inlineColor = normalizeStyleValue((editor.getAttributes("textStyle") as { color?: string }).color);
+  if (inlineColor && inlineColor !== "inherit") return inlineColor;
+
+  const cellPos = getSelectedTableAnchorCellPos(editor);
+  if (cellPos != null) {
+    const cellNode = editor.state.doc.nodeAt(cellPos);
+    if (cellNode) {
+      if (typeof cellNode.attrs?.textColor === "string" && cellNode.attrs.textColor) {
+        return cellNode.attrs.textColor;
+      }
+      let foundColor: string | null = null;
+      cellNode.descendants((child) => {
+        if (foundColor) return false;
+        if (child.isText) {
+          const mark = child.marks.find((m) => m.type.name === "textStyle" && m.attrs?.color);
+          if (mark?.attrs?.color && mark.attrs.color !== "inherit") {
+            foundColor = mark.attrs.color;
+            return false;
+          }
+        }
+        return true;
+      });
+      if (foundColor) return foundColor;
+    }
+  }
+
+  const cellAttr = normalizeStyleValue(
+    editor.getAttributes("tableCell").textColor || editor.getAttributes("tableHeader").textColor,
+  );
+  if (cellAttr && cellAttr !== "inherit") return cellAttr;
+
+  return "inherit";
+}
+
+export function resolveEffectiveHighlightColor(editor: Editor): string {
+  if (!editor?.state) return "";
+  const inlineHighlight = normalizeStyleValue((editor.getAttributes("highlight") as { color?: string }).color);
+  if (inlineHighlight) return inlineHighlight;
+
+  const cellPos = getSelectedTableAnchorCellPos(editor);
+  if (cellPos != null) {
+    const cellNode = editor.state.doc.nodeAt(cellPos);
+    if (cellNode) {
+      if (typeof cellNode.attrs?.highlightColor === "string" && cellNode.attrs.highlightColor) {
+        return cellNode.attrs.highlightColor;
+      }
+      let foundHighlight: string | null = null;
+      cellNode.descendants((child) => {
+        if (foundHighlight) return false;
+        if (child.isText) {
+          const mark = child.marks.find((m) => m.type.name === "highlight" && m.attrs?.color);
+          if (mark?.attrs?.color) {
+            foundHighlight = mark.attrs.color;
+            return false;
+          }
+        }
+        return true;
+      });
+      if (foundHighlight) return foundHighlight;
+    }
+  }
+
+  const cellAttr = normalizeStyleValue(
+    editor.getAttributes("tableCell").highlightColor || editor.getAttributes("tableHeader").highlightColor,
+  );
+  if (cellAttr) return cellAttr;
+
+  return "";
+}
+
+export function applyTableSelectionTextColor(
+  editor: Editor,
+  color: string | null,
+  options: { focus?: boolean } = {},
+): boolean {
+  if (!editor?.state) return false;
+  const shouldFocus = options.focus ?? true;
+  const targetColor = color && color !== "inherit" ? color : null;
+  const { selection } = editor.state;
+  const isCellSel = "$anchorCell" in selection;
+
+  if (isCellSel) {
+    const tr = editor.state.tr;
+    const textStyleType = editor.schema.marks.textStyle;
+    const cellSel = selection as any;
+    cellSel.forEachCell((cellNode: any, cellPos: number) => {
+      tr.setNodeMarkup(cellPos, undefined, {
+        ...cellNode.attrs,
+        textColor: targetColor,
+      });
+      if (textStyleType && cellNode.nodeSize > 2) {
+        tr.doc.nodesBetween(cellPos + 1, cellPos + cellNode.nodeSize - 1, (node, pos) => {
+          if (!node.isText) return true;
+          const currentTextStyle = node.marks.find((m) => m.type === textStyleType);
+          if (!targetColor) {
+            if (currentTextStyle) {
+              tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+              const otherAttrs = { ...currentTextStyle.attrs, color: null };
+              const hasRemaining = Object.values(otherAttrs).some((v) => v != null);
+              if (hasRemaining) {
+                tr.addMark(pos, pos + node.nodeSize, textStyleType.create(otherAttrs));
+              }
+            }
+          } else {
+            if (currentTextStyle) {
+              tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+            }
+            tr.addMark(
+              pos,
+              pos + node.nodeSize,
+              textStyleType.create({ ...(currentTextStyle ? currentTextStyle.attrs : {}), color: targetColor }),
+            );
+          }
+          return false;
+        });
+      }
+    });
+
+    if (tr.docChanged) {
+      editor.view.dispatch(tr);
+      if (shouldFocus) editor.view.focus();
+      dispatchTableLayoutChange(editor);
+      return true;
+    }
+    return false;
+  }
+
+  if (selection.empty) {
+    const cellPos = getSelectedTableAnchorCellPos(editor);
+    if (cellPos != null) {
+      const cellNode = editor.state.doc.nodeAt(cellPos);
+      if (cellNode) {
+        const tr = editor.state.tr;
+        tr.setNodeMarkup(cellPos, undefined, {
+          ...cellNode.attrs,
+          textColor: targetColor,
+        });
+        const textStyleType = editor.schema.marks.textStyle;
+        if (textStyleType && cellNode.nodeSize > 2) {
+          tr.doc.nodesBetween(cellPos + 1, cellPos + cellNode.nodeSize - 1, (node, pos) => {
+            if (!node.isText) return true;
+            const currentTextStyle = node.marks.find((m) => m.type === textStyleType);
+            if (!targetColor) {
+              if (currentTextStyle) {
+                tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+                const otherAttrs = { ...currentTextStyle.attrs, color: null };
+                const hasRemaining = Object.values(otherAttrs).some((v) => v != null);
+                if (hasRemaining) {
+                  tr.addMark(pos, pos + node.nodeSize, textStyleType.create(otherAttrs));
+                }
+              }
+            } else {
+              if (currentTextStyle) {
+                tr.removeMark(pos, pos + node.nodeSize, currentTextStyle);
+              }
+              tr.addMark(
+                pos,
+                pos + node.nodeSize,
+                textStyleType.create({ ...(currentTextStyle ? currentTextStyle.attrs : {}), color: targetColor }),
+              );
+            }
+            return false;
+          });
+        }
+        if (tr.docChanged) {
+          editor.view.dispatch(tr);
+          dispatchTableLayoutChange(editor);
+        }
+      }
+    }
+    const chain = editor.chain();
+    if (shouldFocus) chain.focus();
+    if (!targetColor) {
+      chain.unsetColor().run();
+    } else {
+      chain.setColor(targetColor).run();
+    }
+    return true;
+  }
+
+  const chain = editor.chain();
+  if (shouldFocus) chain.focus();
+  if (!targetColor) {
+    chain.unsetColor().run();
+  } else {
+    chain.setColor(targetColor).run();
+  }
+  return true;
+}
+
+export function applyTableSelectionHighlightColor(
+  editor: Editor,
+  color: string | null,
+  options: { focus?: boolean } = {},
+): boolean {
+  if (!editor?.state) return false;
+  const shouldFocus = options.focus ?? true;
+  const targetColor = color && color !== "" ? color : null;
+  const { selection } = editor.state;
+  const isCellSel = "$anchorCell" in selection;
+
+  if (isCellSel) {
+    const tr = editor.state.tr;
+    const highlightType = editor.schema.marks.highlight;
+    const cellSel = selection as any;
+    cellSel.forEachCell((cellNode: any, cellPos: number) => {
+      tr.setNodeMarkup(cellPos, undefined, {
+        ...cellNode.attrs,
+        highlightColor: targetColor,
+      });
+      if (highlightType && cellNode.nodeSize > 2) {
+        tr.doc.nodesBetween(cellPos + 1, cellPos + cellNode.nodeSize - 1, (node, pos) => {
+          if (!node.isText) return true;
+          const currentHighlight = node.marks.find((m) => m.type === highlightType);
+          if (!targetColor) {
+            if (currentHighlight) {
+              tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+            }
+          } else {
+            if (currentHighlight) {
+              tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+            }
+            tr.addMark(pos, pos + node.nodeSize, highlightType.create({ color: targetColor }));
+          }
+          return false;
+        });
+      }
+    });
+
+    if (tr.docChanged) {
+      editor.view.dispatch(tr);
+      if (shouldFocus) editor.view.focus();
+      dispatchTableLayoutChange(editor);
+      return true;
+    }
+    return false;
+  }
+
+  if (selection.empty) {
+    const cellPos = getSelectedTableAnchorCellPos(editor);
+    if (cellPos != null) {
+      const cellNode = editor.state.doc.nodeAt(cellPos);
+      if (cellNode) {
+        const tr = editor.state.tr;
+        tr.setNodeMarkup(cellPos, undefined, {
+          ...cellNode.attrs,
+          highlightColor: targetColor,
+        });
+        const highlightType = editor.schema.marks.highlight;
+        if (highlightType && cellNode.nodeSize > 2) {
+          tr.doc.nodesBetween(cellPos + 1, cellPos + cellNode.nodeSize - 1, (node, pos) => {
+            if (!node.isText) return true;
+            const currentHighlight = node.marks.find((m) => m.type === highlightType);
+            if (!targetColor) {
+              if (currentHighlight) {
+                tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+              }
+            } else {
+              if (currentHighlight) {
+                tr.removeMark(pos, pos + node.nodeSize, currentHighlight);
+              }
+              tr.addMark(pos, pos + node.nodeSize, highlightType.create({ color: targetColor }));
+            }
+            return false;
+          });
+        }
+        if (tr.docChanged) {
+          editor.view.dispatch(tr);
+          dispatchTableLayoutChange(editor);
+        }
+      }
+    }
+    const chain = editor.chain();
+    if (shouldFocus) chain.focus();
+    if (!targetColor) {
+      chain.unsetHighlight().run();
+    } else {
+      chain.toggleHighlight({ color: targetColor }).run();
+    }
+    return true;
+  }
+
+  const chain = editor.chain();
+  if (shouldFocus) chain.focus();
+  if (!targetColor) {
+    chain.unsetHighlight().run();
+  } else {
+    chain.toggleHighlight({ color: targetColor }).run();
+  }
+  return true;
+}
+
+

@@ -71,7 +71,13 @@ import { resolveUEditorImageFiles } from "./image-file-upload";
 import { ImageInput, LinkInput } from "./inputs";
 import { applyEditorLink } from "./link-commands";
 import { findTableNodeInfoFromState } from "./table-align-utils";
-import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
+import {
+  applyTableSelectionHighlightColor,
+  applyTableSelectionTextColor,
+  mergeTableCellsPreservingColumnWidths,
+  resolveEffectiveHighlightColor,
+  resolveEffectiveTextColor,
+} from "./table-cell-commands";
 import { isCrossRealmTableCell, isValidProseMirrorPosition, resolveEventElement } from "./table-dom-utils";
 import { TableVerticalAlignBottomIcon, TableVerticalAlignMiddleIcon, TableVerticalAlignTopIcon } from "./table-vertical-align-icons";
 import type { UEditorFontFamilyOption, UEditorFontSizeOption, UEditorLetterSpacingOption, UEditorLineHeightOption, UEditorVariant } from "./types";
@@ -150,13 +156,13 @@ function computeEditorUiRenderState(editor: Editor) {
     alignment: ["left", "center", "right", "justify"].map((textAlign) => editor.isActive({ textAlign })),
     heading: [1, 2, 3].map((level) => editor.isActive("heading", { level })),
     textStyle: {
-      color: textStyle.color ?? null,
+      color: resolveEffectiveTextColor(editor),
       fontFamily: textStyle.fontFamily ?? null,
       fontSize: textStyle.fontSize ?? null,
       letterSpacing: textStyle.letterSpacing ?? null,
       lineHeight: textStyle.lineHeight ?? null,
     },
-    highlightColor: highlight.color ?? null,
+    highlightColor: resolveEffectiveHighlightColor(editor) || null,
     image: {
       imageLayout: image.imageLayout ?? null,
       imageWidthPreset: image.imageWidthPreset ?? null,
@@ -169,6 +175,8 @@ function computeEditorUiRenderState(editor: Editor) {
       borderWidth: tableCell.borderWidth ?? tableHeader.borderWidth ?? null,
       formula: tableCell.formula ?? tableHeader.formula ?? null,
       numberFormat: tableCell.numberFormat ?? tableHeader.numberFormat ?? null,
+      textColor: tableCell.textColor ?? tableHeader.textColor ?? null,
+      highlightColor: tableCell.highlightColor ?? tableHeader.highlightColor ?? null,
       textDirection: tableCell.textDirection ?? tableHeader.textDirection ?? null,
       textWrap: tableCell.textWrap ?? tableHeader.textWrap ?? "wrap",
       verticalAlign: tableCell.verticalAlign ?? tableHeader.verticalAlign ?? null,
@@ -447,8 +455,8 @@ export const EditorToolbar = ({
     normalizeStyleValue(editor.getAttributes("tableCell").textWrap || editor.getAttributes("tableHeader").textWrap) || "wrap";
   const currentFontFamily = normalizeStyleValue(textStyleAttrs.fontFamily);
   const currentFontSize = normalizeStyleValue(textStyleAttrs.fontSize);
-  const currentTextColor = normalizeStyleValue(textStyleAttrs.color) || "inherit";
-  const currentHighlightColor = normalizeStyleValue(editor.getAttributes("highlight").color) || "";
+  const currentTextColor = resolveEffectiveTextColor(editor);
+  const currentHighlightColor = resolveEffectiveHighlightColor(editor);
   const currentLineHeight = normalizeStyleValue(textStyleAttrs.lineHeight);
   const currentLetterSpacing = normalizeStyleValue(textStyleAttrs.letterSpacing);
   const availableFontFamilies = React.useMemo<UEditorFontFamilyOption[]>(() => fontFamilies ?? getDefaultFontFamilies(t), [fontFamilies, t]);
@@ -950,10 +958,14 @@ export const EditorToolbar = ({
           colors={textColors}
           currentColor={currentTextColor}
           onSelect={(color) => {
-            if (color === "inherit") {
-              editor.chain().focus().unsetColor().run();
+            if (hasTableContext) {
+              applyTableSelectionTextColor(editor, color);
             } else {
-              editor.chain().focus().setColor(color).run();
+              if (color === "inherit") {
+                editor.chain().focus().unsetColor().run();
+              } else {
+                editor.chain().focus().setColor(color).run();
+              }
             }
           }}
           label={t("colors.textColor")}
@@ -962,7 +974,11 @@ export const EditorToolbar = ({
 
       <DropdownMenu
         trigger={
-          <ToolbarButton onClick={() => {}} active={editor.isActive("highlight")} title={t("colors.highlight")}>
+          <ToolbarButton
+            onClick={() => {}}
+            active={editor.isActive("highlight") || Boolean(currentHighlightColor)}
+            title={t("colors.highlight")}
+          >
             <HighlightColorIcon color={currentHighlightColor} />
           </ToolbarButton>
         }
@@ -971,10 +987,14 @@ export const EditorToolbar = ({
           colors={highlightColors}
           currentColor={currentHighlightColor}
           onSelect={(color) => {
-            if (color === "") {
-              editor.chain().focus().unsetHighlight().run();
+            if (hasTableContext) {
+              applyTableSelectionHighlightColor(editor, color);
             } else {
-              editor.chain().focus().toggleHighlight({ color }).run();
+              if (color === "") {
+                editor.chain().focus().unsetHighlight().run();
+              } else {
+                editor.chain().focus().toggleHighlight({ color }).run();
+              }
             }
           }}
           label={t("colors.highlight")}

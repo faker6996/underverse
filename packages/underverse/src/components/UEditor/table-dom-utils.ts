@@ -264,3 +264,8 @@ export function getRelativeSelectedCellsMetrics(surface: HTMLElement) {
     height: bottom - top,
   };
 }
+
+export function dispatchTableLayoutChange(editor: { view: { dom: HTMLElement } }) {
+  editor.view.dom.dispatchEvent(new CustomEvent(UEDITOR_TABLE_LAYOUT_CHANGE_EVENT, { bubbles: true }));
+}
+

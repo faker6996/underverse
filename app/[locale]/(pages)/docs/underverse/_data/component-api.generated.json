@@ -12034,7 +12034,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:352"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:387"
             },
             {
               "name": "label",
@@ -12042,7 +12042,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:353"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:388"
             },
             {
               "name": "description",
@@ -12050,7 +12050,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:354"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:389"
             },
             {
               "name": "icon",
@@ -12058,7 +12058,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:355"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:390"
             },
             {
               "name": "onClick",
@@ -12066,7 +12066,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:356"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:391"
             },
             {
               "name": "disabled",
@@ -12074,7 +12074,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:357"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:392"
             },
             {
               "name": "destructive",
@@ -12082,7 +12082,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:358"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:393"
             },
             {
               "name": "active",
@@ -12090,7 +12090,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:359"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:394"
             },
             {
               "name": "shortcut",
@@ -12098,7 +12098,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:360"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:395"
             },
             {
               "name": "className",
@@ -12106,7 +12106,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:361"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:396"
             },
             {
               "name": "closeOnSelect",
@@ -12114,7 +12114,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:362"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:397"
             },
             {
               "name": "borderMode",
@@ -12122,7 +12122,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:363"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:398"
             }
           ]
         },
@@ -12138,7 +12138,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:427"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:462"
             }
           ]
         },
@@ -12154,7 +12154,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:473"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:512"
             },
             {
               "name": "value",
@@ -12162,7 +12162,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:474"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:513"
             },
             {
               "name": "onChange",
@@ -12170,7 +12170,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:475"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:514"
             },
             {
               "name": "placeholder",
@@ -12178,7 +12178,7 @@
               "required": false,
               "default": "\"Select...\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:476"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:515"
             },
             {
               "name": "className",
@@ -12186,7 +12186,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:477"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:516"
             },
             {
               "name": "borderMode",
@@ -12194,7 +12194,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:478"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:517"
             },
             {
               "name": "size",
@@ -12202,7 +12202,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:479"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:518"
             },
             {
               "name": "getPortalContainer",
@@ -12210,7 +12210,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the menu portal.",
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:481"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:520"
             }
           ]
         }

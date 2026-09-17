@@ -112,35 +112,8 @@ const EDITOR_COLOR_SWATCHES = [
   "#f5f5f5",
 ];
 
-const HIGHLIGHT_COLOR_SWATCHES = [
-  "#fef08a",
-  "#fde68a",
-  "#fed7aa",
-  "#fecaca",
-  "#fbcfe8",
-  "#e9d5ff",
-  "#c7d2fe",
-  "#bfdbfe",
-  "#bae6fd",
-  "#ccfbf1",
-  "#bbf7d0",
-  "#d9f99d",
-  "#e5e7eb",
-  "#fca5a5",
-  "#fdba74",
-  "#facc15",
-  "#86efac",
-  "#5eead4",
-  "#7dd3fc",
-  "#a5b4fc",
-  "#d8b4fe",
-  "#f0abfc",
-  "#f9a8d4",
-  "#d4d4d4",
-];
-
-function buildColorOptions(colors: string[], prefix: string): UEditorColorOption[] {
-  return colors.map((color, index) => ({ name: `${prefix} ${index + 1}`, color }));
+function buildColorOptions(colors: string[]): UEditorColorOption[] {
+  return colors.map((color) => ({ name: color.toUpperCase(), color }));
 }
 
 function getSwatchCheckClass(color: string) {
@@ -160,7 +133,8 @@ export const useEditorColors = () => {
       { name: t("colors.warning"), color: "var(--warning)", cssClass: "text-warning" },
       { name: t("colors.destructive"), color: "var(--destructive)", cssClass: "text-destructive" },
       { name: t("colors.info"), color: "var(--info)", cssClass: "text-info" },
-      ...buildColorOptions(EDITOR_COLOR_SWATCHES, t("colors.color")),
+      { name: t("colors.accent"), color: "var(--accent-foreground)", cssClass: "text-accent-foreground" },
+      ...buildColorOptions(EDITOR_COLOR_SWATCHES),
     ],
     [t],
   );
@@ -176,37 +150,41 @@ export const useEditorColors = () => {
       { name: t("colors.destructive"), color: "color-mix(in oklch, var(--destructive) 20%, transparent)", cssClass: "bg-destructive/20" },
       { name: t("colors.info"), color: "color-mix(in oklch, var(--info) 20%, transparent)", cssClass: "bg-info/20" },
       { name: t("colors.accent"), color: "var(--accent)", cssClass: "bg-accent" },
-      ...buildColorOptions(HIGHLIGHT_COLOR_SWATCHES, t("colors.color")),
+      ...buildColorOptions(EDITOR_COLOR_SWATCHES),
     ],
     [t],
   );
 
-  return { textColors, highlightColors };
+  return { textColors, highlightColors, cellBgColors: highlightColors };
 };
 
 export const EditorColorPalette = ({
   colors,
-  currentColor,
+  currentColor = "",
   onSelect,
   onCustomColorSelect,
   label,
+  className,
 }: {
   colors: UEditorColorOption[];
-  currentColor: string;
+  currentColor?: string | null;
   onSelect: (color: string) => void;
   onCustomColorSelect?: (color: string) => void;
   label: string;
+  className?: string;
 }) => {
   const t = useSmartTranslations("UEditor");
   const colorInputRef = useRef<HTMLInputElement>(null);
   const automaticColor = colors[0]?.color ?? "";
   const paletteColors = colors.slice(1);
   const customColorSelect = onCustomColorSelect ?? onSelect;
-  const [hexInput, setHexInput] = React.useState(currentColor.startsWith("#") ? currentColor : "");
+  const safeCurrentColor = currentColor ?? "";
+  const normalizedCurrentColor = safeCurrentColor.toLowerCase();
+  const [hexInput, setHexInput] = React.useState(safeCurrentColor.startsWith("#") ? safeCurrentColor : "");
 
   React.useEffect(() => {
-    setHexInput(currentColor.startsWith("#") ? currentColor : "");
-  }, [currentColor]);
+    setHexInput(safeCurrentColor.startsWith("#") ? safeCurrentColor : "");
+  }, [safeCurrentColor]);
 
   const commitHex = (val: string) => {
     let formatted = val.trim();
@@ -221,18 +199,23 @@ export const EditorColorPalette = ({
     const input = colorInputRef.current;
     if (!input) return;
 
-    const commitColor = () => customColorSelect(input.value);
+    const commitColor = () => {
+      customColorSelect(input.value);
+      setHexInput(input.value);
+    };
     input.addEventListener("change", commitColor);
     return () => input.removeEventListener("change", commitColor);
   }, [customColorSelect]);
 
   React.useEffect(() => {
     const input = colorInputRef.current;
-    if (input) input.value = currentColor.startsWith("#") ? currentColor : "#000000";
-  }, [currentColor]);
+    if (input) input.value = safeCurrentColor.startsWith("#") ? safeCurrentColor : "#000000";
+  }, [safeCurrentColor]);
+
+  const isAutomaticSelected = normalizedCurrentColor === (automaticColor ?? "").toLowerCase();
 
   return (
-    <div className="w-56 p-2" data-ueditor-keep-open>
+    <div className={cn("w-56 p-2", className)} data-ueditor-keep-open>
       <span className="px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
       <button
         type="button"
@@ -241,44 +224,51 @@ export const EditorColorPalette = ({
         className={cn(
           "mt-2 flex h-9 w-full items-center gap-3 rounded-md border px-2 text-sm transition-colors",
           "bg-muted/50 hover:bg-muted",
-          currentColor === automaticColor ? "border-primary text-primary" : "border-transparent text-foreground",
+          isAutomaticSelected ? "border-primary text-primary" : "border-transparent text-foreground",
         )}
       >
         <span className="flex h-5 w-5 items-center justify-center rounded border border-border bg-background">
-          {currentColor === automaticColor && <Check className="h-3.5 w-3.5" />}
+          {isAutomaticSelected && <Check className="h-3.5 w-3.5" />}
         </span>
         <span className="flex-1 text-center">{t("colors.automatic")}</span>
       </button>
 
       <div className="mt-2 grid grid-cols-8 gap-1">
-        {paletteColors.map((c) => (
-          <Tooltip key={`${c.name}-${c.color}`} placement="top" content={<span className="text-xs font-medium">{c.name}</span>}>
-            <button
-              type="button"
-              aria-label={c.name}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => onSelect(c.color)}
-              className={cn(
-                "relative h-5 w-5 rounded-[3px] border transition-transform hover:scale-110",
-                currentColor === c.color ? "border-primary ring-2 ring-primary/25" : "border-border/70",
-              )}
-              style={{ backgroundColor: c.color || "transparent" }}
+        {paletteColors.map((c) => {
+          const isSelected = normalizedCurrentColor === (c.color ?? "").toLowerCase();
+          return (
+            <Tooltip
+              key={`${c.name}-${c.color}`}
+              placement="top"
+              content={<span className={cn("text-xs font-medium", c.name.startsWith("#") && "font-mono")}>{c.name}</span>}
             >
-              {currentColor === c.color && (
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <Check className={cn("h-3.5 w-3.5", getSwatchCheckClass(c.color))} />
-                </span>
-              )}
-            </button>
-          </Tooltip>
-        ))}
+              <button
+                type="button"
+                aria-label={c.name}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onSelect(c.color)}
+                className={cn(
+                  "relative h-5 w-5 rounded-[3px] border transition-transform hover:scale-110",
+                  isSelected ? "border-primary ring-2 ring-primary/25" : "border-border/70",
+                )}
+                style={{ backgroundColor: c.color || "transparent" }}
+              >
+                {isSelected && (
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <Check className={cn("h-3.5 w-3.5", getSwatchCheckClass(c.color))} />
+                  </span>
+                )}
+              </button>
+            </Tooltip>
+          );
+        })}
       </div>
 
       <div className="mt-3 flex items-center gap-2">
         <div className="flex h-8 flex-1 items-center gap-1.5 rounded-md border border-input bg-muted/30 px-2">
           <span
             className="h-4 w-4 shrink-0 rounded-[2px] border border-border"
-            style={{ backgroundColor: hexInput.startsWith("#") ? hexInput : currentColor.startsWith("#") ? currentColor : "transparent" }}
+            style={{ backgroundColor: hexInput.startsWith("#") ? hexInput : safeCurrentColor.startsWith("#") ? safeCurrentColor : "transparent" }}
           />
           <input
             type="text"
@@ -300,7 +290,7 @@ export const EditorColorPalette = ({
         </div>
         <button
           type="button"
-          onMouseDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => colorInputRef.current?.click()}
           title={t("colors.moreColors")}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-input bg-muted/30 text-foreground transition-colors hover:bg-muted"
@@ -312,7 +302,7 @@ export const EditorColorPalette = ({
       <input
         ref={colorInputRef}
         type="color"
-        defaultValue={currentColor.startsWith("#") ? currentColor : "#000000"}
+        defaultValue={safeCurrentColor.startsWith("#") ? safeCurrentColor : "#000000"}
         className="sr-only"
         tabIndex={-1}
       />

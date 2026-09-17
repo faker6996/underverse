@@ -125,6 +125,30 @@ export const CustomTableCell = TableCell.extend({
           };
         },
       },
+      textColor: {
+        default: null,
+        parseHTML: (element) => element.style.color || element.getAttribute("data-text-color") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.textColor) {
+            return {};
+          }
+          return {
+            "data-text-color": attributes.textColor,
+          };
+        },
+      },
+      highlightColor: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-highlight-color") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.highlightColor) {
+            return {};
+          }
+          return {
+            "data-highlight-color": attributes.highlightColor,
+          };
+        },
+      },
       borderColor: {
         default: null,
         parseHTML: (element) => element.style.borderColor || element.getAttribute("data-border-color") || null,
@@ -228,12 +252,23 @@ export const CustomTableCell = TableCell.extend({
         parseHTML: parseTableCellTextWrap,
         renderHTML: renderTableCellTextWrap,
       },
+      textAlign: {
+        default: null,
+        parseHTML: (element) => element.style.textAlign || element.getAttribute("data-text-align") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.textAlign) return {};
+          return {
+            "data-text-align": attributes.textAlign,
+          };
+        },
+      },
     };
   },
 
   renderHTML({ HTMLAttributes }) {
     const style = HTMLAttributes.style || "";
     const bg = HTMLAttributes["data-background-color"];
+    const textColor = HTMLAttributes["data-text-color"];
     const borderColor = HTMLAttributes["data-border-color"];
     const borderStyle = HTMLAttributes["data-border-style"];
     const borderWidth = HTMLAttributes["data-border-width"];
@@ -241,15 +276,19 @@ export const CustomTableCell = TableCell.extend({
     const textDirection = HTMLAttributes["data-text-direction"];
     const textWrap = HTMLAttributes["data-text-wrap"];
     const numberFormat = HTMLAttributes["data-number-format"];
+    const textAlign = HTMLAttributes["data-text-align"];
 
     let mergedStyle = style;
     if (bg) mergedStyle += `; background-color: ${bg}`;
+    if (textColor) mergedStyle += `; color: ${textColor}`;
     if (borderColor) mergedStyle += `; border-color: ${borderColor}`;
     if (borderStyle) mergedStyle += `; border-style: ${borderStyle}`;
     if (borderWidth) mergedStyle += `; border-width: ${borderWidth}`;
     if (verticalAlign) mergedStyle += `; vertical-align: ${verticalAlign}`;
     if (textDirection === "vertical") mergedStyle += "; writing-mode: sideways-lr; text-orientation: mixed";
-    if (numberFormat && !/text-align\s*:/i.test(style)) {
+    if (textAlign) {
+      mergedStyle += `; text-align: ${textAlign}`;
+    } else if (numberFormat && !/text-align\s*:/i.test(style)) {
       mergedStyle += getTableCellAlignmentStyle(numberFormat);
     }
     mergedStyle += `; ${getTableCellTextWrapStyle(textWrap)}`;
@@ -279,6 +318,30 @@ export const CustomTableHeader = TableHeader.extend({
           };
         },
       },
+      textColor: {
+        default: null,
+        parseHTML: (element) => element.style.color || element.getAttribute("data-text-color") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.textColor) {
+            return {};
+          }
+          return {
+            "data-text-color": attributes.textColor,
+          };
+        },
+      },
+      highlightColor: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-highlight-color") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.highlightColor) {
+            return {};
+          }
+          return {
+            "data-highlight-color": attributes.highlightColor,
+          };
+        },
+      },
       borderColor: {
         default: null,
         parseHTML: (element) => element.style.borderColor || element.getAttribute("data-border-color") || null,
@@ -382,12 +445,23 @@ export const CustomTableHeader = TableHeader.extend({
         parseHTML: parseTableCellTextWrap,
         renderHTML: renderTableCellTextWrap,
       },
+      textAlign: {
+        default: null,
+        parseHTML: (element) => element.style.textAlign || element.getAttribute("data-text-align") || null,
+        renderHTML: (attributes) => {
+          if (!attributes.textAlign) return {};
+          return {
+            "data-text-align": attributes.textAlign,
+          };
+        },
+      },
     };
   },
 
   renderHTML({ HTMLAttributes }) {
     const style = HTMLAttributes.style || "";
     const bg = HTMLAttributes["data-background-color"];
+    const textColor = HTMLAttributes["data-text-color"];
     const borderColor = HTMLAttributes["data-border-color"];
     const borderStyle = HTMLAttributes["data-border-style"];
     const borderWidth = HTMLAttributes["data-border-width"];
@@ -395,15 +469,19 @@ export const CustomTableHeader = TableHeader.extend({
     const textDirection = HTMLAttributes["data-text-direction"];
     const textWrap = HTMLAttributes["data-text-wrap"];
     const numberFormat = HTMLAttributes["data-number-format"];
+    const textAlign = HTMLAttributes["data-text-align"];
 
     let mergedStyle = style;
     if (bg) mergedStyle += `; background-color: ${bg}`;
+    if (textColor) mergedStyle += `; color: ${textColor}`;
     if (borderColor) mergedStyle += `; border-color: ${borderColor}`;
     if (borderStyle) mergedStyle += `; border-style: ${borderStyle}`;
     if (borderWidth) mergedStyle += `; border-width: ${borderWidth}`;
     if (verticalAlign) mergedStyle += `; vertical-align: ${verticalAlign}`;
     if (textDirection === "vertical") mergedStyle += "; writing-mode: sideways-lr; text-orientation: mixed";
-    if (numberFormat && !/text-align\s*:/i.test(style)) {
+    if (textAlign) {
+      mergedStyle += `; text-align: ${textAlign}`;
+    } else if (numberFormat && !/text-align\s*:/i.test(style)) {
       mergedStyle += getTableCellAlignmentStyle(numberFormat);
     }
     mergedStyle += `; ${getTableCellTextWrapStyle(textWrap)}`;

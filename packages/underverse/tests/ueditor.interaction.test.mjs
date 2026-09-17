@@ -6808,3 +6808,244 @@ test("UEditor automatically sets number format and right-aligns when applying ta
   });
 });
 
+test("UEditor column and row handles support sort, color, alignment, and move", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const tableCellCmds = await importTsModule(path.join(componentsRoot, "UEditor/table-cell-commands.ts"));
+  const UEditor = mod.default;
+  const body = within(window.document.body);
+  const ref = React.createRef();
+
+  const view = render(
+    React.createElement(UEditor, {
+      ref,
+      content: [
+        "<table><tbody>",
+        "<tr><th>Name</th><th>Score</th></tr>",
+        "<tr><td>Charlie</td><td>30</td></tr>",
+        "<tr><td>Alice</td><td>10</td></tr>",
+        "<tr><td>Bob</td><td>20</td></tr>",
+        "</tbody></table>",
+      ].join(""),
+      showToolbar: false,
+      showBubbleMenu: false,
+      showFloatingMenu: false,
+      showCharacterCount: false,
+    }),
+  );
+
+  await waitFor(() => assert.ok(ref.current?.editor));
+  const editor = ref.current.editor;
+
+  const firstCell = await waitFor(() => {
+    const element = view.container.querySelector("th");
+    assert.ok(element);
+    return element;
+  });
+
+  // 1. Test Sort A-Z on column 0 (Name)
+  activateTableCell(firstCell);
+  hoverColumnHandle(view, 0);
+  const colHandle0 = await body.findByRole("button", { name: "Drag Column 1" });
+  fireEvent.click(colHandle0);
+
+  const sortAscBtn = await body.findByRole("menuitem", { name: "Sort Column A-Z" });
+  fireEvent.click(sortAscBtn);
+
+  await waitFor(() => {
+    const rows = Array.from(view.container.querySelectorAll("tr"));
+    const dataRowNames = rows.slice(1).map((r) => r.querySelectorAll("th,td")[0]?.textContent?.trim());
+    assert.deepEqual(dataRowNames, ["Alice", "Bob", "Charlie"]);
+  });
+
+  // 2. Test Sort Z-A on column 0 (Name)
+  activateTableCell(view.container.querySelector("td"));
+  hoverColumnHandle(view, 0);
+  fireEvent.click(await body.findByRole("button", { name: "Drag Column 1" }));
+  const sortDescBtn = await body.findByRole("menuitem", { name: "Sort Column Z-A" });
+  fireEvent.click(sortDescBtn);
+
+  await waitFor(() => {
+    const rows = Array.from(view.container.querySelectorAll("tr"));
+    const dataRowNames = rows.slice(1).map((r) => r.querySelectorAll("th,td")[0]?.textContent?.trim());
+    assert.deepEqual(dataRowNames, ["Charlie", "Bob", "Alice"]);
+  });
+
+  // 3. Direct command tests:
+  // - Background color on column 1
+  assert.equal(tableCellCmds.setTableColumnBackgroundColor(editor, null, 1, "var(--muted)"), true);
+  await waitFor(() => {
+    const col1Cells = Array.from(view.container.querySelectorAll("tr")).map((r) => r.querySelectorAll("th,td")[1]);
+    col1Cells.forEach((c) => assert.equal(c?.getAttribute("data-background-color"), "var(--muted)"));
+  });
+
+  // - Text color on column 1
+  assert.equal(tableCellCmds.setTableColumnTextColor(editor, null, 1, "var(--primary)"), true);
+  await waitFor(() => {
+    const col1Cells = Array.from(view.container.querySelectorAll("tr")).map((r) => r.querySelectorAll("th,td")[1]);
+    col1Cells.forEach((c) => assert.equal(c?.getAttribute("data-text-color"), "var(--primary)"));
+    assert.equal(tableCellCmds.getTableColumnTextColor(editor, null, 1), "var(--primary)");
+  });
+
+  // - Highlight color on column 1
+  assert.equal(tableCellCmds.setTableColumnHighlightColor(editor, null, 1, "var(--accent)"), true);
+  await waitFor(() => {
+    assert.equal(tableCellCmds.getTableColumnHighlightColor(editor, null, 1), "var(--accent)");
+  });
+
+  // - Background color on row 2
+  assert.equal(tableCellCmds.setTableRowBackgroundColor(editor, null, 2, "color-mix(in oklch, var(--info) 20%, transparent)"), true);
+  await waitFor(() => {
+    const row2Cells = Array.from(view.container.querySelectorAll("tr")[2].querySelectorAll("th,td"));
+    row2Cells.forEach((c) => assert.equal(c?.getAttribute("data-background-color"), "color-mix(in oklch, var(--info) 20%, transparent)"));
+  });
+
+  // - Text color on row 2
+  assert.equal(tableCellCmds.setTableRowTextColor(editor, null, 2, "var(--destructive)"), true);
+  await waitFor(() => {
+    const row2Cells = Array.from(view.container.querySelectorAll("tr")[2].querySelectorAll("th,td"));
+    row2Cells.forEach((c) => assert.equal(c?.getAttribute("data-text-color"), "var(--destructive)"));
+    assert.equal(tableCellCmds.getTableRowTextColor(editor, null, 2), "var(--destructive)");
+  });
+
+  // - Highlight color on row 2
+  assert.equal(tableCellCmds.setTableRowHighlightColor(editor, null, 2, "var(--warning)"), true);
+  await waitFor(() => {
+    assert.equal(tableCellCmds.getTableRowHighlightColor(editor, null, 2), "var(--warning)");
+  });
+
+  // Verify toolbar synchronization via resolveEffectiveTextColor and resolveEffectiveHighlightColor
+  editor.commands.setTextSelection(findTextPosition(editor, "Bob") + 1);
+  assert.equal(tableCellCmds.resolveEffectiveTextColor(editor), "var(--destructive)");
+  assert.equal(tableCellCmds.resolveEffectiveHighlightColor(editor), "var(--warning)");
+
+  editor.commands.setTextSelection(findTextPosition(editor, "Name") + 1);
+  assert.equal(tableCellCmds.resolveEffectiveTextColor(editor), "inherit");
+  assert.equal(tableCellCmds.resolveEffectiveHighlightColor(editor), "");
+
+  // Test applyTableSelectionTextColor and applyTableSelectionHighlightColor
+  assert.equal(tableCellCmds.applyTableSelectionTextColor(editor, "var(--primary)"), true);
+  assert.equal(tableCellCmds.resolveEffectiveTextColor(editor), "var(--primary)");
+  assert.equal(tableCellCmds.applyTableSelectionHighlightColor(editor, "var(--accent)"), true);
+  assert.equal(tableCellCmds.resolveEffectiveHighlightColor(editor), "var(--accent)");
+  // Clear them back
+  assert.equal(tableCellCmds.applyTableSelectionTextColor(editor, "inherit"), true);
+  assert.equal(tableCellCmds.resolveEffectiveTextColor(editor), "inherit");
+  assert.equal(tableCellCmds.applyTableSelectionHighlightColor(editor, ""), true);
+  assert.equal(tableCellCmds.resolveEffectiveHighlightColor(editor), "");
+
+  // - Alignment on column 0
+  assert.equal(tableCellCmds.setTableColumnAlignment(editor, null, 0, "center"), true);
+  await waitFor(() => {
+    const col0Cells = Array.from(view.container.querySelectorAll("tr")).map((r) => r.querySelectorAll("th,td")[0]);
+    col0Cells.forEach((c) => assert.equal(c?.getAttribute("data-text-align"), "center"));
+  });
+
+  // - Alignment on row 1
+  assert.equal(tableCellCmds.setTableRowAlignment(editor, null, 1, "right"), true);
+  await waitFor(() => {
+    const row1Cells = Array.from(view.container.querySelectorAll("tr")[1].querySelectorAll("th,td"));
+    row1Cells.forEach((c) => assert.equal(c?.getAttribute("data-text-align"), "right"));
+  });
+
+  // 4. Test Move Column via handle menu
+  activateTableCell(view.container.querySelector("td"));
+  hoverColumnHandle(view, 0);
+  fireEvent.click(await body.findByRole("button", { name: "Drag Column 1" }));
+  const moveColLeft = await body.findByRole("menuitem", { name: "Move Column Left" });
+  assert.equal(moveColLeft.disabled, true);
+
+  const moveColRight = await body.findByRole("menuitem", { name: "Move Column Right" });
+  assert.equal(moveColRight.disabled, false);
+  fireEvent.click(moveColRight);
+
+  await waitFor(() => {
+    const headers = Array.from(view.container.querySelectorAll("tr")[0].querySelectorAll("th,td")).map((c) => c.textContent?.trim());
+    assert.deepEqual(headers, ["Score", "Name"]);
+  });
+
+  // 5. Test Move Row via handle menu
+  activateTableCell(view.container.querySelector("td"));
+  hoverRowHandle(view, 0);
+  fireEvent.click(await body.findByRole("button", { name: "Drag Row 1" }));
+  const moveRowUp = await body.findByRole("menuitem", { name: "Move Row Up" });
+  assert.equal(moveRowUp.disabled, true);
+
+  const moveRowDown = await body.findByRole("menuitem", { name: "Move Row Down" });
+  assert.equal(moveRowDown.disabled, false);
+  fireEvent.click(moveRowDown);
+
+  await waitFor(() => {
+    const rows = Array.from(view.container.querySelectorAll("tr"));
+    const firstRowText = Array.from(rows[0].querySelectorAll("th,td")).map((c) => c.textContent?.trim());
+    assert.deepEqual(firstRowText, ["30", "Charlie"]);
+  });
+});
+
+test("UEditor table handle color menu stays open when interacting with more colors and moving mouse", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "UEditor.tsx"));
+  const UEditor = mod.default;
+  const body = within(window.document.body);
+
+  const initialContent = `
+    <table>
+      <tbody>
+        <tr><td>Alice</td><td>10</td></tr>
+        <tr><td>Bob</td><td>20</td></tr>
+      </tbody>
+    </table>
+  `;
+
+  const view = render(
+    React.createElement(UEditor, {
+      content: initialContent,
+      showToolbar: true,
+      showMenuBar: false,
+    }),
+  );
+
+  const td = view.container.querySelector("td");
+  activateTableCell(td);
+  hoverColumnHandle(view, 0);
+
+  const colHandleBtn = await body.findByRole("button", { name: "Drag Column 1" });
+  fireEvent.click(colHandleBtn);
+
+  const colorSubTrigger = await body.findByRole("menuitem", { name: "Color" });
+  fireEvent.mouseEnter(colorSubTrigger);
+
+  // Submenu with TableAxisColorMenu opens with 3 tabs: Cell, Text, Highlight
+  const cellTab = await body.findByRole("tab", { name: /Cell/ });
+  const textTab = await body.findByRole("tab", { name: /Text/ });
+  const highlightTab = await body.findByRole("tab", { name: /Highlight/ });
+  assert.ok(cellTab);
+  assert.ok(textTab);
+  assert.ok(highlightTab);
+
+  const moreColorsButton = await body.findByRole("button", { name: "More Colors..." });
+  assert.ok(moreColorsButton);
+
+  // Click on "More Colors..."
+  fireEvent.click(moreColorsButton);
+
+  // Simulate moving mouse out / moving mouse across surface or window
+  const submenuEl = moreColorsButton.closest("[data-dropdown-menu]");
+  assert.ok(submenuEl);
+  fireEvent.mouseLeave(submenuEl);
+  fireEvent.mouseMove(view.container.querySelector(".ProseMirror"));
+  await new Promise((resolve) => window.setTimeout(resolve, 250));
+
+  // The color palette must still be open and visible!
+  assert.ok(body.getByRole("button", { name: "More Colors..." }));
+
+  // Picking a color applies it
+  const customColorInput = window.document.querySelector("[data-ueditor-keep-open] input[type='color']");
+  assert.ok(customColorInput);
+  const setInputValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+  setInputValue.call(customColorInput, "#112233");
+  fireEvent.change(customColorInput);
+
+  await waitFor(() => {
+    const col0Cells = Array.from(view.container.querySelectorAll("tr")).map((r) => r.querySelectorAll("th,td")[0]);
+    col0Cells.forEach((c) => assert.equal(c?.getAttribute("data-background-color"), "#112233"));
+  });
+});

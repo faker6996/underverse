@@ -13,6 +13,7 @@ export function TableRowHandles({
   activeRowIndex,
   controlsVisible,
   getMenuItems,
+  renderMenu,
   hoverRowHandleIndex,
   onOpenMenuChange,
   onMove,
@@ -24,7 +25,8 @@ export function TableRowHandles({
 }: {
   activeRowIndex: number;
   controlsVisible: boolean;
-  getMenuItems: (rowHandle: TableAxisHandle) => DropdownItems;
+  getMenuItems?: (rowHandle: TableAxisHandle) => DropdownItems;
+  renderMenu?: (rowHandle: TableAxisHandle) => React.ReactNode;
   hoverRowHandleIndex: number | null;
   onOpenMenuChange: (menuKey: string, open: boolean) => void;
   onMove: (rowHandle: TableAxisHandle, direction: -1 | 1) => void;
@@ -63,8 +65,8 @@ export function TableRowHandles({
                   placement="right"
                   isOpen={openMenuKey === menuKey}
                   onOpenChange={(open) => onOpenMenuChange(menuKey, open)}
-                  contentClassName="p-2"
-                  items={getMenuItems(rowHandle)}
+                  contentClassName="p-1.5 min-w-[200px]"
+                  items={renderMenu ? undefined : getMenuItems?.(rowHandle)}
                   trigger={(
                     <button
                       type="button"
@@ -99,7 +101,9 @@ export function TableRowHandles({
                       )}
                     </button>
                   )}
-                />
+                >
+                  {renderMenu ? renderMenu(rowHandle) : null}
+                </DropdownMenu>
               </span>
             </Tooltip>
           </div>
@@ -116,6 +120,7 @@ export function TableColumnHandles({
   columnHandles,
   controlsVisible,
   getMenuItems,
+  renderMenu,
   hoverColumnHandleIndex,
   onOpenMenuChange,
   onMove,
@@ -127,7 +132,8 @@ export function TableColumnHandles({
   columnHandleTop: number;
   columnHandles: TableAxisHandle[];
   controlsVisible: boolean;
-  getMenuItems: (columnHandle: TableAxisHandle) => DropdownItems;
+  getMenuItems?: (columnHandle: TableAxisHandle) => DropdownItems;
+  renderMenu?: (columnHandle: TableAxisHandle) => React.ReactNode;
   hoverColumnHandleIndex: number | null;
   onOpenMenuChange: (menuKey: string, open: boolean) => void;
   onMove: (columnHandle: TableAxisHandle, direction: -1 | 1) => void;
@@ -163,8 +169,8 @@ export function TableColumnHandles({
                   placement="bottom-start"
                   isOpen={openMenuKey === menuKey}
                   onOpenChange={(open) => onOpenMenuChange(menuKey, open)}
-                  contentClassName="p-2"
-                  items={getMenuItems(columnHandle)}
+                  contentClassName="p-1.5 min-w-[200px]"
+                  items={renderMenu ? undefined : getMenuItems?.(columnHandle)}
                   trigger={(
                     <button
                       type="button"
@@ -196,7 +202,9 @@ export function TableColumnHandles({
                       )}
                     </button>
                   )}
-                />
+                >
+                  {renderMenu ? renderMenu(columnHandle) : null}
+                </DropdownMenu>
               </span>
             </Tooltip>
           </div>

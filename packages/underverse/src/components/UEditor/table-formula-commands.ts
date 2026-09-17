@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Selection, TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
 import { selectedRect, setCellAttr, TableMap } from "@tiptap/pm/tables";
-import { dispatchTableLayoutChange } from "./table-cell-commands";
+import { dispatchTableLayoutChange } from "./table-dom-utils";
 import {
   buildTableFormulaDependencyGraph,
   evaluateBasicTableFormula,

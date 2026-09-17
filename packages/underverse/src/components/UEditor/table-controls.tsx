@@ -8,20 +8,26 @@ import {
   AlignLeft,
   AlignRight,
   ArrowDown,
+  ArrowDownAZ,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  ArrowUpZA,
   Columns,
   Copy,
   Grid,
   Minimize2,
   Paintbrush,
+  Palette,
   Rows,
   Table as TableIcon,
   Trash2,
 } from "lucide-react";
+import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub } from "../DropdownMenu";
+import { cn } from "../../utils/cn";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { applyTableAlignment } from "./table-align-utils";
+import { CellBgColorIcon, EditorColorPalette, HighlightColorIcon, TextColorIcon, useEditorColors } from "./colors";
 import {
   clearTableColumnAt,
   clearTableRowAt,
@@ -31,7 +37,22 @@ import {
   duplicateTableColumnAt,
   duplicateTableRowAt,
   expandTableFromCell,
+  getTableColumnBackgroundColor,
+  getTableColumnHighlightColor,
+  getTableColumnTextColor,
+  getTableRowBackgroundColor,
+  getTableRowHighlightColor,
+  getTableRowTextColor,
   runTableCommandAtCellPos,
+  setTableColumnAlignment,
+  setTableColumnBackgroundColor,
+  setTableColumnHighlightColor,
+  setTableColumnTextColor,
+  setTableRowAlignment,
+  setTableRowBackgroundColor,
+  setTableRowHighlightColor,
+  setTableRowTextColor,
+  sortTableRowOrder,
 } from "./table-cell-commands";
 import {
   isPointOverRenderedText,
@@ -148,6 +169,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
   const [tableResizeActive, setTableResizeActive] = React.useState(false);
   const [hoverState, setHoverState] = React.useState<TableHoverState>(DEFAULT_TABLE_HOVER_STATE);
   const [openMenuKey, setOpenMenuKey] = React.useState<OpenMenuKey>(null);
+  const openMenuKeyRef = React.useRef<OpenMenuKey>(null);
   const layoutRef = React.useRef<TableControlLayout | null>(null);
   const dragStateRef = React.useRef<DragState | null>(null);
   const syncFrameRef = React.useRef<number | null>(null);
@@ -158,6 +180,10 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
   React.useEffect(() => {
     layoutRef.current = layout;
   }, [layout]);
+
+  React.useEffect(() => {
+    openMenuKeyRef.current = openMenuKey;
+  }, [openMenuKey]);
 
   const syncFromCell = React.useCallback((cell: HTMLTableCellElement | null) => {
     const surface = containerRef.current;
@@ -307,7 +333,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
     const scrollListenerOptions = { passive: true, capture: true };
 
     const handleMouseOver = (event: MouseEvent) => {
-      if (dragStateRef.current) return;
+      if (dragStateRef.current || openMenuKeyRef.current !== null) return;
       const cell = getCellFromTarget(event.target);
       if (!cell) return;
       syncFromCell(cell);
@@ -1019,6 +1045,18 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
 
   const getRowHandleMenuItems = React.useCallback((rowHandle: TableAxisHandle) => ([
     {
+      label: t("tableMenu.moveRowUp"),
+      icon: ArrowUp,
+      disabled: rowHandle.index === 0,
+      onClick: () => moveRowWithKeyboard(rowHandle, -1),
+    },
+    {
+      label: t("tableMenu.moveRowDown"),
+      icon: ArrowDown,
+      disabled: rowHandle.index === (layoutRef.current?.rowHandles.length ?? 1) - 1,
+      onClick: () => moveRowWithKeyboard(rowHandle, 1),
+    },
+    {
       label: t("tableMenu.addRowBefore"),
       icon: ArrowUp,
       onClick: () => runAtCellPos(rowHandle.cellPos, (chain) => chain.addRowBefore()),
@@ -1027,11 +1065,6 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       label: t("tableMenu.addRowAfter"),
       icon: ArrowDown,
       onClick: () => runAtCellPos(rowHandle.cellPos, (chain) => chain.addRowAfter()),
-    },
-    {
-      label: t("tableMenu.duplicateRow"),
-      icon: Copy,
-      onClick: () => duplicateRowAt(rowHandle.index, rowHandle.cellPos),
     },
     {
       label: t("tableMenu.distributeRows"),
@@ -1044,14 +1077,31 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       onClick: () => clearRowAt(rowHandle.index, rowHandle.cellPos),
     },
     {
+      label: t("tableMenu.duplicateRow"),
+      icon: Copy,
+      onClick: () => duplicateRowAt(rowHandle.index, rowHandle.cellPos),
+    },
+    {
       label: t("tableMenu.deleteRow"),
       icon: Trash2,
       onClick: () => runAtCellPos(rowHandle.cellPos, (chain) => chain.deleteRow()),
       destructive: true,
     },
-  ]), [clearRowAt, duplicateRowAt, editor, runAtCellPos, t]);
+  ]), [clearRowAt, duplicateRowAt, editor, moveRowWithKeyboard, runAtCellPos, t]);
 
   const getColumnHandleMenuItems = React.useCallback((columnHandle: TableAxisHandle) => ([
+    {
+      label: t("tableMenu.moveColumnLeft"),
+      icon: ArrowLeft,
+      disabled: columnHandle.index === 0,
+      onClick: () => moveColumnWithKeyboard(columnHandle, -1),
+    },
+    {
+      label: t("tableMenu.moveColumnRight"),
+      icon: ArrowRight,
+      disabled: columnHandle.index === (layoutRef.current?.columnHandles.length ?? 1) - 1,
+      onClick: () => moveColumnWithKeyboard(columnHandle, 1),
+    },
     {
       label: t("tableMenu.addColumnBefore"),
       icon: ArrowLeft,
@@ -1063,9 +1113,14 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       onClick: () => runAtCellPos(columnHandle.cellPos, (chain) => chain.addColumnAfter()),
     },
     {
-      label: t("tableMenu.duplicateColumn"),
-      icon: Copy,
-      onClick: () => duplicateColumnAt(columnHandle.index, columnHandle.cellPos),
+      label: t("tableMenu.sortColumnAsc"),
+      icon: ArrowDownAZ,
+      onClick: () => sortTableRowOrder(editor, columnHandle.cellPos, columnHandle.index, "asc"),
+    },
+    {
+      label: t("tableMenu.sortColumnDesc"),
+      icon: ArrowUpZA,
+      onClick: () => sortTableRowOrder(editor, columnHandle.cellPos, columnHandle.index, "desc"),
     },
     {
       label: t("tableMenu.distributeColumns"),
@@ -1078,12 +1133,333 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
       onClick: () => clearColumnAt(columnHandle.index, columnHandle.cellPos),
     },
     {
+      label: t("tableMenu.duplicateColumn"),
+      icon: Copy,
+      onClick: () => duplicateColumnAt(columnHandle.index, columnHandle.cellPos),
+    },
+    {
       label: t("tableMenu.deleteColumn"),
       icon: Trash2,
       onClick: () => runAtCellPos(columnHandle.cellPos, (chain) => chain.deleteColumn()),
       destructive: true,
     },
-  ]), [clearColumnAt, duplicateColumnAt, editor, runAtCellPos, t]);
+  ]), [clearColumnAt, duplicateColumnAt, editor, moveColumnWithKeyboard, runAtCellPos, t]);
+
+const TableAxisColorMenu: React.FC<{
+  editor: Editor;
+  type: "row" | "column";
+  cellPos: number | null | undefined;
+  index: number;
+  onClose: () => void;
+}> = ({ editor, type, cellPos, index, onClose }) => {
+  const t = useSmartTranslations("UEditor");
+  const { textColors, highlightColors } = useEditorColors();
+  const [activeTab, setActiveTab] = React.useState<"cellBg" | "text" | "highlight">("cellBg");
+
+  const currentCellBg =
+    (type === "row"
+      ? getTableRowBackgroundColor(editor, cellPos, index)
+      : getTableColumnBackgroundColor(editor, cellPos, index)) || "";
+
+  const currentText =
+    (type === "row"
+      ? getTableRowTextColor(editor, cellPos, index)
+      : getTableColumnTextColor(editor, cellPos, index)) || "inherit";
+
+  const currentHighlight =
+    (type === "row"
+      ? getTableRowHighlightColor(editor, cellPos, index)
+      : getTableColumnHighlightColor(editor, cellPos, index)) || "";
+
+  const handleSelect = (color: string) => {
+    if (activeTab === "cellBg") {
+      if (type === "row") setTableRowBackgroundColor(editor, cellPos, index, color || null);
+      else setTableColumnBackgroundColor(editor, cellPos, index, color || null);
+    } else if (activeTab === "text") {
+      if (type === "row") setTableRowTextColor(editor, cellPos, index, color || null);
+      else setTableColumnTextColor(editor, cellPos, index, color || null);
+    } else {
+      if (type === "row") setTableRowHighlightColor(editor, cellPos, index, color || null);
+      else setTableColumnHighlightColor(editor, cellPos, index, color || null);
+    }
+    onClose();
+  };
+
+  const handleCustomSelect = (color: string) => {
+    if (activeTab === "cellBg") {
+      if (type === "row") setTableRowBackgroundColor(editor, cellPos, index, color || null);
+      else setTableColumnBackgroundColor(editor, cellPos, index, color || null);
+    } else if (activeTab === "text") {
+      if (type === "row") setTableRowTextColor(editor, cellPos, index, color || null);
+      else setTableColumnTextColor(editor, cellPos, index, color || null);
+    } else {
+      if (type === "row") setTableRowHighlightColor(editor, cellPos, index, color || null);
+      else setTableColumnHighlightColor(editor, cellPos, index, color || null);
+    }
+  };
+
+  const colors = activeTab === "text" ? textColors : highlightColors;
+  const currentColor = activeTab === "cellBg" ? currentCellBg : activeTab === "text" ? currentText : currentHighlight;
+  const paletteLabel = activeTab === "cellBg"
+    ? t("tableMenu.cellBackground")
+    : activeTab === "text"
+      ? t("colors.textColor")
+      : (t("colors.textBackground") || t("colors.highlight"));
+
+  return (
+    <div className="w-56 p-2" data-ueditor-keep-open>
+      <div className="flex items-center p-0.5 mb-2 bg-muted/60 rounded-lg gap-0.5 border border-border/40" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "cellBg"}
+          onClick={() => setActiveTab("cellBg")}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t("tableMenu.cellBackground")}
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-1 text-xs font-medium rounded-md transition-colors cursor-pointer select-none outline-none focus:outline-none",
+            activeTab === "cellBg"
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-background/40",
+          )}
+        >
+          <CellBgColorIcon color={currentCellBg} />
+          <span className="truncate text-[11px]">{t("tableMenu.cellBackgroundShort") || "Nền ô"}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "text"}
+          onClick={() => setActiveTab("text")}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t("colors.textColor")}
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-1 text-xs font-medium rounded-md transition-colors cursor-pointer select-none outline-none focus:outline-none",
+            activeTab === "text"
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-background/40",
+          )}
+        >
+          <TextColorIcon color={currentText} />
+          <span className="truncate text-[11px]">{t("colors.textColorShort") || "Màu chữ"}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "highlight"}
+          onClick={() => setActiveTab("highlight")}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t("colors.textBackground") || t("colors.highlight")}
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-1 text-xs font-medium rounded-md transition-colors cursor-pointer select-none outline-none focus:outline-none",
+            activeTab === "highlight"
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-background/40",
+          )}
+        >
+          <HighlightColorIcon color={currentHighlight} />
+          <span className="truncate text-[11px]">{t("colors.textBackgroundShort") || "Nền chữ"}</span>
+        </button>
+      </div>
+
+      <EditorColorPalette
+        colors={colors}
+        currentColor={currentColor}
+        onSelect={handleSelect}
+        onCustomColorSelect={handleCustomSelect}
+        label={paletteLabel}
+        className="w-full p-0"
+      />
+    </div>
+  );
+};
+
+  const renderRowMenu = React.useCallback((rowHandle: TableAxisHandle) => {
+    const totalRows = layoutRef.current?.rowHandles.length ?? 1;
+    return (
+      <>
+        <DropdownMenuItem
+          label={t("tableMenu.moveRowUp")}
+          icon={ArrowUp}
+          disabled={rowHandle.index === 0}
+          onClick={() => moveRowWithKeyboard(rowHandle, -1)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.moveRowDown")}
+          icon={ArrowDown}
+          disabled={rowHandle.index === totalRows - 1}
+          onClick={() => moveRowWithKeyboard(rowHandle, 1)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.addRowBefore")}
+          icon={ArrowUp}
+          onClick={() => runAtCellPos(rowHandle.cellPos, (chain) => chain.addRowBefore())}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.addRowAfter")}
+          icon={ArrowDown}
+          onClick={() => runAtCellPos(rowHandle.cellPos, (chain) => chain.addRowAfter())}
+        />
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuSub label={t("tableMenu.color")} icon={Palette}>
+          <TableAxisColorMenu
+            editor={editor}
+            type="row"
+            cellPos={rowHandle.cellPos}
+            index={rowHandle.index}
+            onClose={() => setOpenMenuKey(null)}
+          />
+        </DropdownMenuSub>
+
+        <DropdownMenuSub label={t("tableMenu.alignment")} icon={AlignLeft}>
+          <DropdownMenuItem
+            label={t("tableMenu.alignCellLeft")}
+            icon={AlignLeft}
+            onClick={() => setTableRowAlignment(editor, rowHandle.cellPos, rowHandle.index, "left")}
+          />
+          <DropdownMenuItem
+            label={t("tableMenu.alignCellCenter")}
+            icon={AlignCenter}
+            onClick={() => setTableRowAlignment(editor, rowHandle.cellPos, rowHandle.index, "center")}
+          />
+          <DropdownMenuItem
+            label={t("tableMenu.alignCellRight")}
+            icon={AlignRight}
+            onClick={() => setTableRowAlignment(editor, rowHandle.cellPos, rowHandle.index, "right")}
+          />
+        </DropdownMenuSub>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          label={t("tableMenu.distributeRows")}
+          icon={Rows}
+          onClick={() => distributeTableRowsEqually(editor, rowHandle.cellPos)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.clearRowContents")}
+          icon={TableIcon}
+          onClick={() => clearRowAt(rowHandle.index, rowHandle.cellPos)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.duplicateRow")}
+          icon={Copy}
+          onClick={() => duplicateRowAt(rowHandle.index, rowHandle.cellPos)}
+        />
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          label={t("tableMenu.deleteRow")}
+          icon={Trash2}
+          destructive
+          onClick={() => runAtCellPos(rowHandle.cellPos, (chain) => chain.deleteRow())}
+        />
+      </>
+    );
+  }, [clearRowAt, duplicateRowAt, editor, moveRowWithKeyboard, runAtCellPos, t]);
+
+  const renderColumnMenu = React.useCallback((columnHandle: TableAxisHandle) => {
+    const totalCols = layoutRef.current?.columnHandles.length ?? 1;
+    return (
+      <>
+        <DropdownMenuItem
+          label={t("tableMenu.moveColumnLeft")}
+          icon={ArrowLeft}
+          disabled={columnHandle.index === 0}
+          onClick={() => moveColumnWithKeyboard(columnHandle, -1)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.moveColumnRight")}
+          icon={ArrowRight}
+          disabled={columnHandle.index === totalCols - 1}
+          onClick={() => moveColumnWithKeyboard(columnHandle, 1)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.addColumnBefore")}
+          icon={ArrowLeft}
+          onClick={() => runAtCellPos(columnHandle.cellPos, (chain) => chain.addColumnBefore())}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.addColumnAfter")}
+          icon={ArrowRight}
+          onClick={() => runAtCellPos(columnHandle.cellPos, (chain) => chain.addColumnAfter())}
+        />
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          label={t("tableMenu.sortColumnAsc")}
+          icon={ArrowDownAZ}
+          onClick={() => sortTableRowOrder(editor, columnHandle.cellPos, columnHandle.index, "asc")}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.sortColumnDesc")}
+          icon={ArrowUpZA}
+          onClick={() => sortTableRowOrder(editor, columnHandle.cellPos, columnHandle.index, "desc")}
+        />
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuSub label={t("tableMenu.color")} icon={Palette}>
+          <TableAxisColorMenu
+            editor={editor}
+            type="column"
+            cellPos={columnHandle.cellPos}
+            index={columnHandle.index}
+            onClose={() => setOpenMenuKey(null)}
+          />
+        </DropdownMenuSub>
+
+        <DropdownMenuSub label={t("tableMenu.alignment")} icon={AlignLeft}>
+          <DropdownMenuItem
+            label={t("tableMenu.alignCellLeft")}
+            icon={AlignLeft}
+            onClick={() => setTableColumnAlignment(editor, columnHandle.cellPos, columnHandle.index, "left")}
+          />
+          <DropdownMenuItem
+            label={t("tableMenu.alignCellCenter")}
+            icon={AlignCenter}
+            onClick={() => setTableColumnAlignment(editor, columnHandle.cellPos, columnHandle.index, "center")}
+          />
+          <DropdownMenuItem
+            label={t("tableMenu.alignCellRight")}
+            icon={AlignRight}
+            onClick={() => setTableColumnAlignment(editor, columnHandle.cellPos, columnHandle.index, "right")}
+          />
+        </DropdownMenuSub>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          label={t("tableMenu.distributeColumns")}
+          icon={Columns}
+          onClick={() => distributeTableColumnsEqually(editor, columnHandle.cellPos)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.clearColumnContents")}
+          icon={TableIcon}
+          onClick={() => clearColumnAt(columnHandle.index, columnHandle.cellPos)}
+        />
+        <DropdownMenuItem
+          label={t("tableMenu.duplicateColumn")}
+          icon={Copy}
+          onClick={() => duplicateColumnAt(columnHandle.index, columnHandle.cellPos)}
+        />
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          label={t("tableMenu.deleteColumn")}
+          icon={Trash2}
+          destructive
+          onClick={() => runAtCellPos(columnHandle.cellPos, (chain) => chain.deleteColumn())}
+        />
+      </>
+    );
+  }, [clearColumnAt, duplicateColumnAt, editor, moveColumnWithKeyboard, runAtCellPos, t]);
 
   if (!layout) {
     return null;
@@ -1103,6 +1479,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         activeRowIndex={layout.activeRowIndex}
         controlsVisible={controlsVisible}
         getMenuItems={getRowHandleMenuItems}
+        renderMenu={renderRowMenu}
         hoverRowHandleIndex={hoverState.rowHandleIndex}
         onOpenMenuChange={(menuKey, open) => {
           setOpenMenuKey((prev) => (open ? menuKey as OpenMenuKey : prev === menuKey ? null : prev));
@@ -1122,6 +1499,7 @@ export function TableControls({ editor, containerRef, showCellInspector = true }
         columnHandles={layout.columnHandles}
         controlsVisible={controlsVisible}
         getMenuItems={getColumnHandleMenuItems}
+        renderMenu={renderColumnMenu}
         hoverColumnHandleIndex={hoverState.columnHandleIndex}
         onOpenMenuChange={(menuKey, open) => {
           setOpenMenuKey((prev) => (open ? menuKey as OpenMenuKey : prev === menuKey ? null : prev));

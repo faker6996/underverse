@@ -98,6 +98,13 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
   const [activeIndex, setActiveIndex] = useResettingIndex(open);
   const parentMenu = React.useContext(DropdownMenuContext);
   const hoverCloseTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isInteractingRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!open) {
+      isInteractingRef.current = false;
+    }
+  }, [open]);
 
   const cancelHoverClose = React.useCallback(() => {
     if (hoverCloseTimeoutRef.current === null) return;
@@ -105,11 +112,35 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     hoverCloseTimeoutRef.current = null;
   }, []);
 
+  const onMenuInteract = React.useCallback(() => {
+    isInteractingRef.current = true;
+    cancelHoverClose();
+    parentMenu?.cancelHoverClose();
+  }, [cancelHoverClose, parentMenu]);
+
   const scheduleHoverClose = React.useCallback(() => {
     if (!openOnHover) return;
+    if (isInteractingRef.current) return;
+
+    const menuEl = menuRef.current;
+    if (menuEl) {
+      const activeEl = menuEl.ownerDocument.activeElement;
+      if (activeEl && (menuEl.contains(activeEl) || activeEl.closest?.("[data-ueditor-keep-open]"))) {
+        return;
+      }
+    }
+
     cancelHoverClose();
     hoverCloseTimeoutRef.current = setTimeout(() => {
       hoverCloseTimeoutRef.current = null;
+      if (isInteractingRef.current) return;
+      const currentMenuEl = menuRef.current;
+      if (currentMenuEl) {
+        const currentActiveEl = currentMenuEl.ownerDocument.activeElement;
+        if (currentActiveEl && (currentMenuEl.contains(currentActiveEl) || currentActiveEl.closest?.("[data-ueditor-keep-open]"))) {
+          return;
+        }
+      }
       setOpen(false);
     }, hoverCloseDelay);
   }, [cancelHoverClose, hoverCloseDelay, openOnHover, setOpen]);
@@ -118,6 +149,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
 
   const closeMenu = React.useCallback(() => {
     cancelHoverClose();
+    isInteractingRef.current = false;
     setOpen(false);
     parentMenu?.closeMenu();
   }, [cancelHoverClose, parentMenu, setOpen]);
@@ -215,13 +247,16 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
         data-state={open ? "open" : "closed"}
         role="menu"
         className={cn("min-w-40", className)}
+        onPointerDown={onMenuInteract}
+        onClick={onMenuInteract}
+        onFocus={onMenuInteract}
         onMouseEnter={openOnHover ? () => {
           cancelHoverClose();
           parentMenu?.cancelHoverClose();
         } : undefined}
         onMouseLeave={openOnHover ? () => {
           scheduleHoverClose();
-          parentMenu?.scheduleHoverClose();
+          parentMenu?.cancelHoverClose();
         } : undefined}
       >
         {items
@@ -432,8 +467,10 @@ export const DropdownMenuSub: React.FC<{
   disabled?: boolean;
   borderMode?: BorderMode;
   getPortalContainer?: () => HTMLElement | null;
+  className?: string;
+  contentClassName?: string;
   children: React.ReactNode;
-}> = ({ label, icon: Icon, disabled, borderMode, getPortalContainer, children }) => {
+}> = ({ label, icon: Icon, disabled, borderMode, getPortalContainer, className, contentClassName, children }) => {
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.dropdownMenu?.borderMode ?? globalConfig.borderMode;
 
@@ -462,6 +499,8 @@ export const DropdownMenuSub: React.FC<{
     }
     placement="right"
     openOnHover
+    className={className}
+    contentClassName={cn("p-1 min-w-[160px]", contentClassName)}
     getPortalContainer={getPortalContainer}
   >
     {children}

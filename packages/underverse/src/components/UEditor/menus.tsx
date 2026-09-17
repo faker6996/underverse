@@ -42,7 +42,13 @@ import { DropdownMenu, DropdownMenuItem } from "../DropdownMenu";
 import { CellBgColorIcon, CellBorderIcon, EditorColorPalette, HighlightColorIcon, TextColorIcon, useEditorColors } from "./colors";
 import { applyImageLayout, applyImageWidthPreset, deleteSelectedImage, resetImageSize, type UEditorImageWidthPreset } from "./image-commands";
 import { buildSlashCommandItems, buildSlashCommandMessages, SlashCommandList, type SlashCommandListRef } from "./slash-command";
-import { mergeTableCellsPreservingColumnWidths } from "./table-cell-commands";
+import {
+  applyTableSelectionHighlightColor,
+  applyTableSelectionTextColor,
+  mergeTableCellsPreservingColumnWidths,
+  resolveEffectiveHighlightColor,
+  resolveEffectiveTextColor,
+} from "./table-cell-commands";
 import { applyTableCellBorders, type TableBorderPosition } from "./table-border-commands";
 import {
   clearSelectedTableCellFormula,
@@ -303,8 +309,8 @@ const BubbleMenuContent = ({
       ? imageAttrs.imageWidthPreset
       : null;
   const textStyleAttrs = editor.getAttributes("textStyle") as { color?: string; fontSize?: string; lineHeight?: string };
-  const currentTextColor = normalizeStyleValue(textStyleAttrs.color) || "inherit";
-  const currentHighlightColor = normalizeStyleValue(editor.getAttributes("highlight").color) || "";
+  const currentTextColor = resolveEffectiveTextColor(editor);
+  const currentHighlightColor = resolveEffectiveHighlightColor(editor);
   const currentCellBgColor =
     normalizeStyleValue(editor.getAttributes("tableCell").backgroundColor || editor.getAttributes("tableHeader").backgroundColor) || "";
   const currentCellFormula =
@@ -456,25 +462,33 @@ const BubbleMenuContent = ({
 
   const applyInlineColor = useCallback((color: string, focus: boolean) => {
     if (activeColorPalette === "text") {
-      const chain = editor.chain();
-      if (focus) chain.focus();
-      if (color === "inherit") {
-        chain.unsetColor().run();
+      if (isInTable) {
+        applyTableSelectionTextColor(editor, color, { focus });
       } else {
-        chain.setColor(color).run();
+        const chain = editor.chain();
+        if (focus) chain.focus();
+        if (color === "inherit") {
+          chain.unsetColor().run();
+        } else {
+          chain.setColor(color).run();
+        }
       }
     } else if (activeColorPalette === "highlight") {
-      const chain = editor.chain();
-      if (focus) chain.focus();
-      if (color === "") {
-        chain.unsetHighlight().run();
+      if (isInTable) {
+        applyTableSelectionHighlightColor(editor, color, { focus });
       } else {
-        chain.toggleHighlight({ color }).run();
+        const chain = editor.chain();
+        if (focus) chain.focus();
+        if (color === "") {
+          chain.unsetHighlight().run();
+        } else {
+          chain.toggleHighlight({ color }).run();
+        }
       }
     } else {
       applyTableCellBackground(editor, color, { focus });
     }
-  }, [activeColorPalette, editor]);
+  }, [activeColorPalette, editor, isInTable]);
 
   const applyInlineColorAndClose = useCallback((color: string) => {
     applyInlineColor(color, true);
@@ -1241,7 +1255,11 @@ const BubbleMenuContent = ({
       <ToolbarButton onClick={() => setActiveColorPalette("text")} title={t("colors.textColor")}>
         <TextColorIcon color={currentTextColor} />
       </ToolbarButton>
-      <ToolbarButton onClick={() => setActiveColorPalette("highlight")} active={editor.isActive("highlight")} title={t("colors.highlight")}>
+      <ToolbarButton
+        onClick={() => setActiveColorPalette("highlight")}
+        active={editor.isActive("highlight") || Boolean(currentHighlightColor)}
+        title={t("colors.highlight")}
+      >
         <HighlightColorIcon color={currentHighlightColor} />
       </ToolbarButton>
       <ToolbarButton
