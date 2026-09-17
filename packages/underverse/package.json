@@ -1,6 +1,6 @@
 {
   "name": "@underverse-ui/underverse",
-  "version": "2.0.58",
+  "version": "2.0.59",
   "description": "Private internal React/Next.js UI component library",
   "type": "module",
   "author": "Tran Van Bach",
