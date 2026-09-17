@@ -211,7 +211,16 @@
       "downloadDocs": "Download documentation",
       "paginationLabel": "Component documentation pagination",
       "previousPage": "Previous",
-      "nextPage": "Next"
+      "nextPage": "Next",
+      "sponsor": "Sponsor",
+      "sponsorTitle": "Support Underverse UI",
+      "sponsorDescription": "Underverse UI is an open-source component library developed by Tran Van Bach. Your support helps maintain and improve the project!",
+      "bank": "Bank",
+      "accountHolder": "Account name",
+      "accountNumber": "Account number",
+      "scanQrHint": "Scan QR code with your banking app",
+      "sponsorThanks": "Thank you for supporting this project! 🙏",
+      "copyAccount": "Copy account number"
     },
     "showcase": {
       "eyebrow": "Capability in detail",

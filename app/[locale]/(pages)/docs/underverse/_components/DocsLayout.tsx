@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowUp, Search } from "lucide-react";
+import { ArrowUp, Heart, Search } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils/cn";
 import { ActiveSectionProvider } from "./ActiveSectionContext";
 import DocCommandPalette from "./DocCommandPalette";
 import DocsHeader from "./DocsHeader";
+import { DonationModal } from "./DonationCard";
 import IntlDemoProvider from "./IntlDemoProvider";
 import PageToc from "./PageToc";
 import { DOCS_BY_CATEGORY, DOCS_CATEGORIES } from "../_data/docs-registry";
@@ -22,6 +23,7 @@ function translationPath(key: string) {
 
 export default function DocsLayout({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [donationModalOpen, setDonationModalOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [showBackToTop, setShowBackToTop] = React.useState(false);
   const params = useParams();
@@ -182,8 +184,27 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                     <span>{t("docs.searchPlaceholder")}</span>
                   </button>
                   {navigation}
+
+                  <div className="mt-8 border-t border-border/60 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setDonationModalOpen(true);
+                      }}
+                      className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-4 py-2.5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-rose-400"
+                    >
+                      <Heart className="h-4 w-4 fill-rose-500 text-rose-500" aria-hidden="true" />
+                      <span>{t("docs.sponsor")}</span>
+                    </button>
+                  </div>
                 </div>
               </Sheet>
+
+              <DonationModal
+                isOpen={donationModalOpen}
+                onClose={() => setDonationModalOpen(false)}
+              />
 
               <button
                 type="button"

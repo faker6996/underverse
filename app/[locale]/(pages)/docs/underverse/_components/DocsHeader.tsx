@@ -1,14 +1,16 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Menu, Package, Search } from "lucide-react";
+import { Heart, Menu, Package, Search } from "lucide-react";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import UnderverseLogo from "@/components/ui/UnderverseLogo";
 import packageJson from "@/packages/underverse/package.json";
 import { UNDERVERSE_NPM_PACKAGE_URL } from "../_data/docs-registry";
+import { DonationModal } from "./DonationCard";
 
 interface DocsHeaderProps {
   onMobileMenuToggle: () => void;
@@ -16,6 +18,7 @@ interface DocsHeaderProps {
 }
 
 export default function DocsHeader({ onMobileMenuToggle, onSearchOpen }: DocsHeaderProps) {
+  const [donationModalOpen, setDonationModalOpen] = useState(false);
   const t = useTranslations("DocsUnderverse.docs");
   const params = useParams();
   const locale = (params?.locale as string) || "vi";
@@ -68,7 +71,16 @@ export default function DocsHeader({ onMobileMenuToggle, onSearchOpen }: DocsHea
           </kbd>
         </button>
 
-        <nav className="ml-auto flex items-center gap-1" aria-label={t("headerActions")}> 
+        <nav className="ml-auto flex items-center gap-1.5" aria-label={t("headerActions")}> 
+          <button
+            type="button"
+            onClick={() => setDonationModalOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-rose-400"
+            aria-label={t("sponsor")}
+          >
+            <Heart className="h-4 w-4 fill-rose-500 text-rose-500" aria-hidden="true" />
+            <span className="hidden sm:inline">{t("sponsor")}</span>
+          </button>
           <a
             href={UNDERVERSE_NPM_PACKAGE_URL}
             target="_blank"
@@ -82,6 +94,11 @@ export default function DocsHeader({ onMobileMenuToggle, onSearchOpen }: DocsHea
           <LanguageSwitcher />
         </nav>
       </div>
+
+      <DonationModal
+        isOpen={donationModalOpen}
+        onClose={() => setDonationModalOpen(false)}
+      />
     </header>
   );
 }

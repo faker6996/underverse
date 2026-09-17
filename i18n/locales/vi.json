@@ -211,7 +211,16 @@
       "downloadDocs": "Tải tài liệu",
       "paginationLabel": "Điều hướng giữa các trang component",
       "previousPage": "Trang trước",
-      "nextPage": "Trang tiếp"
+      "nextPage": "Trang tiếp",
+      "sponsor": "Ủng hộ",
+      "sponsorTitle": "Ủng hộ dự án Underverse UI",
+      "sponsorDescription": "Underverse UI là thư viện giao diện mã nguồn mở được phát triển bởi Trần Văn Bách. Mọi sự ủng hộ của bạn là nguồn động lực to lớn giúp dự án tiếp tục hoàn thiện và phát triển!",
+      "bank": "Ngân hàng",
+      "accountHolder": "Chủ tài khoản",
+      "accountNumber": "Số tài khoản",
+      "scanQrHint": "Quét mã QR bằng ứng dụng ngân hàng",
+      "sponsorThanks": "Cảm ơn bạn đã đồng hành và ủng hộ dự án! 🙏",
+      "copyAccount": "Sao chép số tài khoản"
     },
     "showcase": {
       "eyebrow": "Năng lực cốt lõi",

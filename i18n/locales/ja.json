@@ -211,7 +211,16 @@
       "downloadDocs": "ドキュメントをダウンロード",
       "paginationLabel": "コンポーネントドキュメントのページ移動",
       "previousPage": "前へ",
-      "nextPage": "次へ"
+      "nextPage": "次へ",
+      "sponsor": "支援",
+      "sponsorTitle": "Underverse UIプロジェクトを支援",
+      "sponsorDescription": "Underverse UIはTran Van Bach（Trần Văn Bách）によって開発されているオープンソースのUIライブラリです。皆様のご支援が継続的な開発と改善の大きな力になります。",
+      "bank": "銀行",
+      "accountHolder": "口座名義",
+      "accountNumber": "口座番号",
+      "scanQrHint": "銀行アプリでQRコードをスキャンしてください",
+      "sponsorThanks": "プロジェクトをご支援いただき、心より感謝申し上げます！🙏",
+      "copyAccount": "口座番号をコピー"
     },
     "showcase": {
       "eyebrow": "主要機能の詳細",

@@ -7,6 +7,7 @@ import { getBreadcrumbSchema, getWebPageSchema } from "@/lib/seo/structured-data
 import packageJson from "@/packages/underverse/package.json";
 import CodeBlock from "./_components/CodeBlock";
 import DocsLayout from "./_components/DocsLayout";
+import DonationCard from "./_components/DonationCard";
 import ProductShowcase from "./_components/ProductShowcase";
 import { DOCS_BY_CATEGORY, DOCS_CATEGORIES, DOCS_REGISTRY } from "./_data/docs-registry";
 
@@ -224,6 +225,10 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                 );
               })}
             </div>
+          </section>
+
+          <section id="sponsor" aria-labelledby="sponsor-title" className="scroll-m-24">
+            <DonationCard variant="section" />
           </section>
         </div>
       </article>

@@ -6,6 +6,7 @@ import { Heart, List, Package, ThumbsDown, ThumbsUp } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import packageJson from "@/packages/underverse/package.json";
 import { UNDERVERSE_NPM_PACKAGE_URL } from "../_data/docs-registry";
+import DonationCard from "./DonationCard";
 
 interface HeadingItem {
   id: string;
@@ -140,6 +141,8 @@ export default function PageToc() {
           </div>
         )}
       </section>
+
+      <DonationCard variant="sidebar" />
     </div>
   );
 }

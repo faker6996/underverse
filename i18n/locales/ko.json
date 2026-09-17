@@ -211,7 +211,16 @@
       "downloadDocs": "문서 다운로드",
       "paginationLabel": "컴포넌트 문서 페이지 이동",
       "previousPage": "이전",
-      "nextPage": "다음"
+      "nextPage": "다음",
+      "sponsor": "후원",
+      "sponsorTitle": "Underverse UI 프로젝트 후원",
+      "sponsorDescription": "Underverse UI는 Tran Van Bach(Trần Văn Bách)이 개발하는 오픈소스 컴포넌트 라이브러리입니다. 여러분의 따뜻한 후원은 프로젝트를 지속적으로 발전시키는 데 큰 힘이 됩니다.",
+      "bank": "은행",
+      "accountHolder": "예금주",
+      "accountNumber": "계좌번호",
+      "scanQrHint": "은행 앱으로 QR 코드를 스캔하세요",
+      "sponsorThanks": "프로젝트를 응원해 주셔서 진심으로 감사드립니다! 🙏",
+      "copyAccount": "계좌번호 복사"
     },
     "showcase": {
       "eyebrow": "핵심 기능 상세",
