@@ -68,7 +68,10 @@ export type ColumnColorGroup = {
   headerTextColor?: string;
 };
 
-export type Sorter = { key: string; order: "asc" | "desc" } | null;
+export type SortOrder = "asc" | "desc";
+export type SortItem = { key: string; order: SortOrder };
+export type SorterArray = SortItem[] & { key?: string; order?: SortOrder };
+export type Sorter = SortItem | SorterArray | null;
 
 export interface DataTableQuery {
   filters: Record<string, any>;
@@ -175,4 +178,9 @@ export interface DataTableProps<T> {
   getPortalContainer?: () => HTMLElement | null;
   /** Pagination variant: "default" (ellipsis) or "classic" (blocks of 10 with fast forward/backward) */
   paginationVariant?: "default" | "classic";
+  /**
+   * Bật/tắt chế độ sắp xếp đa cột (khi bấm nhiều cột thì cột bấm trước được ưu tiên trước).
+   * Mặc định: true.
+   */
+  multiSort?: boolean;
 }

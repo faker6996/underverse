@@ -12659,7 +12659,7 @@
         {
           "name": "DataTable",
           "kind": "component",
-          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, sortByLabel, columnColorGroups, borderMode, getPortalContainer, paginationVariant, }: DataTableProps<T>) => React.JSX.Element",
+          "signature": "<T extends Record<string, any>>({ columns, data, rowKey, loading, total, page, pageSize, pageSizeOptions, onQueryChange, caption, toolbar, showToolbar, size, enableColumnVisibilityToggle, enableDensityToggle, enableHeaderAlignToggle, uppercaseHeader, striped, columnDividers, className, storageKey, stickyHeader, maxHeight, horizontalMode, overflowHidden, useOverlayScrollbar, virtualizedRows, estimatedRowHeight, overscan, paginationAlign, paginationRange, enableHeaderAutoFit, labels, sortByLabel, columnColorGroups, borderMode, getPortalContainer, paginationVariant, multiSort, }: DataTableProps<T>) => React.JSX.Element",
           "source": "packages/underverse/src/components/DataTable/DataTable.tsx",
           "props": [
             {
@@ -12668,7 +12668,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:111"
+              "source": "packages/underverse/src/components/DataTable/types.ts:114"
             },
             {
               "name": "data",
@@ -12676,7 +12676,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:112"
+              "source": "packages/underverse/src/components/DataTable/types.ts:115"
             },
             {
               "name": "rowKey",
@@ -12684,7 +12684,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:113"
+              "source": "packages/underverse/src/components/DataTable/types.ts:116"
             },
             {
               "name": "loading",
@@ -12692,7 +12692,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:114"
+              "source": "packages/underverse/src/components/DataTable/types.ts:117"
             },
             {
               "name": "total",
@@ -12700,7 +12700,7 @@
               "required": false,
               "default": "0",
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:115"
+              "source": "packages/underverse/src/components/DataTable/types.ts:118"
             },
             {
               "name": "page",
@@ -12708,7 +12708,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:116"
+              "source": "packages/underverse/src/components/DataTable/types.ts:119"
             },
             {
               "name": "pageSize",
@@ -12716,7 +12716,7 @@
               "required": false,
               "default": "20",
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:117"
+              "source": "packages/underverse/src/components/DataTable/types.ts:120"
             },
             {
               "name": "pageSizeOptions",
@@ -12724,7 +12724,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:118"
+              "source": "packages/underverse/src/components/DataTable/types.ts:121"
             },
             {
               "name": "onQueryChange",
@@ -12732,7 +12732,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:119"
+              "source": "packages/underverse/src/components/DataTable/types.ts:122"
             },
             {
               "name": "caption",
@@ -12740,7 +12740,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:120"
+              "source": "packages/underverse/src/components/DataTable/types.ts:123"
             },
             {
               "name": "toolbar",
@@ -12748,7 +12748,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:121"
+              "source": "packages/underverse/src/components/DataTable/types.ts:124"
             },
             {
               "name": "showToolbar",
@@ -12756,7 +12756,7 @@
               "required": false,
               "default": "true",
               "description": "Show the toolbar row above the table. Default: true",
-              "source": "packages/underverse/src/components/DataTable/types.ts:123"
+              "source": "packages/underverse/src/components/DataTable/types.ts:126"
             },
             {
               "name": "columnColorGroups",
@@ -12764,7 +12764,7 @@
               "required": false,
               "default": null,
               "description": "Define color groups for the column visibility dropdown legend.\nKey = color value used in column's `colorTag` (e.g. \"#1e40af\").\nIf not provided, columns with colorTag still get colored but won't be grouped in dropdown.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:129"
+              "source": "packages/underverse/src/components/DataTable/types.ts:132"
             },
             {
               "name": "size",
@@ -12772,7 +12772,7 @@
               "required": false,
               "default": "\"md\"",
               "description": "Visual size preset. Maps to component scales in the table UI.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:131"
+              "source": "packages/underverse/src/components/DataTable/types.ts:134"
             },
             {
               "name": "enableColumnVisibilityToggle",
@@ -12780,7 +12780,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:132"
+              "source": "packages/underverse/src/components/DataTable/types.ts:135"
             },
             {
               "name": "enableDensityToggle",
@@ -12788,7 +12788,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:133"
+              "source": "packages/underverse/src/components/DataTable/types.ts:136"
             },
             {
               "name": "enableHeaderAlignToggle",
@@ -12796,7 +12796,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:134"
+              "source": "packages/underverse/src/components/DataTable/types.ts:137"
             },
             {
               "name": "uppercaseHeader",
@@ -12804,7 +12804,7 @@
               "required": false,
               "default": "false",
               "description": "Uppercase all text displayed in table headers. Default: false",
-              "source": "packages/underverse/src/components/DataTable/types.ts:136"
+              "source": "packages/underverse/src/components/DataTable/types.ts:139"
             },
             {
               "name": "striped",
@@ -12812,7 +12812,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:137"
+              "source": "packages/underverse/src/components/DataTable/types.ts:140"
             },
             {
               "name": "columnDividers",
@@ -12820,7 +12820,7 @@
               "required": false,
               "default": "false",
               "description": "Hiển thị đường kẻ dọc ngăn cách giữa các cột",
-              "source": "packages/underverse/src/components/DataTable/types.ts:139"
+              "source": "packages/underverse/src/components/DataTable/types.ts:142"
             },
             {
               "name": "className",
@@ -12828,7 +12828,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:140"
+              "source": "packages/underverse/src/components/DataTable/types.ts:143"
             },
             {
               "name": "storageKey",
@@ -12836,7 +12836,7 @@
               "required": false,
               "default": null,
               "description": "Key để lưu pageSize vào localStorage. Nếu không cung cấp, pageSize sẽ không được persist",
-              "source": "packages/underverse/src/components/DataTable/types.ts:142"
+              "source": "packages/underverse/src/components/DataTable/types.ts:145"
             },
             {
               "name": "stickyHeader",
@@ -12844,7 +12844,7 @@
               "required": false,
               "default": "true",
               "description": "Bật sticky header khi cuộn. Mặc định là false",
-              "source": "packages/underverse/src/components/DataTable/types.ts:144"
+              "source": "packages/underverse/src/components/DataTable/types.ts:147"
             },
             {
               "name": "maxHeight",
@@ -12852,7 +12852,7 @@
               "required": false,
               "default": "500",
               "description": "Chiều cao tối đa của bảng khi bật stickyHeader (mặc định: 500px)",
-              "source": "packages/underverse/src/components/DataTable/types.ts:146"
+              "source": "packages/underverse/src/components/DataTable/types.ts:149"
             },
             {
               "name": "horizontalMode",
@@ -12860,7 +12860,7 @@
               "required": false,
               "default": "\"auto\"",
               "description": "Horizontal sizing strategy for the table viewport.\n- \"auto\": default, prefer fitting the container and only scroll when content truly overflows\n- \"scroll\": preserve explicit column widths and force horizontal scrolling via min-width aggregation\n- \"fit\": use fixed table layout and suppress horizontal scrolling",
-              "source": "packages/underverse/src/components/DataTable/types.ts:153"
+              "source": "packages/underverse/src/components/DataTable/types.ts:156"
             },
             {
               "name": "overflowHidden",
@@ -12868,7 +12868,7 @@
               "required": false,
               "default": "true",
               "description": "Clip overflow của outer wrapper. Tắt khi cần cho phép shadow/focus ring tràn ra ngoài.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:155"
+              "source": "packages/underverse/src/components/DataTable/types.ts:158"
             },
             {
               "name": "useOverlayScrollbar",
@@ -12876,7 +12876,7 @@
               "required": false,
               "default": "false",
               "description": "Enable OverlayScrollbars on table viewport. Default: false",
-              "source": "packages/underverse/src/components/DataTable/types.ts:157"
+              "source": "packages/underverse/src/components/DataTable/types.ts:160"
             },
             {
               "name": "virtualizedRows",
@@ -12884,7 +12884,7 @@
               "required": false,
               "default": "false",
               "description": "Virtualize body rows for large page sizes. Default: false",
-              "source": "packages/underverse/src/components/DataTable/types.ts:159"
+              "source": "packages/underverse/src/components/DataTable/types.ts:162"
             },
             {
               "name": "estimatedRowHeight",
@@ -12892,7 +12892,7 @@
               "required": false,
               "default": null,
               "description": "Estimated row height used by virtualized rendering. Defaults to the active density row height.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:161"
+              "source": "packages/underverse/src/components/DataTable/types.ts:164"
             },
             {
               "name": "overscan",
@@ -12900,7 +12900,7 @@
               "required": false,
               "default": "8",
               "description": "Number of extra rows rendered above and below the visible range. Default: 8",
-              "source": "packages/underverse/src/components/DataTable/types.ts:163"
+              "source": "packages/underverse/src/components/DataTable/types.ts:166"
             },
             {
               "name": "paginationAlign",
@@ -12908,7 +12908,7 @@
               "required": false,
               "default": "\"right\"",
               "description": "Alignment of the page navigation controls. Default: \"right\"",
-              "source": "packages/underverse/src/components/DataTable/types.ts:165"
+              "source": "packages/underverse/src/components/DataTable/types.ts:168"
             },
             {
               "name": "paginationRange",
@@ -12916,7 +12916,7 @@
               "required": false,
               "default": null,
               "description": "Number of page buttons pinned at each end. Defaults to 3 below 14 pages, otherwise 5.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:167"
+              "source": "packages/underverse/src/components/DataTable/types.ts:170"
             },
             {
               "name": "enableHeaderAutoFit",
@@ -12924,7 +12924,7 @@
               "required": false,
               "default": "true",
               "description": "Double-click leaf headers to auto-fit column width based on visible content. Default: true",
-              "source": "packages/underverse/src/components/DataTable/types.ts:169"
+              "source": "packages/underverse/src/components/DataTable/types.ts:172"
             },
             {
               "name": "labels",
@@ -12932,7 +12932,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:170"
+              "source": "packages/underverse/src/components/DataTable/types.ts:173"
             },
             {
               "name": "sortByLabel",
@@ -12940,7 +12940,7 @@
               "required": false,
               "default": null,
               "description": "Optional override for sort button label prefix across all sortable column headers",
-              "source": "packages/underverse/src/components/DataTable/types.ts:172"
+              "source": "packages/underverse/src/components/DataTable/types.ts:175"
             },
             {
               "name": "borderMode",
@@ -12948,7 +12948,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:173"
+              "source": "packages/underverse/src/components/DataTable/types.ts:176"
             },
             {
               "name": "getPortalContainer",
@@ -12956,7 +12956,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive table dropdown portals.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:175"
+              "source": "packages/underverse/src/components/DataTable/types.ts:178"
             },
             {
               "name": "paginationVariant",
@@ -12964,7 +12964,15 @@
               "required": false,
               "default": "\"default\"",
               "description": "Pagination variant: \"default\" (ellipsis) or \"classic\" (blocks of 10 with fast forward/backward)",
-              "source": "packages/underverse/src/components/DataTable/types.ts:177"
+              "source": "packages/underverse/src/components/DataTable/types.ts:180"
+            },
+            {
+              "name": "multiSort",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "Bật/tắt chế độ sắp xếp đa cột (khi bấm nhiều cột thì cột bấm trước được ưu tiên trước).\nMặc định: true.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:185"
             }
           ]
         }

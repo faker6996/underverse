@@ -188,11 +188,16 @@ export default function DataTableExample() {
         if (q.filters?.name) data = data.filter((d) => d.name.toLowerCase().includes(String(q.filters.name).toLowerCase()));
         if (q.filters?.role) data = data.filter((d) => d.role === q.filters.role);
         if (q.sort) {
-          const { key, order } = q.sort;
+          const sortList = Array.isArray(q.sort) ? q.sort : [q.sort];
           data.sort((a: any, b: any) => {
-            const va = a[key];
-            const vb = b[key];
-            return (va > vb ? 1 : va < vb ? -1 : 0) * (order === "asc" ? 1 : -1);
+            for (const item of sortList) {
+              const { key, order } = item;
+              const va = a[key];
+              const vb = b[key];
+              if (va === vb) continue;
+              return (va > vb ? 1 : va < vb ? -1 : 0) * (order === "asc" ? 1 : -1);
+            }
+            return 0;
           });
         }
         const start = (q.page - 1) * q.pageSize;

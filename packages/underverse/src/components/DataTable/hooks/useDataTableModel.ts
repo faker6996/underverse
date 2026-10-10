@@ -3,6 +3,7 @@
 import React from "react";
 import { getColumnWidth } from "../utils/columns";
 import { buildHeaderRows, filterVisibleColumns, getLeafColumns, getLeafColumnsWithFixedInheritance } from "../utils/headers";
+import { normalizeSorter } from "../utils/sorter";
 import type { DataTableColumn, Sorter } from "../types";
 
 export function useDataTableModel<T extends Record<string, any>>({
@@ -72,20 +73,34 @@ export function useDataTableModel<T extends Record<string, any>>({
       );
     }
 
-    if (sort) {
+    const sortList = normalizeSorter(sort);
+    if (sortList.length > 0) {
       result.sort((a, b) => {
-        const column = columnMap.get(sort.key);
-        const aValue = column?.dataIndex ? a[column.dataIndex as keyof T] : a[sort.key];
-        const bValue = column?.dataIndex ? b[column.dataIndex as keyof T] : b[sort.key];
+        for (const item of sortList) {
+          const column = columnMap.get(item.key);
+          const aValue = column?.dataIndex ? a[column.dataIndex as keyof T] : a[item.key];
+          const bValue = column?.dataIndex ? b[column.dataIndex as keyof T] : b[item.key];
 
-        if (aValue === bValue) return 0;
+          if (aValue === bValue) continue;
 
-        if (typeof aValue === "number" && typeof bValue === "number") {
-          return sort.order === "asc" ? aValue - bValue : bValue - aValue;
+          let diff = 0;
+          if (typeof aValue === "number" && typeof bValue === "number") {
+            diff = aValue - bValue;
+          } else if (aValue instanceof Date && bValue instanceof Date) {
+            diff = aValue.getTime() - bValue.getTime();
+          } else if (aValue == null && bValue != null) {
+            diff = -1;
+          } else if (aValue != null && bValue == null) {
+            diff = 1;
+          } else {
+            diff = String(aValue ?? "").localeCompare(String(bValue ?? ""));
+          }
+
+          if (diff !== 0) {
+            return item.order === "asc" ? diff : -diff;
+          }
         }
-
-        const compare = String(aValue).localeCompare(String(bValue));
-        return sort.order === "asc" ? compare : -compare;
+        return 0;
       });
     }
 

@@ -2,7 +2,7 @@
   "package": "@underverse-ui/underverse",
   "version": "2.0.59",
   "sourceEntry": "src/index.ts",
-  "totalExports": 272,
+  "totalExports": 275,
   "exports": [
     {
       "name": "*",
@@ -1378,6 +1378,27 @@
     },
     {
       "name": "Sorter",
+      "kind": "type",
+      "source": "./components/DataTable",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "SorterArray",
+      "kind": "type",
+      "source": "./components/DataTable",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "SortItem",
+      "kind": "type",
+      "source": "./components/DataTable",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "SortOrder",
       "kind": "type",
       "source": "./components/DataTable",
       "reexport": true,

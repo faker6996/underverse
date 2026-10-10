@@ -11,7 +11,8 @@ import { TableHead, TableRow } from "../../Table";
 import { Tooltip } from "../../Tooltip";
 import { cn } from "../../../utils/cn";
 import { getHeaderBgColor, getReadableForeground } from "../utils/colorTag";
-import type { ColumnColorGroup, DataTableColumn, HeaderRow, Sorter, DataTableSize } from "../types";
+import { normalizeSorter, toggleColumnSort } from "../utils/sorter";
+import type { ColumnColorGroup, DataTableColumn, HeaderRow, Sorter, SortOrder, DataTableSize } from "../types";
 
 function getColumnLabel(title: React.ReactNode): string {
   if (typeof title === "string" || typeof title === "number") {
@@ -56,6 +57,7 @@ export function DataTableHeader<T extends Record<string, any>>({
   t,
   columnColorGroups,
   getPortalContainer,
+  multiSort = true,
 }: {
   headerRows: HeaderRow<T>[];
   headerAlign: "left" | "center" | "right";
@@ -78,8 +80,17 @@ export function DataTableHeader<T extends Record<string, any>>({
   t: (key: string) => string;
   columnColorGroups?: Record<string, ColumnColorGroup>;
   getPortalContainer?: () => HTMLElement | null;
+  multiSort?: boolean;
 }) {
   const gi18n = useGlobalI18n();
+  const sortItems = React.useMemo(() => normalizeSorter(sort), [sort]);
+  const columnSortMap = React.useMemo(() => {
+    const map = new Map<string, { order: SortOrder; priority: number }>();
+    sortItems.forEach((item, index) => {
+      map.set(item.key, { order: item.order, priority: index + 1 });
+    });
+    return map;
+  }, [sortItems]);
   const renderFilterControl = React.useCallback(
     (col: DataTableColumn<T>) => {
       if (!col.filter) return null;
@@ -164,21 +175,20 @@ export function DataTableHeader<T extends Record<string, any>>({
       const hasSortTooltip = Boolean(sortByText);
       const useEndIcon = (col.iconPosition ?? "end") === "end";
 
+      const columnSort = columnSortMap.get(col.key);
+      const isSorted = Boolean(columnSort);
+
       const sortButton = (
         <button
           type="button"
           className={cn(
-            "p-1 rounded-lg transition-all duration-200 hover:bg-foreground/10",
+            "inline-flex items-center gap-0.5 p-1 rounded-lg transition-all duration-200 hover:bg-foreground/10",
             useEndIcon && isCenterAlign && "col-start-3 justify-self-end",
-            sort?.key === col.key ? "opacity-100 bg-foreground/10" : "opacity-60 hover:opacity-100",
+            isSorted ? "opacity-100 bg-foreground/10" : "opacity-60 hover:opacity-100",
           )}
           onClick={() => {
             setCurPage(1);
-            setSort((current) => {
-              if (!current || current.key !== col.key) return { key: col.key, order: "asc" };
-              if (current.order === "asc") return { key: col.key, order: "desc" };
-              return null;
-            });
+            setSort((current) => toggleColumnSort(current, col.key, multiSort));
           }}
           aria-label={sortLabel}
           title={hasSortTooltip ? sortLabel : undefined}
@@ -190,7 +200,7 @@ export function DataTableHeader<T extends Record<string, any>>({
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              opacity={sort?.key === col.key && sort.order === "asc" ? 1 : 0.4}
+              opacity={columnSort?.order === "asc" ? 1 : 0.4}
             />
             <path
               d="M5 12.5l5 5 5-5"
@@ -198,9 +208,14 @@ export function DataTableHeader<T extends Record<string, any>>({
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              opacity={sort?.key === col.key && sort.order === "desc" ? 1 : 0.4}
+              opacity={columnSort?.order === "desc" ? 1 : 0.4}
             />
           </svg>
+          {sortItems.length > 1 && columnSort && (
+            <span className="text-[10px] font-semibold leading-none text-primary tabular-nums select-none">
+              {columnSort.priority}
+            </span>
+          )}
         </button>
       );
 
@@ -326,19 +341,21 @@ export function DataTableHeader<T extends Record<string, any>>({
       );
     },
     [
+      columnSortMap,
       filters,
       getPortalContainer,
       gi18n,
       headerAlign,
       headerMinHeightClass,
       headerTitleClass,
+      multiSort,
       renderFilterControl,
       setCurPage,
       setFilters,
       setSort,
-      sort,
       sortByLabel,
       sortIconClass,
+      sortItems.length,
       t,
     ],
   );

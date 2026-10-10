@@ -774,3 +774,93 @@ test("DataTable sortable header tooltips support sortByLabel prop override and n
   noTransView.unmount();
 });
 
+test("DataTable supports multi-column sorting where the first sorted column remains prioritized", async () => {
+  const mod = await importTsModule(path.join(componentsRoot, "DataTable/index.ts"));
+  const DataTable = mod.default;
+  const user = userEvent.setup({ document: window.document });
+
+  const data = [
+    { id: "1", role: "user", name: "Charlie" },
+    { id: "2", role: "admin", name: "Bob" },
+    { id: "3", role: "admin", name: "Alice" },
+    { id: "4", role: "user", name: "Alpha" },
+  ];
+
+  const view = render(
+    React.createElement(DataTable, {
+      columns: [
+        { key: "role", title: "Role", dataIndex: "role", sortable: true },
+        { key: "name", title: "Name", dataIndex: "name", sortable: true },
+      ],
+      data,
+      rowKey: "id",
+      pageSize: 10,
+    }),
+  );
+
+  const roleSortButton = view.getByRole("button", { name: "Sort by Role" });
+  const nameSortButton = view.getByRole("button", { name: "Sort by Name" });
+  const body = within(window.document.body);
+
+  // 1. Sort by Role (ASC): admin rows first, then user rows
+  await user.click(roleSortButton);
+  await waitFor(() => {
+    assert.deepEqual(
+      getBodyTexts(body).map((t) => t.trim()),
+      ["adminBob", "adminAlice", "userCharlie", "userAlpha"],
+    );
+  });
+
+  // 2. Click Name to sort by Name (ASC) as secondary criteria
+  // Role remains Priority 1 (ASC), Name becomes Priority 2 (ASC).
+  // For admin: Alice comes before Bob. For user: Alpha comes before Charlie.
+  await user.click(nameSortButton);
+  await waitFor(() => {
+    assert.deepEqual(
+      getBodyTexts(body).map((t) => t.trim()),
+      ["adminAlice", "adminBob", "userAlpha", "userCharlie"],
+    );
+  });
+
+  // Priority indicator badges (1 for role, 2 for name) should be rendered
+  assert.equal(roleSortButton.textContent?.trim(), "1");
+  assert.equal(nameSortButton.textContent?.trim(), "2");
+
+  // 3. Toggle Name to DESC:
+  // Role remains Priority 1 (ASC), Name is Priority 2 (DESC).
+  // For admin: Bob before Alice. For user: Charlie before Alpha.
+  await user.click(nameSortButton);
+  await waitFor(() => {
+    assert.deepEqual(
+      getBodyTexts(body).map((t) => t.trim()),
+      ["adminBob", "adminAlice", "userCharlie", "userAlpha"],
+    );
+  });
+  assert.equal(roleSortButton.textContent?.trim(), "1");
+  assert.equal(nameSortButton.textContent?.trim(), "2");
+
+  // 4. Toggle Role to DESC:
+  // Role remains Priority 1 (DESC), Name is Priority 2 (DESC).
+  // user comes before admin. For user: Charlie before Alpha. For admin: Bob before Alice.
+  await user.click(roleSortButton);
+  await waitFor(() => {
+    assert.deepEqual(
+      getBodyTexts(body).map((t) => t.trim()),
+      ["userCharlie", "userAlpha", "adminBob", "adminAlice"],
+    );
+  });
+  assert.equal(roleSortButton.textContent?.trim(), "1");
+  assert.equal(nameSortButton.textContent?.trim(), "2");
+
+  // 5. Click Name again to remove it from sort:
+  // Only Role remains (DESC, Priority 1), priority badge disappears
+  await user.click(nameSortButton);
+  await waitFor(() => {
+    assert.equal(roleSortButton.textContent?.trim(), "");
+    assert.equal(nameSortButton.textContent?.trim(), "");
+  });
+
+  view.unmount();
+});
+
+

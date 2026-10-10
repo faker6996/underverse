@@ -138,6 +138,7 @@ export function DataTable<T extends Record<string, any>>({
   borderMode,
   getPortalContainer,
   paginationVariant = "default",
+  multiSort = true,
 }: DataTableProps<T>) {
   const t = useSmartTranslations("Common");
   const globalConfig = useUnderverseUIConfig();
@@ -371,6 +372,7 @@ export function DataTable<T extends Record<string, any>>({
                 t={t}
                 columnColorGroups={columnColorGroups}
                 getPortalContainer={getPortalContainer}
+                multiSort={multiSort}
               />
             </TableHeader>
             <DataTableBodyRows

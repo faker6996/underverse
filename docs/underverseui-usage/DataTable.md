@@ -141,8 +141,19 @@ interface DataTableProps<T> {
     alignRight?: string;
     sortBy?: string;
   };
+  multiSort?: boolean; // Bật sắp xếp đa cột (giữ độ ưu tiên của các cột bấm trước). Mặc định: true
 }
 ```
+
+### Multi-column Sorting (Sắp xếp đa cột)
+
+`DataTable` mặc định bật chế độ sắp xếp đa tiêu chí (`multiSort = true`):
+- Khi bấm sort cột thứ 1 (ví dụ `Role`): bảng sắp xếp theo `Role` (Ưu tiên 1).
+- Khi bấm tiếp sort cột thứ 2 (ví dụ `Name`): bảng vẫn **giữ nguyên độ ưu tiên của cột 1**, và coi cột 2 là tiêu chí phụ (Ưu tiên 2) khi các giá trị ở cột 1 bằng nhau.
+- Khi có từ 2 cột được sort trở lên, nút sắp xếp trên header hiển thị số thứ tự ưu tiên (`1`, `2`,...) trực quan bên cạnh mũi tên.
+- Mỗi cột được bấm tiếp sẽ đổi chiều (`asc` -> `desc` -> huỷ sắp xếp cột đó).
+- Khi cột ưu tiên cao hơn bị huỷ, các cột ưu tiên thấp hơn tự động được đẩy lên làm ưu tiên chính.
+- Nếu muốn chỉ cho phép sắp xếp 1 cột duy nhất tại một thời điểm, truyền `multiSort={false}`.
 
 ### Size presets
 
