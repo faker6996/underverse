@@ -620,6 +620,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
         )}
         style={{
           fontFamily: resolvedDefaultFontFamily,
+          scrollbarGutter: "stable",
           minHeight: editable ? minHeight : undefined,
           maxHeight,
           "--ueditor-table-cell-padding-x": `${resolvedTableCellHorizontalPadding}px`,
