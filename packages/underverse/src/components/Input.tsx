@@ -415,6 +415,9 @@ const searchButtonRadiusStyles: Record<string, string> = {
   "2xl": "rounded-r-2xl",
   "3xl": "rounded-r-3xl",
   full: "rounded-r-full",
+  sharp: "rounded-r",
+  smooth: "rounded-r-lg",
+  pill: "rounded-r-full",
   daewoo: "rounded-r",
   infiniq: "rounded-r-full",
 };

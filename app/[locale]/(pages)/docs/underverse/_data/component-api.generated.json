@@ -2551,7 +2551,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:544"
+              "source": "packages/underverse/src/components/Input.tsx:547"
             },
             {
               "name": "strengthLabels",
@@ -2559,7 +2559,7 @@
               "required": false,
               "default": "[\"Weak\", \"Fair\", \"Good\", \"Strong\"]",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:545"
+              "source": "packages/underverse/src/components/Input.tsx:548"
             },
             {
               "name": "variant",
@@ -2719,7 +2719,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:602"
+              "source": "packages/underverse/src/components/Input.tsx:605"
             },
             {
               "name": "max",
@@ -2727,7 +2727,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:603"
+              "source": "packages/underverse/src/components/Input.tsx:606"
             },
             {
               "name": "step",
@@ -2735,7 +2735,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:604"
+              "source": "packages/underverse/src/components/Input.tsx:607"
             },
             {
               "name": "showSteppers",
@@ -2743,7 +2743,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:605"
+              "source": "packages/underverse/src/components/Input.tsx:608"
             },
             {
               "name": "onIncrement",
@@ -2751,7 +2751,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:606"
+              "source": "packages/underverse/src/components/Input.tsx:609"
             },
             {
               "name": "onDecrement",
@@ -2759,7 +2759,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:607"
+              "source": "packages/underverse/src/components/Input.tsx:610"
             },
             {
               "name": "formatThousands",
@@ -2767,7 +2767,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:608"
+              "source": "packages/underverse/src/components/Input.tsx:611"
             },
             {
               "name": "locale",
@@ -2775,7 +2775,7 @@
               "required": false,
               "default": "\"vi-VN\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:609"
+              "source": "packages/underverse/src/components/Input.tsx:612"
             },
             {
               "name": "value",
@@ -2783,7 +2783,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:610"
+              "source": "packages/underverse/src/components/Input.tsx:613"
             },
             {
               "name": "onChange",
@@ -2791,7 +2791,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:611"
+              "source": "packages/underverse/src/components/Input.tsx:614"
             },
             {
               "name": "variant",
@@ -2951,7 +2951,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:767"
+              "source": "packages/underverse/src/components/Input.tsx:770"
             },
             {
               "name": "labelClassName",
@@ -2959,7 +2959,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/Input.tsx:769"
+              "source": "packages/underverse/src/components/Input.tsx:772"
             },
             {
               "name": "error",
@@ -2967,7 +2967,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:770"
+              "source": "packages/underverse/src/components/Input.tsx:773"
             },
             {
               "name": "description",
@@ -2975,7 +2975,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:771"
+              "source": "packages/underverse/src/components/Input.tsx:774"
             },
             {
               "name": "variant",
@@ -2983,7 +2983,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:772"
+              "source": "packages/underverse/src/components/Input.tsx:775"
             },
             {
               "name": "size",
@@ -2991,7 +2991,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:773"
+              "source": "packages/underverse/src/components/Input.tsx:776"
             },
             {
               "name": "borderMode",
@@ -2999,7 +2999,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:774"
+              "source": "packages/underverse/src/components/Input.tsx:777"
             },
             {
               "name": "resize",
@@ -3007,7 +3007,7 @@
               "required": false,
               "default": "\"vertical\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:775"
+              "source": "packages/underverse/src/components/Input.tsx:778"
             },
             {
               "name": "counter",
@@ -3015,7 +3015,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:776"
+              "source": "packages/underverse/src/components/Input.tsx:779"
             },
             {
               "name": "useOverlayScrollbar",
@@ -3023,7 +3023,7 @@
               "required": false,
               "default": "false",
               "description": "Enable OverlayScrollbars on textarea viewport. Default: false",
-              "source": "packages/underverse/src/components/Input.tsx:778"
+              "source": "packages/underverse/src/components/Input.tsx:781"
             }
           ]
         }
@@ -3047,7 +3047,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:767"
+              "source": "packages/underverse/src/components/Input.tsx:770"
             },
             {
               "name": "labelClassName",
@@ -3055,7 +3055,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/Input.tsx:769"
+              "source": "packages/underverse/src/components/Input.tsx:772"
             },
             {
               "name": "error",
@@ -3063,7 +3063,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:770"
+              "source": "packages/underverse/src/components/Input.tsx:773"
             },
             {
               "name": "description",
@@ -3071,7 +3071,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:771"
+              "source": "packages/underverse/src/components/Input.tsx:774"
             },
             {
               "name": "variant",
@@ -3079,7 +3079,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:772"
+              "source": "packages/underverse/src/components/Input.tsx:775"
             },
             {
               "name": "size",
@@ -3087,7 +3087,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:773"
+              "source": "packages/underverse/src/components/Input.tsx:776"
             },
             {
               "name": "borderMode",
@@ -3095,7 +3095,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:774"
+              "source": "packages/underverse/src/components/Input.tsx:777"
             },
             {
               "name": "resize",
@@ -3103,7 +3103,7 @@
               "required": false,
               "default": "\"vertical\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:775"
+              "source": "packages/underverse/src/components/Input.tsx:778"
             },
             {
               "name": "counter",
@@ -3111,7 +3111,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:776"
+              "source": "packages/underverse/src/components/Input.tsx:779"
             },
             {
               "name": "useOverlayScrollbar",
@@ -3119,7 +3119,7 @@
               "required": false,
               "default": "false",
               "description": "Enable OverlayScrollbars on textarea viewport. Default: false",
-              "source": "packages/underverse/src/components/Input.tsx:778"
+              "source": "packages/underverse/src/components/Input.tsx:781"
             }
           ]
         },
@@ -3287,7 +3287,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:602"
+              "source": "packages/underverse/src/components/Input.tsx:605"
             },
             {
               "name": "max",
@@ -3295,7 +3295,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:603"
+              "source": "packages/underverse/src/components/Input.tsx:606"
             },
             {
               "name": "step",
@@ -3303,7 +3303,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:604"
+              "source": "packages/underverse/src/components/Input.tsx:607"
             },
             {
               "name": "showSteppers",
@@ -3311,7 +3311,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:605"
+              "source": "packages/underverse/src/components/Input.tsx:608"
             },
             {
               "name": "onIncrement",
@@ -3319,7 +3319,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:606"
+              "source": "packages/underverse/src/components/Input.tsx:609"
             },
             {
               "name": "onDecrement",
@@ -3327,7 +3327,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:607"
+              "source": "packages/underverse/src/components/Input.tsx:610"
             },
             {
               "name": "formatThousands",
@@ -3335,7 +3335,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:608"
+              "source": "packages/underverse/src/components/Input.tsx:611"
             },
             {
               "name": "locale",
@@ -3343,7 +3343,7 @@
               "required": false,
               "default": "\"vi-VN\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:609"
+              "source": "packages/underverse/src/components/Input.tsx:612"
             },
             {
               "name": "value",
@@ -3351,7 +3351,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:610"
+              "source": "packages/underverse/src/components/Input.tsx:613"
             },
             {
               "name": "onChange",
@@ -3359,7 +3359,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:611"
+              "source": "packages/underverse/src/components/Input.tsx:614"
             },
             {
               "name": "variant",
@@ -3519,7 +3519,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:544"
+              "source": "packages/underverse/src/components/Input.tsx:547"
             },
             {
               "name": "strengthLabels",
@@ -3527,7 +3527,7 @@
               "required": false,
               "default": "[\"Weak\", \"Fair\", \"Good\", \"Strong\"]",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:545"
+              "source": "packages/underverse/src/components/Input.tsx:548"
             },
             {
               "name": "variant",
@@ -10336,7 +10336,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "onOpenChange",
@@ -10344,7 +10344,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:15"
+              "source": "packages/underverse/src/components/Sheet.tsx:16"
             },
             {
               "name": "side",
@@ -10352,7 +10352,7 @@
               "required": false,
               "default": "\"right\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:16"
+              "source": "packages/underverse/src/components/Sheet.tsx:17"
             },
             {
               "name": "size",
@@ -10360,7 +10360,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "variant",
@@ -10368,7 +10368,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "children",
@@ -10376,7 +10376,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "title",
@@ -10384,7 +10384,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "description",
@@ -10392,7 +10392,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "className",
@@ -10400,7 +10400,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "showClose",
@@ -10408,7 +10408,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10416,7 +10416,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "closeOnEscape",
@@ -10424,7 +10424,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "header",
@@ -10432,7 +10432,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
             },
             {
               "name": "footer",
@@ -10440,7 +10440,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "overlayOpacity",
@@ -10448,7 +10448,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:28"
+              "source": "packages/underverse/src/components/Sheet.tsx:29"
             },
             {
               "name": "resizable",
@@ -10456,7 +10456,7 @@
               "required": false,
               "default": "false",
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:30"
+              "source": "packages/underverse/src/components/Sheet.tsx:31"
             },
             {
               "name": "minSize",
@@ -10464,7 +10464,7 @@
               "required": false,
               "default": "280",
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:32"
+              "source": "packages/underverse/src/components/Sheet.tsx:33"
             },
             {
               "name": "maxSize",
@@ -10472,7 +10472,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:34"
+              "source": "packages/underverse/src/components/Sheet.tsx:35"
             },
             {
               "name": "onResize",
@@ -10480,7 +10480,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:36"
+              "source": "packages/underverse/src/components/Sheet.tsx:37"
             },
             {
               "name": "getPortalContainer",
@@ -10488,7 +10488,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the sheet portal.",
-              "source": "packages/underverse/src/components/Sheet.tsx:38"
+              "source": "packages/underverse/src/components/Sheet.tsx:39"
             }
           ]
         },
@@ -10504,7 +10504,7 @@
               "required": false,
               "default": "[\"25%\", \"50%\", \"90%\"]",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:436"
+              "source": "packages/underverse/src/components/Sheet.tsx:437"
             },
             {
               "name": "defaultSnap",
@@ -10512,7 +10512,15 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:437"
+              "source": "packages/underverse/src/components/Sheet.tsx:438"
+            },
+            {
+              "name": "borderMode",
+              "type": "BorderMode",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Sheet.tsx:439"
             },
             {
               "name": "children",
@@ -10520,7 +10528,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "variant",
@@ -10528,7 +10536,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "size",
@@ -10536,7 +10544,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "className",
@@ -10544,7 +10552,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "title",
@@ -10552,7 +10560,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "description",
@@ -10560,7 +10568,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "footer",
@@ -10568,7 +10576,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "getPortalContainer",
@@ -10576,7 +10584,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the sheet portal.",
-              "source": "packages/underverse/src/components/Sheet.tsx:38"
+              "source": "packages/underverse/src/components/Sheet.tsx:39"
             },
             {
               "name": "open",
@@ -10584,7 +10592,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "header",
@@ -10592,7 +10600,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
             },
             {
               "name": "onOpenChange",
@@ -10600,7 +10608,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:15"
+              "source": "packages/underverse/src/components/Sheet.tsx:16"
             },
             {
               "name": "showClose",
@@ -10608,7 +10616,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10616,7 +10624,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "closeOnEscape",
@@ -10624,7 +10632,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "overlayOpacity",
@@ -10632,7 +10640,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:28"
+              "source": "packages/underverse/src/components/Sheet.tsx:29"
             },
             {
               "name": "resizable",
@@ -10640,7 +10648,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:30"
+              "source": "packages/underverse/src/components/Sheet.tsx:31"
             },
             {
               "name": "minSize",
@@ -10648,7 +10656,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:32"
+              "source": "packages/underverse/src/components/Sheet.tsx:33"
             },
             {
               "name": "maxSize",
@@ -10656,7 +10664,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:34"
+              "source": "packages/underverse/src/components/Sheet.tsx:35"
             },
             {
               "name": "onResize",
@@ -10664,7 +10672,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:36"
+              "source": "packages/underverse/src/components/Sheet.tsx:37"
             }
           ]
         },
@@ -10680,7 +10688,7 @@
               "required": false,
               "default": "\"right\"",
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:420"
+              "source": "packages/underverse/src/components/Sheet.tsx:421"
             },
             {
               "name": "children",
@@ -10688,7 +10696,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "variant",
@@ -10696,7 +10704,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:18"
+              "source": "packages/underverse/src/components/Sheet.tsx:19"
             },
             {
               "name": "size",
@@ -10704,7 +10712,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "className",
@@ -10712,7 +10720,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "title",
@@ -10720,7 +10728,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "description",
@@ -10728,7 +10736,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "footer",
@@ -10736,7 +10744,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "getPortalContainer",
@@ -10744,7 +10752,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the sheet portal.",
-              "source": "packages/underverse/src/components/Sheet.tsx:38"
+              "source": "packages/underverse/src/components/Sheet.tsx:39"
             },
             {
               "name": "open",
@@ -10752,7 +10760,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "header",
@@ -10760,7 +10768,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
             },
             {
               "name": "onOpenChange",
@@ -10768,7 +10776,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:15"
+              "source": "packages/underverse/src/components/Sheet.tsx:16"
             },
             {
               "name": "showClose",
@@ -10776,7 +10784,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10784,7 +10792,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "closeOnEscape",
@@ -10792,7 +10800,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "overlayOpacity",
@@ -10800,7 +10808,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:28"
+              "source": "packages/underverse/src/components/Sheet.tsx:29"
             },
             {
               "name": "resizable",
@@ -10808,7 +10816,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:30"
+              "source": "packages/underverse/src/components/Sheet.tsx:31"
             },
             {
               "name": "minSize",
@@ -10816,7 +10824,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:32"
+              "source": "packages/underverse/src/components/Sheet.tsx:33"
             },
             {
               "name": "maxSize",
@@ -10824,7 +10832,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:34"
+              "source": "packages/underverse/src/components/Sheet.tsx:35"
             },
             {
               "name": "onResize",
@@ -10832,7 +10840,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:36"
+              "source": "packages/underverse/src/components/Sheet.tsx:37"
             }
           ]
         },
@@ -10848,7 +10856,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:448"
+              "source": "packages/underverse/src/components/Sheet.tsx:451"
             },
             {
               "name": "children",
@@ -10856,7 +10864,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "size",
@@ -10864,7 +10872,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "className",
@@ -10872,7 +10880,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "title",
@@ -10880,7 +10888,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "description",
@@ -10888,7 +10896,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "footer",
@@ -10896,7 +10904,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "getPortalContainer",
@@ -10904,7 +10912,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the sheet portal.",
-              "source": "packages/underverse/src/components/Sheet.tsx:38"
+              "source": "packages/underverse/src/components/Sheet.tsx:39"
             },
             {
               "name": "open",
@@ -10912,7 +10920,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "header",
@@ -10920,7 +10928,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
             },
             {
               "name": "onOpenChange",
@@ -10928,7 +10936,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:15"
+              "source": "packages/underverse/src/components/Sheet.tsx:16"
             },
             {
               "name": "showClose",
@@ -10936,7 +10944,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnOutsideClick",
@@ -10944,7 +10952,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "closeOnEscape",
@@ -10952,7 +10960,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "overlayOpacity",
@@ -10960,7 +10968,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:28"
+              "source": "packages/underverse/src/components/Sheet.tsx:29"
             },
             {
               "name": "resizable",
@@ -10968,7 +10976,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:30"
+              "source": "packages/underverse/src/components/Sheet.tsx:31"
             },
             {
               "name": "minSize",
@@ -10976,7 +10984,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:32"
+              "source": "packages/underverse/src/components/Sheet.tsx:33"
             },
             {
               "name": "maxSize",
@@ -10984,7 +10992,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:34"
+              "source": "packages/underverse/src/components/Sheet.tsx:35"
             },
             {
               "name": "onResize",
@@ -10992,7 +11000,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:36"
+              "source": "packages/underverse/src/components/Sheet.tsx:37"
             }
           ]
         },
@@ -11008,7 +11016,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:19"
+              "source": "packages/underverse/src/components/Sheet.tsx:20"
             },
             {
               "name": "size",
@@ -11016,7 +11024,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:17"
+              "source": "packages/underverse/src/components/Sheet.tsx:18"
             },
             {
               "name": "className",
@@ -11024,7 +11032,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:22"
+              "source": "packages/underverse/src/components/Sheet.tsx:23"
             },
             {
               "name": "title",
@@ -11032,7 +11040,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:20"
+              "source": "packages/underverse/src/components/Sheet.tsx:21"
             },
             {
               "name": "description",
@@ -11040,7 +11048,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:21"
+              "source": "packages/underverse/src/components/Sheet.tsx:22"
             },
             {
               "name": "footer",
@@ -11048,7 +11056,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:27"
+              "source": "packages/underverse/src/components/Sheet.tsx:28"
             },
             {
               "name": "getPortalContainer",
@@ -11056,7 +11064,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the sheet portal.",
-              "source": "packages/underverse/src/components/Sheet.tsx:38"
+              "source": "packages/underverse/src/components/Sheet.tsx:39"
             },
             {
               "name": "open",
@@ -11064,7 +11072,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:14"
+              "source": "packages/underverse/src/components/Sheet.tsx:15"
             },
             {
               "name": "header",
@@ -11072,7 +11080,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:26"
+              "source": "packages/underverse/src/components/Sheet.tsx:27"
             },
             {
               "name": "onOpenChange",
@@ -11080,7 +11088,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:15"
+              "source": "packages/underverse/src/components/Sheet.tsx:16"
             },
             {
               "name": "showClose",
@@ -11088,7 +11096,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:23"
+              "source": "packages/underverse/src/components/Sheet.tsx:24"
             },
             {
               "name": "closeOnOutsideClick",
@@ -11096,7 +11104,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:24"
+              "source": "packages/underverse/src/components/Sheet.tsx:25"
             },
             {
               "name": "closeOnEscape",
@@ -11104,7 +11112,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:25"
+              "source": "packages/underverse/src/components/Sheet.tsx:26"
             },
             {
               "name": "overlayOpacity",
@@ -11112,7 +11120,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Sheet.tsx:28"
+              "source": "packages/underverse/src/components/Sheet.tsx:29"
             },
             {
               "name": "resizable",
@@ -11120,7 +11128,7 @@
               "required": false,
               "default": null,
               "description": "Allow the user to resize the sheet from the edge closest to the page content.",
-              "source": "packages/underverse/src/components/Sheet.tsx:30"
+              "source": "packages/underverse/src/components/Sheet.tsx:31"
             },
             {
               "name": "minSize",
@@ -11128,7 +11136,7 @@
               "required": false,
               "default": null,
               "description": "Minimum sheet width/height in pixels while resizing.",
-              "source": "packages/underverse/src/components/Sheet.tsx:32"
+              "source": "packages/underverse/src/components/Sheet.tsx:33"
             },
             {
               "name": "maxSize",
@@ -11136,7 +11144,7 @@
               "required": false,
               "default": null,
               "description": "Maximum sheet width/height in pixels while resizing. Defaults to 90% of the viewport.",
-              "source": "packages/underverse/src/components/Sheet.tsx:34"
+              "source": "packages/underverse/src/components/Sheet.tsx:35"
             },
             {
               "name": "onResize",
@@ -11144,7 +11152,7 @@
               "required": false,
               "default": null,
               "description": "Called with each width/height update while the user resizes the sheet.",
-              "source": "packages/underverse/src/components/Sheet.tsx:36"
+              "source": "packages/underverse/src/components/Sheet.tsx:37"
             }
           ]
         }
@@ -15853,7 +15861,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:41"
+              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:47"
             },
             {
               "name": "config",
@@ -15861,7 +15869,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:42"
+              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:48"
             }
           ]
         },

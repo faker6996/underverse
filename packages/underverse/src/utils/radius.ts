@@ -1,9 +1,12 @@
 export const STANDARD_BORDER_MODES = ["none", "sm", "md", "lg", "xl", "2xl", "3xl", "full"] as const;
 
-// Bản đồ các mode đặc thù theo khách hàng
+// Bản đồ các mode quy chuẩn (3 nấc) & tương thích ngược theo thương hiệu
 export const CUSTOM_BORDER_MAP = {
-  daewoo: "rounded",
-  infiniq: "rounded-full",
+  sharp: "rounded", // Nấc thấp nhất: bo nhẹ 4px
+  smooth: "rounded-lg", // Nấc ở giữa: bo vừa 8px
+  pill: "rounded-full", // Nấc cao nhất: bo tròn viên thuốc 9999px
+  daewoo: "rounded", // Alias tương thích ngược
+  infiniq: "rounded-full", // Alias tương thích ngược
 } as const;
 
 export const BORDER_MODE_DOCS_TYPE = `"${STANDARD_BORDER_MODES.join('" | "')}" | "${Object.keys(CUSTOM_BORDER_MAP).join('" | "')}"`;
@@ -28,7 +31,7 @@ export function getBorderRadiusClass(borderMode: BorderMode | undefined = "full"
 
 export function getPanelBorderRadiusClass(borderMode: BorderMode | undefined = "lg") {
   const resolved = borderMode ?? "lg";
-  if (resolved === "full" || resolved === "infiniq") {
+  if (resolved === "full" || resolved === "infiniq" || resolved === "pill") {
     return "rounded-2xl";
   }
   return getBorderRadiusClass(resolved);

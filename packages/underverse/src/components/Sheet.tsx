@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import Button from "./Button";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import { resolveUEditorPortalContainer } from "./UEditor/portal-context";
+import type { BorderMode } from "../utils/radius";
 
 /** Public props for the `Sheet` component. */
 export interface SheetProps {
@@ -435,11 +436,13 @@ export const SlideOver: React.FC<SlideOverProps> = (props) => {
 export interface BottomSheetProps extends Omit<SheetProps, "side"> {
   snapPoints?: string[];
   defaultSnap?: number;
+  borderMode?: BorderMode;
 }
 
-export const BottomSheet: React.FC<BottomSheetProps> = ({ snapPoints = ["25%", "50%", "90%"], defaultSnap = 1, ...props }) => {
+export const BottomSheet: React.FC<BottomSheetProps> = ({ snapPoints = ["25%", "50%", "90%"], defaultSnap = 1, borderMode, ...props }) => {
   const globalConfig = useUnderverseUIConfig();
-  const isSquare = globalConfig.borderMode === "daewoo" || globalConfig.borderMode === "none";
+  const effectiveMode = borderMode ?? globalConfig.borderMode;
+  const isSquare = effectiveMode === "sharp" || effectiveMode === "daewoo" || effectiveMode === "none";
   return <Sheet {...props} side="bottom" variant="overlay" className={cn(isSquare ? "" : "rounded-t-3xl", props.className)} />;
 };
 

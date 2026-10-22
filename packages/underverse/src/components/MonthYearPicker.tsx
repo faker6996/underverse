@@ -6,7 +6,7 @@ import { useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { Popover } from "./Popover";
 import { Calendar, X, Check, ChevronDown } from "lucide-react";
-import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { getBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import {
   formControlFixedClass,
@@ -973,7 +973,7 @@ export default function MonthYearPicker({
         <div
           className={cn(
             panelSz.contentPadding,
-            resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl",
+            resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl",
             "border bg-background/80 backdrop-blur-sm",
             effectiveError ? "border-destructive/60 bg-destructive/5" : "border-border/50",
           )}

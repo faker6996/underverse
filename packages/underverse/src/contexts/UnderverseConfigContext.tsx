@@ -12,6 +12,12 @@ export interface UnderverseUIConfig {
   input?: {
     borderMode?: BorderMode;
   };
+  combobox?: {
+    borderMode?: BorderMode;
+  };
+  datePicker?: {
+    borderMode?: BorderMode;
+  };
   card?: {
     borderMode?: BorderMode;
   };

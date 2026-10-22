@@ -155,7 +155,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
   getPortalContainer,
 }) => {
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.combobox?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
   const tv = useSmartTranslations("ValidationInput");
   const gi18n = useGlobalI18n();
   const placeholder = placeholderProp ?? gi18n.selectPlaceholder ?? "Select...";

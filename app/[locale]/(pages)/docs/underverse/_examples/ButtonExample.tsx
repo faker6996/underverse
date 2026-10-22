@@ -42,8 +42,9 @@ export default function ButtonExample() {
     `<Button gradient>Gradient (prop)</Button>\n\n` +
     `// Border Modes\n` +
     `<Button borderMode=\"none\">None</Button>\n` +
-    `<Button borderMode=\"daewoo\" variant=\"primary\">Daewoo</Button>\n` +
-    `<Button borderMode=\"infiniq\" variant=\"secondary\">Infiniq</Button>\n` +
+    `<Button borderMode=\"sharp\" variant=\"primary\">Sharp</Button>\n` +
+    `<Button borderMode=\"smooth\" variant=\"secondary\">Smooth</Button>\n` +
+    `<Button borderMode=\"pill\">Pill</Button>\n` +
     `<Button borderMode=\"full\">Full</Button>\n\n` +
     `// Sizes\n` +
     `<Button size=\"xs\">Extra Small</Button>\n` +
@@ -94,8 +95,9 @@ export default function ButtonExample() {
         <p className="text-sm font-medium">Border Modes</p>
         <div className="flex flex-wrap items-center gap-3">
           <Button borderMode="none">None</Button>
-          <Button borderMode="daewoo" variant="primary">Daewoo</Button>
-          <Button borderMode="infiniq" variant="secondary">Infiniq</Button>
+          <Button borderMode="sharp" variant="primary">Sharp</Button>
+          <Button borderMode="smooth" variant="secondary">Smooth</Button>
+          <Button borderMode="pill">Pill</Button>
           <Button borderMode="full">Full</Button>
         </div>
       </div>

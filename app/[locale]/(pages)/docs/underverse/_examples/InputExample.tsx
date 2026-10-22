@@ -36,9 +36,9 @@ export default function InputExample() {
     `<Input label='Minimal' placeholder='Short description' value={description} onChange={(e) => setDescription(e.target.value)} variant='minimal' />\n\n` +
     `// Border Modes\n` +
     `<Input label='None' placeholder='No radius' borderMode='none' />\n` +
-    `<Input label='Daewoo' placeholder='Custom radius' borderMode='daewoo' />\n` +
-    `<Input label='Infiniq' placeholder='Custom radius' borderMode='infiniq' />\n` +
-    `<Input label='Full' placeholder='Full radius' borderMode='full' />\n\n` +
+    `<Input label='Sharp' placeholder='4px radius' borderMode='sharp' />\n` +
+    `<Input label='Smooth' placeholder='8px radius' borderMode='smooth' />\n` +
+    `<Input label='Pill' placeholder='Full radius' borderMode='pill' />\n\n` +
     `// Sizes & Icons\n` +
     `<Input size='xs' label='Search (xs)' placeholder='Keyword' leftIcon={Search} value={query} onChange={(e) => setQuery(e.target.value)} />\n` +
     `<Input size='sm' label='Search (sm)' placeholder='Keyword' leftIcon={Search} value={query} onChange={(e) => setQuery(e.target.value)} />\n` +
@@ -74,9 +74,9 @@ export default function InputExample() {
         <p className="text-sm font-medium">Border Modes</p>
         <div className="grid md:grid-cols-4 gap-3">
           <Input label="None" placeholder="No radius" borderMode="none" />
-          <Input label="Daewoo" placeholder="Custom" borderMode="daewoo" />
-          <Input label="Infiniq" placeholder="Custom" borderMode="infiniq" />
-          <Input label="Full" placeholder="Full radius" borderMode="full" />
+          <Input label="Sharp" placeholder="4px radius" borderMode="sharp" />
+          <Input label="Smooth" placeholder="8px radius" borderMode="smooth" />
+          <Input label="Pill" placeholder="Full radius" borderMode="pill" />
         </div>
       </div>
 
