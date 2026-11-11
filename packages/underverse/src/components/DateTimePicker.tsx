@@ -23,6 +23,8 @@ import {
 export interface DateTimePickerProps {
   value?: Date;
   onChange: (date: Date | undefined) => void;
+  /** Custom date & time display formatter function */
+  formatDate?: (date: Date) => string;
   placeholder?: string;
   className?: string;
   disabled?: boolean;
@@ -49,6 +51,7 @@ export interface DateTimePickerProps {
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   value,
   onChange,
+  formatDate,
   placeholder,
   className,
   disabled = false,
@@ -215,15 +218,17 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
 
   // formatting display
   const displayValue = value
-    ? value.toLocaleString(locale === "vi" ? "vi-VN" : "en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "numeric",
-        second: includeSeconds ? "numeric" : undefined,
-        hour12: format === "12",
-      })
+    ? formatDate
+      ? formatDate(value)
+      : value.toLocaleString(locale === "vi" ? "vi-VN" : "en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "numeric",
+          second: includeSeconds ? "numeric" : void 0,
+          hour12: format === "12",
+        })
     : "";
 
   const monthLabel = (date: Date) => {

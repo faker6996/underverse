@@ -185,3 +185,36 @@ test("LunarDateRangePicker custom formatDate prop vs default output", async () =
   const customTrigger = viewCustom.container.querySelector('[role="combobox"]');
   assert.ok(customTrigger.textContent.includes("01/01/2026 - 15/01/2026"), "custom formatDate should format both start and end lunar dates");
 });
+
+test("DateTimePicker custom formatDate prop vs default output", async () => {
+  const dtMod = await importTsModule(
+    path.join(path.resolve(import.meta.dirname, "../src/components"), "DateTimePicker.tsx")
+  );
+  const DateTimePicker = dtMod.DateTimePicker;
+
+  const testDate = new Date(2026, 4, 15, 14, 30); // May 15, 2026 14:30
+
+  // 1. Without formatDate
+  const viewDefault = await renderElement(
+    React.createElement(DateTimePicker, {
+      value: testDate,
+      onChange: () => {},
+    })
+  );
+  const defaultTrigger = viewDefault.container.querySelector('[role="combobox"]');
+  assert.ok(defaultTrigger.textContent.length > 0, "default text should not be empty");
+
+  // 2. With custom formatDate
+  const customFormatDate = (d) =>
+    `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()} ${d.getHours()}:${d.getMinutes()}`;
+
+  const viewCustom = await renderElement(
+    React.createElement(DateTimePicker, {
+      value: testDate,
+      onChange: () => {},
+      formatDate: customFormatDate,
+    })
+  );
+  const customTrigger = viewCustom.container.querySelector('[role="combobox"]');
+  assert.ok(customTrigger.textContent.includes("15/05/2026 14:30"), "custom formatDate output should display in trigger");
+});
