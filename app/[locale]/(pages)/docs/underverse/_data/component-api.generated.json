@@ -6319,7 +6319,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:30"
+              "source": "packages/underverse/src/components/TimePicker.tsx:31"
             },
             {
               "name": "defaultValue",
@@ -6327,7 +6327,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:31"
+              "source": "packages/underverse/src/components/TimePicker.tsx:32"
             },
             {
               "name": "onChange",
@@ -6335,7 +6335,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:32"
+              "source": "packages/underverse/src/components/TimePicker.tsx:33"
             },
             {
               "name": "placeholder",
@@ -6343,7 +6343,7 @@
               "required": false,
               "default": "\"Select time\"",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:33"
+              "source": "packages/underverse/src/components/TimePicker.tsx:34"
             },
             {
               "name": "disabled",
@@ -6351,7 +6351,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:34"
+              "source": "packages/underverse/src/components/TimePicker.tsx:35"
             },
             {
               "name": "size",
@@ -6359,7 +6359,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:35"
+              "source": "packages/underverse/src/components/TimePicker.tsx:36"
             },
             {
               "name": "label",
@@ -6367,7 +6367,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:36"
+              "source": "packages/underverse/src/components/TimePicker.tsx:37"
             },
             {
               "name": "required",
@@ -6375,7 +6375,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:37"
+              "source": "packages/underverse/src/components/TimePicker.tsx:38"
             },
             {
               "name": "format",
@@ -6383,7 +6383,7 @@
               "required": false,
               "default": "\"24\"",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:38"
+              "source": "packages/underverse/src/components/TimePicker.tsx:39"
             },
             {
               "name": "includeSeconds",
@@ -6391,7 +6391,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:39"
+              "source": "packages/underverse/src/components/TimePicker.tsx:40"
             },
             {
               "name": "minuteStep",
@@ -6399,7 +6399,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:40"
+              "source": "packages/underverse/src/components/TimePicker.tsx:41"
             },
             {
               "name": "secondStep",
@@ -6407,7 +6407,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:41"
+              "source": "packages/underverse/src/components/TimePicker.tsx:42"
             },
             {
               "name": "clearable",
@@ -6415,7 +6415,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:42"
+              "source": "packages/underverse/src/components/TimePicker.tsx:43"
             },
             {
               "name": "variant",
@@ -6423,7 +6423,7 @@
               "required": false,
               "default": "\"default\"",
               "description": "Visual variant of the picker",
-              "source": "packages/underverse/src/components/TimePicker.tsx:44"
+              "source": "packages/underverse/src/components/TimePicker.tsx:45"
             },
             {
               "name": "matchTriggerWidth",
@@ -6431,7 +6431,7 @@
               "required": false,
               "default": null,
               "description": "Match dropdown width to trigger width",
-              "source": "packages/underverse/src/components/TimePicker.tsx:46"
+              "source": "packages/underverse/src/components/TimePicker.tsx:47"
             },
             {
               "name": "showNow",
@@ -6439,7 +6439,7 @@
               "required": false,
               "default": "false",
               "description": "Show \"Now\" button",
-              "source": "packages/underverse/src/components/TimePicker.tsx:48"
+              "source": "packages/underverse/src/components/TimePicker.tsx:49"
             },
             {
               "name": "showPresets",
@@ -6447,7 +6447,7 @@
               "required": false,
               "default": "false",
               "description": "Show time presets (Morning, Afternoon, Evening)",
-              "source": "packages/underverse/src/components/TimePicker.tsx:50"
+              "source": "packages/underverse/src/components/TimePicker.tsx:51"
             },
             {
               "name": "allowManualInput",
@@ -6455,7 +6455,7 @@
               "required": false,
               "default": "false",
               "description": "Enable manual input",
-              "source": "packages/underverse/src/components/TimePicker.tsx:52"
+              "source": "packages/underverse/src/components/TimePicker.tsx:53"
             },
             {
               "name": "customPresets",
@@ -6463,7 +6463,7 @@
               "required": false,
               "default": "[]",
               "description": "Custom presets with labels and times",
-              "source": "packages/underverse/src/components/TimePicker.tsx:54"
+              "source": "packages/underverse/src/components/TimePicker.tsx:55"
             },
             {
               "name": "min",
@@ -6471,7 +6471,7 @@
               "required": false,
               "default": null,
               "description": "Alias for minTime (e.g., \"09:00\")",
-              "source": "packages/underverse/src/components/TimePicker.tsx:56"
+              "source": "packages/underverse/src/components/TimePicker.tsx:57"
             },
             {
               "name": "max",
@@ -6479,7 +6479,7 @@
               "required": false,
               "default": null,
               "description": "Alias for maxTime (e.g., \"18:00\")",
-              "source": "packages/underverse/src/components/TimePicker.tsx:58"
+              "source": "packages/underverse/src/components/TimePicker.tsx:59"
             },
             {
               "name": "minTime",
@@ -6487,7 +6487,7 @@
               "required": false,
               "default": null,
               "description": "Minimum allowed time (e.g., \"09:00\")",
-              "source": "packages/underverse/src/components/TimePicker.tsx:60"
+              "source": "packages/underverse/src/components/TimePicker.tsx:61"
             },
             {
               "name": "maxTime",
@@ -6495,7 +6495,7 @@
               "required": false,
               "default": null,
               "description": "Maximum allowed time (e.g., \"18:00\")",
-              "source": "packages/underverse/src/components/TimePicker.tsx:62"
+              "source": "packages/underverse/src/components/TimePicker.tsx:63"
             },
             {
               "name": "disabledTimes",
@@ -6503,7 +6503,7 @@
               "required": false,
               "default": null,
               "description": "Disabled times function or array",
-              "source": "packages/underverse/src/components/TimePicker.tsx:64"
+              "source": "packages/underverse/src/components/TimePicker.tsx:65"
             },
             {
               "name": "error",
@@ -6511,7 +6511,7 @@
               "required": false,
               "default": null,
               "description": "Show validation feedback",
-              "source": "packages/underverse/src/components/TimePicker.tsx:66"
+              "source": "packages/underverse/src/components/TimePicker.tsx:67"
             },
             {
               "name": "success",
@@ -6519,7 +6519,7 @@
               "required": false,
               "default": null,
               "description": "Success state",
-              "source": "packages/underverse/src/components/TimePicker.tsx:68"
+              "source": "packages/underverse/src/components/TimePicker.tsx:69"
             },
             {
               "name": "helperText",
@@ -6527,7 +6527,7 @@
               "required": false,
               "default": null,
               "description": "Helper text",
-              "source": "packages/underverse/src/components/TimePicker.tsx:70"
+              "source": "packages/underverse/src/components/TimePicker.tsx:71"
             },
             {
               "name": "animate",
@@ -6535,7 +6535,7 @@
               "required": false,
               "default": "true",
               "description": "Enable smooth animations",
-              "source": "packages/underverse/src/components/TimePicker.tsx:72"
+              "source": "packages/underverse/src/components/TimePicker.tsx:73"
             },
             {
               "name": "onOpen",
@@ -6543,7 +6543,7 @@
               "required": false,
               "default": null,
               "description": "Callback when popover opens",
-              "source": "packages/underverse/src/components/TimePicker.tsx:74"
+              "source": "packages/underverse/src/components/TimePicker.tsx:75"
             },
             {
               "name": "onClose",
@@ -6551,7 +6551,7 @@
               "required": false,
               "default": null,
               "description": "Callback when popover closes",
-              "source": "packages/underverse/src/components/TimePicker.tsx:76"
+              "source": "packages/underverse/src/components/TimePicker.tsx:77"
             },
             {
               "name": "borderMode",
@@ -6559,7 +6559,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/TimePicker.tsx:77"
+              "source": "packages/underverse/src/components/TimePicker.tsx:78"
             },
             {
               "name": "getPortalContainer",
@@ -6567,7 +6567,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the picker portal.",
-              "source": "packages/underverse/src/components/TimePicker.tsx:79"
+              "source": "packages/underverse/src/components/TimePicker.tsx:80"
             }
           ]
         }
@@ -6751,7 +6751,7 @@
               "required": false,
               "default": null,
               "description": "Current value as Date or {month, year}",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:26"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:27"
             },
             {
               "name": "defaultValue",
@@ -6759,7 +6759,7 @@
               "required": false,
               "default": null,
               "description": "Default value",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:28"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:29"
             },
             {
               "name": "onChange",
@@ -6767,7 +6767,7 @@
               "required": false,
               "default": null,
               "description": "Change handler",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:30"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:31"
             },
             {
               "name": "placeholder",
@@ -6775,7 +6775,7 @@
               "required": false,
               "default": "\"Select month/year\"",
               "description": "Placeholder text",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:32"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:33"
             },
             {
               "name": "disabled",
@@ -6783,7 +6783,7 @@
               "required": false,
               "default": "false",
               "description": "Disabled state",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:34"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:35"
             },
             {
               "name": "size",
@@ -6791,7 +6791,7 @@
               "required": false,
               "default": "\"md\"",
               "description": "Size variant",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:36"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:37"
             },
             {
               "name": "label",
@@ -6799,7 +6799,7 @@
               "required": false,
               "default": null,
               "description": "Label text",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:38"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:39"
             },
             {
               "name": "labelClassName",
@@ -6807,7 +6807,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:40"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:41"
             },
             {
               "name": "required",
@@ -6815,7 +6815,7 @@
               "required": false,
               "default": null,
               "description": "Required field",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:42"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:43"
             },
             {
               "name": "clearable",
@@ -6823,7 +6823,7 @@
               "required": false,
               "default": "true",
               "description": "Show clear button",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:44"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:45"
             },
             {
               "name": "variant",
@@ -6831,7 +6831,7 @@
               "required": false,
               "default": "\"default\"",
               "description": "Visual variant",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:46"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:47"
             },
             {
               "name": "matchTriggerWidth",
@@ -6839,7 +6839,7 @@
               "required": false,
               "default": "false",
               "description": "Match dropdown width to trigger",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:48"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:49"
             },
             {
               "name": "monthNames",
@@ -6847,7 +6847,7 @@
               "required": false,
               "default": "DEFAULT_MONTH_NAMES",
               "description": "Custom month names",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:50"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:51"
             },
             {
               "name": "shortMonthNames",
@@ -6855,7 +6855,7 @@
               "required": false,
               "default": "DEFAULT_SHORT_MONTH_NAMES",
               "description": "Custom short month names for display",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:52"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:53"
             },
             {
               "name": "minYear",
@@ -6863,7 +6863,7 @@
               "required": false,
               "default": null,
               "description": "Minimum year in range",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:54"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:55"
             },
             {
               "name": "maxYear",
@@ -6871,7 +6871,7 @@
               "required": false,
               "default": null,
               "description": "Maximum year in range",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:56"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:57"
             },
             {
               "name": "minDate",
@@ -6879,7 +6879,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:58"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:59"
             },
             {
               "name": "maxDate",
@@ -6887,7 +6887,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:60"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:61"
             },
             {
               "name": "error",
@@ -6895,7 +6895,7 @@
               "required": false,
               "default": null,
               "description": "Show validation error",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:62"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:63"
             },
             {
               "name": "success",
@@ -6903,7 +6903,7 @@
               "required": false,
               "default": null,
               "description": "Success state",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:64"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:65"
             },
             {
               "name": "helperText",
@@ -6911,7 +6911,7 @@
               "required": false,
               "default": null,
               "description": "Helper text",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:66"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:67"
             },
             {
               "name": "animate",
@@ -6919,7 +6919,7 @@
               "required": false,
               "default": "true",
               "description": "Enable smooth animations",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:68"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:69"
             },
             {
               "name": "onOpen",
@@ -6927,7 +6927,7 @@
               "required": false,
               "default": null,
               "description": "Callback when popover opens",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:70"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:71"
             },
             {
               "name": "onClose",
@@ -6935,7 +6935,7 @@
               "required": false,
               "default": null,
               "description": "Callback when popover closes",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:72"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:73"
             },
             {
               "name": "showThisMonth",
@@ -6943,7 +6943,7 @@
               "required": false,
               "default": "true",
               "description": "Show \"This Month\" button",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:74"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:75"
             },
             {
               "name": "columnLabels",
@@ -6951,7 +6951,7 @@
               "required": false,
               "default": "{ month: \"Month\", year: \"Year\" }",
               "description": "Column labels",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:76"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
             },
             {
               "name": "borderMode",
@@ -6959,7 +6959,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:78"
             },
             {
               "name": "getPortalContainer",
@@ -6967,7 +6967,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the picker portal.",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:79"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:80"
             }
           ]
         },
@@ -6983,7 +6983,7 @@
               "required": false,
               "default": null,
               "description": "Current value as Date or {month, year}",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:26"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:27"
             },
             {
               "name": "defaultValue",
@@ -6991,7 +6991,7 @@
               "required": false,
               "default": null,
               "description": "Default value",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:28"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:29"
             },
             {
               "name": "onChange",
@@ -6999,7 +6999,7 @@
               "required": false,
               "default": null,
               "description": "Change handler",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:30"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:31"
             },
             {
               "name": "placeholder",
@@ -7007,7 +7007,7 @@
               "required": false,
               "default": "\"Select month/year\"",
               "description": "Placeholder text",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:32"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:33"
             },
             {
               "name": "disabled",
@@ -7015,7 +7015,7 @@
               "required": false,
               "default": "false",
               "description": "Disabled state",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:34"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:35"
             },
             {
               "name": "size",
@@ -7023,7 +7023,7 @@
               "required": false,
               "default": "\"md\"",
               "description": "Size variant",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:36"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:37"
             },
             {
               "name": "label",
@@ -7031,7 +7031,7 @@
               "required": false,
               "default": null,
               "description": "Label text",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:38"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:39"
             },
             {
               "name": "labelClassName",
@@ -7039,7 +7039,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:40"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:41"
             },
             {
               "name": "required",
@@ -7047,7 +7047,7 @@
               "required": false,
               "default": null,
               "description": "Required field",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:42"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:43"
             },
             {
               "name": "clearable",
@@ -7055,7 +7055,7 @@
               "required": false,
               "default": "true",
               "description": "Show clear button",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:44"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:45"
             },
             {
               "name": "variant",
@@ -7063,7 +7063,7 @@
               "required": false,
               "default": "\"default\"",
               "description": "Visual variant",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:46"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:47"
             },
             {
               "name": "matchTriggerWidth",
@@ -7071,7 +7071,7 @@
               "required": false,
               "default": "false",
               "description": "Match dropdown width to trigger",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:48"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:49"
             },
             {
               "name": "monthNames",
@@ -7079,7 +7079,7 @@
               "required": false,
               "default": "DEFAULT_MONTH_NAMES",
               "description": "Custom month names",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:50"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:51"
             },
             {
               "name": "shortMonthNames",
@@ -7087,7 +7087,7 @@
               "required": false,
               "default": "DEFAULT_SHORT_MONTH_NAMES",
               "description": "Custom short month names for display",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:52"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:53"
             },
             {
               "name": "minYear",
@@ -7095,7 +7095,7 @@
               "required": false,
               "default": null,
               "description": "Minimum year in range",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:54"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:55"
             },
             {
               "name": "maxYear",
@@ -7103,7 +7103,7 @@
               "required": false,
               "default": null,
               "description": "Maximum year in range",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:56"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:57"
             },
             {
               "name": "minDate",
@@ -7111,7 +7111,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:58"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:59"
             },
             {
               "name": "maxDate",
@@ -7119,7 +7119,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:60"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:61"
             },
             {
               "name": "error",
@@ -7127,7 +7127,7 @@
               "required": false,
               "default": null,
               "description": "Show validation error",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:62"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:63"
             },
             {
               "name": "success",
@@ -7135,7 +7135,7 @@
               "required": false,
               "default": null,
               "description": "Success state",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:64"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:65"
             },
             {
               "name": "helperText",
@@ -7143,7 +7143,7 @@
               "required": false,
               "default": null,
               "description": "Helper text",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:66"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:67"
             },
             {
               "name": "animate",
@@ -7151,7 +7151,7 @@
               "required": false,
               "default": "true",
               "description": "Enable smooth animations",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:68"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:69"
             },
             {
               "name": "onOpen",
@@ -7159,7 +7159,7 @@
               "required": false,
               "default": null,
               "description": "Callback when popover opens",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:70"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:71"
             },
             {
               "name": "onClose",
@@ -7167,7 +7167,7 @@
               "required": false,
               "default": null,
               "description": "Callback when popover closes",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:72"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:73"
             },
             {
               "name": "showThisMonth",
@@ -7175,7 +7175,7 @@
               "required": false,
               "default": "true",
               "description": "Show \"This Month\" button",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:74"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:75"
             },
             {
               "name": "columnLabels",
@@ -7183,7 +7183,7 @@
               "required": false,
               "default": "{ month: \"Month\", year: \"Year\" }",
               "description": "Column labels",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:76"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
             },
             {
               "name": "borderMode",
@@ -7191,7 +7191,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:78"
             },
             {
               "name": "getPortalContainer",
@@ -7199,7 +7199,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the picker portal.",
-              "source": "packages/underverse/src/components/MonthYearPicker.tsx:79"
+              "source": "packages/underverse/src/components/MonthYearPicker.tsx:80"
             }
           ]
         }

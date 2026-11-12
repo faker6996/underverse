@@ -34,7 +34,7 @@ npm run lint             # ESLint
 npm run check            # Full CI gate: lint, types, docs, i18n, all package tests
 npm run i18n:check       # Validate all locale keys are in sync
 npm run i18n:dedupe      # Remove duplicate keys
-npm run release:underverse  # Patch release of the npm package
+npm run release:underverse  # Prepare a patch release (commit + tag); CI publishes when the tag is pushed
 ```
 
 ## Package exports & subpaths
