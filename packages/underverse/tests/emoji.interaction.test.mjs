@@ -209,7 +209,7 @@ test("UEditor emoji suggestion inserts the selected emoji", async () => {
   await user.type(editorElement, ":heart");
 
   const suggestionButton = await waitFor(() => {
-    const button = within(window.document.body).getByRole("button", { name: "heart eyes" });
+    const button = within(window.document.body).getByRole("option", { name: "heart eyes" });
     assert.ok(button);
     return button;
   });
@@ -328,8 +328,7 @@ test("UEditor slash command inserts a table block", async () => {
   await user.type(editorElement, "/table");
 
   const tableCommandButton = await waitFor(() => {
-    const description = within(window.document.body).getByText("Add a table");
-    const button = description.closest("button");
+    const button = within(window.document.body).getByRole("option", { name: "Table" });
     assert.ok(button);
     return button;
   });
@@ -366,8 +365,7 @@ test("UEditor slash command inserts a calendar control that opens its date picke
   await user.click(editorElement);
   await user.type(editorElement, "/date");
   const dateCommandButton = await waitFor(() => {
-    const description = within(window.document.body).getByText("Insert a date from the calendar");
-    const button = description.closest("button");
+    const button = within(window.document.body).getByRole("option", { name: "Date" });
     assert.ok(button);
     return button;
   });

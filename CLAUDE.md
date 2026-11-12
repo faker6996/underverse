@@ -9,17 +9,18 @@ Underverse UI is a React/Next.js component library (78+ components) maintained a
 ```
 underverse/
 ├── app/                    # Next.js App Router — demo & docs site
-├── components/ui/          # 78+ source UI components (the source of truth)
+├── components/ui/          # Thin re-exports of package components + a few app-only components
 ├── i18n/                   # next-intl config + app-level locale messages
 │   └── locales/            # {en,vi,ko,ja}.json — app translations
 ├── packages/underverse/    # Published npm package
-│   ├── src/                # Re-exports from components/ui
+│   ├── src/                # Component source code (the source of truth)
+│   ├── tests/              # node:test + jsdom unit/interaction tests
 │   ├── dist/               # Build output (do not edit)
 │   └── locales/            # {en,vi,ko,ja}.json — component-level translations
 ├── lib/                    # Utilities and helpers
 ├── hooks/                  # Custom React hooks
 ├── contexts/               # React context providers
-├── tests/                  # Playwright E2E tests
+├── tests/e2e/              # Playwright E2E tests for the docs site
 └── scripts/                # i18n check/cleanup scripts
 ```
 
@@ -28,8 +29,9 @@ underverse/
 ```bash
 npm run dev              # Start dev server
 npm run build            # Build Next.js app
-npm run typecheck        # Run tsc across all packages
+npm run typecheck        # tsc for the docs app (package: npm run typecheck:underverse)
 npm run lint             # ESLint
+npm run check            # Full CI gate: lint, types, docs, i18n, all package tests
 npm run i18n:check       # Validate all locale keys are in sync
 npm run i18n:dedupe      # Remove duplicate keys
 npm run release:underverse  # Patch release of the npm package
@@ -51,7 +53,8 @@ The published package `@underverse-ui/underverse` supports root and tree-shaken 
 
 ## Component conventions
 
-- Components live in `components/ui/`. The package at `packages/underverse/src/` re-exports them — never add logic there, only re-exports.
+- Component logic lives in `packages/underverse/src/components/`. Files in `components/ui/` only re-export from there — never add logic to them.
+- Exception: app-only components in `components/ui/` (`ColorThemeCustomizer`, `FallingIconsToggle`, `FloatingContacts`, `GlobalFallingIcons`, `LanguageSwitcher`, `ProductImageUpload`, `ThemeToggle`, `UnderverseLogo`) are not part of the package.
 - Do not deep-import from `packages/underverse/dist/` or internal paths.
 - Tailwind CSS 4 — use CSS custom properties for theming, not hardcoded colors.
 - React 19 + Next.js App Router — no legacy patterns (`getServerSideProps`, etc.).
@@ -77,4 +80,7 @@ After editing locales, run `npm run i18n:check` to verify key sync.
 
 ## Testing
 
-Tests use Playwright. Run a specific suite with e.g. `npm run test:ueditor`. Always run `npm run typecheck` before considering a task done.
+- Package tests use `node:test` + jsdom + Testing Library in `packages/underverse/tests/*.test.mjs`. Run all with `npm run test:underverse`, or one file with `node --test --experimental-strip-types packages/underverse/tests/<name>.test.mjs`.
+- New test files are picked up automatically by the glob — no need to register a script.
+- Playwright (`npm run test:e2e`) only covers the docs site.
+- Always run `npm run typecheck` and `npm run typecheck:underverse` before considering a task done.

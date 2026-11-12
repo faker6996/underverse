@@ -288,9 +288,9 @@ test("DropdownMenu keyboard navigation works with child menu items", async () =>
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
-  const firstItem = await body.findByRole("button", { name: "12" });
-  const secondItem = body.getByRole("button", { name: "13" });
-  const thirdItem = body.getByRole("button", { name: "14" });
+  const firstItem = await body.findByRole("menuitem", { name: "12" });
+  const secondItem = body.getByRole("menuitem", { name: "13" });
+  const thirdItem = body.getByRole("menuitem", { name: "14" });
   assert.equal(window.document.activeElement, firstItem);
 
   await act(async () => {
@@ -361,6 +361,6 @@ test("DropdownMenu arrow navigation works when focus stays in an editor-like ele
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
-  const firstItem = await body.findByRole("button", { name: "12" });
+  const firstItem = await body.findByRole("menuitem", { name: "12" });
   assert.equal(window.document.activeElement, firstItem);
 });

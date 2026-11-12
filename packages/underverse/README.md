@@ -276,7 +276,7 @@ Install and configure only the integrations used by your application:
 
 | Feature | Integration |
 | --- | --- |
-| Forms and schema validation | `react-hook-form`, `@hookform/resolvers`, `zod` |
+| Forms | `react-hook-form` (add a resolver such as `@hookform/resolvers` + `zod` if you need schema validation) |
 | UEditor | Tiptap, Lowlight, and Tippy peers declared by the package |
 | Overlay scrollbars | `overlayscrollbars` and its stylesheet |
 | Next.js image/i18n adapters | `next`, `next-intl` |
