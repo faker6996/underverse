@@ -5639,7 +5639,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:28"
+              "source": "packages/underverse/src/components/DatePicker.tsx:47"
             },
             {
               "name": "value",
@@ -5647,7 +5647,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:29"
+              "source": "packages/underverse/src/components/DatePicker.tsx:48"
             },
             {
               "name": "onChange",
@@ -5655,7 +5655,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:30"
+              "source": "packages/underverse/src/components/DatePicker.tsx:49"
             },
             {
               "name": "formatDate",
@@ -5663,7 +5663,7 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function",
-              "source": "packages/underverse/src/components/DatePicker.tsx:32"
+              "source": "packages/underverse/src/components/DatePicker.tsx:51"
             },
             {
               "name": "placeholder",
@@ -5671,7 +5671,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:33"
+              "source": "packages/underverse/src/components/DatePicker.tsx:52"
             },
             {
               "name": "className",
@@ -5679,7 +5679,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:34"
+              "source": "packages/underverse/src/components/DatePicker.tsx:53"
             },
             {
               "name": "disabled",
@@ -5687,7 +5687,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:35"
+              "source": "packages/underverse/src/components/DatePicker.tsx:54"
             },
             {
               "name": "size",
@@ -5695,7 +5695,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:36"
+              "source": "packages/underverse/src/components/DatePicker.tsx:55"
             },
             {
               "name": "label",
@@ -5703,7 +5703,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:37"
+              "source": "packages/underverse/src/components/DatePicker.tsx:56"
             },
             {
               "name": "labelClassName",
@@ -5711,7 +5711,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/DatePicker.tsx:39"
+              "source": "packages/underverse/src/components/DatePicker.tsx:58"
             },
             {
               "name": "required",
@@ -5719,7 +5719,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:40"
+              "source": "packages/underverse/src/components/DatePicker.tsx:59"
             },
             {
               "name": "todayLabel",
@@ -5727,7 +5727,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:41"
+              "source": "packages/underverse/src/components/DatePicker.tsx:60"
             },
             {
               "name": "clearLabel",
@@ -5735,7 +5735,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:42"
+              "source": "packages/underverse/src/components/DatePicker.tsx:61"
             },
             {
               "name": "weekdayLabels",
@@ -5743,7 +5743,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:43"
+              "source": "packages/underverse/src/components/DatePicker.tsx:62"
             },
             {
               "name": "disablePastDates",
@@ -5751,7 +5751,7 @@
               "required": false,
               "default": "false",
               "description": "Disable selecting past dates (before today)",
-              "source": "packages/underverse/src/components/DatePicker.tsx:45"
+              "source": "packages/underverse/src/components/DatePicker.tsx:64"
             },
             {
               "name": "minDate",
@@ -5759,7 +5759,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:47"
+              "source": "packages/underverse/src/components/DatePicker.tsx:66"
             },
             {
               "name": "maxDate",
@@ -5767,7 +5767,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:49"
+              "source": "packages/underverse/src/components/DatePicker.tsx:68"
             },
             {
               "name": "borderMode",
@@ -5775,7 +5775,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:50"
+              "source": "packages/underverse/src/components/DatePicker.tsx:69"
             },
             {
               "name": "iconOnly",
@@ -5783,7 +5783,7 @@
               "required": false,
               "default": "false",
               "description": "Render a compact calendar-button trigger instead of the editable date input.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:52"
+              "source": "packages/underverse/src/components/DatePicker.tsx:71"
             },
             {
               "name": "iconOnlyDateFormat",
@@ -5791,7 +5791,7 @@
               "required": false,
               "default": "\"locale\"",
               "description": "Date format displayed above an icon-only trigger.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:54"
+              "source": "packages/underverse/src/components/DatePicker.tsx:73"
             },
             {
               "name": "getPortalContainer",
@@ -5799,7 +5799,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:56"
+              "source": "packages/underverse/src/components/DatePicker.tsx:75"
             }
           ]
         },
@@ -5815,7 +5815,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:1608"
+              "source": "packages/underverse/src/components/DatePicker.tsx:925"
             },
             {
               "name": "onChange",
@@ -5823,7 +5823,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:1609"
+              "source": "packages/underverse/src/components/DatePicker.tsx:926"
             },
             {
               "name": "className",
@@ -5831,7 +5831,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:1610"
+              "source": "packages/underverse/src/components/DatePicker.tsx:927"
             },
             {
               "name": "getPortalContainer",
@@ -5839,7 +5839,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:1611"
+              "source": "packages/underverse/src/components/DatePicker.tsx:928"
             }
           ]
         },
@@ -5855,7 +5855,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:790"
+              "source": "packages/underverse/src/components/DatePicker.tsx:423"
             },
             {
               "name": "startDate",
@@ -5863,7 +5863,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:791"
+              "source": "packages/underverse/src/components/DatePicker.tsx:424"
             },
             {
               "name": "endDate",
@@ -5871,7 +5871,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:792"
+              "source": "packages/underverse/src/components/DatePicker.tsx:425"
             },
             {
               "name": "onChange",
@@ -5879,7 +5879,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:793"
+              "source": "packages/underverse/src/components/DatePicker.tsx:426"
             },
             {
               "name": "formatDate",
@@ -5887,7 +5887,7 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function applied to both start and end date",
-              "source": "packages/underverse/src/components/DatePicker.tsx:795"
+              "source": "packages/underverse/src/components/DatePicker.tsx:428"
             },
             {
               "name": "placeholder",
@@ -5895,7 +5895,7 @@
               "required": false,
               "default": "\"Select date range...\"",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:796"
+              "source": "packages/underverse/src/components/DatePicker.tsx:429"
             },
             {
               "name": "className",
@@ -5903,7 +5903,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:797"
+              "source": "packages/underverse/src/components/DatePicker.tsx:430"
             },
             {
               "name": "label",
@@ -5911,7 +5911,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:798"
+              "source": "packages/underverse/src/components/DatePicker.tsx:431"
             },
             {
               "name": "labelClassName",
@@ -5919,7 +5919,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:799"
+              "source": "packages/underverse/src/components/DatePicker.tsx:432"
             },
             {
               "name": "required",
@@ -5927,7 +5927,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:800"
+              "source": "packages/underverse/src/components/DatePicker.tsx:433"
             },
             {
               "name": "disablePastDates",
@@ -5935,7 +5935,7 @@
               "required": false,
               "default": "false",
               "description": "Disable selecting past dates (before today)",
-              "source": "packages/underverse/src/components/DatePicker.tsx:802"
+              "source": "packages/underverse/src/components/DatePicker.tsx:435"
             },
             {
               "name": "minDate",
@@ -5943,7 +5943,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:804"
+              "source": "packages/underverse/src/components/DatePicker.tsx:437"
             },
             {
               "name": "maxDate",
@@ -5951,7 +5951,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:806"
+              "source": "packages/underverse/src/components/DatePicker.tsx:439"
             },
             {
               "name": "size",
@@ -5959,7 +5959,7 @@
               "required": false,
               "default": "\"md\"",
               "description": "Size variant",
-              "source": "packages/underverse/src/components/DatePicker.tsx:808"
+              "source": "packages/underverse/src/components/DatePicker.tsx:441"
             },
             {
               "name": "disabled",
@@ -5967,7 +5967,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:809"
+              "source": "packages/underverse/src/components/DatePicker.tsx:442"
             },
             {
               "name": "borderMode",
@@ -5975,7 +5975,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:810"
+              "source": "packages/underverse/src/components/DatePicker.tsx:443"
             },
             {
               "name": "getPortalContainer",
@@ -5983,7 +5983,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:812"
+              "source": "packages/underverse/src/components/DatePicker.tsx:445"
             }
           ]
         }
@@ -6007,7 +6007,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:24"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:47"
             },
             {
               "name": "value",
@@ -6015,7 +6015,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:25"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:48"
             },
             {
               "name": "onChange",
@@ -6023,7 +6023,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:26"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:49"
             },
             {
               "name": "formatDate",
@@ -6031,7 +6031,7 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:28"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:51"
             },
             {
               "name": "placeholder",
@@ -6039,7 +6039,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:29"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:52"
             },
             {
               "name": "className",
@@ -6047,7 +6047,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:30"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:53"
             },
             {
               "name": "disabled",
@@ -6055,7 +6055,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:31"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:54"
             },
             {
               "name": "size",
@@ -6063,7 +6063,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:32"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:55"
             },
             {
               "name": "label",
@@ -6071,7 +6071,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:33"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:56"
             },
             {
               "name": "labelClassName",
@@ -6079,7 +6079,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:35"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:58"
             },
             {
               "name": "required",
@@ -6087,7 +6087,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:36"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:59"
             },
             {
               "name": "todayLabel",
@@ -6095,7 +6095,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:37"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:60"
             },
             {
               "name": "clearLabel",
@@ -6103,7 +6103,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:38"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:61"
             },
             {
               "name": "weekdayLabels",
@@ -6111,7 +6111,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:39"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:62"
             },
             {
               "name": "disablePastDates",
@@ -6119,7 +6119,7 @@
               "required": false,
               "default": "false",
               "description": "Disable selecting past dates (before today)",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:41"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:64"
             },
             {
               "name": "minDate",
@@ -6127,7 +6127,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:43"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:66"
             },
             {
               "name": "maxDate",
@@ -6135,7 +6135,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:45"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:68"
             },
             {
               "name": "borderMode",
@@ -6143,7 +6143,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:46"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:69"
             },
             {
               "name": "getPortalContainer",
@@ -6151,7 +6151,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:48"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:71"
             }
           ]
         },
@@ -6167,7 +6167,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:892"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:545"
             },
             {
               "name": "startDate",
@@ -6175,7 +6175,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:893"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:546"
             },
             {
               "name": "endDate",
@@ -6183,7 +6183,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:894"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:547"
             },
             {
               "name": "onChange",
@@ -6191,7 +6191,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:895"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:548"
             },
             {
               "name": "formatDate",
@@ -6199,7 +6199,7 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function applied to both start and end date",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:897"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:550"
             },
             {
               "name": "placeholder",
@@ -6207,7 +6207,7 @@
               "required": false,
               "default": "\"Select lunar date range...\"",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:898"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:551"
             },
             {
               "name": "className",
@@ -6215,7 +6215,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:899"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:552"
             },
             {
               "name": "label",
@@ -6223,7 +6223,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:900"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:553"
             },
             {
               "name": "labelClassName",
@@ -6231,7 +6231,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:901"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:554"
             },
             {
               "name": "required",
@@ -6239,7 +6239,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:902"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:555"
             },
             {
               "name": "disablePastDates",
@@ -6247,7 +6247,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:903"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:556"
             },
             {
               "name": "minDate",
@@ -6255,7 +6255,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:904"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:557"
             },
             {
               "name": "maxDate",
@@ -6263,7 +6263,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:905"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:558"
             },
             {
               "name": "size",
@@ -6271,7 +6271,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:906"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:559"
             },
             {
               "name": "disabled",
@@ -6279,7 +6279,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:907"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:560"
             },
             {
               "name": "borderMode",
@@ -6287,7 +6287,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:908"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:561"
             },
             {
               "name": "getPortalContainer",
@@ -6295,7 +6295,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:910"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:563"
             }
           ]
         }

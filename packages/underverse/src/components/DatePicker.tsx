@@ -4,24 +4,43 @@ import { useSmartLocale, useSmartTranslations } from "../hooks/useSmartTranslati
 import { cn } from "../utils/cn";
 import { formatDateShort, parseDateString } from "../utils/date";
 import { useShadCNAnimations } from "../utils/animations";
-import { Calendar, ChevronLeft, ChevronRight, Sparkles, X as XIcon } from "lucide-react";
+import { Calendar } from "lucide-react";
 import * as React from "react";
 import { useId } from "react";
 import { Popover } from "./Popover";
-import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
+import { formControlLabelClass, type FormControlSize } from "../constants/form-control-size";
 import {
-  formControlFixedClass,
-  formControlGroupOutlineClass,
-  formControlLabelClass,
-  formControlSizeStyles,
-  type FormControlSize,
-} from "../constants/form-control-size";
+  CalendarDay,
+  CalendarEmptyCells,
+  CalendarFooter,
+  CalendarHeader,
+  CalendarMonthGrid,
+  CalendarWeekdays,
+  CalendarYearGrid,
+  DateInputTrigger,
+  RangeCalendarDay,
+  RequiredProxyInput,
+  SingleDatePickerField,
+  datePickerSizeStyles,
+  getDefaultWeekdayLabels,
+  getPickerPopoverClassName,
+  getRangeDayFlags,
+  pickerTextSize,
+  resolvePickerSize,
+  useCalendarWheelNavigation,
+  useSingleDateTextInput,
+  type CalendarViewMode,
+} from "./date-picker-shared";
 
 function normalizeToLocalDate(date: Date | undefined | null): Date | null {
   if (!date) return null;
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
+
+const isSameTimestamp = (a: Date, b: Date) => a.getTime() === b.getTime();
+const getDateTime = (date: Date) => date.getTime();
 
 /** Public props for the `DatePicker` component. */
 export interface DatePickerProps {
@@ -79,110 +98,24 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   iconOnlyDateFormat = "locale",
   getPortalContainer,
 }) => {
-  const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
+  const size = resolvePickerSize(requestedSize);
   const t = useSmartTranslations("DatePicker");
   const tv = useSmartTranslations("ValidationInput");
   const locale = useSmartLocale();
   const [isOpen, setIsOpen] = React.useState(false);
   const [viewDate, setViewDate] = React.useState(value || new Date());
-  const [viewMode, setViewMode] = React.useState<"calendar" | "month" | "year">("calendar");
+  const [viewMode, setViewMode] = React.useState<CalendarViewMode>("calendar");
   const [localRequiredError, setLocalRequiredError] = React.useState<string | undefined>();
   const triggerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const wheelContainerRef = React.useRef<HTMLDivElement>(null);
-  const wheelDeltaRef = React.useRef(0);
 
-  // Focus and typing state
-  const [isFocused, setIsFocused] = React.useState(false);
-  const [inputValue, setInputValue] = React.useState<string>("");
-
-  React.useEffect(() => {
-    setInputValue((currentInput) => {
-      if (value) {
-        const parsed = parseDateString(currentInput, locale);
-        const isSame = parsed && parsed.getTime() === value.getTime();
-        return isSame ? currentInput : formatDateShort(value, locale);
-      }
-
-      return isFocused ? currentInput : "";
-    });
-  }, [isFocused, locale, value]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const text = e.target.value;
-    setInputValue(text);
-    const parsedDate = parseDateString(text, locale);
-    if (parsedDate) {
-      if (!isDateDisabled(parsedDate)) {
-        onChange(parsedDate);
-        setViewDate(parsedDate);
-        setLocalRequiredError(undefined);
-      }
-    }
-  };
-
-  const handleInputBlur = () => {
-    setIsFocused(false);
-    if (!inputValue.trim()) {
-      if (required) {
-        setLocalRequiredError(tv("required"));
-      } else {
-        if (value) onChange(undefined);
-        setLocalRequiredError(undefined);
-      }
-    } else {
-      const parsedDate = parseDateString(inputValue, locale);
-      if (parsedDate && !isDateDisabled(parsedDate)) {
-        onChange(parsedDate);
-        setInputValue(formatDateShort(parsedDate, locale));
-        setLocalRequiredError(undefined);
-      } else {
-        if (value) {
-          setInputValue(formatDateShort(value, locale));
-          setLocalRequiredError(undefined);
-        } else {
-          setInputValue("");
-          if (required) {
-            setLocalRequiredError(tv("required"));
-          }
-        }
-      }
-    }
-  };
-
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      const parsedDate = parseDateString(inputValue, locale);
-      if (parsedDate && !isDateDisabled(parsedDate)) {
-        onChange(parsedDate);
-        setInputValue(formatDateShort(parsedDate, locale));
-        setViewDate(parsedDate);
-        setIsOpen(false);
-        setLocalRequiredError(undefined);
-      } else if (!inputValue.trim() && !required) {
-        onChange(undefined);
-        setIsOpen(false);
-        setLocalRequiredError(undefined);
-      } else {
-        setIsOpen(false);
-      }
-    } else if (e.key === "Escape") {
-      setIsOpen(false);
-    }
-  };
-
-  const normalizeToLocalDay = React.useCallback((date: Date | undefined): Date | null => {
-    if (!date) return null;
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  }, []);
-
-  const minDay = React.useMemo(() => normalizeToLocalDay(minDate), [minDate, normalizeToLocalDay]);
-  const maxDay = React.useMemo(() => normalizeToLocalDay(maxDate), [maxDate, normalizeToLocalDay]);
+  const minDay = React.useMemo(() => normalizeToLocalDate(minDate), [minDate]);
+  const maxDay = React.useMemo(() => normalizeToLocalDate(maxDate), [maxDate]);
 
   const isDateDisabled = React.useCallback(
     (date: Date) => {
-      const day = normalizeToLocalDay(date);
+      const day = normalizeToLocalDate(date);
       if (!day) return false;
 
       if (disablePastDates) {
@@ -195,66 +128,28 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       if (maxDay && day > maxDay) return true;
       return false;
     },
-    [disablePastDates, maxDay, minDay, normalizeToLocalDay],
+    [disablePastDates, maxDay, minDay],
   );
+
+  const parseText = React.useCallback((text: string) => parseDateString(text, locale), [locale]);
+  const formatText = React.useCallback((date: Date) => formatDateShort(date, locale), [locale]);
+
+  const { isFocused, setIsFocused, inputValue, handleInputChange, handleInputBlur, handleInputKeyDown } = useSingleDateTextInput<Date>({
+    value,
+    required,
+    parse: parseText,
+    format: formatText,
+    isSame: isSameTimestamp,
+    isDisabled: isDateDisabled,
+    onChange,
+    onNavigate: setViewDate,
+    setIsOpen,
+    setRequiredError: setLocalRequiredError,
+    requiredMessage: () => tv("required"),
+  });
 
   // Inject ShadCN animations
   useShadCNAnimations();
-
-  // Size styles for consistent sizing across all elements
-  const sizeStyles = {
-    sm: {
-      trigger: formControlSizeStyles.sm.compactControl,
-      dayCell: "w-7 h-7 text-xs",
-      monthCell: "w-6 h-6 text-xs",
-      navButton: "p-1.5",
-      navIcon: "h-3 w-3",
-      calendarIcon: "h-3.5 w-3.5",
-      clearIcon: "w-2.5 h-2.5",
-      actionButton: "px-2 py-1 text-[10px] gap-1",
-      actionIcon: "w-2.5 h-2.5",
-      contentWidth: 240,
-      contentPadding: "p-4",
-      label: formControlSizeStyles.sm.label,
-      weekdayLabel: "text-[9px] py-1",
-      headerMargin: "mb-2",
-      footerMargin: "mt-3 pt-2 gap-1.5",
-    },
-    md: {
-      trigger: formControlSizeStyles.md.control,
-      dayCell: "w-8 h-8 text-sm",
-      monthCell: "w-8 h-8 text-sm",
-      navButton: "p-2",
-      navIcon: "h-4 w-4",
-      calendarIcon: "h-4 w-4",
-      clearIcon: "w-3.5 h-3.5",
-      actionButton: "px-3 py-2 text-xs gap-2",
-      actionIcon: "w-3.5 h-3.5",
-      contentWidth: 280,
-      contentPadding: "p-5",
-      label: formControlSizeStyles.md.label,
-      weekdayLabel: "text-[10px] py-1.5",
-      headerMargin: "mb-4",
-      footerMargin: "mt-4 pt-3 gap-2",
-    },
-    lg: {
-      trigger: formControlSizeStyles.lg.control,
-      dayCell: "w-10 h-10 text-base",
-      monthCell: "w-10 h-10 text-base",
-      navButton: "p-2.5",
-      navIcon: "h-5 w-5",
-      calendarIcon: "h-5 w-5",
-      clearIcon: "w-4 h-4",
-      actionButton: "px-4 py-2.5 text-sm gap-2",
-      actionIcon: "w-4 h-4",
-      contentWidth: 340,
-      contentPadding: "p-6",
-      label: formControlSizeStyles.lg.label,
-      weekdayLabel: "text-xs py-2",
-      headerMargin: "mb-5",
-      footerMargin: "mt-5 pt-4 gap-2.5",
-    },
-  } as const;
 
   // Keep calendar month synced with current value or today
   React.useEffect(() => {
@@ -317,144 +212,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     return formatDateDisplay(date);
   };
 
-  const getDaysInMonth = (date: Date): number => {
-    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-  };
-
-  const getFirstDayOfMonth = (date: Date): number => {
-    return new Date(date.getFullYear(), date.getMonth(), 1).getDay();
-  };
-
   const navigateMonth = React.useCallback((direction: "prev" | "next") => {
-    setViewDate((prev) => {
-      const newDate = new Date(prev);
-      newDate.setMonth(prev.getMonth() + (direction === "next" ? 1 : -1));
-      return newDate;
-    });
+    // Anchor to day 1: setMonth() on the 29th-31st overflows past short months.
+    setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + (direction === "next" ? 1 : -1), 1));
   }, []);
 
-  const isElementVerticallyScrollable = (el: Element) => {
-    const style = window.getComputedStyle(el);
-    const overflowY = style.overflowY;
-    if (overflowY !== "auto" && overflowY !== "scroll") return false;
-    const node = el as HTMLElement;
-    return node.scrollHeight > node.clientHeight + 1;
-  };
-
-  const renderCalendar = () => {
-    const daysInMonth = getDaysInMonth(viewDate);
-    const firstDayOfMonth = getFirstDayOfMonth(viewDate);
-    const days = [];
-
-    // Empty cells for days before the first day of the month
-    for (let i = 0; i < firstDayOfMonth; i++) {
-      days.push(<div key={`empty-${i}`} className={sizeStyles[size].dayCell.split(" ").slice(0, 2).join(" ")} />);
-    }
-
-    // Days of the month
-    for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
-      const isSelected =
-        value && date.getDate() === value.getDate() && date.getMonth() === value.getMonth() && date.getFullYear() === value.getFullYear();
-      const isToday = date.toDateString() === new Date().toDateString();
-
-      const isDisabled = isDateDisabled(date);
-
-      // Calculate which row this day is in (0-based)
-      const totalDaysFromStart = firstDayOfMonth + day - 1;
-      const rowIndex = Math.floor(totalDaysFromStart / 7);
-
-      days.push(
-        <button
-          key={day}
-          type="button"
-          onClick={() => !isDisabled && handleDateSelect(date)}
-          disabled={isDisabled}
-          style={{
-            animationDelay: isOpen ? `${rowIndex * 40}ms` : "0ms",
-          }}
-          className={cn(
-            sizeStyles[size].dayCell,
-            "datepicker-day rounded-lg relative cursor-pointer",
-            "transition-all duration-200 font-medium active:scale-95",
-            isDisabled && "opacity-30 cursor-not-allowed text-muted-foreground active:scale-100",
-            isSelected
-              ? "bg-linear-to-br from-primary to-primary/80 text-primary-foreground font-bold shadow-lg shadow-primary/30 scale-110 z-10 hover:from-primary hover:to-primary/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none"
-              : !isDisabled && "hover:bg-accent/80 hover:text-accent-foreground hover:scale-105 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none focus:bg-accent/90",
-            isToday && !isSelected && "bg-primary/15 text-primary font-bold ring-2 ring-primary/30",
-          )}
-        >
-          {day}
-          {isToday && !isSelected && <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary" />}
-        </button>,
-      );
-    }
-
-    return days;
-  };
-
-  // Render month selector grid
-  const renderMonthSelector = () => {
-    const months =
-      locale === "vi"
-        ? ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"]
-        : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-    return (
-      <div className="grid grid-cols-3 gap-2 p-2">
-        {months.map((month, idx) => {
-          const isSelected = viewDate.getMonth() === idx;
-          return (
-            <button
-              key={month}
-              type="button"
-              onClick={() => {
-                setViewDate(new Date(viewDate.getFullYear(), idx, 1));
-                setViewMode("calendar");
-              }}
-              className={cn(
-                "py-2 px-3 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-95",
-                isSelected ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground hover:scale-105",
-              )}
-            >
-              {month}
-            </button>
-          );
-        })}
-      </div>
-    );
-  };
-
-  // Render year selector grid
-  const renderYearSelector = () => {
-    const currentYear = viewDate.getFullYear();
-    const startYear = Math.floor(currentYear / 12) * 12;
-    const years = Array.from({ length: 12 }, (_, i) => startYear + i);
-
-    return (
-      <div className="grid grid-cols-3 gap-2 p-2">
-        {years.map((year) => {
-          const isSelected = viewDate.getFullYear() === year;
-          return (
-            <button
-              key={year}
-              type="button"
-              onClick={() => {
-                setViewDate(new Date(year, viewDate.getMonth(), 1));
-                setViewMode("month");
-              }}
-              className={cn(
-                "py-2 px-3 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-95",
-                isSelected ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground hover:scale-105",
-              )}
-            >
-              {year}
-            </button>
-          );
-        })}
-      </div>
-    );
-  };
+  useCalendarWheelNavigation(wheelContainerRef, isOpen, navigateMonth);
 
   // Navigate year range for year selector
   const navigateYearRange = (direction: "prev" | "next") => {
@@ -463,130 +226,95 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     setViewDate(new Date(currentYear + offset, viewDate.getMonth(), 1));
   };
 
+  const renderCalendar = () => {
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDayOfMonth = new Date(year, month, 1).getDay();
+    const todayKey = new Date().toDateString();
+
+    return (
+      <>
+        <CalendarEmptyCells count={firstDayOfMonth} size={size} />
+        {Array.from({ length: daysInMonth }, (_, index) => {
+          const day = index + 1;
+          const date = new Date(year, month, day);
+          const isSelected =
+            !!value && date.getDate() === value.getDate() && date.getMonth() === value.getMonth() && date.getFullYear() === value.getFullYear();
+
+          return (
+            <CalendarDay
+              key={day}
+              day={day}
+              size={size}
+              selected={isSelected}
+              today={date.toDateString() === todayKey}
+              disabled={isDateDisabled(date)}
+              rowIndex={Math.floor((firstDayOfMonth + day - 1) / 7)}
+              animate={isOpen}
+              onSelect={() => handleDateSelect(date)}
+            />
+          );
+        })}
+      </>
+    );
+  };
+
   const datePickerContent = (
     <div ref={wheelContainerRef} data-datepicker className="w-full">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4 px-1">
-        <button
-          type="button"
-          onClick={() => (viewMode === "year" ? navigateYearRange("prev") : navigateMonth("prev"))}
-          className={cn(
-            "p-2 rounded-xl transition-all duration-200",
-            "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground",
-            "hover:scale-110 active:scale-95 hover:shadow-md",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-          )}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setViewMode(viewMode === "month" ? "calendar" : "month")}
-            className={cn(
-              "text-sm font-bold transition-all duration-200 px-2 py-1 rounded-lg",
-              viewMode === "month" ? "bg-primary/15 text-primary" : "text-foreground hover:bg-accent/50",
-            )}
-          >
-            {viewDate.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", { month: "long" })}
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode(viewMode === "year" ? "calendar" : "year")}
-            className={cn(
-              "text-sm font-bold transition-all duration-200 px-2 py-1 rounded-lg",
-              viewMode === "year" ? "bg-primary/15 text-primary" : "text-foreground hover:bg-accent/50",
-            )}
-          >
-            {viewDate.getFullYear()}
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => (viewMode === "year" ? navigateYearRange("next") : navigateMonth("next"))}
-          className={cn(
-            "p-2 rounded-xl transition-all duration-200",
-            "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground",
-            "hover:scale-110 active:scale-95 hover:shadow-md",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-          )}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
+      <CalendarHeader
+        size={size}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        onNavigateMonth={navigateMonth}
+        onNavigateYearRange={navigateYearRange}
+        monthLabel={viewDate.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", { month: "long" })}
+        yearLabel={viewDate.getFullYear()}
+      />
 
-      {/* Content based on view mode */}
       {viewMode === "calendar" && (
         <>
-          {/* Weekday headers */}
-          <div className={cn("grid grid-cols-7 gap-1 mb-2 px-0.5")}>
-            {(weekdayLabels || (locale === "vi" ? ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"])).map(
-              (day, idx) => (
-                <div
-                  key={day}
-                  className={cn(
-                    "text-center font-bold uppercase tracking-wide",
-                    sizeStyles[size].weekdayLabel,
-                    idx === 0 || idx === 6 ? "text-primary/70" : "text-muted-foreground/60",
-                  )}
-                >
-                  {day}
-                </div>
-              ),
-            )}
-          </div>
-
-          {/* Calendar grid */}
+          <CalendarWeekdays labels={weekdayLabels || getDefaultWeekdayLabels(locale)} size={size} className="mb-2" />
           <div className="grid grid-cols-7 gap-1 p-1 rounded-xl bg-muted/20">{renderCalendar()}</div>
         </>
       )}
 
-      {viewMode === "month" && renderMonthSelector()}
-      {viewMode === "year" && renderYearSelector()}
+      {viewMode === "month" && (
+        <CalendarMonthGrid
+          locale={locale}
+          selectedIndex={viewDate.getMonth()}
+          onSelect={(monthIndex) => {
+            setViewDate(new Date(viewDate.getFullYear(), monthIndex, 1));
+            setViewMode("calendar");
+          }}
+        />
+      )}
+      {viewMode === "year" && (
+        <CalendarYearGrid
+          year={viewDate.getFullYear()}
+          onSelect={(year) => {
+            setViewDate(new Date(year, viewDate.getMonth(), 1));
+            setViewMode("month");
+          }}
+        />
+      )}
 
-      {/* Footer actions */}
-      <div className={cn("flex items-center border-t border-border/50", sizeStyles[size].footerMargin)}>
-        <button
-          type="button"
-          onClick={() => {
-            const today = new Date();
-            if (isDateDisabled(today)) return;
-            handleDateSelect(today);
-          }}
-          disabled={isDateDisabled(new Date())}
-          className={cn(
-            "flex-1 font-semibold rounded-xl",
-            "bg-linear-to-r from-primary/10 to-primary/5 border border-primary/30",
-            "text-primary hover:from-primary/20 hover:to-primary/10 hover:border-primary/50",
-            "transition-all duration-300 flex items-center justify-center",
-            "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-primary/10",
-            sizeStyles[size].actionButton,
-            isDateDisabled(new Date()) && "opacity-50 cursor-not-allowed hover:scale-100 active:scale-100",
-          )}
-        >
-          <Sparkles className={sizeStyles[size].actionIcon} />
-          {todayLabel || t("today")}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onChange(undefined);
-            setIsOpen(false);
-            setViewDate(new Date());
-          }}
-          className={cn(
-            "flex-1 font-semibold rounded-xl",
-            "bg-linear-to-r from-destructive/10 to-destructive/5 border border-destructive/30",
-            "text-destructive hover:from-destructive/20 hover:to-destructive/10 hover:border-destructive/50",
-            "transition-all duration-300 flex items-center justify-center",
-            "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-destructive/10",
-            sizeStyles[size].actionButton,
-          )}
-        >
-          <XIcon className={sizeStyles[size].actionIcon} />
-          {clearLabel || t("clear")}
-        </button>
-      </div>
+      <CalendarFooter
+        size={size}
+        todayLabel={todayLabel || t("today")}
+        clearLabel={clearLabel || t("clear")}
+        todayDisabled={isDateDisabled(new Date())}
+        onToday={() => {
+          const today = new Date();
+          if (isDateDisabled(today)) return;
+          handleDateSelect(today);
+        }}
+        onClear={() => {
+          onChange(undefined);
+          setIsOpen(false);
+          setViewDate(new Date());
+        }}
+      />
     </div>
   );
 
@@ -594,194 +322,99 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const resolvedId = id ? String(id) : `datepicker-${autoId}`;
   const labelId = label ? `${resolvedId}-label` : undefined;
   const panelId = `${resolvedId}-panel`;
-  const labelSize = sizeStyles[size].label;
-
-  // Radius consistent with Input: sm => rounded-md, md/lg => rounded-lg
-  const radiusClass = size === "sm" ? "rounded-md" : "rounded-lg";
-  const verticalGap = size === "sm" ? "space-y-1.5" : size === "lg" ? "space-y-2.5" : "space-y-2";
   const effectiveError = localRequiredError;
+  const triggerLabel = value ? formatDateDisplay(value) : placeholder || t("placeholder");
 
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
 
   return (
-    <div className={cn("w-full group", verticalGap)}>
-      {label && (
-        <div className="flex items-center justify-between mb-2">
-          <label
-            id={labelId}
-            htmlFor={resolvedId}
-            onClick={() => inputRef.current?.focus()}
+    <SingleDatePickerField
+      size={size}
+      resolvedId={resolvedId}
+      labelId={labelId}
+      panelId={panelId}
+      label={label}
+      labelClassName={labelClassName}
+      required={required}
+      disabled={disabled}
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      error={effectiveError}
+      hasValue={!!value}
+      onRequiredInvalid={() => setLocalRequiredError(tv("required"))}
+      onLabelClick={() => inputRef.current?.focus()}
+      borderMode={resolvedBorderMode}
+      getPortalContainer={getPortalContainer}
+      trigger={
+        iconOnly ? (
+          <button
+            type="button"
+            aria-label={triggerLabel}
+            aria-haspopup="dialog"
+            aria-expanded={isOpen}
+            aria-controls={panelId}
+            onMouseDown={(event) => event.preventDefault()}
             className={cn(
-              labelSize,
-              formControlLabelClass,
-              "transition-colors duration-300 cursor-pointer",
-              disabled ? "text-muted-foreground" : "text-foreground group-focus-within:text-primary hover:text-primary",
-              isOpen && "text-primary",
-              effectiveError && "text-destructive",
-              labelClassName,
-            )}
-          >
-            {label}
-            {required && <span className="text-destructive ml-1 animate-pulse">*</span>}
-          </label>
-        </div>
-      )}
-      <input
-        tabIndex={-1}
-        aria-hidden="true"
-        value={value ? "selected" : ""}
-        onChange={() => {}}
-        required={required}
-        disabled={disabled}
-        onInvalid={(e) => {
-          e.preventDefault();
-          setLocalRequiredError(tv("required"));
-        }}
-        className="pointer-events-none absolute h-0 w-0 opacity-0"
-      />
-      <Popover
-        getPortalContainer={getPortalContainer}
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        contentProps={{ id: panelId }}
-        placement="bottom-start"
-        disabled={disabled}
-        contentWidth={sizeStyles[size].contentWidth}
-        borderMode={resolvedBorderMode}
-        contentClassName={cn(
-          "p-0",
-          "backdrop-blur-xl bg-popover/95 border-border/40 shadow-2xl",
-          // Keep usable on small viewports (wheel scroll should stay within the popover if it overflows)
-          "max-w-[calc(100vw-1rem)] max-h-[calc(100vh-6rem)] overflow-auto overscroll-contain",
-          sizeStyles[size].contentPadding,
-          "animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-300",
-        )}
-        trigger={
-          iconOnly ? (
-            <button
-              type="button"
-              aria-label={value ? formatDateDisplay(value) : (placeholder || t("placeholder"))}
-              aria-haspopup="dialog"
-              aria-expanded={isOpen}
-              aria-controls={panelId}
-              onMouseDown={(event) => event.preventDefault()}
-              className={cn(
-                "inline-flex flex-col items-center gap-0.5 rounded px-1 py-0.5 text-sm text-foreground transition-colors",
-                disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
-                className,
-              )}
-              >
-              {value ? <span className="text-[10px] leading-none whitespace-nowrap">{formatIconOnlyDate(value)}</span> : null}
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-            </button>
-          ) : (
-          <div
-            ref={triggerRef}
-            className={cn(
-              "group flex w-full items-center justify-between bg-background/80 backdrop-blur-sm",
-              formControlFixedClass,
-              formControlGroupOutlineClass,
-              getBorderRadiusClass(resolvedBorderMode),
-              sizeStyles[size].trigger,
-              formControlSizeStyles[requestedSize].control,
-              disabled
-                ? "border-border/40 opacity-50 cursor-not-allowed"
-                : [
-                    "focus-within:border-ring",
-                    "hover:bg-accent/10",
-                  ],
-              "transition-all duration-300 ease-out",
-              isOpen && "border-ring shadow-lg shadow-primary/10",
-              effectiveError && "border-destructive/60 bg-destructive/5",
+              "inline-flex flex-col items-center gap-0.5 rounded px-1 py-0.5 text-sm text-foreground transition-colors",
+              disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
               className,
             )}
           >
-            <div className="flex min-h-0 min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
-              <div
-                className={cn(
-                  "flex items-center justify-center transition-colors duration-300",
-                  isOpen ? "text-primary" : "text-muted-foreground group-hover:text-primary",
-                )}
-              >
-                <Calendar className={cn(sizeStyles[size].calendarIcon, "transition-transform duration-300", isOpen && "scale-110")} />
-              </div>
-              <input
-                ref={inputRef}
-                id={resolvedId}
-                type="text"
-                role="combobox"
-                aria-label={value ? formatDateDisplay(value) : (placeholder || t("placeholder"))}
-                aria-labelledby={labelId}
-                aria-haspopup="dialog"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                aria-required={required}
-                aria-invalid={!!effectiveError}
-                disabled={disabled}
-                placeholder={placeholder || t("placeholder")}
-                value={isFocused ? inputValue : (value ? formatDateDisplay(value) : "")}
-                onChange={handleInputChange}
-                onFocus={() => {
-                  setIsFocused(true);
-                  if (!disabled) setIsOpen(true);
-                }}
-                onBlur={handleInputBlur}
-                onKeyDown={handleInputKeyDown}
-                onClick={(e) => {
-                  if (isOpen) {
-                    e.stopPropagation();
-                  }
-                }}
-                className="h-full min-w-0 flex-1 truncate bg-transparent border-none outline-none focus:outline-none p-0 text-foreground font-medium placeholder-muted-foreground/60"
-              />
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              {value && (
-                <span
-                  role="button"
-                  aria-label={clearLabel || t("clear")}
-                  tabIndex={0}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onChange(undefined);
-                    setViewDate(new Date());
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      e.stopPropagation();
+            {value ? <span className="text-[10px] leading-none whitespace-nowrap">{formatIconOnlyDate(value)}</span> : null}
+            <Calendar className="h-4 w-4" aria-hidden="true" />
+          </button>
+        ) : (
+          <DateInputTrigger
+            variant="single"
+            ref={triggerRef}
+            inputRef={inputRef}
+            size={size}
+            requestedSize={requestedSize}
+            borderMode={resolvedBorderMode}
+            disabled={disabled}
+            isOpen={isOpen}
+            error={effectiveError}
+            className={className}
+            clear={
+              value
+                ? {
+                    label: clearLabel || t("clear"),
+                    onClear: (source) => {
                       onChange(undefined);
-                      setLocalRequiredError(undefined);
+                      if (source === "keyboard") setLocalRequiredError(undefined);
                       setViewDate(new Date());
-                    }
-                  }}
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-lg p-1",
-                    "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
-                    "transition-all duration-200 cursor-pointer hover:scale-110",
-                  )}
-                >
-                  <XIcon className="h-3.5 w-3.5" />
-                </span>
-              )}
-              <span
-                className={cn("transition-all duration-300 text-muted-foreground group-hover:text-foreground", isOpen && "rotate-180 text-primary")}
-              >
-                <svg className={sizeStyles[size].calendarIcon} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </span>
-            </div>
-          </div>
-          )
-        }
-      >
-        {datePickerContent}
-      </Popover>
-      {effectiveError && <div className="text-xs text-destructive">{effectiveError}</div>}
-    </div>
+                    },
+                  }
+                : undefined
+            }
+            inputProps={{
+              id: resolvedId,
+              "aria-label": triggerLabel,
+              "aria-labelledby": labelId,
+              "aria-controls": panelId,
+              "aria-required": required,
+              placeholder: placeholder || t("placeholder"),
+              value: isFocused ? inputValue : value ? formatDateDisplay(value) : "",
+              onChange: handleInputChange,
+              onFocus: () => {
+                setIsFocused(true);
+                if (!disabled) setIsOpen(true);
+              },
+              onBlur: handleInputBlur,
+              onKeyDown: handleInputKeyDown,
+              onClick: (e) => {
+                if (isOpen) {
+                  e.stopPropagation();
+                }
+              },
+            }}
+          />
+        )
+      }
+    >
+      {datePickerContent}
+    </SingleDatePickerField>
   );
 };
 
@@ -831,15 +464,14 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   borderMode,
   getPortalContainer,
 }) => {
-  const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
+  const size = resolvePickerSize(requestedSize);
   const locale = useSmartLocale();
   const t = useSmartTranslations("DatePicker");
   const tv = useSmartTranslations("ValidationInput");
   const [isOpen, setIsOpen] = React.useState(false);
-  const [viewMode, setViewMode] = React.useState<"calendar" | "month" | "year">("calendar");
+  const [viewMode, setViewMode] = React.useState<CalendarViewMode>("calendar");
   const [localRequiredError, setLocalRequiredError] = React.useState<string | undefined>();
   const wheelContainerRef = React.useRef<HTMLDivElement>(null);
-  const wheelDeltaRef = React.useRef(0);
 
   const triggerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -1017,61 +649,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     }
   };
 
-  // Size styles for consistent sizing across all elements
-  const sizeStyles = {
-    sm: {
-      trigger: formControlSizeStyles.sm.compactControl,
-      dayCell: "w-7 h-7 text-xs",
-      monthCell: "w-6 h-6 text-xs",
-      navButton: "p-1.5",
-      navIcon: "h-3 w-3",
-      calendarIcon: "h-3.5 w-3.5",
-      clearIcon: "w-2.5 h-2.5",
-      actionButton: "px-2 py-1 text-[10px] gap-1",
-      actionIcon: "w-2.5 h-2.5",
-      contentWidth: 240,
-      contentPadding: "p-4",
-      label: formControlSizeStyles.sm.label,
-      weekdayLabel: "text-[9px] py-1",
-      headerMargin: "mb-2",
-      footerMargin: "mt-3 pt-2 gap-1.5",
-    },
-    md: {
-      trigger: formControlSizeStyles.md.control,
-      dayCell: "w-8 h-8 text-sm",
-      monthCell: "w-8 h-8 text-sm",
-      navButton: "p-2",
-      navIcon: "h-4 w-4",
-      calendarIcon: "h-4 w-4",
-      clearIcon: "w-3.5 h-3.5",
-      actionButton: "px-3 py-2 text-xs gap-2",
-      actionIcon: "w-3.5 h-3.5",
-      contentWidth: 280,
-      contentPadding: "p-5",
-      label: formControlSizeStyles.md.label,
-      weekdayLabel: "text-[10px] py-1.5",
-      headerMargin: "mb-4",
-      footerMargin: "mt-4 pt-3 gap-2",
-    },
-    lg: {
-      trigger: formControlSizeStyles.lg.control,
-      dayCell: "w-10 h-10 text-base",
-      monthCell: "w-10 h-10 text-base",
-      navButton: "p-2.5",
-      navIcon: "h-5 w-5",
-      calendarIcon: "h-5 w-5",
-      clearIcon: "w-4 h-4",
-      actionButton: "px-4 py-2.5 text-sm gap-2",
-      actionIcon: "w-4 h-4",
-      contentWidth: 340,
-      contentPadding: "p-6",
-      label: formControlSizeStyles.lg.label,
-      weekdayLabel: "text-xs py-2",
-      headerMargin: "mb-5",
-      footerMargin: "mt-5 pt-4 gap-2.5",
-    },
-  } as const;
-
   const minDay = normalizeToLocalDate(minDate);
   const maxDay = normalizeToLocalDate(maxDate);
 
@@ -1106,10 +683,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     if (!a || !b) return false;
     return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   };
-  const inRange = (d: Date, s: Date, e: Date) => d > s && d < e;
-  const getDaysInMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  const getFirstDayOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1).getDay();
-
   const navigateMonth = (direction: "prev" | "next") => {
     setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + (direction === "next" ? 1 : -1), 1));
   };
@@ -1118,49 +691,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     setViewDate((prev) => new Date(prev.getFullYear() + (direction === "next" ? 12 : -12), prev.getMonth(), 1));
   };
 
-  const isElementVerticallyScrollable = (el: Element) => {
-    const style = window.getComputedStyle(el);
-    const overflowY = style.overflowY;
-    if (overflowY !== "auto" && overflowY !== "scroll") return false;
-    const node = el as HTMLElement;
-    return node.scrollHeight > node.clientHeight + 1;
-  };
-
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const container = wheelContainerRef.current;
-    if (!container) return;
-
-    const onWheel = (event: WheelEvent) => {
-      if (!container.contains(event.target as Node)) return;
-      if (event.ctrlKey) return;
-
-      let node: Element | null = event.target as Element | null;
-      while (node && node !== container) {
-        if (isElementVerticallyScrollable(node)) return;
-        node = node.parentElement;
-      }
-      if (isElementVerticallyScrollable(container)) return;
-
-      event.preventDefault();
-      event.stopPropagation();
-
-      wheelDeltaRef.current += event.deltaY;
-      const threshold = 70;
-      if (Math.abs(wheelDeltaRef.current) < threshold) return;
-
-      const steps = Math.trunc(wheelDeltaRef.current / threshold);
-      wheelDeltaRef.current -= steps * threshold;
-
-      const direction: "prev" | "next" = steps > 0 ? "next" : "prev";
-      for (let i = 0; i < Math.abs(steps); i++) {
-        setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + (direction === "next" ? 1 : -1), 1));
-      }
-    };
-
-    container.addEventListener("wheel", onWheel, { passive: false });
-    return () => container.removeEventListener("wheel", onWheel);
-  }, [isOpen]);
+  useCalendarWheelNavigation(wheelContainerRef, isOpen, navigateMonth);
 
   const handleSelect = (date: Date) => {
     // Create date object with local timezone to avoid UTC offset issues
@@ -1210,143 +741,40 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   };
 
   const renderGrid = () => {
-    const nodes: React.ReactNode[] = [];
-    const daysInMonth = getDaysInMonth(viewDate);
-    const firstDay = getFirstDayOfMonth(viewDate);
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(year, month, 1).getDay();
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    for (let i = 0; i < firstDay; i++) nodes.push(<div key={`e-${i}`} className="w-8 h-8" />);
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(viewDate.getFullYear(), viewDate.getMonth(), d);
-
-      // Check if date is in the past (before today)
-      const isPastDate = disablePastDates && date < today;
-      const isOutOfRange = (!!minDay && date < minDay) || (!!maxDay && date > maxDay);
-      const isDisabled = isPastDate || isOutOfRange;
-
-      const isSelectedStart = isSameDay(date, tempStart);
-      const isSelectedEnd = isSameDay(date, tempEnd);
-
-      const isHovering = hoveredDate && tempStart && !tempEnd;
-
-      let isInRange = false;
-      let isRangeStart = false;
-      let isRangeEnd = false;
-
-      if (tempStart && tempEnd) {
-        if (isSameDay(date, tempStart)) isRangeStart = true;
-        if (isSameDay(date, tempEnd)) isRangeEnd = true;
-        if (inRange(date, tempStart, tempEnd)) isInRange = true;
-      } else if (isHovering) {
-        if (hoveredDate > tempStart) {
-          if (isSameDay(date, tempStart)) isRangeStart = true;
-          if (isSameDay(date, hoveredDate)) isRangeEnd = true;
-          if (inRange(date, tempStart, hoveredDate)) isInRange = true;
-        } else {
-          if (isSameDay(date, hoveredDate)) isRangeStart = true;
-          if (isSameDay(date, tempStart)) isRangeEnd = true;
-          if (inRange(date, hoveredDate, tempStart)) isInRange = true;
-        }
-      }
-
-      nodes.push(
-        <button
-          key={d}
-          type="button"
-          onClick={() => !isDisabled && handleSelect(date)}
-          disabled={isDisabled}
-          onMouseEnter={() => !isDisabled && tempStart && !tempEnd && setHoveredDate(date)}
-          onMouseLeave={() => tempStart && !tempEnd && setHoveredDate(null)}
-          className={cn(
-            "transition-all duration-200 focus:outline-none relative font-medium cursor-pointer",
-            sizeStyles[size].dayCell,
-            // Disabled/past date state
-            isDisabled && "opacity-30 cursor-not-allowed text-muted-foreground",
-            // Default state
-            !isDisabled && !isInRange && !isRangeStart && !isRangeEnd && "hover:bg-accent/80 hover:text-accent-foreground hover:scale-105 rounded-lg",
-
-            // Range selection styling - smooth continuous background with gradient
-            isInRange && "bg-primary/15 text-foreground",
-            (isRangeStart || isRangeEnd) &&
-              "bg-linear-to-br from-primary to-primary/80 text-primary-foreground hover:from-primary hover:to-primary/70 shadow-lg shadow-primary/25",
-
-            // Only round the actual start and end of the range
-            isRangeStart && !isRangeEnd && "rounded-l-lg rounded-r-none",
-            isRangeEnd && !isRangeStart && "rounded-r-lg rounded-l-none",
-            isRangeStart && isRangeEnd && "rounded-lg", // Single day selection
-
-            // Hover effects for range
-            isInRange && !isDisabled && "hover:bg-primary/25",
-
-            !isDisabled && "focus:bg-accent focus:text-accent-foreground focus:z-10 focus:shadow-md",
-          )}
-        >
-          {d}
-        </button>,
-      );
-    }
-    return nodes;
-  };
-
-  const renderMonthSelector = () => {
-    const months =
-      locale === "vi"
-        ? ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"]
-        : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
     return (
-      <div className="grid grid-cols-3 gap-2 p-2">
-        {months.map((month, idx) => {
-          const isSelected = viewDate.getMonth() === idx;
+      <>
+        <CalendarEmptyCells count={firstDay} size={size} />
+        {Array.from({ length: daysInMonth }, (_, index) => {
+          const d = index + 1;
+          const date = new Date(year, month, d);
+
+          // Check if date is in the past (before today)
+          const isPastDate = disablePastDates && date < today;
+          const isOutOfRange = (!!minDay && date < minDay) || (!!maxDay && date > maxDay);
+          const isDisabled = isPastDate || isOutOfRange;
+          const flags = getRangeDayFlags(date, { start: tempStart, end: tempEnd, hovered: hoveredDate }, isSameDay, getDateTime);
+
           return (
-            <button
-              key={month}
-              type="button"
-              onClick={() => {
-                setViewDate(new Date(viewDate.getFullYear(), idx, 1));
-                setViewMode("calendar");
-              }}
-              className={cn(
-                "py-2 px-3 rounded-lg text-sm font-medium transition-all duration-200",
-                isSelected ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground hover:scale-105",
-              )}
-            >
-              {month}
-            </button>
+            <RangeCalendarDay
+              key={d}
+              day={d}
+              size={size}
+              disabled={isDisabled}
+              {...flags}
+              onSelect={() => handleSelect(date)}
+              onMouseEnter={() => !isDisabled && tempStart && !tempEnd && setHoveredDate(date)}
+              onMouseLeave={() => tempStart && !tempEnd && setHoveredDate(null)}
+            />
           );
         })}
-      </div>
-    );
-  };
-
-  const renderYearSelector = () => {
-    const startYear = Math.floor(viewDate.getFullYear() / 12) * 12;
-    const years = Array.from({ length: 12 }, (_, i) => startYear + i);
-
-    return (
-      <div className="grid grid-cols-3 gap-2 p-2">
-        {years.map((year) => {
-          const isSelected = viewDate.getFullYear() === year;
-          return (
-            <button
-              key={year}
-              type="button"
-              onClick={() => {
-                setViewDate(new Date(year, viewDate.getMonth(), 1));
-                setViewMode("month");
-              }}
-              className={cn(
-                "py-2 px-3 rounded-lg text-sm font-medium transition-all duration-200",
-                isSelected ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground hover:scale-105",
-              )}
-            >
-              {year}
-            </button>
-          );
-        })}
-      </div>
+      </>
     );
   };
 
@@ -1354,115 +782,50 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   const panel = (
     <div ref={wheelContainerRef} className="w-full">
-      {/* Header */}
-      <div className={cn("flex items-center justify-between px-1", sizeStyles[size].headerMargin)}>
-        <button
-          type="button"
-          onClick={() => (viewMode === "year" ? navigateYearRange("prev") : navigateMonth("prev"))}
-          className={cn(
-            "rounded-xl transition-all duration-200",
-            sizeStyles[size].navButton,
-            "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground",
-            "hover:scale-110 active:scale-95 hover:shadow-md",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-          )}
-        >
-          <ChevronLeft className={sizeStyles[size].navIcon} />
-        </button>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setViewMode(viewMode === "month" ? "calendar" : "month")}
-            className={cn(
-              "rounded-lg px-2 py-0.5 font-bold transition-colors duration-200",
-              size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm",
-              viewMode === "month" ? "bg-primary/15 text-primary" : "text-foreground hover:bg-accent/50",
-            )}
-          >
-            {viewDate.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", { month: "long" })}
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode(viewMode === "year" ? "calendar" : "year")}
-            className={cn(
-              "rounded-lg px-2 py-0.5 font-bold transition-colors duration-200",
-              size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm",
-              viewMode === "year" ? "bg-primary/15 text-primary" : "text-foreground hover:bg-accent/50",
-            )}
-          >
-            {viewDate.getFullYear()}
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => (viewMode === "year" ? navigateYearRange("next") : navigateMonth("next"))}
-          className={cn(
-            "rounded-xl transition-all duration-200",
-            sizeStyles[size].navButton,
-            "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground",
-            "hover:scale-110 active:scale-95 hover:shadow-md",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
-          )}
-        >
-          <ChevronRight className={sizeStyles[size].navIcon} />
-        </button>
-      </div>
+      <CalendarHeader
+        size={size}
+        scaled
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        onNavigateMonth={navigateMonth}
+        onNavigateYearRange={navigateYearRange}
+        monthLabel={viewDate.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", { month: "long" })}
+        yearLabel={viewDate.getFullYear()}
+      />
       {viewMode === "calendar" && (
         <>
-          <div className={cn("grid grid-cols-7 gap-1 px-0.5", size === "sm" ? "mb-1" : size === "lg" ? "mb-3" : "mb-2")}>
-            {(locale === "vi" ? ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]).map((d, idx) => (
-              <div
-                key={d}
-                className={cn(
-                  "text-center font-bold uppercase tracking-wide",
-                  sizeStyles[size].weekdayLabel,
-                  idx === 0 || idx === 6 ? "text-primary/70" : "text-muted-foreground/60",
-                )}
-              >
-                {d}
-              </div>
-            ))}
-          </div>
+          <CalendarWeekdays labels={getDefaultWeekdayLabels(locale)} size={size} className={size === "sm" ? "mb-1" : size === "lg" ? "mb-3" : "mb-2"} />
           <div className="grid grid-cols-7 gap-0.5 p-1 rounded-xl bg-muted/20">{renderGrid()}</div>
         </>
       )}
-      {viewMode === "month" && renderMonthSelector()}
-      {viewMode === "year" && renderYearSelector()}
+      {viewMode === "month" && (
+        <CalendarMonthGrid
+          locale={locale}
+          selectedIndex={viewDate.getMonth()}
+          onSelect={(monthIndex) => {
+            setViewDate(new Date(viewDate.getFullYear(), monthIndex, 1));
+            setViewMode("calendar");
+          }}
+        />
+      )}
+      {viewMode === "year" && (
+        <CalendarYearGrid
+          year={viewDate.getFullYear()}
+          onSelect={(year) => {
+            setViewDate(new Date(year, viewDate.getMonth(), 1));
+            setViewMode("month");
+          }}
+        />
+      )}
 
-      <div className={cn("flex items-center border-t border-border/50", sizeStyles[size].footerMargin)}>
-        <button
-          type="button"
-          onClick={handleSelectToday}
-          disabled={isTodayUnavailable}
-          className={cn(
-            "flex-1 font-semibold rounded-xl",
-            "bg-linear-to-r from-primary/10 to-primary/5 border border-primary/30",
-            "text-primary hover:from-primary/20 hover:to-primary/10 hover:border-primary/50",
-            "transition-all duration-300 flex items-center justify-center",
-            "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-primary/10",
-            sizeStyles[size].actionButton,
-            isTodayUnavailable && "opacity-50 cursor-not-allowed hover:scale-100 active:scale-100",
-          )}
-        >
-          <Sparkles className={sizeStyles[size].actionIcon} />
-          {t("today")}
-        </button>
-        <button
-          type="button"
-          onClick={handleClear}
-          className={cn(
-            "flex-1 font-semibold rounded-xl",
-            "bg-linear-to-r from-destructive/10 to-destructive/5 border border-destructive/30",
-            "text-destructive hover:from-destructive/20 hover:to-destructive/10 hover:border-destructive/50",
-            "transition-all duration-300 flex items-center justify-center",
-            "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-destructive/10",
-            sizeStyles[size].actionButton,
-          )}
-        >
-          <XIcon className={sizeStyles[size].actionIcon} />
-          {t("clear")}
-        </button>
-      </div>
+      <CalendarFooter
+        size={size}
+        todayLabel={t("today")}
+        clearLabel={t("clear")}
+        todayDisabled={isTodayUnavailable}
+        onToday={handleSelectToday}
+        onClear={handleClear}
+      />
     </div>
   );
 
@@ -1487,7 +850,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           htmlFor={resolvedId}
           onClick={() => inputRef.current?.focus()}
           className={cn(
-            size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm",
+            pickerTextSize(size),
             formControlLabelClass,
             "transition-colors duration-300",
             disabled ? "text-muted-foreground cursor-not-allowed" : "text-foreground group-focus-within:text-primary hover:text-primary cursor-pointer",
@@ -1500,18 +863,11 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           {required && <span className="text-destructive ml-1">*</span>}
         </label>
       )}
-      <input
-        tabIndex={-1}
-        aria-hidden="true"
-        value={startDate && endDate ? "selected" : ""}
-        onChange={() => {}}
+      <RequiredProxyInput
+        hasValue={!!(startDate && endDate)}
         required={required}
         disabled={disabled}
-        onInvalid={(e) => {
-          e.preventDefault();
-          setLocalRequiredError(tv("required"));
-        }}
-        className="pointer-events-none absolute h-0 w-0 opacity-0"
+        onInvalid={() => setLocalRequiredError(tv("required"))}
       />
       <Popover
         getPortalContainer={getPortalContainer}
@@ -1520,81 +876,42 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         contentProps={{ id: panelId }}
         placement="bottom-start"
         disabled={disabled}
-        contentWidth={sizeStyles[size].contentWidth}
+        contentWidth={datePickerSizeStyles[size].contentWidth}
         borderMode={resolvedBorderMode}
-        contentClassName={cn(
-          "p-0",
-          "backdrop-blur-xl bg-popover/95 border-border/40 shadow-2xl",
-          "max-w-[calc(100vw-1rem)] max-h-[calc(100vh-6rem)] overflow-auto overscroll-contain",
-          sizeStyles[size].contentPadding,
-          "animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-300",
-        )}
+        contentClassName={getPickerPopoverClassName(size)}
         trigger={
-          <div
+          <DateInputTrigger
+            variant="range"
             ref={triggerRef}
-            className={cn(
-              "group flex w-full items-center justify-between bg-background/80 backdrop-blur-sm",
-              formControlFixedClass,
-              formControlGroupOutlineClass,
-              getBorderRadiusClass(resolvedBorderMode),
-              sizeStyles[size].trigger,
-              formControlSizeStyles[requestedSize].control,
-              disabled
-                ? "border-border/40 opacity-50 cursor-not-allowed"
-                : [
-                    "focus-within:border-ring",
-                    "hover:bg-accent/10",
-                  ],
-              "transition-all duration-300 ease-out",
-              isOpen && "border-ring shadow-lg shadow-primary/10",
-              effectiveError && "border-destructive/60 bg-destructive/5",
-            )}
-          >
-            <div className={cn("flex min-h-0 min-w-0 flex-1 items-center overflow-hidden", size === "sm" ? "gap-1.5" : "gap-2.5")}>
-              <div
-                className={cn(
-                  "flex items-center justify-center transition-colors duration-300",
-                  effectiveError ? "text-destructive" : isOpen ? "text-primary" : "text-muted-foreground group-hover:text-primary",
-                )}
-              >
-                <Calendar className={cn("transition-transform duration-300", sizeStyles[size].calendarIcon, isOpen && "scale-110")} />
-              </div>
-              <input
-                ref={inputRef}
-                id={resolvedId}
-                type="text"
-                role="combobox"
-                aria-label={tempStart ? displayLabel : placeholder}
-                aria-labelledby={labelId}
-                aria-haspopup="dialog"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                aria-required={required}
-                aria-invalid={!!effectiveError}
-                disabled={disabled}
-                placeholder={placeholder}
-                value={isFocused ? inputValue : (tempStart ? displayLabel : "")}
-                onChange={handleInputChange}
-                onFocus={() => {
-                  setIsFocused(true);
-                  if (!disabled) setIsOpen(true);
-                }}
-                onBlur={handleInputBlur}
-                onKeyDown={handleInputKeyDown}
-                onClick={(e) => {
-                  if (isOpen) {
-                    e.stopPropagation();
-                  }
-                }}
-                className="h-full min-w-0 flex-1 truncate bg-transparent border-none outline-none focus:outline-none p-0 text-foreground font-medium placeholder-muted-foreground/60"
-              />
-            </div>
-            <span className={cn("shrink-0 transition-all duration-300 text-muted-foreground group-hover:text-foreground", isOpen && "rotate-180 text-primary")}>
-              <svg className={cn(sizeStyles[size].navIcon)} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </span>
-          </div>
+            inputRef={inputRef}
+            size={size}
+            requestedSize={requestedSize}
+            borderMode={resolvedBorderMode}
+            disabled={disabled}
+            isOpen={isOpen}
+            error={effectiveError}
+            inputProps={{
+              id: resolvedId,
+              "aria-label": tempStart ? displayLabel : placeholder,
+              "aria-labelledby": labelId,
+              "aria-controls": panelId,
+              "aria-required": required,
+              placeholder,
+              value: isFocused ? inputValue : tempStart ? displayLabel : "",
+              onChange: handleInputChange,
+              onFocus: () => {
+                setIsFocused(true);
+                if (!disabled) setIsOpen(true);
+              },
+              onBlur: handleInputBlur,
+              onKeyDown: handleInputKeyDown,
+              onClick: (e) => {
+                if (isOpen) {
+                  e.stopPropagation();
+                }
+              },
+            }}
+          />
         }
       >
         {panel}
