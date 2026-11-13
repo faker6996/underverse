@@ -105,7 +105,7 @@ export function PropsDocsTable({
           </thead>
           <tbody>
             {data.map((row) => (
-              <tr key={row.property} className="align-top transition-colors [&>*]:border-b [&>*]:border-border/55 last:[&>*]:border-b-0 hover:bg-muted/20">
+              <tr key={row.property} className="align-top transition-colors *:border-b *:border-border/55 last:*:border-b-0 hover:bg-muted/20">
                 <th scope="row" className="px-4 py-3.5 font-mono text-[13px] font-semibold text-primary">
                   {row.property}
                   {row.category ? (

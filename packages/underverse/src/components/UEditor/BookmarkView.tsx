@@ -161,14 +161,14 @@ export const BookmarkView: React.FC<NodeViewProps> = ({ node, updateAttributes, 
             <div className="h-5 w-3/4 bg-muted-foreground/20 rounded" />
             <div className="h-4 w-5/6 bg-muted-foreground/20 rounded" />
           </div>
-          <div className="h-20 w-32 bg-muted-foreground/20 rounded-lg flex-shrink-0" />
+          <div className="h-20 w-32 bg-muted-foreground/20 rounded-lg shrink-0" />
         </div>
       ) : (
         <div className="flex flex-col sm:flex-row items-stretch justify-between min-h-25">
           <div className="flex-1 p-4 flex flex-col justify-between gap-1 min-w-0">
             <div className="flex flex-col gap-1 min-w-0">
               <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5 truncate">
-                <Globe className="h-3 w-3 flex-shrink-0" />
+                <Globe className="h-3 w-3 shrink-0" />
                 {displayPublisher}
               </span>
               <h4 className="text-sm font-semibold text-foreground line-clamp-1 break-all">
@@ -180,7 +180,7 @@ export const BookmarkView: React.FC<NodeViewProps> = ({ node, updateAttributes, 
             </div>
             <span className="text-[11px] text-primary/80 font-mono mt-2 truncate flex items-center gap-1">
               {safeUrl || String(url ?? "")}
-              <ExternalLink className="h-3 w-3 flex-shrink-0" />
+              <ExternalLink className="h-3 w-3 shrink-0" />
             </span>
             {error && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-destructive">
@@ -201,7 +201,7 @@ export const BookmarkView: React.FC<NodeViewProps> = ({ node, updateAttributes, 
           </div>
 
           {safeImage && (
-            <div className="relative w-full sm:w-44 h-32 sm:h-auto flex-shrink-0 bg-muted overflow-hidden border-t sm:border-t-0 sm:border-l border-border/50">
+            <div className="relative w-full sm:w-44 h-32 sm:h-auto shrink-0 bg-muted overflow-hidden border-t sm:border-t-0 sm:border-l border-border/50">
               <img
                 src={safeImage}
                 alt={title || "Link preview image"}

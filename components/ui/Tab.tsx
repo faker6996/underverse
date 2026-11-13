@@ -366,7 +366,7 @@ function DocumentationExampleCard({
         {surface === "plain" ? (
           <div className="bg-background p-4 sm:p-5">{preview}</div>
         ) : (
-          <div className="relative min-h-36 overflow-x-auto bg-[linear-gradient(to_right,color-mix(in_oklab,var(--border)_22%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--border)_22%,transparent)_1px,transparent_1px)] bg-[size:24px_24px] p-5 sm:p-7">
+          <div className="relative min-h-36 overflow-x-auto bg-[linear-gradient(to_right,color-mix(in_oklab,var(--border)_22%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--border)_22%,transparent)_1px,transparent_1px)] bg-size-[24px_24px] p-5 sm:p-7">
             <div className="relative rounded-xl bg-background/94 p-4 shadow-xs ring-1 ring-border/55 backdrop-blur-sm sm:p-6">
               {preview}
             </div>

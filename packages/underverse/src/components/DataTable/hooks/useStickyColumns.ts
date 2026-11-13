@@ -49,7 +49,7 @@ export function useStickyColumns<T>(visibleColumns: DataTableColumn<T>[]) {
         col.fixed === "left" && "left-0",
         col.fixed === "right" && "right-0",
         getBoundaryShadowClass(col),
-        isStripedRow ? "!bg-surface-1" : "!bg-surface-0",
+        isStripedRow ? "bg-surface-1!" : "bg-surface-0!",
       );
     },
     [getBoundaryShadowClass],

@@ -58,7 +58,7 @@ export default function CardExample() {
     `  <p>Vertical padding is custom, default horizontal padding is kept.</p>\n` +
     `</Card>\n\n` +
     `<Card title="Media Card" noPadding>\n` +
-    `  <img src="/cover.jpg" className="aspect-[16/9] w-full object-cover" alt="" />\n` +
+    `  <img src="/cover.jpg" className="aspect-video w-full object-cover" alt="" />\n` +
     `</Card>`;
 
   const demo = (
@@ -154,7 +154,7 @@ export default function CardExample() {
           noPadding
           innerClassName="overflow-hidden"
         >
-          <div className="aspect-[16/9] w-full bg-linear-to-br from-primary/15 via-primary/5 to-transparent" />
+          <div className="aspect-video w-full bg-linear-to-br from-primary/15 via-primary/5 to-transparent" />
         </Card>
       </div>
 

@@ -42,14 +42,14 @@ function createActiveCellHighlight(ownerDocument: Document, label: string) {
   const element = ownerDocument.createElement("span");
   element.dataset.ueditorFormulaActiveCell = label;
   element.className =
-    "pointer-events-none absolute z-[20] rounded-[2px] border-2 border-primary/75 bg-primary/[0.04]";
+    "pointer-events-none absolute z-20 rounded-[2px] border-2 border-primary/75 bg-primary/4";
   return element;
 }
 
 function createReferenceHighlight(ownerDocument: Document, label: string) {
   const element = ownerDocument.createElement("span");
   element.dataset.ueditorFormulaReference = label;
-  element.className = "pointer-events-none absolute z-[21] rounded-[2px] border-2 border-emerald-500 bg-emerald-500/15";
+  element.className = "pointer-events-none absolute z-21 rounded-[2px] border-2 border-emerald-500 bg-emerald-500/15";
   return element;
 }
 
@@ -57,7 +57,7 @@ function createBlockedReferenceHighlight(ownerDocument: Document, label: string)
   const element = ownerDocument.createElement("span");
   element.dataset.ueditorFormulaBlockedReference = label;
   element.className =
-    "pointer-events-none absolute z-[22] rounded-[2px] border-2 border-destructive/80 bg-destructive/10";
+    "pointer-events-none absolute z-22 rounded-[2px] border-2 border-destructive/80 bg-destructive/10";
   return element;
 }
 

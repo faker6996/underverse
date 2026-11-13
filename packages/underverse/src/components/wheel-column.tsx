@@ -431,7 +431,7 @@ export function WheelColumn<K extends string>({
             "h-full overflow-y-auto overscroll-contain snap-y snap-mandatory",
             "select-none",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-xl",
-            "[scrollbar-width:none] [-ms-overflow-style:none]",
+            "scrollbar-none [-ms-overflow-style:none]",
             "[&::-webkit-scrollbar]:hidden",
           )}
           style={{ paddingTop: paddingY, paddingBottom: paddingY, paddingLeft: 2, paddingRight: 2 }}

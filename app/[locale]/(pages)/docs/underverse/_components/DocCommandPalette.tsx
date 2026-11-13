@@ -166,7 +166,7 @@ export default function DocCommandPalette({ open, onOpenChange }: DocCommandPale
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center px-4 pt-[10vh] sm:pt-[14vh]">
+    <div className="fixed inset-0 z-90 flex items-start justify-center px-4 pt-[10vh] sm:pt-[14vh]">
       <button
         type="button"
         className="absolute inset-0 cursor-default bg-background/75 backdrop-blur-sm"

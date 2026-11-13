@@ -28,7 +28,7 @@ export default function UnderverseLogo({
         {/* Ambient Glow Backdrop */}
         {variant !== "minimal" && (
           <div
-            className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 opacity-60 blur-md transition-opacity duration-300 group-hover:opacity-100"
+            className="absolute -inset-1 rounded-2xl bg-linear-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 opacity-60 blur-md transition-opacity duration-300 group-hover:opacity-100"
             aria-hidden="true"
           />
         )}

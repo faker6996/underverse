@@ -204,7 +204,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                                   {title}
                                 </span>
                                 {item.status && item.status !== "stable" ? (
-                                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">
+                                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-widest text-primary">
                                     {t(translationPath(`docs.status.${item.status}`))}
                                   </span>
                                 ) : null}

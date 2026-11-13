@@ -182,7 +182,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
         "flex max-h-128 w-96 flex-col overflow-hidden transition-all duration-300",
         isEmbedded
           ? "bg-transparent"
-          : "rounded-3xl border border-border/10 bg-gradient-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2",
+          : "rounded-3xl border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2",
         className,
       )}
     >

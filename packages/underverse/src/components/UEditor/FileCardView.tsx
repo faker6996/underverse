@@ -151,7 +151,7 @@ export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, 
       aria-label={fileName || t("fileCard.unnamed")}
     >
       <div className="flex items-center gap-3.5 min-w-0">
-        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary flex-shrink-0">
+        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
           <FileIcon aria-hidden="true" className="h-6 w-6" />
         </div>
         <div className="min-w-0">

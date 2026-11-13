@@ -615,8 +615,8 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           formulaRangeSurfaceRef.current = node;
         }}
         className={cn(
-          "relative flex-1 overflow-x-auto overflow-y-auto [scrollbar-width:thin] [scrollbar-color:hsl(var(--border))_transparent]",
-          expandWideTables && "[&_.tableWrapper]:!overflow-visible [&_.tableWrapper]:!pb-0",
+          "relative flex-1 overflow-x-auto overflow-y-auto scrollbar-thin [scrollbar-color:hsl(var(--border))_transparent]",
+          expandWideTables && "[&_.tableWrapper]:overflow-visible! [&_.tableWrapper]:pb-0!",
         )}
         style={{
           fontFamily: resolvedDefaultFontFamily,
@@ -645,7 +645,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
         <div
           ref={formulaCoordinateOverlayRef}
           data-ueditor-formula-coordinate-overlay=""
-          className="pointer-events-none absolute inset-0 z-[35] hidden overflow-visible"
+          className="pointer-events-none absolute inset-0 z-35 hidden overflow-visible"
         />
         {formulaRangeHighlight && (
           <span

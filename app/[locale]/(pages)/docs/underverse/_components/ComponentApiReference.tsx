@@ -122,7 +122,7 @@ function ComponentPropsTable({
           {api.props.map((prop) => (
             <tr
               key={prop.name}
-              className="align-top transition-colors hover:bg-muted/20 [&>*]:border-b [&>*]:border-border/55 last:[&>*]:border-b-0"
+              className="align-top transition-colors hover:bg-muted/20 *:border-b *:border-border/55 last:*:border-b-0"
             >
               <th scope="row" className="px-4 py-3.5">
                 <code className="font-mono text-[13px] font-semibold text-primary">
@@ -166,7 +166,7 @@ function FunctionTable({
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border/70">
-      <table className="w-full min-w-168 border-separate border-spacing-0 text-left text-sm">
+      <table className="w-full min-w-2xl border-separate border-spacing-0 text-left text-sm">
         <thead className="bg-muted/45 text-xs text-muted-foreground">
           <tr>
             <th scope="col" className="w-48 border-b border-border/70 px-4 py-3 font-semibold">
@@ -184,7 +184,7 @@ function FunctionTable({
           {functions.map((fn) => (
             <tr
               key={fn.name}
-              className="align-top transition-colors hover:bg-muted/20 [&>*]:border-b [&>*]:border-border/55 last:[&>*]:border-b-0"
+              className="align-top transition-colors hover:bg-muted/20 *:border-b *:border-border/55 last:*:border-b-0"
             >
               <th scope="row" className="px-4 py-3.5 font-mono text-[13px] font-semibold text-primary">
                 {fn.name}

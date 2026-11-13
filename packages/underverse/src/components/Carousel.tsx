@@ -470,7 +470,7 @@ export function Carousel({
         className={cn(
           effectiveAnimation === "slide" ? "flex" : "grid",
           effectiveAnimation === "slide" && (isHorizontal ? "flex-row" : "flex-col h-full"),
-          isDeckAnimation && "place-items-center [transform-style:preserve-3d]",
+          isDeckAnimation && "place-items-center transform-3d",
           isHorizontal ? "touch-pan-y" : "touch-pan-x",
           containerClassName,
         )}

@@ -66,7 +66,7 @@ export default function CodeBlock({ code, language = "text", filename }: CodeBlo
           <span aria-live="polite">{label}</span>
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-[13px] leading-6 [tab-size:2]">
+      <pre className="overflow-x-auto p-4 text-[13px] leading-6 tab-2">
         <code>{code}</code>
       </pre>
     </div>

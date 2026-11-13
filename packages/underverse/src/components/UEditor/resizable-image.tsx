@@ -366,7 +366,7 @@ function ResizableImageNodeView(props: NodeViewProps) {
         data-ueditor-image-resize-preview=""
         className={[
           "pointer-events-none absolute left-0 top-0 z-20 hidden rounded-lg",
-          "border border-primary/70 bg-background/30 bg-center bg-no-repeat bg-[length:100%_100%]",
+          "border border-primary/70 bg-background/30 bg-center bg-no-repeat bg-size-[100%_100%]",
           "opacity-45 shadow-md ring-2 ring-primary/25 will-change-transform",
           "select-none",
         ].join(" ")}

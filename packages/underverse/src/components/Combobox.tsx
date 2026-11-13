@@ -112,7 +112,7 @@ const findOptionByValue = (options: ComboboxOption[], value: any): ComboboxOptio
 
 const comboboxScrollClassName = [
   "scrollbar-thin",
-  "[scrollbar-width:thin]",
+  "scrollbar-thin",
   "[scrollbar-color:color-mix(in_oklch,var(--muted-foreground)_28%,transparent)_transparent]",
   "[&::-webkit-scrollbar]:w-2",
   "[&::-webkit-scrollbar-track]:bg-transparent",

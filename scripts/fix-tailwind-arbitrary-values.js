@@ -8,7 +8,7 @@
  * - w-[400px] → w-100 (400 / 4 = 100)
  * - min-h-[200px] → min-h-50 (200 / 4 = 50)
  * - max-w-[320px] → max-w-80 (320 / 4 = 80)
- * - max-w-[32rem] → max-w-lg
+ * - max-w-lg → max-w-lg
  * - text-[18px] → text-lg
  * - rounded-[24px] → rounded-3xl
  */
@@ -33,7 +33,7 @@ const TOKEN_BOUNDARY_REGEX_PART = "(^|[\\s\"'`{}()[\\],])";
 // Match Tailwind arbitrary values, including variant prefixes like:
 // - sm:w-[720px]  -> sm:w-180
 // - dark:hover:min-w-[180px]! -> dark:hover:min-w-45!
-// - max-w-[32rem] -> max-w-lg
+// - max-w-lg -> max-w-lg
 //
 // Notes:
 // - We intentionally allow matching inside any string/template literal content
@@ -90,7 +90,7 @@ const ARBITRARY_PROPERTY_REGEX = new RegExp(
 );
 
 const CANONICAL_UTILITY_REPLACEMENTS = {
-  "break-words": "wrap-break-word",
+  "wrap-break-word": "wrap-break-word",
 };
 
 const SELF_VARIANT_UTILITY_REPLACEMENTS = {

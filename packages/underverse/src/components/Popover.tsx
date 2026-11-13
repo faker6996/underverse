@@ -566,7 +566,7 @@ export const Popover: React.FC<PopoverProps> = ({
               pointerEvents: "none",
               willChange: "transform",
             }}
-            className="z-[99999]"
+            className="z-99999"
           >
             <div
               ref={panelRef}

@@ -86,7 +86,7 @@ export const CodeBlockView: React.FC<NodeViewProps> = ({
                 className="fixed inset-0 z-20"
                 onClick={() => setIsDropdownOpen(false)}
               />
-              <div role="listbox" aria-label={currentLangLabel} className="absolute right-0 mt-1 max-h-56 w-36 overflow-y-auto rounded-lg border border-border/50 bg-popover p-1 shadow-lg z-30 [scrollbar-width:thin] animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none">
+              <div role="listbox" aria-label={currentLangLabel} className="absolute right-0 mt-1 max-h-56 w-36 overflow-y-auto rounded-lg border border-border/50 bg-popover p-1 shadow-lg z-30 scrollbar-thin animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none">
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang.value}
@@ -128,7 +128,7 @@ export const CodeBlockView: React.FC<NodeViewProps> = ({
         </button>
       </div>
 
-      <pre className="m-0 overflow-x-auto [scrollbar-width:thin] pt-4 sm:pt-0">
+      <pre className="m-0 overflow-x-auto scrollbar-thin pt-4 sm:pt-0">
         <code className="bg-transparent! text-foreground!">
           <NodeViewContent />
         </code>

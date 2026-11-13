@@ -75,11 +75,11 @@ export default function LanguageSwitcherHeadless({
 
       {isOpen && (
         <>
-          {portalContainer && createPortal(<div className="fixed inset-0 z-[99998]" onClick={() => setIsOpen(false)} />, portalContainer)}
+          {portalContainer && createPortal(<div className="fixed inset-0 z-99998" onClick={() => setIsOpen(false)} />, portalContainer)}
           {portalContainer && dropdownPosition &&
             createPortal(
               <div
-                className="z-[99999] bg-card border border-border/50 rounded-lg shadow-lg overflow-hidden"
+                className="z-99999 bg-card border border-border/50 rounded-lg shadow-lg overflow-hidden"
                 style={{ position: "absolute", top: dropdownPosition.top, left: dropdownPosition.left, width: dropdownPosition.width }}
                 onMouseDown={(e) => e.stopPropagation()}
                 role="menu"

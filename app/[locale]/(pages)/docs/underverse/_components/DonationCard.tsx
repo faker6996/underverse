@@ -149,7 +149,7 @@ export default function DonationCard({
       <>
         <div
           className={cn(
-            "relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-br from-rose-500/5 via-card to-primary/5 p-6 sm:p-8 shadow-sm",
+            "relative overflow-hidden rounded-2xl border border-rose-500/30 bg-linear-to-br from-rose-500/5 via-card to-primary/5 p-6 sm:p-8 shadow-sm",
             className,
           )}
         >
