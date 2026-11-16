@@ -7,7 +7,7 @@ import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { X } from "lucide-react";
 import Button from "./Button";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
-import { resolveUEditorPortalContainer } from "./UEditor/portal-context";
+import { resolveUEditorPortalContainer } from "./overlay-portal-context";
 import type { BorderMode } from "../utils/radius";
 
 /** Public props for the `Sheet` component. */

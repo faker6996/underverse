@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { cn } from "../utils/cn";
 import { useHydrated } from "../hooks/useHydrated";
 import { chainEventHandlers, mergeRefs } from "../utils/react-compose";
-import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./UEditor/portal-context";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./overlay-portal-context";
 
 type Side = "top" | "right" | "bottom" | "left";
 type TooltipPlacement = Side;

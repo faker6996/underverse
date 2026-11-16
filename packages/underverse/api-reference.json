@@ -690,9 +690,9 @@
     {
       "name": "getUnderverseMessages",
       "kind": "value",
-      "source": null,
-      "reexport": false,
-      "local": true
+      "source": "./messages",
+      "reexport": true,
+      "local": false
     },
     {
       "name": "GlobalI18nConfig",
@@ -1796,16 +1796,16 @@
     {
       "name": "UnderverseLocale",
       "kind": "type",
-      "source": null,
-      "reexport": false,
-      "local": true
+      "source": "./messages",
+      "reexport": true,
+      "local": false
     },
     {
       "name": "underverseMessages",
       "kind": "value",
-      "source": null,
-      "reexport": false,
-      "local": true
+      "source": "./messages",
+      "reexport": true,
+      "local": false
     },
     {
       "name": "UnderverseNextIntlProvider",

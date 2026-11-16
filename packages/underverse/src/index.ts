@@ -370,14 +370,7 @@ export type {
 
 // i18n messages for next-intl consumers
 // Provide ready-to-merge messages so apps can easily integrate underverse UI texts.
-import en from "../locales/en.json";
-import vi from "../locales/vi.json";
-import ko from "../locales/ko.json";
-import ja from "../locales/ja.json";
-
-export const underverseMessages = { en, vi, ko, ja } as const;
+/** Ready-to-merge Underverse UI messages for every supported locale, plus a locale lookup helper. */
+export { underverseMessages, getUnderverseMessages } from "./messages";
 /** Supported locale keys available in `underverseMessages`. */
-export type UnderverseLocale = keyof typeof underverseMessages;
-export function getUnderverseMessages(locale: UnderverseLocale = "en") {
-  return underverseMessages[locale] || underverseMessages.en;
-}
+export type { UnderverseLocale } from "./messages";

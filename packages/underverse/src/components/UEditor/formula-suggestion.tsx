@@ -16,7 +16,7 @@ import {
   tippy,
   type TippyInstanceResult,
 } from "./tippy-interop";
-import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from "./portal-context";
+import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from "../overlay-portal-context";
 
 export type FormulaSuggestionItem = {
   name: string;

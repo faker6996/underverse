@@ -153,7 +153,7 @@ test("explicit portal getter takes priority, then a null result falls back to po
   try {
     const [{ Combobox }, { UEditorPortalProvider }] = await Promise.all([
       loadCombobox(),
-      importTsModule(path.join(componentsRoot, "UEditor/portal-context.tsx")),
+      importTsModule(path.join(componentsRoot, "overlay-portal-context.tsx")),
     ]);
     const popupDocument = popup.window.document;
     const root = popupDocument.getElementById("root");

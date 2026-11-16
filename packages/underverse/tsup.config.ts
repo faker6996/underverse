@@ -35,4 +35,13 @@ export default defineConfig({
   loader: {
     ".json": "json",
   },
+  // tsup keeps producing the bundled CommonJS output and the declaration files. The ESM output is
+  // then replaced by a module-preserving build (one file per source module, `"use client"` only
+  // where needed) so bundlers that tree-shake per module (Turbopack, webpack) can drop unused
+  // components. See scripts/build-esm-modules.mjs.
+  async onSuccess() {
+    // @ts-expect-error -- plain .mjs build script without type declarations
+    const { buildEsmModules } = await import("./scripts/build-esm-modules.mjs");
+    await buildEsmModules();
+  },
 });

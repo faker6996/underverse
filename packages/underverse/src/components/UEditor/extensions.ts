@@ -56,7 +56,7 @@ import { CodeBlockView } from "./CodeBlockView";
 import { createOptimizedLowlightPlugin, type LowlightInstance } from "./optimized-lowlight";
 import { TableFormulaRecalculation } from "./table-formula-recalculation";
 import { TableFormulaClipboard } from "./table-formula-clipboard";
-import type { UEditorPortalContainerGetter } from "./portal-context";
+import type { UEditorPortalContainerGetter } from "../overlay-portal-context";
 
 function getFormulaStateAttributes(attributes: Record<string, unknown>) {
   const formula = attributes["data-formula"];

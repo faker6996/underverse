@@ -6,7 +6,7 @@ import { cn } from "../utils/cn";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useHydrated } from "../hooks/useHydrated";
-import { resolveUEditorPortalContainer } from "./UEditor/portal-context";
+import { resolveUEditorPortalContainer } from "./overlay-portal-context";
 
 export type ThemeMode = "light" | "dark" | "system";
 

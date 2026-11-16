@@ -53,7 +53,7 @@ import { sanitizeUEditorUrl } from "./url-safety";
 import { DEFAULT_UEDITOR_IMAGE_MAX_FILE_SIZE, DEFAULT_UEDITOR_IMAGE_MIME_TYPES } from "./clipboard-images";
 import { UEDITOR_PROSEMIRROR_CLASS_NAME } from "./editor-styles";
 import { isSafeUEditorSourceHtml, prepareUEditorPreviewHtml } from "./preview-html";
-import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./portal-context";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "../overlay-portal-context";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
 import { resolveUEditorImageFiles } from "./image-file-upload";
 

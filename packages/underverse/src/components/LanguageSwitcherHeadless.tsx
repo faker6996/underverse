@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Globe } from "lucide-react";
 import Button from "./Button";
 import { cn } from "../utils/cn";
-import { resolveUEditorPortalContainer } from "./UEditor/portal-context";
+import { resolveUEditorPortalContainer } from "./overlay-portal-context";
 
 export interface LanguageOption {
   code: string;

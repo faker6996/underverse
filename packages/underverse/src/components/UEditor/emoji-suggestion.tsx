@@ -11,7 +11,7 @@ import { Smile } from "lucide-react";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { EmojiGridButton, formatEmojiCountLabel } from "../emoji-ui";
 import { destroyTippyInstance, getFirstTippyInstance, hideTippyInstance, setTippyReferenceClientRect, tippy, type TippyInstanceResult } from "./tippy-interop";
-import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from "./portal-context";
+import { resolveUEditorPortalContainer, type UEditorPortalContainerGetter } from "../overlay-portal-context";
 
 type EmojiItem = {
     emoji: string;

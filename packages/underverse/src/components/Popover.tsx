@@ -9,7 +9,7 @@ import { useShadCNAnimations } from "../utils/animations";
 import { chainEventHandlers, mergeRefs } from "../utils/react-compose";
 import { getBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
-import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./UEditor/portal-context";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./overlay-portal-context";
 
 export type PopoverPlacement = "top" | "bottom" | "left" | "right" | "top-start" | "bottom-start" | "top-end" | "bottom-end";
 

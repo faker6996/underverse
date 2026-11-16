@@ -27,7 +27,7 @@ afterEach(async () => {
 async function loadDropdownComponents() {
   const [dropdownModule, portalModule] = await Promise.all([
     importTsModule(path.join(componentsRoot, "DropdownMenu.tsx")),
-    importTsModule(path.join(componentsRoot, "UEditor/portal-context.tsx")),
+    importTsModule(path.join(componentsRoot, "overlay-portal-context.tsx")),
   ]);
   return {
     DropdownMenu: dropdownModule.default,

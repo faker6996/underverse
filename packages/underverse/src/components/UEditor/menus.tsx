@@ -61,7 +61,7 @@ import type { UEditorBubbleMenuPlacement, UEditorFontSizeOption, UEditorLineHeig
 import { getDefaultFontSizes, getDefaultLineHeights, normalizeStyleValue } from "./typography-options";
 import { sanitizeUEditorUrl } from "./url-safety";
 import { subscribeSharedGlobalEvent } from "./shared-global-listeners";
-import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./portal-context";
+import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "../overlay-portal-context";
 import { TableVerticalAlignBottomIcon, TableVerticalAlignMiddleIcon, TableVerticalAlignTopIcon } from "./table-vertical-align-icons";
 
 const FloatingSlashCommandMenu = ({ editor, onClose }: { editor: Editor; onClose: () => void }) => {

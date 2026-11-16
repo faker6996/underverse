@@ -48,7 +48,7 @@ import { isDraftTableFormula } from "./table-formula";
 import { sanitizeUEditorUrl } from "./url-safety";
 import { TableFormulaBar } from "./table-formula-bar";
 import { useUEditorOutput } from "./use-editor-output";
-import { UEditorPortalProvider } from "./portal-context";
+import { UEditorPortalProvider } from "../overlay-portal-context";
 import { getDefaultUEditorFontFamilies, fontFamilyOptionMatches } from "./typography-options";
 import { sanitizePastedFontFamilies } from "./font-family-policy";
 
