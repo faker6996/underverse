@@ -26,6 +26,9 @@ afterEach(async () => {
     entry.container.remove();
   }
   mountedRoots = [];
+  // @tiptap/react destroys the editor in a 1ms timeout after unmount and that destroy touches the
+  // global window. Let it run before closing the popup and before `after` removes the jsdom globals.
+  await new Promise((resolve) => setTimeout(resolve, 20));
   if (activePopupDom) {
     activePopupDom.window.close();
     activePopupDom = null;
