@@ -195,6 +195,25 @@ import { Button, DataTable, UEditor, CalendarTimeline } from "@underverse-ui/und
 
 It is tree-shakeable, backward-compatible, and protected by package bundle budgets. Existing applications do not need to change their imports when upgrading.
 
+The ESM build keeps one file per source module (`dist/components/Button.js`, `dist/utils/cn.js`, …) and `dist/index.js` only re-exports them, so bundlers that tree-shake per module (Turbopack, webpack) load only the components a page imports. Importing `Button` does not pull in UEditor (TipTap/ProseMirror), DataTable, CalendarTimeline, Calendar, or EmojiPicker. `npm run check:treeshake` enforces this on every build.
+
+### Server Components
+
+Modules that use React client APIs (hooks, context, refs, event handlers) ship with `"use client"`. Pure modules do not, so React Server Components can import them straight from the root entry:
+
+```tsx
+// app/page.tsx (Server Component)
+import { cn, DateUtils, LunarUtils, getUnderverseMessages, Button } from "@underverse-ui/underverse";
+
+export default function Page() {
+  // cn/DateUtils/LunarUtils/getUnderverseMessages run on the server;
+  // Button is rendered as a client component — no wrapper file needed.
+  return <Button className={cn("mt-4")}>Save</Button>;
+}
+```
+
+`dist/module-manifest.json` lists which modules are client modules and which are server-safe.
+
 ### Subpath Entries (Code-Splitting)
 
 For applications prioritizing minimal bundle overhead or explicit module boundaries, dedicated subpath entries are available:

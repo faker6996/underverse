@@ -2,6 +2,24 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
+## [Unreleased] — planned as 2.1.0
+
+### Changed
+
+- **Module-preserving ESM build**: `dist/` now contains one ESM file per source module (`dist/components/Button.js`, `dist/utils/cn.js`, `dist/locales/en.js`, …) and `dist/index.js` only re-exports them. Previously `dist/index.js` was a ~12,300-line module that statically imported every heavy chunk, so bundlers that tree-shake per module (Turbopack, webpack) loaded far more than a page used. Measured with esbuild: `import { Button }` drops from 77.2 KB to 12.6 KB gzip, `import { cn }` from 77.2 KB to 8.7 KB, and a typical public page (`Button, Modal, Pagination, Breadcrumb, SearchInput, ToastProvider, useToast, cn`) from 97.3 KB to 73.4 KB. In a sample Next.js 16 app built with Turbopack, the library JS on a `Button`-only page drops from ~77 KB to ~15 KB gzip.
+- **`"use client"` directives**: modules that use React client APIs now begin with `"use client"`; pure modules (`cn`, `DateUtils`, `LunarUtils`, constants, `underverseMessages`/`getUnderverseMessages`, UEditor content helpers such as `prepareUEditorContentForSave`) do not, so they can be imported from React Server Components. Client components can also be rendered directly from Server Components without app-side wrapper files.
+- `/ueditor`, `/data-table`, and `/calendar-timeline` ESM subpaths now re-export the same modules as the root entry, so mixing root and subpath imports no longer duplicates component code or React contexts.
+- The CommonJS build (`dist/*.cjs`) and the declaration files are unchanged.
+
+### Added
+
+- `npm run check:treeshake` (also part of `npm run build` and therefore CI) bundles typical consumers with esbuild and fails if TipTap, ProseMirror, lowlight, highlight.js, or the UEditor/DataTable/CalendarTimeline/Calendar/EmojiPicker modules reach a page that does not use them, or if the gzip budget (150 KB) is exceeded.
+- `dist/module-manifest.json` lists client (`"use client"`) and server-safe modules.
+
+### Notes
+
+- No public export was renamed or removed. Only undocumented deep imports into `dist/chunk-*.js` (never part of the `exports` map) stop working.
+
 ## [2.0.50] - 2026-09-15
 
 ### Added

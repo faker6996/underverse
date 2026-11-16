@@ -56,6 +56,7 @@
     "dev:underverse": "npm --prefix packages/underverse run dev",
     "fix:tailwind": "node scripts/fix-tailwind-arbitrary-values.js",
     "check:package-boundaries": "node scripts/check-package-boundaries.mjs",
+    "check:treeshake": "npm --prefix packages/underverse run check:treeshake",
     "typecheck:app": "tsc -p tsconfig.app-check.json --noEmit --incremental false"
   },
   "dependencies": {
