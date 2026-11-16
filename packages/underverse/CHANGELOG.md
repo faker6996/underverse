@@ -2,7 +2,7 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
-## [Unreleased] — planned as 2.1.0
+## [2.1.0] - 2026-11-16
 
 ### Changed
 
