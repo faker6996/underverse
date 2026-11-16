@@ -308,7 +308,7 @@ export default function DonationCard({
 
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">{t("accountHolder")}:</span>
-            <span className="font-semibold text-foreground truncate max-w-[110px]" title={BANK_INFO.name}>
+            <span className="font-semibold text-foreground truncate max-w-27.5" title={BANK_INFO.name}>
               {BANK_INFO.name}
             </span>
           </div>
