@@ -11,13 +11,16 @@ import UnderverseLogo from "@/components/ui/UnderverseLogo";
 import packageJson from "@/packages/underverse/package.json";
 import { UNDERVERSE_NPM_PACKAGE_URL } from "../_data/docs-registry";
 import { DonationModal } from "./DonationCard";
+import BorderModeSwitcher, { type DocsBorderModeOption } from "./BorderModeSwitcher";
 
 interface DocsHeaderProps {
   onMobileMenuToggle: () => void;
   onSearchOpen: () => void;
+  borderMode: DocsBorderModeOption;
+  onBorderModeChange: (value: DocsBorderModeOption) => void;
 }
 
-export default function DocsHeader({ onMobileMenuToggle, onSearchOpen }: DocsHeaderProps) {
+export default function DocsHeader({ onMobileMenuToggle, onSearchOpen, borderMode, onBorderModeChange }: DocsHeaderProps) {
   const [donationModalOpen, setDonationModalOpen] = useState(false);
   const t = useTranslations("DocsUnderverse.docs");
   const params = useParams();
@@ -90,6 +93,7 @@ export default function DocsHeader({ onMobileMenuToggle, onSearchOpen }: DocsHea
           >
             <Package className="h-4.5 w-4.5" aria-hidden="true" />
           </a>
+          <BorderModeSwitcher value={borderMode} onChange={onBorderModeChange} />
           <ThemeToggle />
           <LanguageSwitcher />
         </nav>

@@ -8,6 +8,8 @@ import { EmojiGridButton } from "./emoji-ui";
 import { Tooltip } from "./Tooltip";
 import { EMOJI_LIST } from "./UEditor/emojis";
 import { formControlOutlineClass } from "../constants/form-control-size";
+import { getBorderRadiusClass, getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `EmojiPicker` component. */
 export interface EmojiPickerProps {
@@ -21,6 +23,7 @@ export interface EmojiPickerProps {
   columns?: number;
   maxHeight?: string;
   chrome?: "standalone" | "embedded";
+  borderMode?: BorderMode;
 }
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -44,8 +47,15 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   columns = 9,
   maxHeight = "20rem",
   chrome = "standalone",
+  borderMode,
 }) => {
   const t = useSmartTranslations("UEditor");
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.picker?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-3xl";
+  const inputRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const headerRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState(EMOJI_LIST[0]?.id || "");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -125,7 +135,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
       }
       className="scroll-mt-3 mb-2"
     >
-      <div className="sticky top-0 z-10 bg-card/85 backdrop-blur-md py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/90 border-b border-border/5 mb-2 flex items-center gap-1.5 rounded-lg select-none">
+      <div className={cn("sticky top-0 z-10 bg-card/85 backdrop-blur-md py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/90 border-b border-border/5 mb-2 flex items-center gap-1.5 select-none", headerRadiusClass)}>
         <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" />
         {category.name}
       </div>
@@ -182,7 +192,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
         "flex max-h-128 w-96 flex-col overflow-hidden transition-all duration-300",
         isEmbedded
           ? "bg-transparent"
-          : "rounded-3xl border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2",
+          : cn(panelRadiusClass, "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2"),
         className,
       )}
     >
@@ -196,7 +206,8 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className={cn(
-                "w-full rounded-2xl bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition-all duration-300",
+                "w-full bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition-all duration-300",
+                inputRadiusClass,
                 formControlOutlineClass,
                 "placeholder:text-muted-foreground/60",
                 "focus:bg-background/90 focus:shadow-[0_0_12px_rgba(var(--color-primary-rgb),0.04)]",
@@ -234,7 +245,8 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                 type="button"
                 onClick={() => handleCategoryClick(category.id)}
                 className={cn(
-                  "rounded-2xl p-2.5 transition-all duration-300",
+                  "p-2.5 transition-all duration-300",
+                  itemRadiusClass,
                   activeCategory === category.id
                     ? "bg-primary/10 text-primary scale-115 shadow-sm shadow-primary/5"
                     : "text-muted-foreground/60 hover:bg-muted/40 hover:text-foreground hover:scale-105",

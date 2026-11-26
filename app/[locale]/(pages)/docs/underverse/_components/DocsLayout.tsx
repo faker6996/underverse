@@ -8,8 +8,10 @@ import { ArrowUp, Heart, Search } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/components/ui/Toast";
+import { UnderverseConfigProvider, BORDER_MODE_PRESETS, type BorderModePreset } from "@underverse-ui/underverse";
 import { cn } from "@/lib/utils/cn";
 import { ActiveSectionProvider } from "./ActiveSectionContext";
+import type { DocsBorderModeOption } from "./BorderModeSwitcher";
 import DocCommandPalette from "./DocCommandPalette";
 import DocsHeader from "./DocsHeader";
 import { DonationModal } from "./DonationCard";
@@ -26,10 +28,36 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
   const [donationModalOpen, setDonationModalOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [showBackToTop, setShowBackToTop] = React.useState(false);
+  const [borderMode, setBorderMode] = React.useState<DocsBorderModeOption>("default");
   const params = useParams();
   const pathname = usePathname();
   const locale = (params?.locale as string) || "vi";
   const t = useTranslations("DocsUnderverse");
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("underverse-docs-border-mode");
+      if (saved === "default" || (saved && (BORDER_MODE_PRESETS as readonly string[]).includes(saved))) {
+        setBorderMode(saved as DocsBorderModeOption);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const handleBorderModeChange = React.useCallback((next: DocsBorderModeOption) => {
+    setBorderMode(next);
+    try {
+      window.localStorage.setItem("underverse-docs-border-mode", next);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const globalConfig = React.useMemo(
+    () => (borderMode === "default" ? undefined : { borderMode: borderMode as BorderModePreset }),
+    [borderMode],
+  );
 
   React.useEffect(() => {
     let frame = 0;
@@ -119,20 +147,23 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
   return (
     <ThemeProvider>
       <IntlDemoProvider>
-        <ToastProvider>
-          <ActiveSectionProvider>
-            <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
-              <a
-                href="#docs-content"
-                className="fixed left-4 top-3 z-100 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 motion-reduce:transition-none"
-              >
-                {t("docs.skipToContent")}
-              </a>
+        <UnderverseConfigProvider config={globalConfig}>
+          <ToastProvider>
+            <ActiveSectionProvider>
+              <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
+                <a
+                  href="#docs-content"
+                  className="fixed left-4 top-3 z-100 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 motion-reduce:transition-none"
+                >
+                  {t("docs.skipToContent")}
+                </a>
 
-              <DocsHeader
-                onMobileMenuToggle={() => setMobileMenuOpen(true)}
-                onSearchOpen={() => setSearchOpen(true)}
-              />
+                <DocsHeader
+                  onMobileMenuToggle={() => setMobileMenuOpen(true)}
+                  onSearchOpen={() => setSearchOpen(true)}
+                  borderMode={borderMode}
+                  onBorderModeChange={handleBorderModeChange}
+                />
               <DocCommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
 
               <div className="mx-auto flex w-full max-w-400 flex-1 px-4 sm:px-6">
@@ -223,6 +254,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
             </div>
           </ActiveSectionProvider>
         </ToastProvider>
+        </UnderverseConfigProvider>
       </IntlDemoProvider>
     </ThemeProvider>
   );

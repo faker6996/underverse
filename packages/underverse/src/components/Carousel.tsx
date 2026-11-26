@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Button from "./Button";
 import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
+import { getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type AnimationVariant = "slide" | "fade" | "scale" | "coverflow" | "stack";
 type Orientation = "horizontal" | "vertical";
@@ -47,6 +49,7 @@ interface CarouselProps {
   ariaLabel?: string;
   effectPreset?: CarouselEffectPreset;
   effectOptions?: CarouselEffectOptions;
+  borderMode?: BorderMode;
 }
 
 export function Carousel({
@@ -70,8 +73,13 @@ export function Carousel({
   ariaLabel = "Carousel",
   effectPreset,
   effectOptions,
+  borderMode,
 }: CarouselProps) {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.carousel?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-xl md:rounded-3xl";
+  const thumbRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [isPaused, setIsPaused] = React.useState(false);
   // Progress bar handled via rAF to avoid frequent React state updates
@@ -447,7 +455,8 @@ export function Carousel({
     <div
       ref={carouselRef}
       className={cn(
-        "relative w-full overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-xl md:rounded-3xl",
+        "relative w-full overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+        panelRadiusClass,
         className,
       )}
       onKeyDown={handleKeyDown}
@@ -622,7 +631,8 @@ export function Carousel({
               key={idx}
               onClick={() => scrollTo(idx)}
               className={cn(
-                "shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none active:scale-95",
+                "shrink-0 w-16 h-16 overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none active:scale-95",
+                thumbRadiusClass,
                 "max-md:w-12 max-md:h-12",
                 idx === currentIndex ? "border-primary md:scale-110" : "border-transparent opacity-70 hover:opacity-100",
               )}

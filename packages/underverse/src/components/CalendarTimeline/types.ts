@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { BorderMode } from "../../utils/radius";
 
 export type CalendarTimelineView = "month" | "week" | "day" | "sprint";
 export type CalendarTimelineDayRangeMode = "full" | "work";
@@ -338,4 +339,6 @@ export interface CalendarTimelineProps<TResourceMeta = unknown, TEventMeta = unk
   onMoreClick?: (args: { resourceId: string; hiddenEvents: CalendarTimelineEvent<TEventMeta>[] }) => void;
 
   virtualization?: CalendarTimelineVirtualization;
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }

@@ -3,6 +3,8 @@
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { ChevronRight } from "lucide-react";
+import { getBadgeBorderRadiusClass, getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type Variant = "plain" | "outlined" | "soft" | "bordered" | "card" | "flush" | "striped";
 type Size = "xs" | "sm" | "md" | "lg";
@@ -28,6 +30,8 @@ export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
   itemClassName?: string;
   /** Clip overflow on the outer list wrapper. Mainly relevant for striped/card-like variants. */
   overflowHidden?: boolean;
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }
 
 /** Public props for the `ListItem` component. */
@@ -110,11 +114,15 @@ const ListRoot = React.forwardRef<HTMLUListElement, ListProps>(
       className,
       itemClassName, // New prop
       overflowHidden = true,
+      borderMode,
       children,
       ...rest
     },
     ref,
   ) => {
+    const globalConfig = useUnderverseUIConfig();
+    const resolvedBorderMode = borderMode ?? globalConfig.list?.borderMode ?? globalConfig.borderMode;
+    const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl max-md:rounded-xl";
     const Comp: any = ordered ? "ol" : as;
     const childCount = React.Children.count(children);
     const hasChildren = childCount > 0;
@@ -122,12 +130,12 @@ const ListRoot = React.forwardRef<HTMLUListElement, ListProps>(
     // Variant styles
     const variantClasses = {
       plain: "",
-      outlined: "rounded-2xl md:rounded-3xl bg-card text-card-foreground border border-border/50 shadow-sm max-md:rounded-xl",
-      soft: "rounded-2xl md:rounded-3xl bg-muted/40 border border-border/60 max-md:rounded-xl",
-      bordered: "border border-border/50 rounded-2xl md:rounded-3xl max-md:rounded-xl",
-      card: "rounded-2xl md:rounded-3xl bg-card shadow-md border border-border/50 max-md:rounded-xl max-md:shadow-sm",
+      outlined: cn(panelRadiusClass, "bg-card text-card-foreground border border-border/50 shadow-sm"),
+      soft: cn(panelRadiusClass, "bg-muted/40 border border-border/60"),
+      bordered: cn("border border-border/50", panelRadiusClass),
+      card: cn(panelRadiusClass, "bg-card shadow-md border border-border/50 max-md:shadow-sm"),
       flush: "",
-      striped: "rounded-2xl md:rounded-3xl border border-border/50 max-md:rounded-xl",
+      striped: cn(panelRadiusClass, "border border-border/50"),
     };
 
     // Loading state
@@ -236,6 +244,9 @@ export const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
     },
     ref,
   ) => {
+    const globalConfig = useUnderverseUIConfig();
+    const resolvedBorderMode = globalConfig.list?.borderMode ?? globalConfig.borderMode;
+    const badgeRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
     const [internalExpanded, setInternalExpanded] = React.useState(false);
     const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded;
 
@@ -292,7 +303,7 @@ export const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
             <div className="flex items-center gap-2">
               {label && <div className={cn(sz.label, "text-foreground font-medium truncate")}>{label}</div>}
               {badge && (
-                <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0", BADGE_VARIANTS[badgeVariant])}>{badge}</span>
+                <span className={cn("px-2 py-0.5 text-[11px] font-medium shrink-0", badgeRadiusClass, BADGE_VARIANTS[badgeVariant])}>{badge}</span>
               )}
             </div>
             {description && <div className={cn(sz.desc, "text-muted-foreground truncate mt-0.5")}>{description}</div>}

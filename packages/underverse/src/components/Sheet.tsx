@@ -8,7 +8,7 @@ import { X } from "lucide-react";
 import Button from "./Button";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import { resolveUEditorPortalContainer } from "./overlay-portal-context";
-import type { BorderMode } from "../utils/radius";
+import { getDirectionalBorderRadiusClass, getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
 
 /** Public props for the `Sheet` component. */
 export interface SheetProps {
@@ -37,6 +37,8 @@ export interface SheetProps {
   onResize?: (size: number) => void;
   /** Resolve the document element that should receive the sheet portal. */
   getPortalContainer?: () => HTMLElement | null;
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }
 
 type ResizeState = {
@@ -137,8 +139,12 @@ export const Sheet: React.FC<SheetProps> = ({
   maxSize,
   onResize,
   getPortalContainer,
+  borderMode,
 }) => {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.sheet?.borderMode ?? globalConfig.borderMode;
+  const closeBtnRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
   const [mounted, setMounted] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(true);
   const [isVisible, setIsVisible] = React.useState(false);
@@ -387,7 +393,7 @@ export const Sheet: React.FC<SheetProps> = ({
                   {title && <h2 className="text-lg font-semibold text-foreground">{title}</h2>}
                   {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
                 </div>
-                {showClose && <Button variant="ghost" size="sm" onClick={handleClose} className="h-8 w-8 p-0 rounded-md cursor-pointer" icon={X} />}
+                {showClose && <Button variant="ghost" size="sm" borderMode={resolvedBorderMode} onClick={handleClose} className={cn("h-8 w-8 p-0 cursor-pointer", closeBtnRadiusClass)} icon={X} />}
               </div>
             )}
           </div>
@@ -441,9 +447,9 @@ export interface BottomSheetProps extends Omit<SheetProps, "side"> {
 
 export const BottomSheet: React.FC<BottomSheetProps> = ({ snapPoints = ["25%", "50%", "90%"], defaultSnap = 1, borderMode, ...props }) => {
   const globalConfig = useUnderverseUIConfig();
-  const effectiveMode = borderMode ?? globalConfig.borderMode;
-  const isSquare = effectiveMode === "sharp" || effectiveMode === "daewoo" || effectiveMode === "none";
-  return <Sheet {...props} side="bottom" variant="overlay" className={cn(isSquare ? "" : "rounded-t-3xl", props.className)} />;
+  const effectiveMode = borderMode ?? globalConfig.sheet?.borderMode ?? globalConfig.borderMode;
+  const topRadiusClass = effectiveMode ? getDirectionalBorderRadiusClass("t", effectiveMode, { panel: true }) : "rounded-t-3xl";
+  return <Sheet {...props} borderMode={effectiveMode} side="bottom" variant="overlay" className={cn(topRadiusClass, props.className)} />;
 };
 
 /** Public props for the `SidebarSheet` component. */

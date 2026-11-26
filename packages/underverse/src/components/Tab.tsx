@@ -2,6 +2,14 @@
 
 import * as React from "react";
 import { cn } from "../utils/cn";
+import {
+  getBorderRadiusClass,
+  getDirectionalBorderRadiusClass,
+  getItemBorderRadiusClass,
+  getPanelBorderRadiusClass,
+  type BorderMode,
+} from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 export interface Tab {
   label: string;
@@ -33,6 +41,7 @@ export interface TabsProps {
   noContentCard?: boolean;
   noContentPadding?: boolean;
   animateContent?: boolean;
+  borderMode?: BorderMode;
 }
 
 type TabClickLikeEvent = Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey">;
@@ -153,7 +162,10 @@ export const Tabs: React.FC<TabsProps> = ({
   noContentCard = false,
   noContentPadding = false,
   animateContent = true,
+  borderMode,
 }) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.tabs?.borderMode ?? globalConfig.borderMode;
   const [active, setActive] = React.useState<string>(defaultValue || tabs[0]?.value);
   const [underlineStyle, setUnderlineStyle] = React.useState<React.CSSProperties>({});
   const tabRefs = React.useRef<(HTMLElement | null)[]>([]);
@@ -223,12 +235,31 @@ export const Tabs: React.FC<TabsProps> = ({
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, [baseId, tabs]);
 
+  const containerRadiusOverride = resolvedBorderMode
+    ? variant === "default" || variant === "underline-card"
+      ? getDirectionalBorderRadiusClass("t", resolvedBorderMode, { panel: true })
+      : variant === "pills" || variant === "card"
+        ? getPanelBorderRadiusClass(resolvedBorderMode)
+        : undefined
+    : undefined;
+
+  const tabRadiusOverride = resolvedBorderMode
+    ? variant === "default" || variant === "pills"
+      ? getBorderRadiusClass(resolvedBorderMode)
+      : variant === "card"
+        ? getItemBorderRadiusClass(resolvedBorderMode)
+        : variant === "underline-card"
+          ? getDirectionalBorderRadiusClass("t", resolvedBorderMode)
+          : undefined
+    : undefined;
+
   const containerClasses = cn(
     "relative",
     orientation === "horizontal"
       ? "w-full flex items-center space-x-1 overflow-x-auto"
       : "flex flex-col space-y-1 shrink-0",
     variantStyles[variant].container,
+    containerRadiusOverride,
     className,
   );
 
@@ -241,7 +272,10 @@ export const Tabs: React.FC<TabsProps> = ({
     orientation === "vertical" && "flex-1 min-w-0",
     !noContentPadding && sizeStyles[size].contentPadding,
     !noContentCard
-      ? "bg-card rounded-2xl md:rounded-3xl border border-border/60 shadow-sm text-card-foreground backdrop-blur-sm"
+      ? cn(
+          "bg-card border border-border/60 shadow-sm text-card-foreground backdrop-blur-sm",
+          resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl",
+        )
       : "text-foreground",
     contentClassName,
   );
@@ -262,6 +296,7 @@ export const Tabs: React.FC<TabsProps> = ({
             "disabled:opacity-50 disabled:cursor-not-allowed",
             sizeStyles[size].tab,
             variantStyles[variant].tab,
+            tabRadiusOverride,
             isActive ? variantStyles[variant].activeTab : variantStyles[variant].inactiveTab,
             orientation === "vertical" && "justify-start w-full",
             stretch && orientation === "horizontal" && "flex-1 justify-center",
@@ -361,10 +396,11 @@ interface SimpleTabsProps {
   }>;
   defaultValue?: string;
   className?: string;
+  borderMode?: BorderMode;
 }
 
-export const SimpleTabs: React.FC<SimpleTabsProps> = ({ tabs, defaultValue, className }) => {
-  return <Tabs tabs={tabs} defaultValue={defaultValue} className={className} variant="default" size="sm" />;
+export const SimpleTabs: React.FC<SimpleTabsProps> = ({ tabs, defaultValue, className, borderMode }) => {
+  return <Tabs tabs={tabs} defaultValue={defaultValue} className={className} borderMode={borderMode} variant="default" size="sm" />;
 };
 
 /** Public props for the `PillTabs` component. */

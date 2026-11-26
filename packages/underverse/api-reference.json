@@ -2,7 +2,7 @@
   "package": "@underverse-ui/underverse",
   "version": "2.1.0",
   "sourceEntry": "src/index.ts",
-  "totalExports": 275,
+  "totalExports": 292,
   "exports": [
     {
       "name": "*",
@@ -92,6 +92,41 @@
       "reexport": true,
       "local": false,
       "aliasOf": "Badge"
+    },
+    {
+      "name": "BORDER_MODE_DOCS_TYPE",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "BORDER_MODE_PRESETS",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "BorderMode",
+      "kind": "type",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "BorderModePreset",
+      "kind": "type",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "BorderRadiusSide",
+      "kind": "type",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
     },
     {
       "name": "BottomSheet",
@@ -438,6 +473,27 @@
       "local": false
     },
     {
+      "name": "ComponentBorderConfig",
+      "kind": "type",
+      "source": "./contexts/UnderverseConfigContext",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "CUSTOM_BORDER_MAP",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "CustomBorderMode",
+      "kind": "type",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
       "name": "DataTable",
       "kind": "value",
       "source": "./components/DataTable",
@@ -660,9 +716,37 @@
       "local": false
     },
     {
+      "name": "getBadgeBorderRadiusClass",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "getBorderRadiusClass",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "getCheckboxBorderRadiusClass",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
       "name": "getDefaultUEditorFontFamilies",
       "kind": "value",
       "source": "./components/UEditor",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "getDirectionalBorderRadiusClass",
+      "kind": "value",
+      "source": "./utils/radius",
       "reexport": true,
       "local": false
     },
@@ -681,9 +765,30 @@
       "local": false
     },
     {
+      "name": "getItemBorderRadiusClass",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "getPanelBorderRadiusClass",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
       "name": "getStickerImageUrl",
       "kind": "value",
       "source": "./components/sticker-ui",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "getSwitchBorderRadiusClass",
+      "kind": "value",
+      "source": "./utils/radius",
       "reexport": true,
       "local": false
     },
@@ -1401,6 +1506,20 @@
       "name": "SortOrder",
       "kind": "type",
       "source": "./components/DataTable",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "STANDARD_BORDER_MODES",
+      "kind": "value",
+      "source": "./utils/radius",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "StandardBorderMode",
+      "kind": "type",
+      "source": "./utils/radius",
       "reexport": true,
       "local": false
     },

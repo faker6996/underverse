@@ -1,5 +1,9 @@
+"use client";
+
 import React from "react";
 import { cn } from "../utils/cn";
+import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type GradientDirection = "to-r" | "to-l" | "to-b" | "to-t" | "to-br" | "to-bl" | "to-tr" | "to-tl";
 
@@ -26,6 +30,8 @@ interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   gradientTo?: string;
   /** Gradient direction */
   gradientDirection?: GradientDirection;
+  /** Border radius mode override when outlined */
+  borderMode?: BorderMode;
 }
 
 const gradientDirectionMap: Record<GradientDirection, string> = {
@@ -78,11 +84,15 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(
       gradientFrom = "oklch(0.7 0.15 280 / 20%)",
       gradientTo   = "oklch(0.7 0.2 200 / 20%)",
       gradientDirection = "to-br",
+      borderMode,
       style,
       ...props
     },
     ref,
   ) => {
+    const globalConfig = useUnderverseUIConfig();
+    const resolvedBorderMode = borderMode ?? globalConfig.section?.borderMode ?? globalConfig.borderMode;
+    const outlinedRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl max-md:rounded-xl";
     const gradientStyle: React.CSSProperties =
       variant === "gradient"
         ? { backgroundImage: `linear-gradient(${gradientDirectionMap[gradientDirection]}, ${gradientFrom}, ${gradientTo})` }
@@ -95,7 +105,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(
           variant !== "gradient" && variantClasses[variant],
           spacingClasses[spacing],
           !contained && paddingXClasses[paddingX],
-          outlined && "rounded-2xl md:rounded-3xl border border-border/60 max-md:rounded-xl",
+          outlined && cn("border border-border/60", outlinedRadiusClass),
           className,
         )}
         style={{ ...gradientStyle, ...style }}

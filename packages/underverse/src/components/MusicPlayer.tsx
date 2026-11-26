@@ -2,6 +2,9 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, List, X } from "lucide-react";
+import { cn } from "../utils/cn";
+import { getBorderRadiusClass, getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 export interface Song {
   id: number;
@@ -20,6 +23,7 @@ export interface MusicPlayerProps {
   showPlaylist?: boolean;
   className?: string;
   overflowHidden?: boolean;
+  borderMode?: BorderMode;
 }
 
 // Playlist mặc định dùng 1 file mp3 dài với timestamps
@@ -142,7 +146,14 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
   showPlaylist: initialShowPlaylist = true,
   className = "",
   overflowHidden = true,
+  borderMode,
 }) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.media?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const controlRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
+  const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
+  const transportRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const [currentSongIndex, setCurrentSongIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -268,20 +279,19 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
 
   return (
     <div
-      className={[
-        "underverse-music-player bg-card dark:bg-card border border-border/50 rounded-2xl shadow-2xl",
-        overflowHidden ? "overflow-hidden" : "",
+      className={cn(
+        "underverse-music-player bg-card dark:bg-card border border-border/50 shadow-2xl",
+        panelRadiusClass,
+        overflowHidden && "overflow-hidden",
         className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      )}
     >
       <audio ref={audioRef} src={currentSong.audioUrl} onTimeUpdate={handleTimeUpdate} onLoadedMetadata={handleLoadedMetadata} onEnded={playNext} />
 
       <div className="p-6">
         {/* Current Song Info */}
         <div className="text-center mb-6">
-          <div className="w-48 h-48 mx-auto mb-4 bg-primary/10 dark:bg-primary/20 border border-primary/30 rounded-2xl shadow-lg flex items-center justify-center">
+          <div className={cn("w-48 h-48 mx-auto mb-4 bg-primary/10 dark:bg-primary/20 border border-primary/30 shadow-lg flex items-center justify-center", panelRadiusClass)}>
             <div className="text-6xl">🎵</div>
           </div>
           <h2 className="text-2xl font-bold text-foreground mb-1">{currentSong.title}</h2>
@@ -296,7 +306,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
             max={duration || 0}
             value={currentTime}
             onChange={handleSeek}
-            className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer slider"
+            className={cn("w-full h-2 bg-muted appearance-none cursor-pointer slider", itemRadiusClass)}
           />
           <div className="flex justify-between text-sm text-muted-foreground mt-1">
             <span>{formatTime(currentTime)}</span>
@@ -308,19 +318,19 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
         <div className="flex items-center justify-center gap-4 mb-6">
           <button
             onClick={playPrevious}
-            className="w-12 h-12 flex items-center justify-center rounded-full bg-secondary hover:bg-secondary/80 transition-colors text-secondary-foreground"
+            className={cn("w-12 h-12 flex items-center justify-center bg-secondary hover:bg-secondary/80 transition-colors text-secondary-foreground", transportRadiusClass)}
           >
             <SkipBack size={24} />
           </button>
           <button
             onClick={togglePlay}
-            className="w-16 h-16 flex items-center justify-center rounded-full bg-primary hover:bg-primary/90 transition-colors text-primary-foreground shadow-lg"
+            className={cn("w-16 h-16 flex items-center justify-center bg-primary hover:bg-primary/90 transition-colors text-primary-foreground shadow-lg", transportRadiusClass)}
           >
             {isPlaying ? <Pause size={32} /> : <Play size={32} className="ml-1" />}
           </button>
           <button
             onClick={playNext}
-            className="w-12 h-12 flex items-center justify-center rounded-full bg-secondary hover:bg-secondary/80 transition-colors text-secondary-foreground"
+            className={cn("w-12 h-12 flex items-center justify-center bg-secondary hover:bg-secondary/80 transition-colors text-secondary-foreground", transportRadiusClass)}
           >
             <SkipForward size={24} />
           </button>
@@ -338,7 +348,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
             step="0.01"
             value={volume}
             onChange={handleVolumeChange}
-            className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer"
+            className={cn("flex-1 h-2 bg-muted appearance-none cursor-pointer", itemRadiusClass)}
           />
         </div>
 
@@ -346,7 +356,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
         <div className="flex justify-center">
           <button
             onClick={() => setShowPlaylist(!showPlaylist)}
-            className="flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/80 rounded-lg text-secondary-foreground transition-colors"
+            className={cn("flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground transition-colors", controlRadiusClass)}
           >
             {showPlaylist ? <X size={20} /> : <List size={20} />}
             <span>{showPlaylist ? "Hide Playlist" : "Show Playlist"}</span>
@@ -364,9 +374,11 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
                 <div
                   key={song.id}
                   onClick={() => playSong(index)}
-                  className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all ${
-                    index === currentSongIndex ? "bg-primary/20 border border-primary shadow-lg" : "bg-secondary/30 hover:bg-secondary/50"
-                  }`}
+                  className={cn(
+                    "flex items-center gap-3 p-3 cursor-pointer transition-all",
+                    itemRadiusClass,
+                    index === currentSongIndex ? "bg-primary/20 border border-primary shadow-lg" : "bg-secondary/30 hover:bg-secondary/50",
+                  )}
                 >
                   <div className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-semibold">
                     {index === currentSongIndex && isPlaying ? "▶" : index + 1}

@@ -3,6 +3,8 @@
 import Image, { ImageProps } from "next/image";
 import React from "react";
 import { cn } from "../utils/cn";
+import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type Fit = "cover" | "contain";
 
@@ -39,6 +41,8 @@ interface SmartImageProps {
   transition?: boolean;
   /** Pass through next/image `unoptimized`. Useful when CDN optimization is not needed. */
   unoptimized?: boolean;
+  /** Border radius mode override (used when `roundedClass` is not explicitly specified). */
+  borderMode?: BorderMode;
 }
 
 // SVG placeholder as data URL to avoid 404 errors
@@ -54,7 +58,7 @@ export default function SmartImage({
   className,
   imageClassName,
   ratioClass,
-  roundedClass = "rounded-2xl md:rounded-3xl",
+  roundedClass,
   fill = true,
   width,
   height,
@@ -66,7 +70,12 @@ export default function SmartImage({
   fallbackSrc = DEFAULT_FALLBACK,
   transition = false,
   unoptimized = false,
+  borderMode,
 }: SmartImageProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.media?.borderMode ?? globalConfig.borderMode;
+  const effectiveRoundedClass =
+    roundedClass ?? (resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl");
   const normalize = React.useCallback(
     (input?: string | null) => {
       if (!input || input.length === 0) return fallbackSrc;
@@ -117,7 +126,7 @@ export default function SmartImage({
     "relative overflow-hidden bg-muted/30",
     "outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0",
     ratioClass,
-    roundedClass,
+    effectiveRoundedClass,
     className,
   );
 
@@ -147,7 +156,7 @@ export default function SmartImage({
       className={cn(
         "relative overflow-hidden bg-muted/30",
         "outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0",
-        roundedClass,
+        effectiveRoundedClass,
         className,
       )}
     >

@@ -1,4 +1,5 @@
 import type { Editor, Extension } from "@tiptap/core";
+import type { BorderMode } from "../../utils/radius";
 
 export type UEditorUploadImageForSaveResult = string | ({ url: string } & Record<string, unknown>);
 
@@ -143,6 +144,8 @@ export interface UEditorProps {
   variant?: "default" | "minimal" | "medium" | "medium-full" | "full" | "notion";
   /** Whether the editor has rounded corners. Defaults to `true`. */
   rounded?: boolean;
+  /** Border radius mode override for the editor shell and toolbar controls. */
+  borderMode?: BorderMode;
   fontFamilies?: UEditorFontFamilyOption[];
   /** Show the font selector even when the resolved catalog has one font. */
   showFontFamilyControl?: boolean;

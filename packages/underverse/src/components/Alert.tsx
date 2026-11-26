@@ -2,6 +2,8 @@ import { cn } from "../utils/cn";
 import { ReactNode, useState } from "react";
 import { Info, AlertTriangle, CheckCircle, XCircle, X } from "lucide-react";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
+import { getDirectionalBorderRadiusClass, getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 
@@ -64,6 +66,7 @@ interface AlertProps {
   actions?: ReactNode;
   closeAriaLabel?: string;
   overflowHidden?: boolean;
+  borderMode?: BorderMode;
 }
 
 const Alert = ({
@@ -77,9 +80,14 @@ const Alert = ({
   actions,
   closeAriaLabel,
   overflowHidden = true,
+  borderMode,
 }: AlertProps) => {
   const [open, setOpen] = useState(true);
   const t = useSmartTranslations("Common");
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.alert?.borderMode ?? globalConfig.borderMode;
+  const containerRadiusClass = resolvedBorderMode ? getDirectionalBorderRadiusClass("r", resolvedBorderMode, { panel: true }) : "rounded-r-xl";
+  const closeBtnRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
 
   if (!open) return null;
 
@@ -94,7 +102,8 @@ const Alert = ({
   return (
     <div
       className={cn(
-        "relative w-full rounded-r-xl border border-l-0",
+        "relative w-full border border-l-0",
+        containerRadiusClass,
         "flex items-start gap-3 p-4 pl-5",
         "backdrop-blur-md",
         overflowHidden && "overflow-hidden",
@@ -125,7 +134,7 @@ const Alert = ({
       {dismissible && (
         <button
           onClick={handleClose}
-          className="rounded-lg p-1 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn("p-1 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", closeBtnRadiusClass)}
           aria-label={closeAriaLabel || t("closeAlert")}
         >
           <X className="h-4 w-4" />

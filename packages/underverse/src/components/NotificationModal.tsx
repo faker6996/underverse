@@ -5,6 +5,7 @@ import Button from "./Button";
 import Modal from "./Modal";
 import { cn } from "../utils/cn";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
+import type { BorderMode } from "../utils/radius";
 
 interface NotificationItem {
   id: number;
@@ -24,9 +25,10 @@ interface NotificationModalProps {
   titleText?: string;
   openLinkText?: string;
   closeText?: string;
+  borderMode?: BorderMode;
 }
 
-export function NotificationModal({ isOpen, onClose, notification, titleText, openLinkText, closeText }: NotificationModalProps) {
+export function NotificationModal({ isOpen, onClose, notification, titleText, openLinkText, closeText, borderMode }: NotificationModalProps) {
   const t = useSmartTranslations("Common");
 
   if (!notification) return null;
@@ -52,7 +54,7 @@ export function NotificationModal({ isOpen, onClose, notification, titleText, op
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={titleText || t("notifications")} size="md">
+    <Modal isOpen={isOpen} onClose={onClose} title={titleText || t("notifications")} size="md" borderMode={borderMode}>
       <div className="space-y-4">
         {/* Status indicator */}
         <div className="flex items-center gap-2 pb-2 border-b border-border/50">

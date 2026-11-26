@@ -3,6 +3,8 @@
 import Card from "./Card";
 import { cn } from "../utils/cn";
 import React, { useState, useEffect, useId, useRef } from "react";
+import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type Variant = "destructive" | "warning" | "info";
 
@@ -16,6 +18,7 @@ export interface AccessDeniedProps {
   children?: React.ReactNode; // actions
   overflowHidden?: boolean;
   code?: string;
+  borderMode?: BorderMode;
 }
 
 const VARIANT_COLOR_VARS: Record<Variant, string> = {
@@ -63,7 +66,12 @@ export default function AccessDenied({
   children,
   overflowHidden = true,
   code = "403",
+  borderMode,
 }: AccessDeniedProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.card?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
+  const iconBoxRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
   const design = VARIANT_DESIGNS[variant];
   const colorVar = VARIANT_COLOR_VARS[variant];
 
@@ -159,6 +167,7 @@ export default function AccessDenied({
 
   return (
     <Card
+      borderMode={resolvedBorderMode}
       className={cn(
         "relative p-8 md:p-12 text-center shadow-lg transition-all duration-500 ease-out",
         "bg-linear-to-br from-card/95 via-card/90 to-card/85",
@@ -207,7 +216,7 @@ export default function AccessDenied({
       `}} />
 
       {/* 1. Ambient Glow Backdrops (drifting mesh gradients) */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl md:rounded-3xl">
+      <div className={cn("absolute inset-0 pointer-events-none overflow-hidden", panelRadiusClass)}>
         {/* Top-left soft glow */}
         <div
           className="absolute -top-24 -left-24 w-64 h-64 rounded-full transition-transform duration-700 ease-out group-hover/ad:scale-110 animate-ad-drift-1"
@@ -227,7 +236,7 @@ export default function AccessDenied({
       {/* 2. Interactive Spotlight Tracker */}
       {isHovered && (
         <div
-          className="absolute inset-0 pointer-events-none transition-opacity duration-500 opacity-100 rounded-2xl md:rounded-3xl"
+          className={cn("absolute inset-0 pointer-events-none transition-opacity duration-500 opacity-100", panelRadiusClass)}
           style={{
             background: `radial-gradient(350px circle at ${mousePos.x}px ${mousePos.y}px, color-mix(in oklch, ${colorVar} 14%, transparent) 0%, transparent 80%)`,
           }}
@@ -244,7 +253,7 @@ export default function AccessDenied({
       />
 
       {/* 3.5 Centered Flashlight Backdrop (Hidden / Revealed by Cursor) */}
-      <div className="absolute inset-0 select-none flex items-center justify-center pointer-events-none overflow-hidden rounded-2xl md:rounded-3xl z-0">
+      <div className={cn("absolute inset-0 select-none flex items-center justify-center pointer-events-none overflow-hidden z-0", panelRadiusClass)}>
         {/* Base dim code */}
         <div className="text-[120px] md:text-[180px] font-black tracking-tighter opacity-10 dark:opacity-15 select-none text-muted-foreground/40 dark:text-muted-foreground/30 font-sans">
           {code}
@@ -280,7 +289,8 @@ export default function AccessDenied({
             {/* Middle glassmorphic backdrop with soft rotation on hover */}
             <div
               className={cn(
-                "relative flex items-center justify-center p-4 rounded-2xl",
+                "relative flex items-center justify-center p-4",
+                iconBoxRadiusClass,
                 "bg-linear-to-b border shadow-md transition-all duration-500 ease-out",
                 "group-hover/ad:rotate-6 group-hover/ad:scale-105 group-hover/ad:shadow-lg",
                 design.iconBg,

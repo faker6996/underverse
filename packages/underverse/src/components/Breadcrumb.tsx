@@ -3,6 +3,8 @@
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
+import { getBorderRadiusClass, getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 let NextLink: React.ComponentType<{ href: string; className?: string; children: React.ReactNode }> | null = null;
 try {
@@ -30,6 +32,7 @@ interface BreadcrumbProps {
   showHome?: boolean;
   homeHref?: string;
   collapsible?: boolean;
+  borderMode?: BorderMode;
 }
 
 const sizeStyles = {
@@ -71,8 +74,13 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   showHome = false,
   homeHref = "/",
   collapsible = true,
+  borderMode,
 }) => {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.navigation?.borderMode ?? globalConfig.borderMode;
+  const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
+  const pillRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   React.useEffect(() => {
@@ -137,7 +145,8 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                   onClick={handleCollapseToggle}
                   className={cn(
                     "inline-flex items-center gap-1 transition-all duration-200",
-                    "hover:bg-accent rounded-md",
+                    "hover:bg-accent",
+                    itemRadiusClass,
                     sizeStyles[size].padding,
                     "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
                   )}
@@ -150,8 +159,9 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                   const linkClassName = cn(
                     "inline-flex items-center gap-1 font-medium transition-all duration-200",
                     variantStyles[variant],
-                    variant === "pill" && sizeStyles[size].padding,
-                    "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 rounded-md",
+                    variant === "pill" && cn(sizeStyles[size].padding, pillRadiusClass),
+                    "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
+                    variant !== "pill" && itemRadiusClass,
                   );
 
                   return NextLink ? (

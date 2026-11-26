@@ -5,6 +5,15 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { Sheet } from "./Sheet";
 import { MonthYearPicker } from "./MonthYearPicker";
+import {
+  getBadgeBorderRadiusClass,
+  getBorderRadiusClass,
+  getDirectionalBorderRadiusClass,
+  getItemBorderRadiusClass,
+  getPanelBorderRadiusClass,
+  type BorderMode,
+} from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type SelectMode = "single" | "multiple" | "range";
 type Variant = "default" | "bordered" | "card" | "minimal";
@@ -117,6 +126,8 @@ export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   onEventSheetOpenChange?: (open: boolean) => void;
   /** Controlled selected event handler */
   onSelectedEventIdChange?: (id: string | number | undefined) => void;
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }
 
 function startOfMonth(d: Date) {
@@ -239,8 +250,19 @@ export default function Calendar({
   eventSheetOpen,
   onEventSheetOpenChange,
   onSelectedEventIdChange,
+  borderMode,
   ...rest
 }: CalendarProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.calendar?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
+  const cardPanelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-3xl";
+  const eventCellRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const dayRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-xl";
+  const weekDayRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
+  const eventItemRadiusClass = resolvedBorderMode ? getDirectionalBorderRadiusClass("r", resolvedBorderMode) : "rounded-r-lg";
+  const badgeRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-md";
+  const navBtnRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const isControlledMonth = month != null;
   const [view, setView] = React.useState<Date>(() => month ?? defaultMonth ?? new Date());
   React.useEffect(() => {
@@ -413,10 +435,12 @@ export default function Calendar({
   const cellSz = CELL_EVENT_STYLES[size];
 
   const VARIANT_STYLES = {
-    default: "border border-border/60 rounded-2xl md:rounded-3xl bg-linear-to-br from-card via-card to-card/95 shadow-sm backdrop-blur-sm",
-    bordered:
-      "border-2 border-border/70 rounded-2xl md:rounded-3xl bg-linear-to-br from-card via-card to-card/95 shadow-md hover:shadow-lg transition-shadow duration-300",
-    card: "border border-border/50 rounded-3xl bg-linear-to-br from-card via-background/95 to-card shadow-lg hover:shadow-xl transition-shadow duration-300 backdrop-blur-md",
+    default: cn("border border-border/60 bg-linear-to-br from-card via-card to-card/95 shadow-sm backdrop-blur-sm", panelRadiusClass),
+    bordered: cn(
+      "border-2 border-border/70 bg-linear-to-br from-card via-card to-card/95 shadow-md hover:shadow-lg transition-shadow duration-300",
+      panelRadiusClass,
+    ),
+    card: cn("border border-border/50 bg-linear-to-br from-card via-background/95 to-card shadow-lg hover:shadow-xl transition-shadow duration-300 backdrop-blur-md", cardPanelRadiusClass),
     minimal: "bg-transparent",
   };
 
@@ -463,7 +487,8 @@ export default function Calendar({
                 <div
                   key={`${monthLabel}-${idx}`}
                   className={cn(
-                    "rounded-2xl border border-border/40 overflow-hidden",
+                    "border border-border/40 overflow-hidden",
+                    eventCellRadiusClass,
                     "bg-card/50 backdrop-blur-sm",
                     "transition-all duration-200",
                     "hover:border-border/60 hover:shadow-sm",
@@ -492,7 +517,7 @@ export default function Calendar({
                       {d.getDate()}
                     </span>
                     {dayEvents.length > 0 && showEventCount && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground font-medium">{dayEvents.length}</span>
+                      <span className={cn("text-[10px] px-1.5 py-0.5 bg-muted/60 text-muted-foreground font-medium", badgeRadiusClass)}>{dayEvents.length}</span>
                     )}
                   </div>
 
@@ -507,7 +532,8 @@ export default function Calendar({
                           type="button"
                           onClick={() => handleEventActivate(e, d, k, i)}
                           className={cn(
-                            "group w-full text-left rounded-r-lg px-2.5 py-1.5",
+                            "group w-full text-left px-2.5 py-1.5",
+                            eventItemRadiusClass,
                             "transition-all duration-150",
                             "hover:bg-accent/50 hover:shadow-sm hover:-translate-y-0.5",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
@@ -542,7 +568,8 @@ export default function Calendar({
                 onClick={() => handleClickDay(d)}
                 disabled={disabled}
                 className={cn(
-                  "rounded-xl flex items-center justify-center relative cursor-pointer",
+                  "flex items-center justify-center relative cursor-pointer",
+                  dayRadiusClass,
                   "transition-all duration-200 font-medium",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                   sz.day,
@@ -610,7 +637,8 @@ export default function Calendar({
             onClick={() => goByView(-1)}
             disabled={prevDisabled}
             className={cn(
-              "p-2 rounded-full transition-all duration-200",
+              "p-2 transition-all duration-200",
+              navBtnRadiusClass,
               "hover:bg-accent hover:shadow-sm active:scale-95",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
               prevDisabled && "opacity-40 cursor-not-allowed hover:bg-transparent hover:shadow-none active:scale-100",
@@ -651,7 +679,8 @@ export default function Calendar({
             onClick={() => goByView(1)}
             disabled={nextDisabled}
             className={cn(
-              "p-2 rounded-full transition-all duration-200",
+              "p-2 transition-all duration-200",
+              navBtnRadiusClass,
               "hover:bg-accent hover:shadow-sm active:scale-95",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
               nextDisabled && "opacity-40 cursor-not-allowed hover:bg-transparent hover:shadow-none active:scale-100",
@@ -697,7 +726,8 @@ export default function Calendar({
                   <div
                     key={`wd-${idx}`}
                     className={cn(
-                      "rounded-2xl border border-border/40 overflow-hidden",
+                      "border border-border/40 overflow-hidden",
+                      eventCellRadiusClass,
                       "bg-card/50 backdrop-blur-sm",
                       "transition-all duration-200",
                       "hover:border-border/60 hover:shadow-sm",
@@ -773,7 +803,8 @@ export default function Calendar({
                   onClick={() => handleClickDay(d)}
                   disabled={disabled}
                   className={cn(
-                    "rounded-lg flex items-center justify-center relative cursor-pointer",
+                    "flex items-center justify-center relative cursor-pointer",
+                    weekDayRadiusClass,
                     sz.day,
                     disabled && "opacity-40 cursor-not-allowed",
                     highlightWeekends && isWeekend && "bg-accent/10",

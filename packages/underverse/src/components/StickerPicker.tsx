@@ -8,6 +8,8 @@ import { STICKER_PACKS, Sticker } from "./sticker-data";
 import { StickerGridButton, getStickerImageUrl } from "./sticker-ui";
 import { Tooltip } from "./Tooltip";
 import { formControlOutlineClass } from "../constants/form-control-size";
+import { getBorderRadiusClass, getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 export interface StickerPickerProps {
   onStickerSelect: (sticker: { id: string; name: string; packId: string; url: string }) => void;
@@ -19,6 +21,7 @@ export interface StickerPickerProps {
   showPackNav?: boolean;
   columns?: number;
   maxHeight?: string;
+  borderMode?: BorderMode;
 }
 
 export const StickerPicker: React.FC<StickerPickerProps> = ({
@@ -31,8 +34,15 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
   showPackNav = true,
   columns = 4,
   maxHeight = "20rem",
+  borderMode,
 }) => {
   const t = useSmartTranslations("UEditor");
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.picker?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-3xl";
+  const inputRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const headerRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [search, setSearch] = useState("");
   const [activePackId, setActivePackId] = useState(STICKER_PACKS[0]?.id || "");
 
@@ -109,7 +119,7 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
 
     return (
       <div className="animate-fade-in">
-        <div className="sticky top-0 z-10 bg-card/85 backdrop-blur-md py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/90 border-b border-border/5 mb-2.5 flex items-center gap-1.5 rounded-lg select-none">
+        <div className={cn("sticky top-0 z-10 bg-card/85 backdrop-blur-md py-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/90 border-b border-border/5 mb-2.5 flex items-center gap-1.5 select-none", headerRadiusClass)}>
           <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" />
           {activePack.name}
         </div>
@@ -133,7 +143,8 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
     <div
       className={cn(
         "flex max-h-128 w-96 flex-col overflow-hidden transition-all duration-300",
-        "rounded-3xl border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2",
+        panelRadiusClass,
+        "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2",
         className,
       )}
     >
@@ -147,7 +158,8 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className={cn(
-                "w-full rounded-2xl bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition-all duration-300",
+                "w-full bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition-all duration-300",
+                inputRadiusClass,
                 formControlOutlineClass,
                 "placeholder:text-muted-foreground/60",
                 "focus:bg-background/90 focus:shadow-[0_0_12px_rgba(var(--color-primary-rgb),0.04)]",
@@ -184,7 +196,8 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
                 type="button"
                 onClick={() => setActivePackId(pack.id)}
                 className={cn(
-                  "rounded-2xl p-1.5 transition-all duration-300 shrink-0",
+                  "p-1.5 transition-all duration-300 shrink-0",
+                  itemRadiusClass,
                   activePackId === pack.id
                     ? "bg-primary/10 text-primary scale-110 shadow-sm shadow-primary/5 ring-1 ring-primary/25"
                     : "text-muted-foreground/60 hover:bg-muted/40 hover:text-foreground hover:scale-105",

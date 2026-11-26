@@ -3,6 +3,13 @@
 import * as React from "react";
 import { Plus } from "lucide-react";
 import { cn } from "../../utils/cn";
+import {
+  getBadgeBorderRadiusClass,
+  getDirectionalBorderRadiusClass,
+  getItemBorderRadiusClass,
+  getPanelBorderRadiusClass,
+} from "../../utils/radius";
+import { useUnderverseUIConfig } from "../../contexts/UnderverseConfigContext";
 import { useSmartLocale, useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { Sheet } from "../Sheet";
 import { Tooltip } from "../Tooltip";
@@ -113,11 +120,19 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
   onEventDelete,
   onMoreClick,
   virtualization,
+  borderMode,
   className,
   ...rest
 }: CalendarTimelineProps<TResourceMeta, TEventMeta>) {
   const t = useSmartTranslations("CalendarTimeline");
   const detectedLocale = useSmartLocale();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.calendar?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
+  const eventRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
+  const eventLeftHandleRadiusClass = resolvedBorderMode ? getDirectionalBorderRadiusClass("l", resolvedBorderMode) : "rounded-l-lg";
+  const eventRightHandleRadiusClass = resolvedBorderMode ? getDirectionalBorderRadiusClass("r", resolvedBorderMode) : "rounded-r-lg";
+  const badgeRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
 
   const resolvedLocale = React.useMemo(() => localeToBCP47(locale ?? detectedLocale), [locale, detectedLocale]);
   const resolvedTimeZone = React.useMemo(() => timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC", [timeZone]);
@@ -1336,7 +1351,8 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
   return (
     <div
       className={cn(
-        "rounded-2xl md:rounded-3xl bg-card text-card-foreground backdrop-blur-sm",
+        "bg-card text-card-foreground backdrop-blur-sm",
+        panelRadiusClass,
         "border border-border/50 shadow-sm md:hover:shadow-md",
         "transition-[transform,box-shadow,border-color,background-color] duration-300 ease-soft",
         overflowHidden && "overflow-hidden",
@@ -1553,7 +1569,8 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                       >
                           <div
                           className={cn(
-                            "relative h-full rounded-lg border overflow-hidden",
+                            "relative h-full border overflow-hidden",
+                            eventRadiusClass,
                             "shadow-sm hover:shadow-md hover:scale-[1.02]",
                             "transition-all duration-150 ease-out",
                             "backdrop-blur-sm",
@@ -1580,11 +1597,11 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                         {!isViewOnly && (interactions?.resizableEvents ?? true) && ev.resizable !== false ? (
                           <>
                             <div
-                              className="absolute left-0 top-0 h-full w-2 cursor-ew-resize opacity-0 hover:opacity-100 bg-primary/20 rounded-l-lg transition-opacity"
+                              className={cn("absolute left-0 top-0 h-full w-2 cursor-ew-resize opacity-0 hover:opacity-100 bg-primary/20 transition-opacity", eventLeftHandleRadiusClass)}
                               onPointerDown={(e) => onPointerDownEvent(e, ev, "resize-start")}
                             />
                             <div
-                              className="absolute right-0 top-0 h-full w-2 cursor-ew-resize opacity-0 hover:opacity-100 bg-primary/20 rounded-r-lg transition-opacity"
+                              className={cn("absolute right-0 top-0 h-full w-2 cursor-ew-resize opacity-0 hover:opacity-100 bg-primary/20 transition-opacity", eventRightHandleRadiusClass)}
                               onPointerDown={(e) => onPointerDownEvent(e, ev, "resize-end")}
                             />
                           </>
@@ -1618,7 +1635,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                         const eventInsetX = 2;
                         return (
                           <div
-                            className="absolute rounded-lg border-2 border-dashed border-primary/60 bg-primary/10 backdrop-blur-sm animate-pulse"
+                            className={cn("absolute border-2 border-dashed border-primary/60 bg-primary/10 backdrop-blur-sm animate-pulse", eventRadiusClass)}
                             style={{
                               left: left + eventInsetX,
                               top: layout.baseTop,
@@ -1654,7 +1671,8 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                       type="button"
                       className={cn(
                         "absolute right-2 bottom-1.5 text-[10px] font-semibold",
-                        "px-2 py-0.5 rounded-full",
+                        "px-2 py-0.5",
+                        badgeRadiusClass,
                         "bg-primary/10 text-primary hover:bg-primary/20",
                         "transition-all duration-200 hover:scale-105",
                       )}

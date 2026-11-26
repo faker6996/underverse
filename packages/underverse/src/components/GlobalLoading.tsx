@@ -6,6 +6,8 @@ import { Activity } from "lucide-react";
 import { loading, type LoadingState } from "../utils/loading";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
+import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `GlobalLoading` component. */
 interface GlobalLoadingProps {
@@ -13,14 +15,18 @@ interface GlobalLoadingProps {
   backdrop?: boolean;
   position?: "fixed" | "absolute";
   size?: "sm" | "md" | "lg";
+  borderMode?: BorderMode;
 }
 
 /**
  * Component GlobalLoading - tự động lắng nghe singleton loading state
  * Chỉ cần gắn 1 lần ở root của app
  */
-export const GlobalLoading: React.FC<GlobalLoadingProps> = ({ className, backdrop = true, position = "fixed", size = "lg" }) => {
+export const GlobalLoading: React.FC<GlobalLoadingProps> = ({ className, backdrop = true, position = "fixed", size = "lg", borderMode }) => {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [state, setState] = useState<LoadingState>(() => loading.getState());
 
   useEffect(() => {
@@ -44,7 +50,7 @@ export const GlobalLoading: React.FC<GlobalLoadingProps> = ({ className, backdro
       aria-label={gi18n.loading ?? "Loading"}
     >
       <div
-        className="flex items-center justify-center space-x-3 backdrop-blur-sm rounded-lg px-6 py-4 shadow-lg"
+        className={cn("flex items-center justify-center space-x-3 backdrop-blur-sm px-6 py-4 shadow-lg", panelRadiusClass)}
         role="status"
         aria-live="assertive"
         aria-busy

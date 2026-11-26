@@ -6,6 +6,8 @@ import { cn } from "../utils/cn";
 import Button from "./Button";
 import { useToast } from "./Toast";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
+import { getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 // Upload interface for basic setup
 export interface UploadedImage {
@@ -35,6 +37,7 @@ export interface ImageUploadProps {
   browseText?: string;
   supportedFormatsText?: string;
   uploadAreaHeight?: string | number;
+  borderMode?: BorderMode;
 }
 
 export default function ImageUpload({
@@ -51,7 +54,12 @@ export default function ImageUpload({
   browseText,
   supportedFormatsText,
   uploadAreaHeight,
+  borderMode,
 }: ImageUploadProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.upload?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
+  const previewRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
@@ -212,7 +220,8 @@ export default function ImageUpload({
       {/* Upload Area */}
       <div
         className={cn(
-          "relative border-2 border-dashed rounded-2xl md:rounded-3xl text-center transition-all duration-200",
+          "relative border-2 border-dashed text-center transition-all duration-200",
+          panelRadiusClass,
           uploadAreaHeight ? "px-4 py-3 sm:px-6 sm:py-4" : "p-8",
           compactUploadArea && "px-3 py-2 sm:px-4 sm:py-3",
           isDragging && !disabled ? "border-primary bg-primary/5 scale-[1.02]" : "border-border/50 hover:border-primary/50",
@@ -225,7 +234,7 @@ export default function ImageUpload({
         onDrop={handleDrop}
       >
         {uploading && (
-          <div className="absolute inset-0 bg-background/80 flex items-center justify-center rounded-2xl md:rounded-3xl">
+          <div className={cn("absolute inset-0 bg-background/80 flex items-center justify-center", panelRadiusClass)}>
             <div className="flex items-center gap-3">
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
               <span className="text-sm font-medium">Uploading...</span>
@@ -251,6 +260,7 @@ export default function ImageUpload({
               type="button"
               variant="outline"
               size="sm"
+              borderMode={resolvedBorderMode}
               className={cn(compactUploadArea && "shrink-0")}
               onClick={handleBrowseClick}
               disabled={disabled || uploading}
@@ -279,11 +289,12 @@ export default function ImageUpload({
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {uploadedImages.map((image) => (
-              <div key={image.id} className="relative group bg-card border border-border/50 rounded-2xl md:rounded-3xl p-3">
+              <div key={image.id} className={cn("relative group bg-card border border-border/50 p-3", panelRadiusClass)}>
                 {/* Remove Button */}
                 <Button
                   variant="danger"
                   size="icon"
+                  borderMode={resolvedBorderMode}
                   className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity z-10"
                   onClick={() => handleRemoveImage(image.id)}
                 >
@@ -291,7 +302,7 @@ export default function ImageUpload({
                 </Button>
 
                 {/* Image Preview */}
-                <div className={cn("mx-auto mb-2 overflow-hidden rounded-lg", previewSizes[previewSize])}>
+                <div className={cn("mx-auto mb-2 overflow-hidden", previewRadiusClass, previewSizes[previewSize])}>
                   <img
                     src={image.url}
                     alt={image.originalName}

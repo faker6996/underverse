@@ -4,6 +4,8 @@ import React, { useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { cn } from "../../utils/cn";
+import { getPanelBorderRadiusClass } from "../../utils/radius";
+import { useUnderverseUIConfig } from "../../contexts/UnderverseConfigContext";
 import { buildUEditorExtensions } from "./extensions";
 import type {
   UEditorFontFamilyOption,
@@ -96,6 +98,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   tableCurrencySymbol,
   variant = "default",
   rounded = true,
+  borderMode,
   fontFamilies,
   showFontFamilyControl = false,
   disableFontFamilyControl = false,
@@ -120,6 +123,13 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   onPreview,
 }: UEditorProps, ref) => {
   const t = useSmartTranslations("UEditor");
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.editor?.borderMode ?? globalConfig.borderMode;
+  const editorRadiusClass = !rounded
+    ? "rounded-none"
+    : resolvedBorderMode
+      ? getPanelBorderRadiusClass(resolvedBorderMode)
+      : "rounded-2xl md:rounded-3xl max-md:rounded-xl";
   const effectivePlaceholder = placeholder ?? t("placeholder");
   const resolvedFontFamilies = useMemo(() => {
     const catalog = fontFamilies ?? getDefaultUEditorFontFamilies();
@@ -525,7 +535,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
         <div
           role="status"
           aria-live="polite"
-          className={cn("w-full border bg-background flex items-center justify-center text-muted-foreground", className)}
+          className={cn("w-full border bg-background flex items-center justify-center text-muted-foreground", editorRadiusClass, className)}
           style={{ minHeight }}
         >
           {t("loading")}
@@ -546,7 +556,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           "shadow-sm focus-within:shadow-md focus-within:border-primary/15",
           "backdrop-blur-sm",
           variant === "notion" && "hover:shadow-md",
-          rounded ? "rounded-2xl md:rounded-3xl max-md:rounded-xl" : "rounded-none",
+          editorRadiusClass,
         ] : "rounded-none",
         className,
       )}

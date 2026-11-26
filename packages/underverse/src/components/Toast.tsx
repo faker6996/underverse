@@ -4,6 +4,8 @@ import React, { createContext, useContext, useState, useCallback, useEffect, use
 import { cn } from "../utils/cn";
 import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
+import { getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 export type ToastType = "success" | "error" | "warning" | "info";
 export type ToastPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "top-center" | "bottom-center";
@@ -23,6 +25,7 @@ export interface ToastOptions {
   dismissible?: boolean;
   overflowHidden?: boolean;
   showProgress?: boolean;
+  borderMode?: BorderMode;
 }
 
 export interface Toast extends ToastOptions {
@@ -149,6 +152,10 @@ const ToastComponent: React.FC<ToastComponentProps> = ({
   className,
 }) => {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = toast.borderMode ?? globalConfig.toast?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-xl";
+  const closeBtnRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(100);
   const [paused, setPaused] = useState(false);
@@ -221,7 +228,8 @@ const ToastComponent: React.FC<ToastComponentProps> = ({
   return (
     <div
       className={cn(
-        "relative w-80 rounded-xl border backdrop-blur-md transition-all duration-300 pointer-events-auto",
+        "relative w-80 border backdrop-blur-md transition-all duration-300 pointer-events-auto",
+        panelRadiusClass,
         "bg-card shadow-xl",
         "animate-in slide-in-from-right-full",
         toast.overflowHidden !== false && "overflow-hidden",
@@ -271,7 +279,8 @@ const ToastComponent: React.FC<ToastComponentProps> = ({
           <button
             onClick={handleRemove}
             className={cn(
-              "rounded-lg p-1 hover:bg-accent hover:text-accent-foreground",
+              "p-1 hover:bg-accent hover:text-accent-foreground",
+              closeBtnRadiusClass,
               "transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50",
             )}
             aria-label={gi18n.closeToast ?? "Close toast"}

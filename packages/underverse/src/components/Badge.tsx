@@ -1,6 +1,10 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
+import { getBadgeBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `Badge` component. */
 interface BadgeProps {
@@ -30,6 +34,7 @@ interface BadgeProps {
   icon?: React.ComponentType<{ className?: string }>;
   clickable?: boolean;
   onClick?: () => void;
+  borderMode?: BorderMode;
 }
 
 const variantStyles = {
@@ -94,8 +99,13 @@ export const Badge: React.FC<BadgeProps> = ({
   icon,
   clickable = false,
   onClick,
+  borderMode,
 }) => {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.badge?.borderMode ?? globalConfig.borderMode;
+  const badgeRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-md";
+  const countRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const isCountBadge = typeof count === "number";
   const shouldShowCount = isCountBadge && (count > 0 || showZero);
   const displayCount = count && count > maxCount ? `${maxCount}+` : count;
@@ -115,7 +125,8 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const baseClasses = cn(
-    "inline-flex items-center rounded-md border transition-all duration-200 tracking-wide",
+    "inline-flex items-center border transition-all duration-200 tracking-wide",
+    badgeRadiusClass,
     "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
     variantStyles[variant],
     clickable && clickableVariantStyles[variant],
@@ -145,7 +156,8 @@ export const Badge: React.FC<BadgeProps> = ({
       <span
         className={cn(
           baseClasses,
-          "justify-center rounded-full",
+          "justify-center",
+          countRadiusClass,
           "min-w-6 h-6 px-1.5 text-xs font-bold",
           size === "xs" && "min-w-5 h-5 px-1 text-xs",
           size === "sm" && "min-w-6 h-6 px-1.5 text-xs",
@@ -217,6 +229,7 @@ interface NotificationBadgeProps {
   badgeClassName?: string;
   position?: "top-right" | "top-left" | "bottom-right" | "bottom-left";
   pulse?: boolean;
+  borderMode?: BorderMode;
 }
 
 const positionStyles = {
@@ -238,6 +251,7 @@ export const NotificationBadge: React.FC<NotificationBadgeProps> = ({
   badgeClassName,
   position = "top-right",
   pulse = false,
+  borderMode,
 }) => {
   const shouldShow = dot || (typeof count === "number" && (count > 0 || showZero));
 
@@ -253,6 +267,7 @@ export const NotificationBadge: React.FC<NotificationBadgeProps> = ({
           variant={variant}
           size={size}
           pulse={pulse}
+          borderMode={borderMode}
           className={cn("absolute transform scale-100 transition-transform duration-200", positionStyles[position], "shadow-sm", badgeClassName)}
           aria-live="polite"
         />
@@ -298,7 +313,7 @@ export const TagBadge: React.FC<TagBadgeProps> = ({ tags = [], onTagRemove, maxT
         </Badge>
       ))}
       {remainingCount > 0 && (
-        <Badge variant="ghost" size={size}>
+        <Badge variant="ghost" size={size} borderMode={props.borderMode}>
           +{remainingCount}
         </Badge>
       )}

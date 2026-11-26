@@ -8,6 +8,8 @@ import { cn } from "../utils/cn";
 import { useHydrated } from "../hooks/useHydrated";
 import { chainEventHandlers, mergeRefs } from "../utils/react-compose";
 import { resolveUEditorPortalContainer, useUEditorPortalContainerGetter } from "./overlay-portal-context";
+import { getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type Side = "top" | "right" | "bottom" | "left";
 type TooltipPlacement = Side;
@@ -23,6 +25,7 @@ type TooltipProps = Omit<React.HTMLAttributes<HTMLElement>, "children" | "conten
   variant?: "default" | "info" | "warning" | "error" | "success";
   /** When true, augment the child directly instead of adding a wrapper. Default: true */
   asChild?: boolean;
+  borderMode?: BorderMode;
 };
 
 const variantStyles = {
@@ -104,8 +107,12 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
   disabled = false,
   variant = "default",
   asChild = true,
+  borderMode,
   ...triggerPassthroughProps
 }, forwardedRef) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.tooltip?.borderMode ?? globalConfig.borderMode;
+  const tooltipRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-xl";
   const [isOpen, setIsOpen] = React.useState(false);
   const isMounted = useHydrated();
   const triggerRef = React.useRef<HTMLElement>(null);
@@ -403,7 +410,8 @@ export const Tooltip = React.forwardRef<HTMLElement, TooltipProps>(({
                 transformOrigin: getTransformOrigin(placement),
               }}
               className={cn(
-                "px-3 py-2 text-sm font-medium rounded-xl shadow-lg border",
+                "px-3 py-2 text-sm font-medium shadow-lg border",
+                tooltipRadiusClass,
                 "max-w-xs wrap-break-word backdrop-blur-sm",
                 variantStyles[variant],
                 className,

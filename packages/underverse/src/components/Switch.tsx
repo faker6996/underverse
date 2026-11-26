@@ -3,6 +3,8 @@
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { formControlLabelClass } from "../constants/form-control-size";
+import { getSwitchBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `Switch` component. */
 interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
@@ -14,6 +16,7 @@ interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 
   size?: "sm" | "md" | "lg";
   variant?: "default" | "success" | "warning" | "danger";
   disabled?: boolean;
+  borderMode?: BorderMode;
 }
 
 export const Switch: React.FC<SwitchProps> = ({
@@ -24,9 +27,13 @@ export const Switch: React.FC<SwitchProps> = ({
   size = "md",
   variant = "default",
   disabled = false,
+  borderMode,
   className,
   ...props
 }) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.switch?.borderMode ?? globalConfig.borderMode;
+  const radiusClass = resolvedBorderMode ? getSwitchBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const [isPressed, setIsPressed] = React.useState(false);
 
   const sizeClasses = {
@@ -70,7 +77,8 @@ export const Switch: React.FC<SwitchProps> = ({
     <label className={cn("inline-flex items-center gap-3 cursor-pointer select-none", disabled && "cursor-not-allowed opacity-50", className)}>
       <div
         className={cn(
-          "relative inline-flex rounded-full align-middle",
+          "relative inline-flex align-middle",
+          radiusClass,
           sizeClasses[size].track,
           // Focus ring styled like shadcn (via peer-visible)
           "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
@@ -89,7 +97,8 @@ export const Switch: React.FC<SwitchProps> = ({
         {/* Background track */}
         <div
           className={cn(
-            "block w-full h-full rounded-full transition-colors duration-200 ease-out border",
+            "block w-full h-full transition-colors duration-200 ease-out border",
+            radiusClass,
             checked ? variantClasses[variant].active : variantClasses[variant].inactive,
           )}
         />
@@ -97,7 +106,8 @@ export const Switch: React.FC<SwitchProps> = ({
         {/* Handle */}
         <div
           className={cn(
-            "absolute top-0.5 left-0.5 rounded-full transition-transform duration-200 ease-out shadow-sm",
+            "absolute top-0.5 left-0.5 transition-transform duration-200 ease-out shadow-sm",
+            radiusClass,
             sizeClasses[size].handle,
             "bg-background border border-border/50",
             checked ? sizeClasses[size].translate : "translate-x-0",

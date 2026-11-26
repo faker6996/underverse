@@ -3,6 +3,8 @@
 import * as React from "react";
 import { cn } from "../utils/cn";
 import { ChevronDown } from "lucide-react";
+import { getBadgeBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type Align = "left" | "right" | "alternate";
 type Variant = "default" | "outlined" | "card" | "minimal" | "modern" | "gradient";
@@ -26,6 +28,8 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
   dense?: boolean;
   /** Show connecting line */
   showLine?: boolean;
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }
 
 /** Public props for the `TimelineItem` component. */
@@ -119,6 +123,7 @@ const TimelineContext = React.createContext<{
   animate: boolean;
   dense: boolean;
   showLine: boolean;
+  borderMode?: BorderMode;
 } | null>(null);
 
 const LINE_STYLE_MAP: Record<LineStyle, string> = {
@@ -184,12 +189,15 @@ const TimelineRoot = React.forwardRef<HTMLDivElement, TimelineProps>(
       animate = false,
       dense = false,
       showLine = true,
+      borderMode,
       className,
       children,
       ...rest
     },
     ref,
   ) => {
+    const globalConfig = useUnderverseUIConfig();
+    const resolvedBorderMode = borderMode ?? globalConfig.timeline?.borderMode ?? globalConfig.borderMode;
     const content = items
       ? items.map((it, i) => (
           <TimelineItem key={i} {...it} className={cn(itemClassName, it.className)} data-index={i} data-last={i === (items?.length ?? 0) - 1} />
@@ -197,7 +205,7 @@ const TimelineRoot = React.forwardRef<HTMLDivElement, TimelineProps>(
       : children;
 
     return (
-      <TimelineContext.Provider value={{ align, variant, size, mode, lineColor, lineStyle, itemClassName, animate, dense, showLine }}>
+      <TimelineContext.Provider value={{ align, variant, size, mode, lineColor, lineStyle, itemClassName, animate, dense, showLine, borderMode: resolvedBorderMode }}>
         <div
           ref={ref}
          
@@ -253,14 +261,18 @@ export const TimelineItem = React.forwardRef<HTMLDivElement, TimelineItemProps>(
 
     const padding = ctx.dense ? sz.densePadY : sz.padY;
 
+    const panelRadiusClass = ctx.borderMode ? getPanelBorderRadiusClass(ctx.borderMode) : "rounded-xl";
+    const cardPanelRadiusClass = ctx.borderMode ? getPanelBorderRadiusClass(ctx.borderMode) : "rounded-2xl";
+    const badgeRadiusClass = ctx.borderMode ? getBadgeBorderRadiusClass(ctx.borderMode) : "rounded-full";
+
     // Variant styles for content box
     const variantClasses = {
       default: "",
-      outlined: "rounded-xl border border-border/50 bg-card shadow-sm px-4 py-3",
-      card: "rounded-2xl border border-border/50 bg-card shadow-md px-5 py-4",
+      outlined: cn(panelRadiusClass, "border border-border/50 bg-card shadow-sm px-4 py-3"),
+      card: cn(cardPanelRadiusClass, "border border-border/50 bg-card shadow-md px-5 py-4"),
       minimal: "border-l-2 pl-4 py-2",
-      modern: "rounded-xl bg-linear-to-r from-card to-muted/20 border border-border/50 px-5 py-4 backdrop-blur-sm",
-      gradient: "rounded-2xl bg-linear-to-br from-primary/10 via-card to-accent/10 border border-primary/20 px-5 py-4 shadow-lg",
+      modern: cn(panelRadiusClass, "bg-linear-to-r from-card to-muted/20 border border-border/50 px-5 py-4 backdrop-blur-sm"),
+      gradient: cn(cardPanelRadiusClass, "bg-linear-to-br from-primary/10 via-card to-accent/10 border border-primary/20 px-5 py-4 shadow-lg"),
     };
 
     const contentBox = (
@@ -270,7 +282,7 @@ export const TimelineItem = React.forwardRef<HTMLDivElement, TimelineItemProps>(
             {title && (
               <div className="flex items-center gap-2">
                 <div className={cn("font-semibold text-foreground", sz.title)}>{title}</div>
-                {badge && <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary">{badge}</span>}
+                {badge && <span className={cn("px-2 py-0.5 text-[10px] font-medium bg-primary/10 text-primary", badgeRadiusClass)}>{badge}</span>}
               </div>
             )}
             {description && <div className={cn("text-muted-foreground mt-1", sz.desc)}>{description}</div>}

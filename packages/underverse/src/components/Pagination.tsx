@@ -5,6 +5,8 @@ import { cn } from "../utils/cn";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { Combobox } from "./Combobox";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
+import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `Pagination` component. */
 export interface PaginationProps {
@@ -31,6 +33,7 @@ export interface PaginationProps {
     lastPage?: string;
     pageNumber?: (page: number) => string;
   };
+  borderMode?: BorderMode;
 }
 
 export const Pagination: React.FC<PaginationProps> = ({
@@ -49,8 +52,12 @@ export const Pagination: React.FC<PaginationProps> = ({
   onPageSizeChange,
   totalItems,
   labels,
+  borderMode,
 }) => {
   const t = useSmartTranslations("Pagination");
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.pagination?.borderMode ?? globalConfig.borderMode;
+  const btnRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
 
   // Keyboard navigation
   React.useEffect(() => {
@@ -149,7 +156,8 @@ export const Pagination: React.FC<PaginationProps> = ({
             disabled={disabled || page === 1}
             className={cn(
               sizeClass.btn,
-              "p-0 rounded-lg transition-colors hidden sm:flex items-center justify-center",
+              "p-0 transition-colors hidden sm:flex items-center justify-center",
+              btnRadiusClass,
               disabled || page === 1 ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
             )}
             title={labels?.firstPage || t("firstPage")}
@@ -166,7 +174,8 @@ export const Pagination: React.FC<PaginationProps> = ({
             disabled={disabled || page === 1}
             className={cn(
               sizeClass.btn,
-              "p-0 rounded-lg transition-colors flex items-center justify-center",
+              "p-0 transition-colors flex items-center justify-center",
+              btnRadiusClass,
               disabled || page === 1 ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
             )}
             title={labels?.previousPage || t("previousPage")}
@@ -190,7 +199,8 @@ export const Pagination: React.FC<PaginationProps> = ({
                 disabled={disabled}
                 className={cn(
                   sizeClass.page,
-                  "rounded-lg font-medium transition-colors",
+                  "font-medium transition-colors",
+                  btnRadiusClass,
                   page === p ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground",
                   disabled && "opacity-40 cursor-not-allowed",
                 )}
@@ -209,7 +219,8 @@ export const Pagination: React.FC<PaginationProps> = ({
             disabled={disabled || page === totalPages}
             className={cn(
               sizeClass.btn,
-              "p-0 rounded-lg transition-colors flex items-center justify-center",
+              "p-0 transition-colors flex items-center justify-center",
+              btnRadiusClass,
               disabled || page === totalPages ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
             )}
             title={labels?.nextPage || t("nextPage")}
@@ -226,7 +237,8 @@ export const Pagination: React.FC<PaginationProps> = ({
             disabled={disabled || page === totalPages}
             className={cn(
               sizeClass.btn,
-              "p-0 rounded-lg transition-colors hidden sm:flex items-center justify-center",
+              "p-0 transition-colors hidden sm:flex items-center justify-center",
+              btnRadiusClass,
               disabled || page === totalPages ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
             )}
             title={labels?.lastPage || t("lastPage")}
@@ -246,6 +258,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             value={pageSize?.toString() || "10"}
             onChange={handlePageSizeChange}
             size="sm"
+            borderMode={resolvedBorderMode}
             className="w-20 sm:w-24"
             disabled={disabled}
           />
@@ -268,6 +281,7 @@ export interface SimplePaginationProps {
   showInfo?: boolean;
   totalItems?: number;
   pageSize?: number;
+  borderMode?: BorderMode;
 }
 
 export const SimplePagination: React.FC<SimplePaginationProps> = ({
@@ -280,8 +294,12 @@ export const SimplePagination: React.FC<SimplePaginationProps> = ({
   showInfo = false,
   totalItems,
   pageSize = 10,
+  borderMode,
 }) => {
   const t = useSmartTranslations("Pagination");
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.pagination?.borderMode ?? globalConfig.borderMode;
+  const btnRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   if (totalPages <= 1) return null;
 
   const sizeClasses = {
@@ -312,7 +330,8 @@ export const SimplePagination: React.FC<SimplePaginationProps> = ({
           disabled={disabled || page === 1}
           className={cn(
             sizeClass.btn,
-            "p-0 rounded-lg transition-colors flex items-center justify-center",
+            "p-0 transition-colors flex items-center justify-center",
+            btnRadiusClass,
             disabled || page === 1 ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
           )}
           aria-label={t("previousPage")}
@@ -329,7 +348,8 @@ export const SimplePagination: React.FC<SimplePaginationProps> = ({
           disabled={disabled || page === totalPages}
           className={cn(
             sizeClass.btn,
-            "p-0 rounded-lg transition-colors flex items-center justify-center",
+            "p-0 transition-colors flex items-center justify-center",
+            btnRadiusClass,
             disabled || page === totalPages ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
           )}
           aria-label={t("nextPage")}
@@ -350,10 +370,14 @@ export interface CompactPaginationProps {
   onChange: (page: number) => void;
   className?: string;
   disabled?: boolean;
+  borderMode?: BorderMode;
 }
 
-export const CompactPagination: React.FC<CompactPaginationProps> = ({ page, totalPages, onChange, className, disabled = false }) => {
+export const CompactPagination: React.FC<CompactPaginationProps> = ({ page, totalPages, onChange, className, disabled = false, borderMode }) => {
   const t = useSmartTranslations("Pagination");
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.pagination?.borderMode ?? globalConfig.borderMode;
+  const btnRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   if (totalPages <= 1) return null;
 
   return (
@@ -362,7 +386,8 @@ export const CompactPagination: React.FC<CompactPaginationProps> = ({ page, tota
         onClick={() => onChange(1)}
         disabled={disabled || page === 1}
         className={cn(
-          "h-6 w-6 p-0 rounded-lg transition-colors flex items-center justify-center",
+          "h-6 w-6 p-0 transition-colors flex items-center justify-center",
+          btnRadiusClass,
           disabled || page === 1 ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
         )}
         title={t("firstPage")}
@@ -374,7 +399,8 @@ export const CompactPagination: React.FC<CompactPaginationProps> = ({ page, tota
         onClick={() => onChange(Math.max(1, page - 1))}
         disabled={disabled || page === 1}
         className={cn(
-          "h-6 w-6 p-0 rounded-lg transition-colors flex items-center justify-center",
+          "h-6 w-6 p-0 transition-colors flex items-center justify-center",
+          btnRadiusClass,
           disabled || page === 1 ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
         )}
         title={t("previousPage")}
@@ -391,7 +417,8 @@ export const CompactPagination: React.FC<CompactPaginationProps> = ({ page, tota
         onClick={() => onChange(Math.min(totalPages, page + 1))}
         disabled={disabled || page === totalPages}
         className={cn(
-          "h-6 w-6 p-0 rounded-lg transition-colors flex items-center justify-center",
+          "h-6 w-6 p-0 transition-colors flex items-center justify-center",
+          btnRadiusClass,
           disabled || page === totalPages ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
         )}
         title={t("nextPage")}
@@ -403,7 +430,8 @@ export const CompactPagination: React.FC<CompactPaginationProps> = ({ page, tota
         onClick={() => onChange(totalPages)}
         disabled={disabled || page === totalPages}
         className={cn(
-          "h-6 w-6 p-0 rounded-lg transition-colors flex items-center justify-center",
+          "h-6 w-6 p-0 transition-colors flex items-center justify-center",
+          btnRadiusClass,
           disabled || page === totalPages ? "opacity-40 cursor-not-allowed" : "hover:bg-accent hover:text-accent-foreground",
         )}
         title={t("lastPage")}

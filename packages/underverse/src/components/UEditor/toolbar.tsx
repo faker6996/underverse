@@ -40,6 +40,8 @@ import {
 import React, { useRef, useState } from "react";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { cn } from "../../utils/cn";
+import { getItemBorderRadiusClass } from "../../utils/radius";
+import { useUnderverseUIConfig } from "../../contexts/UnderverseConfigContext";
 import { DropdownMenu, DropdownMenuItem } from "../DropdownMenu";
 import { Tooltip } from "../Tooltip";
 import { trackEditorInsertionPosition } from "./async-insertion-position";
@@ -262,6 +264,9 @@ export const ToolbarButton = React.forwardRef<
     className?: string;
   }
 >(({ onClick, onMouseDown, active, disabled, children, title, className }, ref) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = globalConfig.editor?.borderMode ?? globalConfig.borderMode;
+  const buttonRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
   const button = (
     <button
       ref={ref}
@@ -274,7 +279,8 @@ export const ToolbarButton = React.forwardRef<
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-150",
+        "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center transition-colors duration-150",
+        buttonRadiusClass,
         "gap-0.5 [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:shrink-0",
         "hover:bg-accent",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",

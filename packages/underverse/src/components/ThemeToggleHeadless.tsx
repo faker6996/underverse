@@ -7,6 +7,8 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useHydrated } from "../hooks/useHydrated";
 import { resolveUEditorPortalContainer } from "./overlay-portal-context";
+import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -23,6 +25,7 @@ export interface ThemeToggleHeadlessProps {
   className?: string;
   /** Resolve the document element that should receive the menu portal. */
   getPortalContainer?: () => HTMLElement | null;
+  borderMode?: BorderMode;
 }
 
 export default function ThemeToggleHeadless({
@@ -31,7 +34,11 @@ export default function ThemeToggleHeadless({
   labels,
   className,
   getPortalContainer,
+  borderMode,
 }: ThemeToggleHeadlessProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.dropdownMenu?.borderMode ?? globalConfig.borderMode;
+  const menuRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [isOpen, setIsOpen] = useState(false);
   const isHydrated = useHydrated();
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number } | null>(null);
@@ -88,7 +95,7 @@ export default function ThemeToggleHeadless({
           {portalContainer && dropdownPosition &&
             createPortal(
               <div
-                className="z-99999 bg-card border border-border/50 rounded-lg shadow-lg overflow-hidden"
+                className={cn("z-99999 bg-card border border-border/50 shadow-lg overflow-hidden", menuRadiusClass)}
                 style={{ position: "absolute", top: dropdownPosition.top, left: dropdownPosition.left, width: dropdownPosition.width }}
                 onMouseDown={(e) => e.stopPropagation()}
                 role="menu"

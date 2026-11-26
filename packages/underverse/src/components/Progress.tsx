@@ -1,7 +1,11 @@
+"use client";
+
 import React from "react";
 import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
-import { Check, X, Clock, AlertTriangle } from "lucide-react";
+import { Check, X, Clock } from "lucide-react";
+import { getBadgeBorderRadiusClass, getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `Progress` component. */
 interface ProgressProps {
@@ -17,6 +21,7 @@ interface ProgressProps {
   indeterminate?: boolean;
   description?: string;
   status?: "normal" | "error" | "complete";
+  borderMode?: BorderMode;
 }
 
 const variantStyles = {
@@ -48,7 +53,11 @@ export const Progress: React.FC<ProgressProps> = ({
   indeterminate = false,
   description,
   status = "normal",
+  borderMode,
 }) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.progress?.borderMode ?? globalConfig.borderMode;
+  const barRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
   const isComplete = status === "complete" || percentage >= 100;
   const isError = status === "error";
@@ -99,12 +108,13 @@ export const Progress: React.FC<ProgressProps> = ({
         aria-valuenow={indeterminate ? undefined : Math.round(percentage)}
         aria-labelledby={label ? labelId : undefined}
         aria-describedby={description ? descId : undefined}
-        className={cn("w-full bg-muted/50 rounded-full overflow-hidden backdrop-blur-sm", "border border-border/50", sizeStyles[size])}
+        className={cn("w-full bg-muted/50 overflow-hidden backdrop-blur-sm border border-border/50", barRadiusClass, sizeStyles[size])}
       >
         <div
           className={cn(
-            "h-full transition-all duration-700 ease-out rounded-full relative",
-            "before:absolute before:inset-0 before:rounded-full before:opacity-30",
+            "h-full transition-all duration-700 ease-out relative",
+            barRadiusClass,
+            "before:absolute before:inset-0 before:opacity-30",
             indeterminate && "animate-pulse",
             !indeterminate && variantStyles[variant],
             isComplete && "bg-linear-to-r from-success via-success/90 to-success shadow-sm shadow-success/20",
@@ -246,10 +256,14 @@ interface StepProgressProps {
   className?: string;
   variant?: "default" | "primary" | "success" | "warning" | "danger" | "info";
   size?: "sm" | "md" | "lg";
+  borderMode?: BorderMode;
 }
 
-export const StepProgress: React.FC<StepProgressProps> = ({ steps, currentStep, className, variant = "primary", size = "md" }) => {
+export const StepProgress: React.FC<StepProgressProps> = ({ steps, currentStep, className, variant = "primary", size = "md", borderMode }) => {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.progress?.borderMode ?? globalConfig.borderMode;
+  const stepRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const stepSizes = {
     sm: "w-6 h-6 text-xs",
     md: "w-8 h-8 text-sm",
@@ -273,7 +287,8 @@ export const StepProgress: React.FC<StepProgressProps> = ({ steps, currentStep, 
               {/* Step Circle */}
               <div
                 className={cn(
-                  "rounded-full border-2 flex items-center justify-center font-medium transition-all duration-300",
+                  "border-2 flex items-center justify-center font-medium transition-all duration-300",
+                  stepRadiusClass,
                   "shadow-sm hover:shadow-md",
                   stepSizes[size],
                   status === "completed" && ["border-success bg-success text-success-foreground", "shadow-success/20"],
@@ -316,21 +331,25 @@ interface MiniProgressProps {
   className?: string;
   variant?: "default" | "primary" | "success" | "warning" | "danger" | "info";
   showValue?: boolean;
+  borderMode?: BorderMode;
 }
 
-export const MiniProgress: React.FC<MiniProgressProps> = ({ value, max = 100, className, variant = "primary", showValue = false }) => {
+export const MiniProgress: React.FC<MiniProgressProps> = ({ value, max = 100, className, variant = "primary", showValue = false, borderMode }) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.progress?.borderMode ?? globalConfig.borderMode;
+  const barRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <div
-        className="flex-1 h-1.5 bg-muted/50 rounded-full overflow-hidden"
+        className={cn("flex-1 h-1.5 bg-muted/50 overflow-hidden", barRadiusClass)}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.round(percentage)}
       >
-        <div className={cn("h-full transition-all duration-500 ease-out rounded-full", variantStyles[variant])} style={{ width: `${percentage}%` }} />
+        <div className={cn("h-full transition-all duration-500 ease-out", barRadiusClass, variantStyles[variant])} style={{ width: `${percentage}%` }} />
       </div>
       {showValue && <span className="text-xs font-medium text-muted-foreground min-w-10 text-right">{Math.round(percentage)}%</span>}
     </div>
@@ -345,10 +364,14 @@ interface BatteryProgressProps {
   className?: string;
   charging?: boolean;
   showValue?: boolean;
+  borderMode?: BorderMode;
 }
 
-export const BatteryProgress: React.FC<BatteryProgressProps> = ({ value, max = 100, className, charging = false, showValue = false }) => {
+export const BatteryProgress: React.FC<BatteryProgressProps> = ({ value, max = 100, className, charging = false, showValue = false, borderMode }) => {
   const gi18n = useGlobalI18n();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.progress?.borderMode ?? globalConfig.borderMode;
+  const batteryRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
   const getVariant = () => {
     if (charging) return "info";
@@ -368,11 +391,11 @@ export const BatteryProgress: React.FC<BatteryProgressProps> = ({ value, max = 1
         aria-valuenow={Math.round(percentage)}
       >
         {/* Battery outline */}
-        <div className="w-6 h-3 border-2 border-foreground/20 rounded-md relative">
+        <div className={cn("w-6 h-3 border-2 border-foreground/20 relative", batteryRadiusClass)}>
           <div className="absolute -right-1 top-0.5 w-0.5 h-1 bg-foreground/20 rounded-r-sm" />
           {/* Battery fill */}
           <div
-            className={cn("h-full transition-all duration-500 ease-out rounded-md", variantStyles[getVariant()], charging && "animate-pulse")}
+            className={cn("h-full transition-all duration-500 ease-out", batteryRadiusClass, variantStyles[getVariant()], charging && "animate-pulse")}
             style={{ width: `${percentage}%` }}
           />
         </div>
@@ -397,9 +420,13 @@ interface SegmentedProgressProps {
   className?: string;
   variant?: "default" | "primary" | "success" | "warning" | "danger" | "info";
   size?: "sm" | "md" | "lg";
+  borderMode?: BorderMode;
 }
 
-export const SegmentedProgress: React.FC<SegmentedProgressProps> = ({ segments, activeSegments, className, variant = "primary", size = "md" }) => {
+export const SegmentedProgress: React.FC<SegmentedProgressProps> = ({ segments, activeSegments, className, variant = "primary", size = "md", borderMode }) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.progress?.borderMode ?? globalConfig.borderMode;
+  const barRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const segmentSizes = {
     sm: "h-1",
     md: "h-2",
@@ -412,7 +439,8 @@ export const SegmentedProgress: React.FC<SegmentedProgressProps> = ({ segments, 
         <div
           key={index}
           className={cn(
-            "flex-1 rounded-full transition-all duration-300",
+            "flex-1 transition-all duration-300",
+            barRadiusClass,
             segmentSizes[size],
             index < activeSegments ? variantStyles[variant] : "bg-muted/50",
           )}
@@ -433,6 +461,7 @@ interface LoadingProgressProps {
   status?: "loading" | "complete" | "error" | "paused";
   speed?: string;
   timeRemaining?: string;
+  borderMode?: BorderMode;
 }
 
 export const LoadingProgress: React.FC<LoadingProgressProps> = ({
@@ -444,7 +473,11 @@ export const LoadingProgress: React.FC<LoadingProgressProps> = ({
   status = "loading",
   speed,
   timeRemaining,
+  borderMode,
 }) => {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.progress?.borderMode ?? globalConfig.borderMode;
+  const barRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
 
   const getStatusIcon = () => {
@@ -486,7 +519,7 @@ export const LoadingProgress: React.FC<LoadingProgressProps> = ({
 
       {/* Progress Bar */}
       <div
-        className="w-full h-2 bg-muted/50 rounded-full overflow-hidden"
+        className={cn("w-full h-2 bg-muted/50 overflow-hidden", barRadiusClass)}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={max}
@@ -495,7 +528,8 @@ export const LoadingProgress: React.FC<LoadingProgressProps> = ({
       >
         <div
           className={cn(
-            "h-full transition-all duration-300 ease-out rounded-full",
+            "h-full transition-all duration-300 ease-out",
+            barRadiusClass,
             variantStyles[getStatusColor()],
             status === "loading" && "animate-pulse",
           )}

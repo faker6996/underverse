@@ -1,195 +1,188 @@
 "use client";
 
 import { useState } from "react";
-import { UnderverseConfigProvider, Button, Input, Combobox, Card, Table, TableHeader, TableRow, TableHead, TableBody, TableCell, DropdownMenu, DropdownMenuItem, ColorPicker, Modal, DateTimePicker, CategoryTreeSelect, RadioGroup, RadioGroupItem } from "@underverse-ui/underverse";
+import {
+  UnderverseConfigProvider,
+  BORDER_MODE_PRESETS,
+  type BorderModePreset,
+  Alert,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  CategoryTreeSelect,
+  Checkbox,
+  ColorPicker,
+  Combobox,
+  DateTimePicker,
+  DropdownMenu,
+  DropdownMenuItem,
+  Input,
+  Modal,
+  Pagination,
+  Progress,
+  RadioGroup,
+  RadioGroupItem,
+  Slider,
+  Switch,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+} from "@underverse-ui/underverse";
 import CodeBlock from "../_components/CodeBlock";
-import { Tabs } from "@/components/ui/Tab";
 import { useTranslations } from "next-intl";
 import { PropsDocsTable, type PropsRow } from "./PropsDocsTabPattern";
 
 export default function ConfigProviderExample() {
   const t = useTranslations("DocsUnderverse");
-  const code = `import { UnderverseConfigProvider, Button, Input, ColorPicker, DateTimePicker, CategoryTreeSelect, RadioGroup, RadioGroupItem, Modal } from "@underverse-ui/underverse";
+  const [activePreset, setActivePreset] = useState<BorderModePreset>("smooth");
+  const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState(true);
+  const [switched, setSwitched] = useState(true);
+  const [sliderVal, setSliderVal] = useState(65);
+  const [page, setPage] = useState(2);
+
+  const code = `import {
+  UnderverseConfigProvider,
+  Alert, Badge, Button, Card, Checkbox, Combobox,
+  DateTimePicker, DropdownMenu, DropdownMenuItem,
+  Input, Modal, Pagination, Progress, Slider, Switch, Table, Tabs
+} from "@underverse-ui/underverse";
 
 function App() {
-  const [open, setOpen] = useState(false);
-
   return (
     <UnderverseConfigProvider
       config={{
-        // Global default border mode for all components
-        borderMode: "xl",
-        // Override specifically for inputs
-        input: {
-          borderMode: "md",
-        },
-        button: {
-          borderMode: "2xl",
-        },
-        card: {
-          borderMode: "md",
-        },
-        table: {
-          borderMode: "md",
-        },
-        dropdownMenu: {
-          borderMode: "md",
-        },
-        modal: {
-          borderMode: "xl",
-        }
+        // One global setting scales every component proportionally:
+        // "none" | "sharp" | "smooth" | "pill" (or Tailwind "sm".."full")
+        borderMode: "${activePreset}",
       }}
     >
-      <div className="space-y-4 p-4 border rounded-xl bg-muted/20">
-        <Input placeholder="Inherits 'md' from input config" />
-        <ColorPicker placeholder="Inherits 'md' from input config" />
-        <DateTimePicker onChange={() => {}} placeholder="Inherits 'md' from input config" />
-        
-        <CategoryTreeSelect 
-          categories={[{ id: 1, name: "Option 1" }]} 
-          placeholder="Inherits 'xl' from global config" 
-        />
-
-        <RadioGroup value="1" onValueChange={() => {}} variant="card">
-          <RadioGroupItem value="1" label="Inherits 'xl' from global config" />
-        </RadioGroup>
-
-        <Button className="w-full" onClick={() => setOpen(true)}>Inherits '2xl' from button config</Button>
-
-        <Modal isOpen={open} onClose={() => setOpen(false)} title="Example Modal">
-          <p>Inherits 'xl' from modal config</p>
-        </Modal>
-      </div>
+      {/* Controls, panels, badges, alerts, overlays, tables, pickers all follow "${activePreset}" */}
+      <Card title="Profile Settings">
+        <Input placeholder="Full name" />
+        <Checkbox label="Receive updates" defaultChecked />
+        <Switch checked={true} onCheckedChange={() => {}} label="Enabled" />
+        <Button>Save changes</Button>
+      </Card>
     </UnderverseConfigProvider>
   );
 }`;
 
-  const [open, setOpen] = useState(false);
-
   const demo = (
-    <div className="space-y-4">
-      <p className="text-muted-foreground">
-        Use <code>UnderverseConfigProvider</code> to set default UI styles and behaviors across all components without passing props to each one.
-      </p>
-      <UnderverseConfigProvider
-        config={{
-          borderMode: "xl",
-          input: {
-            borderMode: "md",
-          },
-          button: {
-            borderMode: "2xl",
-          },
-          card: {
-            borderMode: "md",
-          },
-          table: {
-            borderMode: "md",
-          },
-          dropdownMenu: {
-            borderMode: "md",
-          },
-          modal: {
-            borderMode: "3xl",
-          }
-        }}
-      >
-        <div className="space-y-4 p-6 border rounded-xl bg-background/50 backdrop-blur-sm max-w-sm mx-auto shadow-sm relative z-0">
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground ml-1">Input (Config: md)</span>
-            <Input placeholder="Input element" />
-          </div>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Switch the global <code>borderMode</code> below — every Underverse component inside <code>UnderverseConfigProvider</code> adapts proportionally.
+        </p>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-1">
+          {BORDER_MODE_PRESETS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setActivePreset(preset)}
+              className={`px-3 py-1 text-xs font-medium capitalize transition-colors rounded-md ${
+                activePreset === preset
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+      </div>
 
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground ml-1">Color Picker (Config: input md)</span>
-            <ColorPicker value="#4f46e5" onChange={() => {}} />
-          </div>
-          
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground ml-1">Button (Config: 2xl)</span>
-            <Button className="w-full">Button element</Button>
-          </div>
-          
-          <div className="pt-4 border-t">
-            <div className="space-y-1.5">
-              <span className="text-xs font-medium text-muted-foreground ml-1">Combobox (Fallback to global: xl)</span>
-              <Combobox 
-                placeholder="Combobox element" 
-                options={[{ value: '1', label: 'Option 1' }]} 
-                onChange={() => {}} 
+      <UnderverseConfigProvider config={{ borderMode: activePreset }}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card title="Controls & Inputs" description={`Global borderMode="${activePreset}"`}>
+            <div className="space-y-3.5">
+              <Input placeholder="Text input" />
+              <Combobox
+                placeholder="Select option"
+                options={[
+                  { value: "1", label: "Design System" },
+                  { value: "2", label: "Engineering" },
+                ]}
+                onChange={() => {}}
               />
-            </div>
-
-            <div className="space-y-1.5 mt-4">
-              <span className="text-xs font-medium text-muted-foreground ml-1">Date Time Picker (Config: input md)</span>
-              <DateTimePicker 
-                onChange={() => {}} 
-                placeholder="Select date and time"
-              />
-            </div>
-
-            <div className="space-y-1.5 mt-4">
-              <span className="text-xs font-medium text-muted-foreground ml-1">Category Tree (Fallback to global: xl)</span>
-              <CategoryTreeSelect 
-                categories={[{ id: 1, name: "Technology" }, { id: 2, name: "Design", parent_id: 1 }]} 
+              <DateTimePicker onChange={() => {}} placeholder="Select date & time" />
+              <CategoryTreeSelect
+                categories={[
+                  { id: 1, name: "Technology" },
+                  { id: 2, name: "Design", parent_id: 1 },
+                ]}
                 placeholder="Select category"
               />
+              <ColorPicker value="#4f46e5" onChange={() => {}} />
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <Checkbox checked={checked} onChange={(e) => setChecked(e.target.checked)} label="Checkbox" />
+                <Switch checked={switched} onCheckedChange={setSwitched} label="Switch" />
+              </div>
+              <Slider value={sliderVal} onChange={setSliderVal} showValue label="Opacity" />
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button onClick={() => setOpen(true)}>Open Modal</Button>
+                <DropdownMenu trigger={<Button variant="outline">Menu</Button>}>
+                  <DropdownMenuItem label="Action 1" />
+                  <DropdownMenuItem label="Action 2" />
+                </DropdownMenu>
+              </div>
             </div>
+          </Card>
 
-            <div className="space-y-1.5 mt-4">
-              <span className="text-xs font-medium text-muted-foreground ml-1">Radio Group Card (Fallback to global: xl)</span>
-              <RadioGroup value="1" onValueChange={() => {}} variant="card">
-                <RadioGroupItem value="1" label="Option 1" description="This is a card style radio" />
-              </RadioGroup>
-            </div>
-          </div>
+          <div className="space-y-4">
+            <Alert
+              variant="info"
+              title="Synchronized Radius"
+              description="Alerts, badges, tabs, progress bars, tables, avatars, and pagination all follow the active borderMode."
+            />
 
-          <div className="pt-4 border-t">
-            <div className="space-y-1.5">
-              <span className="text-xs font-medium text-muted-foreground ml-1">Modal (Config: 3xl)</span>
-              <Button borderMode="sm" variant="outline" className="w-full" onClick={() => setOpen(true)}>
-                Open Modal
-              </Button>
-              <Modal isOpen={open} onClose={() => setOpen(false)} title="Global Config Modal">
-                <div className="p-4 text-sm text-muted-foreground">
-                  Notice how this modal container uses the &apos;3xl&apos; border radius configured in the global UnderverseUIConfig provider.
+            <Card title="Feedback, Navigation & Data">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Avatar fallback="UV" size="sm" />
+                  <Badge variant="primary">Primary</Badge>
+                  <Badge variant="success">Active</Badge>
+                  <Badge variant="outline">Outline</Badge>
                 </div>
-              </Modal>
-            </div>
-            
-            <div className="space-y-1.5 mt-4">
-              <span className="text-xs font-medium text-muted-foreground ml-1">Card (Config: md)</span>
-              <Card title="Card Title" description="Card Content Description" />
-            </div>
 
-            <div className="space-y-1.5 mt-4">
-              <span className="text-xs font-medium text-muted-foreground ml-1">Table (Config: md)</span>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Header</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell>Row Data</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </div>
-            
-            <div className="space-y-1.5 mt-4">
-              <span className="text-xs font-medium text-muted-foreground ml-1">DropdownMenu (Config: md)</span>
-              <DropdownMenu
-                trigger={<Button variant="outline" className="w-full">Open Dropdown Menu</Button>}
-              >
-                <DropdownMenuItem label="Option 1" />
-                <DropdownMenuItem label="Option 2" />
-                <DropdownMenuItem label="Option 3" />
-              </DropdownMenu>
-            </div>
+                <Progress value={sliderVal} showValue label="Completion" />
+
+                <RadioGroup value="1" onValueChange={() => {}} variant="card">
+                  <RadioGroupItem value="1" label="Card Radio Option" description="Follows panel radius scale" />
+                </RadioGroup>
+
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Component</TableHead>
+                      <TableHead>Mode</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell>Table & Cells</TableCell>
+                      <TableCell>{activePreset}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+
+                <Pagination page={page} totalPages={5} onChange={setPage} size="sm" />
+              </div>
+            </Card>
           </div>
         </div>
+
+        <Modal isOpen={open} onClose={() => setOpen(false)} title={`Modal (${activePreset})`}>
+          <p className="text-sm text-muted-foreground">
+            This modal surface and its close button inherit <code>borderMode=&quot;{activePreset}&quot;</code> automatically from{" "}
+            <code>UnderverseConfigProvider</code>.
+          </p>
+        </Modal>
       </UnderverseConfigProvider>
     </div>
   );
@@ -203,15 +196,13 @@ function App() {
     },
     {
       property: "config",
-      description: "Global defaults and component-specific border mode overrides.",
+      description: "Global borderMode preset (none | sharp | smooth | pill | sm..full) and per-component overrides.",
       type: "UnderverseUIConfig",
       default: "undefined",
     },
   ];
   const order = ["children", "config"];
-  const docs = (
-    <PropsDocsTable rows={rows} order={order} />
-  );
+  const docs = <PropsDocsTable rows={rows} order={order} />;
 
   return (
     <Tabs

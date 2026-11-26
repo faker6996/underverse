@@ -5,6 +5,8 @@ import { Slider } from "./Slider";
 import { cn } from "../utils/cn";
 import { Dot, Maximize2, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 import React from "react";
+import { getBadgeBorderRadiusClass, getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 function resolveKeyboardEventElement(target: EventTarget | null) {
   if (target instanceof Element) return target;
@@ -68,6 +70,7 @@ export interface OverlayControlsProps {
   autoHideDelay?: number; // ms, default 3000
   // Keyboard shortcuts
   enableKeyboardShortcuts?: boolean; // default true
+  borderMode?: BorderMode;
 }
 
 export default function OverlayControls({
@@ -96,7 +99,14 @@ export default function OverlayControls({
   autoHide = false,
   autoHideDelay = 3000,
   enableKeyboardShortcuts = true,
+  borderMode,
 }: OverlayControlsProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.media?.borderMode ?? globalConfig.borderMode;
+  const feedbackRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const previewRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-xl";
+  const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
+  const badgeRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const hoverClasses = showOnHover
     ? "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
     : "opacity-100 pointer-events-auto";
@@ -356,7 +366,7 @@ export default function OverlayControls({
                 : "justify-center",
           )}
         >
-          <div className="bg-black/50 backdrop-blur-sm rounded-2xl px-6 py-4 shadow-xl border border-white/10 animate-in fade-in zoom-in duration-200">
+          <div className={cn("bg-black/50 backdrop-blur-sm px-6 py-4 shadow-xl border border-white/10 animate-in fade-in zoom-in duration-200", feedbackRadiusClass)}>
             {keyboardFeedback.type === "play" && <Play className="w-16 h-16 text-white" fill="white" />}
             {keyboardFeedback.type === "pause" && <Pause className="w-16 h-16 text-white" fill="white" />}
             {keyboardFeedback.type === "seek" && (
@@ -422,12 +432,12 @@ export default function OverlayControls({
             {previewData && (
               <div className="absolute bottom-full mb-2 transform -translate-x-1/2 pointer-events-none z-30" style={{ left: `${previewData.x}px` }}>
                 {previewData.url ? (
-                  <div className="bg-background/95 backdrop-blur rounded-xl border border-border/50 shadow-lg overflow-hidden">
+                  <div className={cn("bg-background/95 backdrop-blur border border-border/50 shadow-lg overflow-hidden", previewRadiusClass)}>
                     <img src={previewData.url} alt="Preview" className="w-40 h-24 object-cover" />
                     <div className="px-2 py-1 text-xs font-mono text-center bg-background/80">{formatTime(previewData.time)}</div>
                   </div>
                 ) : (
-                  <div className="px-3 py-1.5 rounded-md bg-background/90 backdrop-blur border border-border/50 shadow-lg">
+                  <div className={cn("px-3 py-1.5 bg-background/90 backdrop-blur border border-border/50 shadow-lg", itemRadiusClass)}>
                     <div className="text-xs font-mono text-center">{formatTime(previewData.time)}</div>
                   </div>
                 )}
@@ -475,7 +485,7 @@ export default function OverlayControls({
                 )}
 
                 {(showTime ?? true) && (
-                  <span className="px-3 py-1 rounded-full text-xs font-mono bg-background/60 text-foreground shadow-sm border border-border/50 whitespace-nowrap">
+                  <span className={cn("px-3 py-1 text-xs font-mono bg-background/60 text-foreground shadow-sm border border-border/50 whitespace-nowrap", badgeRadiusClass)}>
                     {formatTime(dragValue)} / {formatTime(max)}
                   </span>
                 )}
@@ -531,7 +541,7 @@ export default function OverlayControls({
                       {rate}x
                     </Button>
                     {rateOpen && (
-                      <div className="absolute bottom-9 right-0 bg-background/90 backdrop-blur rounded-md border border-border/50 shadow-lg p-1 z-30">
+                      <div className={cn("absolute bottom-9 right-0 bg-background/90 backdrop-blur border border-border/50 shadow-lg p-1 z-30", itemRadiusClass)}>
                         {[0.5, 0.75, 1, 1.25, 1.5].map((r) => (
                           <button
                             key={r}
@@ -539,7 +549,7 @@ export default function OverlayControls({
                               onChangeRate(r);
                               setRateOpen(false);
                             }}
-                            className={cn("block w-full text-left px-3 py-1 text-sm rounded-lg hover:bg-accent", rate === r && "bg-accent")}
+                            className={cn("block w-full text-left px-3 py-1 text-sm hover:bg-accent", itemRadiusClass, rate === r && "bg-accent")}
                           >
                             {r}x
                           </button>

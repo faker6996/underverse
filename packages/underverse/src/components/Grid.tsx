@@ -1,5 +1,9 @@
+"use client";
+
 import React, { useId } from "react";
 import { cn } from "../utils/cn";
+import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type Breakpoint = "sm" | "md" | "lg" | "xl" | "2xl";
 
@@ -51,6 +55,8 @@ export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
   animated?: boolean;
   /** Apply Card-like outline (rounded + border + bg-card). @deprecated Use variant="card" instead */
   outlined?: boolean;
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }
 
 /** Public props for the `GridItem` component. */
@@ -78,6 +84,8 @@ export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
   hoverable?: boolean;
   /** Add animation delay (in ms). */
   animationDelay?: number;
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }
 
 const BP_MIN: Record<Breakpoint, number> = {
@@ -109,18 +117,18 @@ function joinAreas(areas?: string | string[]) {
   return Array.isArray(areas) ? areas.join(" ") : areas;
 }
 
-function getVariantClasses(variant: GridVariant = "default", outlined?: boolean): string {
+function getVariantClasses(variant: GridVariant = "default", outlined?: boolean, radiusClass = "rounded-2xl md:rounded-3xl"): string {
   // Handle deprecated outlined prop
   if (outlined) {
-    return "rounded-2xl md:rounded-3xl bg-card text-card-foreground border border-border/50 shadow-sm";
+    return cn(radiusClass, "bg-card text-card-foreground border border-border/50 shadow-sm");
   }
 
   const variants: Record<GridVariant, string> = {
     default: "",
-    bordered: "border border-border/50 rounded-2xl md:rounded-3xl",
-    card: "rounded-2xl md:rounded-3xl bg-card text-card-foreground border border-border/50 shadow-sm",
-    flat: "bg-muted/30 rounded-2xl md:rounded-3xl",
-    glass: "bg-background/80 backdrop-blur-sm border border-border/50 rounded-2xl md:rounded-3xl shadow-lg",
+    bordered: cn("border border-border/50", radiusClass),
+    card: cn(radiusClass, "bg-card text-card-foreground border border-border/50 shadow-sm"),
+    flat: cn("bg-muted/30", radiusClass),
+    glass: cn("bg-background/80 backdrop-blur-sm border border-border/50 shadow-lg", radiusClass),
   };
 
   return variants[variant] || "";
@@ -147,6 +155,7 @@ const GridRoot = React.forwardRef<HTMLDivElement, GridProps>(
       variant = "default",
       animated = false,
       outlined = false,
+      borderMode,
       className,
       style,
       children,
@@ -154,6 +163,9 @@ const GridRoot = React.forwardRef<HTMLDivElement, GridProps>(
     },
     ref,
   ) => {
+    const globalConfig = useUnderverseUIConfig();
+    const resolvedBorderMode = borderMode ?? globalConfig.section?.borderMode ?? globalConfig.borderMode;
+    const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
     const id = useId().replace(/[:]/g, "");
     const baseClass = `uv-grid-${id}`;
 
@@ -205,7 +217,7 @@ const GridRoot = React.forwardRef<HTMLDivElement, GridProps>(
     return (
       <div
         ref={ref}
-        className={cn(baseClass, getVariantClasses(variant, outlined), animated && "transition-all duration-300 ease-in-out", className)}
+        className={cn(baseClass, getVariantClasses(variant, outlined, panelRadiusClass), animated && "transition-all duration-300 ease-in-out", className)}
         style={style}
         {...rest}
       >
@@ -233,12 +245,16 @@ export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(
       order,
       hoverable = false,
       animationDelay,
+      borderMode,
       style,
       className,
       ...rest
     },
     ref,
   ) => {
+    const globalConfig = useUnderverseUIConfig();
+    const resolvedBorderMode = borderMode ?? globalConfig.section?.borderMode ?? globalConfig.borderMode;
+    const itemRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
     const st: React.CSSProperties = { ...style };
     if (colSpan != null) st.gridColumn = `span ${colSpan} / span ${colSpan}`;
     if (rowSpan != null) st.gridRow = `span ${rowSpan} / span ${rowSpan}`;
@@ -268,7 +284,7 @@ export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(
         <div
           ref={ref}
           className={cn(
-            "rounded-2xl md:rounded-3xl",
+            itemRadiusClass,
             hoverable && "transition-all duration-200 hover:scale-[1.02] hover:shadow-md cursor-pointer",
             className,
           )}

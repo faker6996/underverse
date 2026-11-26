@@ -331,7 +331,23 @@ export type { UnderverseProviderProps } from "./contexts/translation-adapter";
 /** Provider for global component configuration (e.g., border radius defaults). */
 export { UnderverseConfigProvider, useUnderverseUIConfig } from "./contexts/UnderverseConfigContext";
 /** Public UI config types. */
-export type { UnderverseUIConfig, UnderverseConfigProviderProps } from "./contexts/UnderverseConfigContext";
+export type { ComponentBorderConfig, UnderverseUIConfig, UnderverseConfigProviderProps } from "./contexts/UnderverseConfigContext";
+/** Border radius presets and role-based radius resolution helpers. */
+export {
+  STANDARD_BORDER_MODES,
+  BORDER_MODE_PRESETS,
+  CUSTOM_BORDER_MAP,
+  BORDER_MODE_DOCS_TYPE,
+  getBorderRadiusClass,
+  getPanelBorderRadiusClass,
+  getItemBorderRadiusClass,
+  getBadgeBorderRadiusClass,
+  getCheckboxBorderRadiusClass,
+  getSwitchBorderRadiusClass,
+  getDirectionalBorderRadiusClass,
+} from "./utils/radius";
+/** Public border radius mode types. */
+export type { BorderMode, BorderModePreset, StandardBorderMode, CustomBorderMode, BorderRadiusSide } from "./utils/radius";
 
 // Smart hooks that read NextIntlAdapter or fallback to internal translations
 /** Smart translation hooks that prefer `next-intl` and fall back to internal messages. */

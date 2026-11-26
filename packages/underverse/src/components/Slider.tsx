@@ -4,6 +4,8 @@ import * as React from "react";
 import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { formControlLabelClass } from "../constants/form-control-size";
+import { getBadgeBorderRadiusClass, getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `Slider` component. */
 interface SliderProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "size"> {
@@ -36,6 +38,7 @@ interface SliderProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 
   showTooltip?: boolean; // Show tooltip on hover/drag
   tooltipClassName?: string;
   useGradient?: boolean; // Use gradient fill for progress
+  borderMode?: BorderMode;
 }
 
 const SIZE_STYLES = {
@@ -66,19 +69,22 @@ function SliderTooltip({
   position,
   visible,
   sizeClassName,
+  radiusClass,
   tooltipClassName,
 }: {
   displayValue: string;
   position: number;
   visible: boolean;
   sizeClassName: string;
+  radiusClass: string;
   tooltipClassName?: string;
 }) {
   return (
     <div
       className={cn(
         "absolute pointer-events-none transition-all duration-200 ease-out",
-        "bg-popover text-popover-foreground rounded-lg shadow-lg border border-border/50",
+        "bg-popover text-popover-foreground shadow-lg border border-border/50",
+        radiusClass,
         "whitespace-nowrap font-medium -translate-x-1/2 z-50",
         sizeClassName,
         visible ? "opacity-100 -translate-y-10 scale-100" : "opacity-0 -translate-y-8 scale-95",
@@ -129,11 +135,16 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
       showTooltip = true,
       tooltipClassName,
       useGradient = true,
+      borderMode,
       ...props
     },
     ref,
   ) => {
     const gi18n = useGlobalI18n();
+    const globalConfig = useUnderverseUIConfig();
+    const resolvedBorderMode = borderMode ?? globalConfig.slider?.borderMode ?? globalConfig.borderMode;
+    const trackRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
+    const tooltipRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
     const isRange = mode === "range";
     const trackRef = React.useRef<HTMLDivElement>(null);
     const [internalValue, setInternalValue] = React.useState<number>(defaultValue);
@@ -308,12 +319,13 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
           onMouseLeave={() => setIsHovering(false)}
         >
           {/* Track background */}
-          <div className={cn("w-full rounded-full bg-secondary relative overflow-hidden shadow-inner", sizeStyles.track, trackClassName)}>
+          <div className={cn("w-full bg-secondary relative overflow-hidden shadow-inner", trackRadiusClass, sizeStyles.track, trackClassName)}>
             {/* Progress fill */}
             {isRange ? (
               <div
                 className={cn(
-                  "absolute top-0 h-full rounded-full transition-all duration-150",
+                  "absolute top-0 h-full transition-all duration-150",
+                  trackRadiusClass,
                   useGradient
                     ? "bg-linear-to-r from-primary via-primary to-primary/80 shadow-[0_0_8px_rgba(var(--primary-rgb,147,51,234),0.3)]"
                     : "bg-primary",
@@ -323,7 +335,8 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
             ) : (
               <div
                 className={cn(
-                  "absolute left-0 top-0 h-full rounded-full transition-all duration-150",
+                  "absolute left-0 top-0 h-full transition-all duration-150",
+                  trackRadiusClass,
                   useGradient
                     ? "bg-linear-to-r from-primary via-primary to-primary/80 shadow-[0_0_8px_rgba(var(--primary-rgb,147,51,234),0.3)]"
                     : "bg-primary",
@@ -340,6 +353,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
               position={percentage}
               visible={tooltipVisible}
               sizeClassName={sizeStyles.tooltip}
+              radiusClass={tooltipRadiusClass}
               tooltipClassName={tooltipClassName}
             />
           )}
@@ -350,6 +364,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
                 position={rangeStartPct}
                 visible={tooltipVisible}
                 sizeClassName={sizeStyles.tooltip}
+                radiusClass={tooltipRadiusClass}
                 tooltipClassName={tooltipClassName}
               />
               <SliderTooltip
@@ -357,6 +372,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
                 position={rangeEndPct}
                 visible={tooltipVisible}
                 sizeClassName={sizeStyles.tooltip}
+                radiusClass={tooltipRadiusClass}
                 tooltipClassName={tooltipClassName}
               />
             </>
@@ -367,7 +383,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
             const baseInputClassName = cn(
               // Base styles
               "absolute w-full h-full appearance-none bg-transparent cursor-pointer",
-              !noFocus && "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded-full",
+              !noFocus && cn("focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background", trackRadiusClass),
               noFocus && "outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none",
 
               // Webkit styles for thumb

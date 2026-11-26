@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { cn } from "../utils/cn";
 import { X } from "lucide-react";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
-import { getBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `Modal` component. */
@@ -84,7 +84,8 @@ const Modal: React.FC<ModalProps> = ({
 }) => {
   const gi18n = useGlobalI18n();
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.borderMode;
+  const resolvedBorderMode = borderMode ?? globalConfig.modal?.borderMode ?? globalConfig.borderMode;
+  const closeBtnRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [isMounted, setIsMounted] = React.useState(false);
   const [isVisible, setIsVisible] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(true);
@@ -298,7 +299,8 @@ const Modal: React.FC<ModalProps> = ({
                 onClick={onClose}
                 aria-label={gi18n.closeModal ?? "Close modal"}
                 className={cn(
-                  "rounded-lg opacity-70 ring-offset-background transition-opacity",
+                  "opacity-70 ring-offset-background transition-opacity",
+                  closeBtnRadiusClass,
                   "hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
                   "disabled:pointer-events-none ",
                 )}

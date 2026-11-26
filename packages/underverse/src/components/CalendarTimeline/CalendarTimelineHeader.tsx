@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Calendar, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, GripVertical, Plus } from "lucide-react";
 import { cn } from "../../utils/cn";
+import { getBorderRadiusClass, getPanelBorderRadiusClass } from "../../utils/radius";
+import { useUnderverseUIConfig } from "../../contexts/UnderverseConfigContext";
 import { useSmartLocale, useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../../contexts/GlobalI18nContext";
 import Button from "../Button";
@@ -74,6 +76,10 @@ export function CalendarTimelineHeader(props: {
   const gi18n = useGlobalI18n();
   const dt = useSmartTranslations("DateTimePicker");
   const locale = useSmartLocale();
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = globalConfig.calendar?.borderMode ?? globalConfig.borderMode;
+  const controlRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-full";
+  const popoverRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
 
   const [todayOpen, setTodayOpen] = React.useState(false);
   const [tempDate, setTempDate] = React.useState<Date>(() => now);
@@ -145,13 +151,13 @@ export function CalendarTimelineHeader(props: {
       <div className={cn("flex items-center justify-between gap-4", sizeConfig.headerPaddingClass)}>
         {/* Navigation Controls */}
         <div className="flex items-center gap-1.5 min-w-0">
-          <div className="flex items-center bg-muted/40 rounded-full p-1 gap-0.5">
+          <div className={cn("flex items-center bg-muted/40 p-1 gap-0.5", controlRadiusClass)}>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => navigate(-1)}
               aria-label={labels.prev}
-              className={cn(sizeConfig.controlButtonIconClass, "rounded-full hover:bg-card/80 transition-all duration-200")}
+              className={cn(sizeConfig.controlButtonIconClass, controlRadiusClass, "hover:bg-card/80 transition-all duration-200")}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -164,13 +170,14 @@ export function CalendarTimelineHeader(props: {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={cn(sizeConfig.controlButtonTextClass, "rounded-full hover:bg-card/80 font-medium transition-all duration-200")}
+                  className={cn(sizeConfig.controlButtonTextClass, controlRadiusClass, "hover:bg-card/80 font-medium transition-all duration-200")}
                 >
                   {labels.today}
                 </Button>
               }
               contentClassName={cn(
-                "w-auto p-0 rounded-2xl md:rounded-3xl overflow-hidden",
+                "w-auto p-0 overflow-hidden",
+                popoverRadiusClass,
               )}
             >
               <div className="max-w-[calc(100vw-1rem)] max-h-[calc(100vh-6rem)] overflow-auto">
@@ -196,7 +203,7 @@ export function CalendarTimelineHeader(props: {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="rounded-full text-muted-foreground hover:text-foreground"
+                        className={cn(controlRadiusClass, "text-muted-foreground hover:text-foreground")}
                         onClick={() => setTempDate(now)}
                       >
                         {labels.today}
@@ -219,7 +226,7 @@ export function CalendarTimelineHeader(props: {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="rounded-full text-muted-foreground hover:text-foreground"
+                    className={cn(controlRadiusClass, "text-muted-foreground hover:text-foreground")}
                     onClick={() => {
                       setTempDate(now);
                       setCalendarMonth(now);
@@ -227,7 +234,7 @@ export function CalendarTimelineHeader(props: {
                   >
                     {labels.today}
                   </Button>
-                  <Button size="sm" onClick={applyDateTime} className="rounded-full">
+                  <Button size="sm" onClick={applyDateTime} className={controlRadiusClass}>
                     {dt?.("done") || "Done"}
                   </Button>
                 </div>
@@ -238,7 +245,7 @@ export function CalendarTimelineHeader(props: {
               size="icon"
               onClick={() => navigate(1)}
               aria-label={labels.next}
-              className={cn(sizeConfig.controlButtonIconClass, "rounded-full hover:bg-card/80 transition-all duration-200")}
+              className={cn(sizeConfig.controlButtonIconClass, controlRadiusClass, "hover:bg-card/80 transition-all duration-200")}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -254,7 +261,7 @@ export function CalendarTimelineHeader(props: {
               icon={Plus}
               disabled={newEventDisabled}
               onClick={onNewEventClick}
-              className={cn(sizeConfig.controlButtonTextClass, "rounded-full font-medium transition-all duration-200 gap-1.5")}
+              className={cn(sizeConfig.controlButtonTextClass, controlRadiusClass, "font-medium transition-all duration-200 gap-1.5")}
             >
               <span className="hidden sm:inline">{newEventLabel}</span>
             </Button>
@@ -262,7 +269,7 @@ export function CalendarTimelineHeader(props: {
 
           {/* View Switcher */}
           {showViewSwitcher ? (
-            <div className="flex items-center bg-muted/40 rounded-full p-1 gap-0.5">
+            <div className={cn("flex items-center bg-muted/40 p-1 gap-0.5", controlRadiusClass)}>
               {resolvedAvailableViews.map((v) => (
                 <Button
                   key={v}
@@ -271,7 +278,8 @@ export function CalendarTimelineHeader(props: {
                   onClick={() => setView(v)}
                   className={cn(
                   sizeConfig.controlButtonTextClass,
-                  "rounded-full font-medium transition-all duration-200 gap-1.5",
+                  controlRadiusClass,
+                  "font-medium transition-all duration-200 gap-1.5",
                   activeView === v
                     ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
                     : "hover:bg-card/80 text-muted-foreground hover:text-foreground",

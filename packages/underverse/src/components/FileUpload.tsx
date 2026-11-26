@@ -22,6 +22,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { cn } from "../utils/cn";
+import { getBadgeBorderRadiusClass, getItemBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import Button from "./Button";
 import { useToast } from "./Toast";
 
@@ -82,6 +84,8 @@ export interface FileUploadProps {
   allowPreview?: boolean;
   /** Initial files */
   initialFiles?: UploadedFile[];
+  /** Border radius mode override */
+  borderMode?: BorderMode;
 }
 
 // ============================================================================
@@ -208,7 +212,15 @@ export default function FileUpload({
   showTypeIcons = true,
   allowPreview = true,
   initialFiles = [],
+  borderMode,
 }: FileUploadProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.upload?.borderMode ?? globalConfig.borderMode;
+  const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl";
+  const compactPanelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-xl";
+  const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-xl";
+  const subItemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
+  const progressRadiusClass = resolvedBorderMode ? getBadgeBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const [isDragging, setIsDragging] = useState(false);
   const [files, setFiles] = useState<UploadedFile[]>(initialFiles);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -437,7 +449,8 @@ export default function FileUpload({
       <div
         key={file.id}
         className={cn(
-          "group relative flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border/50 rounded-xl",
+          "group relative flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border/50",
+          itemRadiusClass,
           "transition-all duration-200 hover:bg-card hover:shadow-md hover:border-primary/20",
           file.status === "error" && "border-destructive/50 bg-destructive/5",
           file.status === "uploading" && "border-primary/30",
@@ -447,7 +460,8 @@ export default function FileUpload({
         {/* File Icon / Preview */}
         <div
           className={cn(
-            "shrink-0 rounded-lg overflow-hidden flex items-center justify-center",
+            "shrink-0 overflow-hidden flex items-center justify-center",
+            subItemRadiusClass,
             "bg-linear-to-br from-muted/50 to-muted",
             currentSize.fileIconSize,
           )}
@@ -489,9 +503,9 @@ export default function FileUpload({
 
           {/* Progress bar */}
           {file.status === "uploading" && (
-            <div className="mt-2 h-1 bg-muted rounded-full overflow-hidden">
+            <div className={cn("mt-2 h-1 bg-muted overflow-hidden", progressRadiusClass)}>
               <div
-                className="h-full bg-linear-to-r from-primary to-primary/70 rounded-full transition-all duration-300"
+                className={cn("h-full bg-linear-to-r from-primary to-primary/70 transition-all duration-300", progressRadiusClass)}
                 style={{ width: `${file.progress || 0}%` }}
               />
             </div>
@@ -551,7 +565,8 @@ export default function FileUpload({
   // Variant styles
   const variantStyles = {
     default: cn(
-      "border-2 border-dashed rounded-2xl",
+      "border-2 border-dashed",
+      panelRadiusClass,
       currentSize.padding,
       "text-center transition-all duration-300",
       isDragging && !disabled
@@ -560,13 +575,15 @@ export default function FileUpload({
       disabled && "opacity-50 cursor-not-allowed",
     ),
     compact: cn(
-      "border border-dashed rounded-xl p-4",
+      "border border-dashed p-4",
+      compactPanelRadiusClass,
       "flex items-center gap-4 transition-all duration-200",
       isDragging && !disabled ? "border-primary bg-primary/5" : "border-border/50 hover:border-primary/50",
       disabled && "opacity-50 cursor-not-allowed",
     ),
     minimal: cn(
-      "rounded-lg p-3 transition-all duration-200",
+      "p-3 transition-all duration-200",
+      subItemRadiusClass,
       isDragging && !disabled ? "bg-primary/10" : "hover:bg-muted/50",
       disabled && "opacity-50 cursor-not-allowed",
     ),
@@ -608,6 +625,7 @@ export default function FileUpload({
                 type="button"
                 variant="outline"
                 size={size === "lg" ? "md" : "sm"}
+                borderMode={resolvedBorderMode}
                 onClick={handleBrowseClick}
                 disabled={disabled}
                 className="relative overflow-hidden group/btn"
@@ -626,7 +644,7 @@ export default function FileUpload({
 
         {variant === "compact" && (
           <>
-            <div className={cn("shrink-0 rounded-lg flex items-center justify-center", "bg-primary/10", currentSize.iconSize)}>
+            <div className={cn("shrink-0 flex items-center justify-center", subItemRadiusClass, "bg-primary/10", currentSize.iconSize)}>
               <Upload className={cn("text-primary", size === "sm" ? "w-4 h-4" : "w-5 h-5")} />
             </div>
             <div className="flex-1 min-w-0">
@@ -635,7 +653,7 @@ export default function FileUpload({
                 {supportedFormatsText || `Max ${maxSize}MB • ${maxFiles} files`}
               </p>
             </div>
-            <Button type="button" variant="primary" size={size === "lg" ? "md" : "sm"} onClick={handleBrowseClick} disabled={disabled}>
+            <Button type="button" variant="primary" size={size === "lg" ? "md" : "sm"} borderMode={resolvedBorderMode} onClick={handleBrowseClick} disabled={disabled}>
               {browseText || t("browseFiles") || "Browse"}
             </Button>
           </>

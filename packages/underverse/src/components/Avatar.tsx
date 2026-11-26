@@ -1,6 +1,10 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "../utils/cn";
 import SmartImage from "./SmartImage";
+import { getSwitchBorderRadiusClass, type BorderMode } from "../utils/radius";
+import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 type StatusType = "online" | "offline" | "busy" | "away" | "none";
 
@@ -27,6 +31,8 @@ interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   imageLoading?: "lazy" | "eager";
   /** Native img `fetchpriority` attribute. Useful for hero/header avatars. */
   imageFetchPriority?: "high" | "low" | "auto";
+  /** Border radius mode override. Keeps circular in `smooth`/`pill`, adapts crisply in `none`/`sharp`. */
+  borderMode?: BorderMode;
 }
 
 const sizeClasses: Record<NonNullable<AvatarProps["size"]>, string> = {
@@ -62,17 +68,22 @@ export const Avatar = React.memo(function Avatar({
   imageStrategy = "img",
   imageLoading = "lazy",
   imageFetchPriority,
+  borderMode,
   className,
   onClick,
   ...props
 }: AvatarProps) {
+  const globalConfig = useUnderverseUIConfig();
+  const resolvedBorderMode = borderMode ?? globalConfig.avatar?.borderMode ?? globalConfig.borderMode;
+  const avatarRadiusClass = resolvedBorderMode ? getSwitchBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const hasValidSrc = !!(src && src.trim().length > 0);
   const fallbackText = (fallback || "?").trim().charAt(0).toUpperCase() || "?";
 
   return (
     <div
       className={cn(
-        "group relative inline-flex items-center justify-center overflow-visible rounded-full bg-muted text-foreground select-none transition-all duration-200 ease-soft",
+        "group relative inline-flex items-center justify-center overflow-visible bg-muted text-foreground select-none transition-all duration-200 ease-soft",
+        avatarRadiusClass,
         onClick && "cursor-pointer hover:ring-2 hover:ring-primary/50 hover:ring-offset-2 hover:shadow-lg active:scale-95",
         sizeClasses[size],
         className,
@@ -81,7 +92,7 @@ export const Avatar = React.memo(function Avatar({
       {...props}
     >
       {/* Avatar image container - needs overflow-hidden separately */}
-      <div className="absolute inset-0 overflow-hidden rounded-full">
+      <div className={cn("absolute inset-0 overflow-hidden", avatarRadiusClass)}>
         {hasValidSrc && imageStrategy === "img" && (
           <img
             src={src}
@@ -101,7 +112,7 @@ export const Avatar = React.memo(function Avatar({
             fill
             ratioClass={undefined}
             className="h-full w-full"
-            roundedClass="rounded-full"
+            roundedClass={avatarRadiusClass}
             fit="cover"
             objectPosition="center"
             quality={80}

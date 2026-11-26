@@ -3,37 +3,45 @@
 import * as React from "react";
 import type { BorderMode } from "../utils/radius";
 
+export interface ComponentBorderConfig {
+  borderMode?: BorderMode;
+}
+
 export interface UnderverseUIConfig {
   /** Global default border mode for all components that support it */
   borderMode?: BorderMode;
-  button?: {
-    borderMode?: BorderMode;
-  };
-  input?: {
-    borderMode?: BorderMode;
-  };
-  combobox?: {
-    borderMode?: BorderMode;
-  };
-  datePicker?: {
-    borderMode?: BorderMode;
-  };
-  card?: {
-    borderMode?: BorderMode;
-  };
-  table?: {
-    borderMode?: BorderMode;
-  };
-  popover?: {
-    borderMode?: BorderMode;
-  };
-  dropdownMenu?: {
-    borderMode?: BorderMode;
-  };
-  modal?: {
-    borderMode?: BorderMode;
-  };
-  // Future component configs can be added here
+  button?: ComponentBorderConfig;
+  input?: ComponentBorderConfig;
+  combobox?: ComponentBorderConfig;
+  datePicker?: ComponentBorderConfig;
+  card?: ComponentBorderConfig;
+  table?: ComponentBorderConfig;
+  popover?: ComponentBorderConfig;
+  dropdownMenu?: ComponentBorderConfig;
+  modal?: ComponentBorderConfig;
+  sheet?: ComponentBorderConfig;
+  alert?: ComponentBorderConfig;
+  badge?: ComponentBorderConfig;
+  toast?: ComponentBorderConfig;
+  tooltip?: ComponentBorderConfig;
+  tabs?: ComponentBorderConfig;
+  pagination?: ComponentBorderConfig;
+  checkbox?: ComponentBorderConfig;
+  switch?: ComponentBorderConfig;
+  slider?: ComponentBorderConfig;
+  progress?: ComponentBorderConfig;
+  upload?: ComponentBorderConfig;
+  calendar?: ComponentBorderConfig;
+  timeline?: ComponentBorderConfig;
+  editor?: ComponentBorderConfig;
+  picker?: ComponentBorderConfig;
+  avatar?: ComponentBorderConfig;
+  skeleton?: ComponentBorderConfig;
+  section?: ComponentBorderConfig;
+  list?: ComponentBorderConfig;
+  carousel?: ComponentBorderConfig;
+  media?: ComponentBorderConfig;
+  navigation?: ComponentBorderConfig;
 }
 
 const UnderverseUIConfigContext = React.createContext<UnderverseUIConfig | null>(null);
@@ -48,8 +56,19 @@ export interface UnderverseConfigProviderProps {
   config?: UnderverseUIConfig;
 }
 
-/** Provider to configure global default styles/behaviors for Underverse components. */
+/** Provider to configure global default styles/behaviors for Underverse components. Nested providers merge with parent config. */
 export function UnderverseConfigProvider({ children, config }: UnderverseConfigProviderProps) {
-  if (!config) return <>{children}</>;
-  return <UnderverseUIConfigContext.Provider value={config}>{children}</UnderverseUIConfigContext.Provider>;
+  const parentConfig = React.useContext(UnderverseUIConfigContext);
+
+  const mergedConfig = React.useMemo<UnderverseUIConfig | null>(() => {
+    if (!config) return parentConfig;
+    if (!parentConfig) return config;
+    return {
+      ...parentConfig,
+      ...config,
+    };
+  }, [parentConfig, config]);
+
+  if (!mergedConfig) return <>{children}</>;
+  return <UnderverseUIConfigContext.Provider value={mergedConfig}>{children}</UnderverseUIConfigContext.Provider>;
 }
