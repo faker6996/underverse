@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/faker6996/underverse/main/public/logo.png" alt="Underverse UI" width="128" />
+  <img src="https://underverse.infiniq.com.vn/logo.png" alt="Underverse UI" width="128" />
 </p>
 
 <h1 align="center">@underverse-ui/underverse</h1>
@@ -33,6 +33,54 @@
 - Built-in English, Vietnamese, Korean, and Japanese UI messages.
 - Keyboard and ARIA behavior covered by component interaction tests.
 - Public API metadata and bundle budgets verified before publishing.
+
+## Showcase
+
+Recorded from the real components with fictional data. Every example lives in the [documentation](https://underverse.infiniq.com.vn/vi/docs/underverse).
+
+### DataTable
+
+Server-friendly querying (sort, filter, paginate), row selection, sticky header, density and column controls.
+
+<p align="center">
+  <img src="https://underverse.infiniq.com.vn/readme/datatable.gif" alt="DataTable: sorting by salary, selecting rows and filtering by name" width="900" />
+</p>
+
+### UEditor
+
+Notion-style rich-text editor: menu bar, slash commands, lists, to-dos, quotes, tables and character count.
+
+<p align="center">
+  <img src="https://underverse.infiniq.com.vn/readme/ueditor.gif" alt="UEditor: adding a bullet and a to-do item with the slash menu" width="900" />
+</p>
+
+### CalendarTimeline
+
+Resource timeline with month, week and day views, grouped rows, drag-to-move, resize and drag-to-create.
+
+<p align="center">
+  <img src="https://underverse.infiniq.com.vn/readme/calendar.gif" alt="CalendarTimeline: dragging an event to another room and day, switching views" width="900" />
+</p>
+
+### Forms and overlays
+
+Input, Combobox, DatePicker, DropdownMenu, Modal and Toast working together.
+
+<p align="center">
+  <img src="https://underverse.infiniq.com.vn/readme/forms.gif" alt="Filling a form with Combobox and DatePicker, then saving with a toast and confirming in a modal" width="900" />
+</p>
+
+| DataTable | UEditor |
+|---|---|
+| <img src="https://underverse.infiniq.com.vn/readme/datatable.png" alt="DataTable" width="440" /> | <img src="https://underverse.infiniq.com.vn/readme/ueditor.png" alt="UEditor" width="440" /> |
+| **CalendarTimeline** | **Combobox and DatePicker** |
+| <img src="https://underverse.infiniq.com.vn/readme/calendar.png" alt="CalendarTimeline" width="440" /> | <img src="https://underverse.infiniq.com.vn/readme/forms.png" alt="Combobox and DatePicker" width="440" /> |
+
+**Dark mode** uses the same design tokens:
+
+| | |
+|---|---|
+| <img src="https://underverse.infiniq.com.vn/readme/datatable-dark.png" alt="DataTable in dark mode" width="440" /> | <img src="https://underverse.infiniq.com.vn/readme/calendar-dark.png" alt="CalendarTimeline in dark mode" width="440" /> |
 
 ## Installation
 
