@@ -77,9 +77,6 @@ export function CalendarTimelineHeader(props: {
   const dt = useSmartTranslations("DateTimePicker");
   const locale = useSmartLocale();
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = globalConfig.calendar?.borderMode ?? globalConfig.borderMode;
-  const controlRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-full";
-  const popoverRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
 
   const [todayOpen, setTodayOpen] = React.useState(false);
   const [tempDate, setTempDate] = React.useState<Date>(() => now);
@@ -145,6 +142,10 @@ export function CalendarTimelineHeader(props: {
     onApplyDateTime(tempDate);
     setTodayOpen(false);
   }, [onApplyDateTime, tempDate]);
+
+  const resolvedBorderMode = globalConfig.calendar?.borderMode ?? globalConfig.borderMode;
+  const controlRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-full";
+  const popoverRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
 
   return (
     <div className="sticky top-0 z-30 bg-linear-to-b from-card via-card to-card/95 border-b border-border/40 backdrop-blur-xl">

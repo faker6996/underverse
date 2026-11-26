@@ -65,7 +65,7 @@ const ARBITRARY_OPACITY_SLASH_REGEX = new RegExp(
   TOKEN_BOUNDARY_REGEX_PART +
     String.raw`((?:(?:[\w-]+|\[[^\]]+\]):)*)` +
     String.raw`(!?)` +
-    String.raw`([\w-]+(?:-[\w-]+)*)` +
+    String.raw`([\w-]+)` +
     String.raw`/\[(\d+(?:\.\d+)?)\]`,
   "gm",
 );
@@ -471,12 +471,15 @@ function processFile(filePath) {
 /**
  * Recursively find files matching extensions
  */
+const SCAN_DIRS = ["app", "components", "lib"];
+
 function findFiles(dir, extensions, excludeDirs = ["node_modules", ".next", "dist", "build", "scripts"]) {
+  const existingScanDirs = SCAN_DIRS.filter((subDir) => fs.existsSync(path.join(dir, subDir)));
+  if (existingScanDirs.length === 0) return [];
+
   const rgArgs = [
     "--files",
-    "app",
-    "components",
-    "lib",
+    ...existingScanDirs,
     ...extensions.flatMap((ext) => ["-g", `*${ext}`]),
     ...excludeDirs.flatMap((excluded) => ["-g", `!${excluded}/**`]),
   ];
@@ -516,7 +519,9 @@ function findFiles(dir, extensions, excludeDirs = ["node_modules", ".next", "dis
     }
   }
 
-  walk(dir);
+  for (const subDir of existingScanDirs) {
+    walk(path.join(dir, subDir));
+  }
   return files;
 }
 
