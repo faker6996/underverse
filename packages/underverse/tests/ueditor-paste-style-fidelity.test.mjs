@@ -310,3 +310,94 @@ test("UEditor keeps pasted styles after saving and reopening the document", asyn
   const reopened = await renderEditor({ content: savedHtml });
   assert.equal(reopened.editor.getHTML(), savedHtml);
 });
+
+const EXCEL_BLOCK_HTML = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style><!--
+td {color:black; font-size:11.0pt; font-family:Calibri, sans-serif; vertical-align:bottom; border:none;}
+.xl70 {font-weight:700; background:#1F4E79; color:white; text-align:center; border:.5pt solid windowtext;}
+.xl71 {color:#C00000; text-align:right; font-size:12.0pt;}
+.font6 {color:#00B050; font-weight:700;}
+--></style></head><body><!--StartFragment--><table><col width=80 span=3><tr><td colspan=2 class=xl70>Tiêu đề gộp</td><td class=xl70>Mã</td></tr><tr><td>Hàng <font class="font6">xanh đậm</font></td><td class=xl71>1,250,000</td><td>x</td></tr><tr><td>Dòng 3</td><td>b3</td><td>c3</td></tr></table><!--EndFragment--></body></html>`;
+
+test("UEditor pastes an Excel block into an existing table with formatting, merges and growth", async () => {
+  const { editor } = await pasteInto(
+    EXCEL_BLOCK_HTML,
+    {
+      content: [
+        "<table><tbody>",
+        "<tr><td colwidth=\"150\"><p>a1</p></td><td colwidth=\"90\"><p>b1</p></td></tr>",
+        "<tr><td colwidth=\"150\"><p>a2</p></td><td colwidth=\"90\"><p>b2</p></td></tr>",
+        "</tbody></table><p>after</p>",
+      ].join(""),
+    },
+    (instance) => {
+      let pos = null;
+      instance.state.doc.descendants((node, nodePos) => {
+        if (pos == null && node.isText && node.text === "a1") pos = nodePos + 1;
+      });
+      instance.commands.setTextSelection(pos);
+    },
+  );
+
+  const doc = parse(editor.getHTML());
+  assert.equal(doc.querySelectorAll("table").length, 1, "pasted into the existing table");
+  const rows = Array.from(doc.querySelectorAll("tr"));
+  assert.equal(rows.length, 3, "the table grows to fit the copied rows");
+
+  const [title, code] = Array.from(rows[0].querySelectorAll("td"));
+  assert.equal(title.textContent, "Tiêu đề gộp");
+  assert.equal(title.getAttribute("colspan"), "2");
+  assert.equal(title.getAttribute("data-background-color"), "#1F4E79");
+  assert.equal(title.getAttribute("data-text-align"), "center");
+  assert.equal(title.getAttribute("data-border-style"), "solid");
+  assert.ok(title.querySelector("strong"));
+  assert.equal(code.textContent, "Mã");
+
+  const [label, amount] = Array.from(rows[1].querySelectorAll("td"));
+  assert.ok(findByText(label, "strong", "xanh đậm"), "rich text runs inside a cell keep their format");
+  assert.equal(closestStyled(label, "xanh đậm", "color"), "rgb(0, 176, 80)");
+  assert.equal(amount.getAttribute("data-text-align"), "right");
+  assert.equal(closestStyled(amount, "1,250,000", "color"), "rgb(192, 0, 0)");
+  assert.equal(closestStyled(amount, "1,250,000", "font-size"), "12pt");
+  assert.equal(rows[2].textContent, "Dòng 3b3c3");
+  assert.ok(findByText(doc, "p", "after"), "content after the table is untouched");
+
+  // The existing columns keep their widths; Excel's widths do not resize the target table.
+  const widths = Array.from(rows[1].querySelectorAll("td")).map((cell) => cell.getAttribute("colwidth"));
+  assert.deepEqual(widths.slice(0, 2), ["150", "90"]);
+
+  // One undo step restores the table as it was before the paste.
+  editor.commands.undo();
+  const restored = parse(editor.getHTML());
+  assert.equal(restored.querySelectorAll("tr").length, 2);
+  assert.equal(restored.querySelector("td").textContent, "a1");
+});
+
+test("UEditor keeps Google Sheets table fonts and column widths and skips hidden rows", async () => {
+  const html = [
+    '<meta charset="utf-8"><google-sheets-html-origin><style type="text/css"><!--td {border: 1px solid #cccccc;}br {mso-data-placement:same-cell;}--></style>',
+    '<table xmlns="http://www.w3.org/1999/xhtml" cellspacing="0" cellpadding="0" dir="ltr" border="1" style="table-layout:fixed;font-size:10pt;font-family:Arial;width:0px;border-collapse:collapse;border:none">',
+    '<colgroup><col width="200"/><col width="100"/></colgroup><tbody>',
+    '<tr style="height:21px;"><td style="overflow:hidden;padding:2px 3px 2px 3px;vertical-align:bottom;background-color:#ff0000;font-weight:bold;">Đỏ đậm</td><td style="overflow:hidden;padding:2px 3px 2px 3px;vertical-align:bottom;text-align:right;">42</td></tr>',
+    '<tr style="display:none"><td>ẩn</td><td>ẩn</td></tr>',
+    '<tr style="height:21px;"><td style="overflow:hidden;vertical-align:top;font-style:italic;font-size:14pt;">Nghiêng 14</td><td style="overflow:hidden;">b</td></tr>',
+    "</tbody></table></google-sheets-html-origin>",
+  ].join("");
+  const { editor } = await pasteInto(html);
+  const doc = parse(editor.getHTML());
+
+  assert.equal(doc.querySelectorAll("tr").length, 2, "hidden rows are not pasted");
+  assert.doesNotMatch(doc.textContent, /ẩn/);
+  assert.equal(doc.querySelector("table").getAttribute("data-table-column-ratios"), "6667,3333");
+
+  const [first, second] = Array.from(doc.querySelectorAll("tr")[0].querySelectorAll("td"));
+  assert.equal(first.getAttribute("data-background-color"), "#ff0000");
+  assert.ok(first.querySelector("strong"));
+  assert.match(closestStyled(first, "Đỏ đậm", "font-family"), /Arial/);
+  assert.equal(closestStyled(first, "Đỏ đậm", "font-size"), "10pt", "table-level font size reaches the cell");
+  assert.equal(second.getAttribute("data-text-align"), "right");
+
+  const italic = doc.querySelectorAll("tr")[1].querySelector("td");
+  assert.ok(italic.querySelector("em"));
+  assert.equal(closestStyled(italic, "Nghiêng 14", "font-size"), "14pt", "cell font size overrides the table");
+  assert.equal(italic.getAttribute("data-vertical-align"), "top");
+});

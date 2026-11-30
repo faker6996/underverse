@@ -15,85 +15,21 @@ import { isCrossRealmHTMLElement } from "./table-dom-utils.ts";
 
 type StyleRule = {
   selector: string;
-  specificity: number;
-  order: number;
+  /** Cascade rank: `!important`, then specificity, then source order. */
+  rank: number;
   declarations: Array<[string, string, boolean]>;
 };
 
-const BLOCK_TAGS = new Set([
-  "ADDRESS",
-  "ARTICLE",
-  "ASIDE",
-  "BLOCKQUOTE",
-  "BODY",
-  "CAPTION",
-  "DD",
-  "DETAILS",
-  "DIV",
-  "DL",
-  "DT",
-  "FIELDSET",
-  "FIGCAPTION",
-  "FIGURE",
-  "FOOTER",
-  "FORM",
-  "H1",
-  "H2",
-  "H3",
-  "H4",
-  "H5",
-  "H6",
-  "HEADER",
-  "HR",
-  "HTML",
-  "LI",
-  "MAIN",
-  "NAV",
-  "OL",
-  "P",
-  "PRE",
-  "SECTION",
-  "TABLE",
-  "TBODY",
-  "TD",
-  "TFOOT",
-  "TH",
-  "THEAD",
-  "TR",
-  "UL",
-]);
+const BLOCK_TAGS =
+  /^(?:ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BODY|CAPTION|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|HTML|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TBODY|TD|TFOOT|TH|THEAD|TR|UL)$/;
 
-/** Properties worth copying out of clipboard stylesheets. Layout-only and `mso-*` rules are ignored. */
-const INLINEABLE_PROPERTIES = new Set([
-  "background",
-  "background-color",
-  "border",
-  "border-bottom",
-  "border-color",
-  "border-left",
-  "border-right",
-  "border-style",
-  "border-top",
-  "border-width",
-  "color",
-  "font",
-  "font-family",
-  "font-size",
-  "font-style",
-  "font-weight",
-  "letter-spacing",
-  "line-height",
-  "margin-left",
-  "text-align",
-  "text-decoration",
-  "text-decoration-line",
-  "vertical-align",
-]);
+/** Office-only (`mso-*`) and vendor-prefixed properties mean nothing to the editor. */
+const IGNORED_PROPERTY = /^(?:mso-|-)/;
 
 /** Text styles the editor stores as `textStyle` mark attributes. */
 const PUSHED_TEXT_PROPERTIES = ["color", "font-family", "font-size", "letter-spacing", "line-height"] as const;
 
-const HIGHLIGHT_SOURCE_TAGS = new Set(["A", "B", "CODE", "EM", "FONT", "I", "S", "SPAN", "STRIKE", "STRONG", "SUB", "SUP", "U"]);
+const HIGHLIGHT_SOURCE_TAGS = /^(?:A|B|CODE|EM|FONT|I|S|SPAN|STRIKE|STRONG|SUB|SUP|U)$/;
 
 function stripCssComments(css: string) {
   return css.replace(/<!--|-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -136,7 +72,7 @@ function parseDeclarations(body: string) {
 
     const property = declaration.slice(0, separator).trim().toLowerCase();
     let value = declaration.slice(separator + 1).trim();
-    if (!INLINEABLE_PROPERTIES.has(property) || !value) continue;
+    if (IGNORED_PROPERTY.test(property) || !value) continue;
 
     const important = /!\s*important\s*$/i.test(value);
     value = value.replace(/!\s*important\s*$/i, "").trim();
@@ -148,12 +84,10 @@ function parseDeclarations(body: string) {
   return declarations;
 }
 
+/** Approximate CSS specificity: ids, then classes/attributes/pseudo-classes, then element names. */
 function getSelectorSpecificity(selector: string) {
-  const withoutStrings = selector.replace(/"[^"]*"|'[^']*'/g, "");
-  const ids = (withoutStrings.match(/#[\w-]+/g) ?? []).length;
-  const classes = (withoutStrings.match(/\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+/g) ?? []).length;
-  const elements = (withoutStrings.replace(/#[\w-]+|\.[\w-]+|\[[^\]]*\]|::?[\w-]+(?:\([^)]*\))?/g, " ").match(/[a-z][\w-]*/gi) ?? []).length;
-  return ids * 10000 + classes * 100 + elements;
+  const count = (pattern: RegExp) => (selector.match(pattern) ?? []).length;
+  return count(/#/g) * 10000 + count(/[.[:]/g) * 100 + count(/(?:^|[\s>+~])[a-z]/gi);
 }
 
 function collectStyleRules(doc: Document): StyleRule[] {
@@ -168,7 +102,7 @@ function collectStyleRules(doc: Document): StyleRule[] {
       for (const rawSelector of selectorList.split(",")) {
         const selector = rawSelector.trim();
         if (!selector || selector.includes("::")) continue;
-        rules.push({ selector, specificity: getSelectorSpecificity(selector), order: order++, declarations });
+        rules.push({ selector, rank: getSelectorSpecificity(selector) * 1e4 + order++, declarations });
       }
     }
   }
@@ -181,7 +115,7 @@ export function inlineClipboardStylesheet(doc: Document) {
   const rules = collectStyleRules(doc);
   if (rules.length === 0) return;
 
-  const byElement = new Map<HTMLElement, Array<{ rank: [number, number, number]; property: string; value: string }>>();
+  const byElement = new Map<HTMLElement, Array<[rank: number, property: string, value: string]>>();
   for (const rule of rules) {
     let matches: Element[];
     try {
@@ -194,34 +128,25 @@ export function inlineClipboardStylesheet(doc: Document) {
       if (!isCrossRealmHTMLElement(element)) continue;
       const entries = byElement.get(element) ?? [];
       for (const [property, value, important] of rule.declarations) {
-        entries.push({ rank: [important ? 1 : 0, rule.specificity, rule.order], property, value });
+        entries.push([rule.rank + (important ? 1e12 : 0), property, value]);
       }
       byElement.set(element, entries);
     }
   }
 
   for (const [element, entries] of byElement) {
-    const inlineProperties = new Set(
-      (element.getAttribute("style") ?? "")
-        .split(";")
-        .map((declaration) => declaration.slice(0, declaration.indexOf(":")).trim().toLowerCase())
-        .filter(Boolean),
-    );
-    const applied = new Set<string>();
-    entries.sort((left, right) =>
-      right.rank[0] - left.rank[0] || right.rank[1] - left.rank[1] || right.rank[2] - left.rank[2],
-    );
-
-    for (const { property, value } of entries) {
-      if (applied.has(property) || inlineProperties.has(property)) continue;
-      applied.add(property);
-      element.style.setProperty(property, value);
+    // Highest-ranked rule first; a property already set (inline, or by a stronger rule) is kept. A
+    // shorthand such as `margin` must not override a longhand like an inline `margin-left`.
+    for (const [, property, value] of entries.sort((left, right) => right[0] - left[0])) {
+      if (!new RegExp(`(?:^|;)\\s*${property}(?:-[a-z-]+)?\\s*:`, "i").test(element.style.cssText)) {
+        element.style.setProperty(property, value);
+      }
     }
   }
 }
 
 function isBlockElement(element: Element) {
-  return BLOCK_TAGS.has(element.tagName);
+  return BLOCK_TAGS.test(element.tagName);
 }
 
 function getStyleValue(element: HTMLElement, property: string) {
@@ -229,9 +154,8 @@ function getStyleValue(element: HTMLElement, property: string) {
 }
 
 function isTransparentOrWhite(color: string) {
-  return /^(?:transparent|inherit|initial|unset|none|auto|white|#fff|#ffffff|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,\s*1(?:\.0+)?\s*)?\)|rgba\([^)]*,\s*0(?:\.0+)?\s*\))$/i.test(
-    color.trim(),
-  );
+  const normalized = color.replace(/\s+/g, "").toLowerCase();
+  return /^(?:transparent|inherit|initial|unset|none|auto|white|#fff|#ffffff|rgba?\(255,255,255(?:,1)?\)|rgba\(.*,0\))$/.test(normalized);
 }
 
 function getInlineHighlightColor(element: HTMLElement) {
@@ -240,12 +164,12 @@ function getInlineHighlightColor(element: HTMLElement) {
 
   // Word marks highlights with `mso-highlight` next to (or instead of) `background`.
   const msoHighlight = (element.getAttribute("style") ?? "").match(/mso-highlight\s*:\s*([^;]+)/i)?.[1]?.trim();
-  return msoHighlight && !isTransparentOrWhite(msoHighlight) && msoHighlight.toLowerCase() !== "none" ? msoHighlight : null;
+  return msoHighlight && !isTransparentOrWhite(msoHighlight) ? msoHighlight : null;
 }
 
 function convertInlineBackgroundsToHighlights(doc: Document) {
   for (const element of Array.from(doc.body.querySelectorAll("*"))) {
-    if (!isCrossRealmHTMLElement(element) || !HIGHLIGHT_SOURCE_TAGS.has(element.tagName)) continue;
+    if (!isCrossRealmHTMLElement(element) || !HIGHLIGHT_SOURCE_TAGS.test(element.tagName)) continue;
     if (element.closest("mark")) continue;
 
     const color = getInlineHighlightColor(element);
@@ -269,7 +193,7 @@ function convertInlineDivsToParagraphs(doc: Document) {
   for (const div of Array.from(doc.body.querySelectorAll("div")).reverse()) {
     if (!isCrossRealmHTMLElement(div) || hasBlockChild(div)) continue;
     // UEditor's own node views (callouts, file cards, bookmarks…) are divs with a data-type.
-    if (div.hasAttribute("data-type") || div.closest("[data-type]")) continue;
+    if (div.closest("[data-type]")) continue;
     if (!(div.textContent ?? "").trim() && !div.querySelector("img, br")) continue;
 
     const paragraph = doc.createElement("p");

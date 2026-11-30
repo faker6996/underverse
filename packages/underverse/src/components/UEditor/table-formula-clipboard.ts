@@ -1,13 +1,13 @@
 import { Extension } from "@tiptap/core";
-import { Plugin } from "@tiptap/pm/state";
+import { Plugin, type Transaction } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
-import type { Editor } from "@tiptap/core";
-import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import type { Editor, JSONContent } from "@tiptap/core";
+import { Fragment, Slice, type Node as ProseMirrorNode } from "@tiptap/pm/model";
+import * as prosemirrorTables from "@tiptap/pm/tables";
 import { CellSelection, isInTable, selectionCell, TableMap } from "@tiptap/pm/tables";
 import { recalculateActiveTableFormulas } from "./table-formula-commands";
 import { shiftFormulaReferences } from "./table-formula-references";
-import { getClipboardTableCellTextAlign, parseClipboardCssClassStyles } from "./clipboard-tables";
-import { isCrossRealmTableCell } from "./table-dom-utils";
+import { getClipboardTableContent } from "./clipboard-tables";
 
 export type CopiedTableCell = {
   formula?: string | null;
@@ -92,9 +92,9 @@ export function parseTableGridFromHtml(html: string): CopiedTableGrid | null {
   try {
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
-    const styleMap = parseClipboardCssClassStyles(doc);
-    const getCellTextAlign = (cellEl: Element) =>
-      isCrossRealmTableCell(cellEl) ? getClipboardTableCellTextAlign(cellEl, styleMap) : null;
+    // External spreadsheet tables are pasted by `pasteRichClipboardTable`; this grid path reads
+    // UEditor's own copied cells, which carry their alignment as `data-text-align`.
+    const getCellTextAlign = (cellEl: Element) => getCopiedTextAlign(cellEl.getAttribute("data-text-align"));
     const tableEl = doc.querySelector("table");
     const rowEls = Array.from(doc.querySelectorAll("tr"));
     if (rowEls.length === 0) {
@@ -321,6 +321,113 @@ export function copyTableSelection(view: EditorView, event: ClipboardEvent, isCu
   return true;
 }
 
+function stripColumnWidths(json: JSONContent): JSONContent {
+  if (json.type === "tableCell" || json.type === "tableHeader") {
+    const { colwidth: _colwidth, ...attrs } = json.attrs ?? {};
+    return { ...json, attrs };
+  }
+  return json.content ? { ...json, content: json.content.map(stripColumnWidths) } : json;
+}
+
+/** Visits each cell of a table once with its position and column range. */
+function forEachTableCell(table: ProseMirrorNode, visit: (cell: ProseMirrorNode, relativePos: number, left: number, right: number) => void) {
+  const map = TableMap.get(table);
+  for (const relativePos of new Set(map.map)) {
+    const cell = table.nodeAt(relativePos);
+    const { left, right } = map.findCell(relativePos);
+    if (cell) visit(cell, relativePos, left, right);
+  }
+}
+
+function getTableColumnWidths(table: ProseMirrorNode) {
+  const widths: Array<number | null> = Array.from({ length: TableMap.get(table).width }, () => null);
+  forEachTableCell(table, (cell, _pos, left) => {
+    const colwidth = cell.attrs.colwidth;
+    if (!Array.isArray(colwidth)) return;
+    colwidth.forEach((width, offset) => {
+      if (typeof width === "number" && width > 0) widths[left + offset] ??= width;
+    });
+  });
+  return widths;
+}
+
+/** Re-applies the target table's column widths to cells that the paste replaced. */
+function restoreTableColumnWidths(tr: Transaction, tableStart: number, widths: Array<number | null>) {
+  const table = tr.doc.nodeAt(tableStart - 1);
+  if (!table) return;
+
+  forEachTableCell(table, (cell, relativePos, left, right) => {
+    const desired = widths.slice(left, right);
+    if (desired.length !== right - left || desired.includes(null)) return;
+    if (String(cell.attrs.colwidth) === String(desired)) return;
+    tr.setNodeMarkup(tableStart + relativePos, undefined, { ...cell.attrs, colwidth: desired });
+  });
+}
+
+/**
+ * Pastes a spreadsheet/document table (Excel, Google Sheets, OnlyOffice, Word…) into an existing table
+ * with its formatting: cell colors, borders, alignment, merged cells and rich text. Like a spreadsheet,
+ * the target grows when the copied block is larger, and a cell selection is filled with the pattern.
+ * The target table keeps its own column widths.
+ */
+function pasteRichClipboardTable(view: EditorView, event: ClipboardEvent, editor: Editor): boolean {
+  const clipboardData = event.clipboardData;
+  if (!clipboardData) return false;
+
+  const html = clipboardData.getData("text/html");
+  // UEditor's own copied grids go through the formula-aware path.
+  if (!html || /data-source-(?:col|row)=/i.test(html)) return false;
+
+  const tableJson = getClipboardTableContent(clipboardData);
+  if (!tableJson) return false;
+
+  // prosemirror-tables' own cell paste helpers (exported with a `__` prefix). Older versions may lack
+  // them; the text-only grid paste below still works there.
+  const { __pastedCells: pastedCells, __clipCells: clipCells, __insertCells: insertCells } = prosemirrorTables;
+  if (typeof pastedCells !== "function" || typeof clipCells !== "function" || typeof insertCells !== "function") {
+    return false;
+  }
+
+  const { state } = view;
+  let tableNode: ProseMirrorNode;
+  try {
+    tableNode = state.schema.nodeFromJSON(stripColumnWidths(tableJson));
+    tableNode.check();
+  } catch {
+    return false;
+  }
+
+  let cells = pastedCells(new Slice(Fragment.from(tableNode), 0, 0));
+  if (!cells) return false;
+
+  const selection = state.selection;
+  let tableStart: number;
+  let rect: { left: number; top: number; right: number; bottom: number };
+  if (selection instanceof CellSelection) {
+    const table = selection.$anchorCell.node(-1);
+    tableStart = selection.$anchorCell.start(-1);
+    rect = TableMap.get(table).rectBetween(selection.$anchorCell.pos - tableStart, selection.$headCell.pos - tableStart);
+    const isSingleCellSelection = rect.right - rect.left === 1 && rect.bottom - rect.top === 1;
+    if (!isSingleCellSelection) cells = clipCells(cells, rect.right - rect.left, rect.bottom - rect.top);
+  } else {
+    const $cell = selectionCell(state);
+    if (!$cell) return false;
+    tableStart = $cell.start(-1);
+    rect = TableMap.get($cell.node(-1)).findCell($cell.pos - tableStart);
+  }
+
+  const targetTable = state.doc.nodeAt(tableStart - 1);
+  const columnWidths = targetTable ? getTableColumnWidths(targetTable) : [];
+
+  event.preventDefault();
+  insertCells(state, (tr: Transaction) => {
+    restoreTableColumnWidths(tr, tableStart, columnWidths);
+    view.dispatch(tr);
+  }, tableStart, rect, cells);
+  recalculateActiveTableFormulas(editor);
+  return true;
+}
+
 export function pasteTableSelection(view: EditorView, event: ClipboardEvent, editor: Editor): boolean {
   const { state } = view;
   if (!isInTable(state) || !event.clipboardData) return false;
@@ -342,6 +449,8 @@ export function pasteTableSelection(view: EditorView, event: ClipboardEvent, edi
       grid = lastCopiedTableGrid;
     }
   }
+
+  if (!grid && pasteRichClipboardTable(view, event, editor)) return true;
 
   if (!grid) {
     const clipboardHtml = event.clipboardData.getData("text/html");
