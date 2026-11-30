@@ -6,11 +6,15 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { CellSelection, isInTable, selectionCell, TableMap } from "@tiptap/pm/tables";
 import { recalculateActiveTableFormulas } from "./table-formula-commands";
 import { shiftFormulaReferences } from "./table-formula-references";
+import { getClipboardTableCellTextAlign, parseClipboardCssClassStyles } from "./clipboard-tables";
+import { isCrossRealmTableCell } from "./table-dom-utils";
 
 export type CopiedTableCell = {
   formula?: string | null;
   numberFormat?: string | null;
   computedValue?: string | null;
+  /** Cell text alignment. `undefined` (grids from older versions) keeps the target cell's alignment. */
+  textAlign?: string | null;
   text: string;
 };
 
@@ -37,6 +41,17 @@ function getCellText(cellNode: ProseMirrorNode) {
   return cellNode.textBetween(0, cellNode.content.size, "\n").trim();
 }
 
+const COPIED_TEXT_ALIGNS = new Set(["left", "center", "right", "justify"]);
+
+function getCopiedTextAlign(value: unknown) {
+  return typeof value === "string" && COPIED_TEXT_ALIGNS.has(value) ? value : null;
+}
+
+function getCopiedTextAlignAttr(textAlign: string | null | undefined) {
+  const align = getCopiedTextAlign(textAlign);
+  return align ? ` data-text-align="${align}" style="text-align: ${align}"` : "";
+}
+
 function escapeHtml(str: string) {
   return str
     .replace(/&/g, "&amp;")
@@ -58,9 +73,10 @@ export function serializeTableGridToHtml(grid: CopiedTableGrid): string {
       const formulaAttr = cell?.formula ? ` data-formula="${escapeHtml(cell.formula)}"` : "";
       const formatAttr = cell?.numberFormat ? ` data-number-format="${escapeHtml(cell.numberFormat)}"` : "";
       const valueAttr = cell?.computedValue ? ` data-computed-value="${escapeHtml(cell.computedValue)}"` : "";
+      const alignAttr = getCopiedTextAlignAttr(cell?.textAlign);
       const text = cell?.text ?? "";
       htmlCells.push(
-        `<td data-source-col="${colIdx}" data-source-row="${rowIdx}"${formulaAttr}${formatAttr}${valueAttr}><p>${escapeHtml(text)}</p></td>`,
+        `<td data-source-col="${colIdx}" data-source-row="${rowIdx}"${formulaAttr}${formatAttr}${valueAttr}${alignAttr}><p>${escapeHtml(text)}</p></td>`,
       );
     }
     htmlRows.push(`<tr>${htmlCells.join("")}</tr>`);
@@ -76,6 +92,9 @@ export function parseTableGridFromHtml(html: string): CopiedTableGrid | null {
   try {
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
+    const styleMap = parseClipboardCssClassStyles(doc);
+    const getCellTextAlign = (cellEl: Element) =>
+      isCrossRealmTableCell(cellEl) ? getClipboardTableCellTextAlign(cellEl, styleMap) : null;
     const tableEl = doc.querySelector("table");
     const rowEls = Array.from(doc.querySelectorAll("tr"));
     if (rowEls.length === 0) {
@@ -94,6 +113,7 @@ export function parseTableGridFromHtml(html: string): CopiedTableGrid | null {
           formula: formula ? formula.trim() : null,
           numberFormat: firstCell.getAttribute("data-number-format") || null,
           computedValue: firstCell.getAttribute("data-computed-value") || null,
+          textAlign: getCellTextAlign(firstCell),
           text: firstCell.textContent?.trim() ?? "",
         }]],
         plainText: firstCell.textContent?.trim() ?? "",
@@ -132,6 +152,7 @@ export function parseTableGridFromHtml(html: string): CopiedTableGrid | null {
           formula: formula ? formula.trim() : null,
           numberFormat: numberFormat || null,
           computedValue: computedValue || null,
+          textAlign: getCellTextAlign(cellEl),
           text,
         });
         rowTexts.push(text);
@@ -220,12 +241,14 @@ export function copyTableSelection(view: EditorView, event: ClipboardEvent, isCu
       const formula = node.attrs.formula ? String(node.attrs.formula).trim() : null;
       const numberFormat = node.attrs.numberFormat ? String(node.attrs.numberFormat) : null;
       const computedValue = node.attrs.computedValue ? String(node.attrs.computedValue) : null;
+      const textAlign = getCopiedTextAlign(node.attrs.textAlign);
       const text = getCellText(node) || computedValue || "";
 
       rowCells.push({
         formula,
         numberFormat,
         computedValue,
+        textAlign,
         text,
       });
 
@@ -234,8 +257,9 @@ export function copyTableSelection(view: EditorView, event: ClipboardEvent, isCu
       const formulaAttr = formula ? ` data-formula="${escapeHtml(formula)}"` : "";
       const formatAttr = numberFormat ? ` data-number-format="${escapeHtml(numberFormat)}"` : "";
       const valueAttr = computedValue ? ` data-computed-value="${escapeHtml(computedValue)}"` : "";
+      const alignAttr = getCopiedTextAlignAttr(textAlign);
       htmlCells.push(
-        `<td data-source-col="${colIdx}" data-source-row="${rowIdx}"${formulaAttr}${formatAttr}${valueAttr}><p>${escapeHtml(text)}</p></td>`,
+        `<td data-source-col="${colIdx}" data-source-row="${rowIdx}"${formulaAttr}${formatAttr}${valueAttr}${alignAttr}><p>${escapeHtml(text)}</p></td>`,
       );
     }
     gridCells.push(rowCells);
@@ -395,9 +419,13 @@ export function pasteTableSelection(view: EditorView, event: ClipboardEvent, edi
       if (!sourceCell) continue;
 
       const relativeCellPos = map.map[rowIdx * map.width + colIdx];
-      const cellPos = tableStart + relativeCellPos;
+      // Earlier cells in this transaction may have changed length; map the original position.
+      const cellPos = tr.mapping.map(tableStart + relativeCellPos);
       const targetCellNode = tr.doc.nodeAt(cellPos);
       if (!targetCellNode) continue;
+      const textAlign = sourceCell.textAlign === undefined
+        ? targetCellNode.attrs.textAlign
+        : getCopiedTextAlign(sourceCell.textAlign);
 
       let deltaCol: number;
       let deltaRow: number;
@@ -417,6 +445,7 @@ export function pasteTableSelection(view: EditorView, event: ClipboardEvent, edi
           formula: shiftedFormula,
           computedValue: null,
           numberFormat: sourceCell.numberFormat ?? targetCellNode.attrs.numberFormat ?? "number",
+          textAlign,
         });
         hasAnyChange = true;
       } else {
@@ -425,6 +454,7 @@ export function pasteTableSelection(view: EditorView, event: ClipboardEvent, edi
           formula: null,
           computedValue: null,
           numberFormat: sourceCell.numberFormat ?? null,
+          textAlign,
         });
         const pType = targetCellNode.type.schema.nodes.paragraph;
         if (pType) {

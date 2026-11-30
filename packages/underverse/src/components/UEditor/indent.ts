@@ -45,12 +45,14 @@ function parseIndentLevel(element: HTMLElement, options: IndentOptions) {
   }
 
   const marginLeft = element.style.marginLeft.trim();
-  const match = marginLeft.match(/^(-?\d+(?:\.\d+)?)(rem|em|px)$/i);
+  // Office documents (Word, OnlyOffice, LibreOffice) use print units such as `36pt` or `1.27cm`.
+  const match = marginLeft.match(/^(-?\d*\.?\d+)(rem|em|px|pt|pc|cm|mm|in)$/i);
   if (!match) return options.minLevel;
 
   const value = Number.parseFloat(match[1] ?? "0");
-  const unit = match[2]?.toLowerCase();
-  const remValue = unit === "px" ? value / 16 : value;
+  const unit = match[2]?.toLowerCase() ?? "px";
+  const pxPerUnit: Record<string, number> = { px: 1, pt: 4 / 3, pc: 16, cm: 96 / 2.54, mm: 96 / 25.4, in: 96 };
+  const remValue = unit === "rem" || unit === "em" ? value : (value * (pxPerUnit[unit] ?? 1)) / 16;
   return clampIndentLevel(remValue / options.stepRem, options.minLevel, options.maxLevel);
 }
 

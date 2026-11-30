@@ -53,6 +53,7 @@ import { useUEditorOutput } from "./use-editor-output";
 import { UEditorPortalProvider } from "../overlay-portal-context";
 import { getDefaultUEditorFontFamilies, fontFamilyOptionMatches } from "./typography-options";
 import { sanitizePastedFontFamilies } from "./font-family-policy";
+import { normalizePastedHtmlIfLoaded, preloadPastedHtmlNormalizer } from "./paste-html-normalizer-loader";
 
 const LazyMenuBar = React.lazy(async () => {
   const { MenuBar } = await import("./menu-bar");
@@ -186,6 +187,10 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
   useEffect(() => {
     setIsMenuBarVisible(showMenuBar);
   }, [showMenuBar]);
+
+  useEffect(() => {
+    if (editable) preloadPastedHtmlNormalizer().catch(() => undefined);
+  }, [editable]);
   const { flushOutputUpdates, scheduleOutputUpdate } = useUEditorOutput({
     onChange,
     onHtmlChange,
@@ -252,7 +257,9 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
     autofocus,
     enableInputRules: enableAutocomplete,
     editorProps: {
-      transformPastedHTML: (html, view) => {
+      transformPastedHTML: (pastedHtml, view) => {
+        // Runs first so stylesheet-only fonts (e.g. Word's `p.MsoNormal`) also reach the font policy.
+        const html = normalizePastedHtmlIfLoaded(pastedHtml, view.dom.ownerDocument);
         const policy = fontPolicyRef.current;
         if (policy.policy !== "sanitize-paste" || policy.behavior === "preserve") return html;
         return sanitizePastedFontFamilies(

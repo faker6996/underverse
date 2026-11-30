@@ -40,6 +40,7 @@ import { HorizontalRule } from "@tiptap/extension-horizontal-rule";
 import { Gapcursor } from "@tiptap/extension-gapcursor";
 import { buildSlashCommandMessages, SlashCommand } from "./slash-command";
 import { ClipboardImages } from "./clipboard-images";
+import { PasteBlockAttributes } from "./paste-block-attributes";
 import { EmojiSuggestion } from "./emoji-suggestion";
 import { FormulaSuggestion } from "./formula-suggestion";
 import { UEditorPlaceholder } from "./placeholder";
@@ -765,6 +766,7 @@ export function buildUEditorExtensions({
       ...(fallbackToDataUrl !== undefined ? { fallbackToDataUrl } : {}),
       onError: onImageUploadError,
     }),
+    PasteBlockAttributes,
     TextStyle,
     FontFamily,
     FontSize,

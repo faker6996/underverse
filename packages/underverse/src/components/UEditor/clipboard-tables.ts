@@ -29,11 +29,17 @@ type ClipboardTableCellAttrs = {
   colspan?: number;
   rowspan?: number;
   colwidth?: number[];
+  textAlign?: ClipboardTextAlign;
+  verticalAlign?: "top" | "middle" | "bottom";
 };
+
+type ClipboardTextAlign = "left" | "center" | "right" | "justify";
 
 type ClipboardTextSegment = {
   text: string;
   marks?: JSONContent["marks"];
+  /** Alignment of the block element (p/div/li/h*) the text came from, if it declared one. */
+  align?: ClipboardTextAlign;
 };
 
 type ClipboardTableCell = {
@@ -153,7 +159,7 @@ function extractCssClassNames(selectorText: string) {
   return classNames;
 }
 
-function parseClipboardCssClassStyles(doc: Document): ClipboardStyleMap {
+export function parseClipboardCssClassStyles(doc: Document): ClipboardStyleMap {
   const styleMap: ClipboardStyleMap = new Map();
 
   for (const styleElement of Array.from(doc.querySelectorAll("style"))) {
@@ -165,7 +171,12 @@ function parseClipboardCssClassStyles(doc: Document): ClipboardStyleMap {
 
     while ((match = rulePattern.exec(cssText)) !== null) {
       const classNames = extractCssClassNames(match[1]);
-      if (classNames.size === 0) continue;
+      // Bare element selectors such as Excel's `td { font-family:Calibri; vertical-align:bottom }`.
+      const tagNames = match[1]
+        .split(",")
+        .map((selector) => selector.trim())
+        .filter((selector) => /^[a-z][a-z0-9]*$/i.test(selector));
+      if (classNames.size === 0 && tagNames.length === 0) continue;
 
       const declarations = parseStyleDeclarations(match[2]);
       if (declarations.size === 0) continue;
@@ -173,16 +184,27 @@ function parseClipboardCssClassStyles(doc: Document): ClipboardStyleMap {
       for (const className of classNames) {
         styleMap.set(className, mergeStyleDeclarations(styleMap.get(className), declarations));
       }
+      for (const tagName of tagNames) {
+        const key = getTagStyleKey(tagName);
+        styleMap.set(key, mergeStyleDeclarations(styleMap.get(key), declarations));
+      }
     }
   }
 
   return styleMap;
 }
 
+function getTagStyleKey(tagName: string) {
+  // Class names cannot contain spaces, so this key never collides with a class entry.
+  return `tag ${tagName.toUpperCase()}`;
+}
+
 function getElementStyleDeclarations(element: HTMLElement, styleMap: ClipboardStyleMap) {
+  const tagDeclarations = styleMap.get(getTagStyleKey(element.tagName));
   const classDeclarations = Array.from(element.classList).map((className) => styleMap.get(className));
   const inlineDeclarations = parseStyleDeclarations(element.getAttribute("style"));
-  return mergeStyleDeclarations(...classDeclarations, inlineDeclarations);
+  // CSS precedence: element rules < class rules < inline style.
+  return mergeStyleDeclarations(tagDeclarations, ...classDeclarations, inlineDeclarations);
 }
 
 function cleanStyleValue(value: string | null | undefined) {
@@ -425,6 +447,141 @@ function getBorderAttrs(styles: ClipboardStyleDeclarations) {
   };
 }
 
+const TEXT_ALIGN_ALIASES: Record<string, ClipboardTextAlign> = {
+  left: "left",
+  start: "left",
+  right: "right",
+  end: "right",
+  center: "center",
+  centre: "center",
+  middle: "center",
+  "center-across": "center",
+  "centre-across": "center",
+  justify: "justify",
+  "justify-all": "justify",
+  distributed: "justify",
+};
+
+function normalizeTextAlignValue(value: string | null | undefined): ClipboardTextAlign | null {
+  const normalized = cleanStyleValue(value)
+    ?.replace(/!\s*important$/i, "")
+    .trim()
+    .toLowerCase()
+    // Browser-prefixed values such as `-webkit-right` / `-moz-center`.
+    .replace(/^-(?:webkit|moz|khtml|ms)-/, "");
+  if (!normalized) return null;
+  // `general` (Excel), `inherit`, `initial`, `match-parent`, ... defer to the next source.
+  return TEXT_ALIGN_ALIASES[normalized] ?? null;
+}
+
+const ALIGN_ATTRIBUTE_TAGS = new Set([
+  "TD",
+  "TH",
+  "TR",
+  "TBODY",
+  "THEAD",
+  "TFOOT",
+  "P",
+  "DIV",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+]);
+
+const TEXT_BLOCK_TAGS = new Set(["P", "DIV", "LI", "H1", "H2", "H3", "H4", "H5", "H6"]);
+
+/**
+ * Text alignment declared directly on an element: CSS (class rules merged with inline style)
+ * wins over UEditor's `data-text-align`, which wins over the legacy `align` attribute.
+ * `<table align>` positions the table itself, so it never aligns cell text.
+ */
+function getElementOwnTextAlign(element: HTMLElement, styles: ClipboardStyleDeclarations) {
+  return (
+    normalizeTextAlignValue(styles.get("text-align"))
+    ?? normalizeTextAlignValue(element.getAttribute("data-text-align"))
+    ?? (ALIGN_ATTRIBUTE_TAGS.has(element.tagName) ? normalizeTextAlignValue(element.getAttribute("align")) : null)
+  );
+}
+
+function normalizeVerticalAlignValue(value: string | null | undefined): ClipboardTableCellAttrs["verticalAlign"] | null {
+  const normalized = cleanStyleValue(value)?.replace(/!\s*important$/i, "").trim().toLowerCase();
+  if (normalized === "top" || normalized === "text-top") return "top";
+  if (normalized === "middle" || normalized === "center") return "middle";
+  if (normalized === "bottom" || normalized === "text-bottom") return "bottom";
+  return null;
+}
+
+function getTableTextAlign(table: HTMLTableElement, styleMap: ClipboardStyleMap) {
+  return normalizeTextAlignValue(getElementStyleDeclarations(table, styleMap).get("text-align"));
+}
+
+/** Alignment a row passes to its cells: its own, else its tbody/thead/tfoot, else the table's CSS. */
+function getTableRowTextAlign(
+  row: HTMLTableRowElement,
+  styleMap: ClipboardStyleMap,
+  tableTextAlign: ClipboardTextAlign | null,
+) {
+  const rowAlign = getElementOwnTextAlign(row, getElementStyleDeclarations(row, styleMap));
+  if (rowAlign) return rowAlign;
+
+  const section = row.parentElement;
+  if (section && isCrossRealmHTMLElement(section) && /^(?:TBODY|THEAD|TFOOT)$/.test(section.tagName)) {
+    const sectionAlign = getElementOwnTextAlign(section, getElementStyleDeclarations(section, styleMap));
+    if (sectionAlign) return sectionAlign;
+  }
+
+  return tableTextAlign;
+}
+
+/** Shared single-value alignment of every text block in a cell, used when only one value fits a cell. */
+function getUniformBlockTextAlign(cell: HTMLTableCellElement, styleMap: ClipboardStyleMap) {
+  const aligns = new Set<ClipboardTextAlign | null>();
+
+  const visit = (element: HTMLElement, inherited: ClipboardTextAlign | null) => {
+    const own = TEXT_BLOCK_TAGS.has(element.tagName)
+      ? getElementOwnTextAlign(element, getElementStyleDeclarations(element, styleMap))
+      : null;
+    const align = own ?? inherited;
+    let hasBlockChild = false;
+
+    for (const child of Array.from(element.children)) {
+      if (isCrossRealmHTMLElement(child) && TEXT_BLOCK_TAGS.has(child.tagName)) {
+        hasBlockChild = true;
+        visit(child, align);
+      }
+    }
+
+    if (!hasBlockChild && element !== cell && (element.textContent ?? "").replace(/\u00a0/g, " ").trim()) {
+      aligns.add(align);
+    }
+  };
+
+  visit(cell, null);
+  return aligns.size === 1 ? Array.from(aligns)[0] : null;
+}
+
+/**
+ * Effective text alignment of a clipboard table cell when the destination stores one value per
+ * cell (e.g. pasting into an existing table): the cell's own or inherited alignment, else the
+ * alignment shared by all of its text blocks.
+ */
+export function getClipboardTableCellTextAlign(cell: HTMLTableCellElement, styleMap: ClipboardStyleMap) {
+  const row = cell.parentElement;
+  const table = cell.closest("table");
+  const inherited = row && isCrossRealmHTMLElement(row) && row.tagName === "TR"
+    ? getTableRowTextAlign(row as HTMLTableRowElement, styleMap, table && isCrossRealmTable(table) ? getTableTextAlign(table, styleMap) : null)
+    : null;
+
+  return (
+    getElementOwnTextAlign(cell, getElementStyleDeclarations(cell, styleMap))
+    ?? inherited
+    ?? getUniformBlockTextAlign(cell, styleMap)
+  );
+}
+
 function parsePositiveInteger(value: string | null | undefined, max = 100) {
   if (!value) return null;
 
@@ -465,6 +622,7 @@ function getTableCellAttrs(
   cell: HTMLTableCellElement,
   styles: ClipboardStyleDeclarations,
   defaultBackgroundColor?: string,
+  inheritedTextAlign?: ClipboardTextAlign | null,
 ): ClipboardTableCellAttrs | undefined {
   const colspan = parsePositiveInteger(cell.getAttribute("colspan")) ?? 1;
   const rowspan = parsePositiveInteger(cell.getAttribute("rowspan")) ?? 1;
@@ -475,6 +633,8 @@ function getTableCellAttrs(
     ?? defaultBackgroundColor;
   const borderAttrs = getBorderAttrs(styles);
   const colwidth = getCellWidth(cell, styles, colspan);
+  const textAlign = getElementOwnTextAlign(cell, styles) ?? inheritedTextAlign ?? null;
+  const verticalAlign = normalizeVerticalAlignValue(styles.get("vertical-align") ?? cell.getAttribute("valign"));
 
   const attrs: ClipboardTableCellAttrs = {};
 
@@ -490,6 +650,8 @@ function getTableCellAttrs(
   if (colspan > 1) attrs.colspan = colspan;
   if (rowspan > 1) attrs.rowspan = rowspan;
   if (colwidth) attrs.colwidth = colwidth;
+  if (textAlign) attrs.textAlign = textAlign;
+  if (verticalAlign) attrs.verticalAlign = verticalAlign;
 
   return Object.keys(attrs).length > 0 ? attrs : undefined;
 }
@@ -569,6 +731,34 @@ function ensureReadableSpreadsheetSegments(
   });
 }
 
+function normalizeFontSizeValue(value: string | null | undefined) {
+  const normalized = cleanStyleValue(value);
+  // Relative sizes (%, em, smaller) depend on a parent the editor does not reproduce.
+  return normalized && /^\d*\.?\d+(?:px|pt|rem)$/i.test(normalized) ? normalized : null;
+}
+
+function normalizeFontFamilyValue(value: string | null | undefined) {
+  const normalized = cleanStyleValue(value);
+  return normalized && !/^(?:inherit|initial|unset)$/i.test(normalized) ? normalized : null;
+}
+
+function normalizeLetterSpacingValue(value: string | null | undefined) {
+  const normalized = cleanStyleValue(value);
+  return normalized && /^-?\d*\.?\d+(?:px|pt|em|rem)$/i.test(normalized) ? normalized : null;
+}
+
+/** `textStyle` attributes for font family, size and letter spacing. */
+function getTextStyleFontAttrs(styles: ClipboardStyleDeclarations) {
+  const attrs: Record<string, string> = {};
+  const fontSize = normalizeFontSizeValue(styles.get("font-size"));
+  const fontFamily = normalizeFontFamilyValue(styles.get("font-family"));
+  const letterSpacing = normalizeLetterSpacingValue(styles.get("letter-spacing"));
+  if (fontFamily) attrs.fontFamily = fontFamily;
+  if (fontSize) attrs.fontSize = fontSize;
+  if (letterSpacing) attrs.letterSpacing = letterSpacing;
+  return attrs;
+}
+
 function getElementInlineMarks(element: HTMLElement, styles: ClipboardStyleDeclarations): JSONContent["marks"] | undefined {
   const marks: JSONContent["marks"] = [];
   const tagName = element.tagName;
@@ -576,14 +766,29 @@ function getElementInlineMarks(element: HTMLElement, styles: ClipboardStyleDecla
   const backgroundColor = getBackgroundColor(styles);
   const fontWeight = styles.get("font-weight")?.toLowerCase();
   const fontStyle = styles.get("font-style")?.toLowerCase();
-  const textDecoration = styles.get("text-decoration")?.toLowerCase();
+  const textDecoration = (styles.get("text-decoration") ?? styles.get("text-decoration-line"))?.toLowerCase();
+  const verticalAlign = styles.get("vertical-align")?.toLowerCase();
+  const textStyleAttrs: Record<string, string> = {
+    ...(color ? { color } : {}),
+    ...getTextStyleFontAttrs(styles),
+  };
 
-  if (color) {
-    marks.push({ type: "textStyle", attrs: { color } });
+  if (Object.keys(textStyleAttrs).length > 0) {
+    marks.push({ type: "textStyle", attrs: textStyleAttrs });
   }
 
   if (backgroundColor && !isWhiteColor(backgroundColor)) {
     marks.push({ type: "highlight", attrs: { color: backgroundColor } });
+  }
+
+  if (tagName === "S" || tagName === "STRIKE" || tagName === "DEL" || textDecoration?.includes("line-through")) {
+    marks.push({ type: "strike" });
+  }
+
+  if (tagName === "SUB" || verticalAlign === "sub") {
+    marks.push({ type: "subscript" });
+  } else if (tagName === "SUP" || verticalAlign === "super") {
+    marks.push({ type: "superscript" });
   }
 
   if (
@@ -610,7 +815,7 @@ function appendTextSegment(segments: ClipboardTextSegment[], segment: ClipboardT
   if (!segment.text) return;
 
   const lastSegment = segments[segments.length - 1];
-  if (lastSegment && marksEqual(lastSegment.marks, segment.marks)) {
+  if (lastSegment && lastSegment.align === segment.align && marksEqual(lastSegment.marks, segment.marks)) {
     lastSegment.text += segment.text;
     return;
   }
@@ -629,6 +834,7 @@ function normalizeClipboardTextSegments(segments: ClipboardTextSegment[]) {
     appendTextSegment(normalizedSegments, {
       text: segment.text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\u00a0/g, " "),
       marks: segment.marks,
+      ...(segment.align ? { align: segment.align } : {}),
     });
   }
 
@@ -671,13 +877,18 @@ function getClipboardCellText(node: Node): string {
   return childText;
 }
 
+function withAlign(segment: ClipboardTextSegment, align: ClipboardTextAlign | undefined): ClipboardTextSegment {
+  return align ? { ...segment, align } : segment;
+}
+
 function getClipboardCellSegments(
   node: Node,
   styleMap: ClipboardStyleMap,
   inheritedMarks?: JSONContent["marks"],
+  inheritedAlign?: ClipboardTextAlign,
 ): ClipboardTextSegment[] {
   if (node.nodeType === Node.TEXT_NODE) {
-    return [{ text: node.textContent ?? "", marks: inheritedMarks }];
+    return [withAlign({ text: node.textContent ?? "", marks: inheritedMarks }, inheritedAlign)];
   }
 
   if (!isCrossRealmHTMLElement(node)) {
@@ -685,21 +896,22 @@ function getClipboardCellSegments(
   }
 
   if (node.tagName === "BR") {
-    return [{ text: "\n", marks: inheritedMarks }];
+    return [withAlign({ text: "\n", marks: inheritedMarks }, inheritedAlign)];
   }
 
   const styles = getElementStyleDeclarations(node, styleMap);
   const marks = mergeMarks(inheritedMarks, getElementInlineMarks(node, styles));
+  const align = (TEXT_BLOCK_TAGS.has(node.tagName) ? getElementOwnTextAlign(node, styles) : null) ?? inheritedAlign;
   const segments: ClipboardTextSegment[] = [];
 
   for (const childNode of Array.from(node.childNodes)) {
-    for (const segment of getClipboardCellSegments(childNode, styleMap, marks)) {
+    for (const segment of getClipboardCellSegments(childNode, styleMap, marks, align)) {
       appendTextSegment(segments, segment);
     }
   }
 
   if ((node.tagName === "P" || node.tagName === "DIV" || node.tagName === "LI") && segments.length > 0 && !segmentsEndWithNewline(segments)) {
-    appendTextSegment(segments, { text: "\n" });
+    appendTextSegment(segments, withAlign({ text: "\n" }, align));
   }
 
   return segments;
@@ -721,17 +933,43 @@ function getClipboardCellChildSegments(
   return normalizeClipboardTextSegments(segments);
 }
 
+/**
+ * Text formatting a spreadsheet declares on the cell itself (Excel's `.xl65 { font-weight:700;
+ * font-size:14pt }`). The cell background stays a cell attribute instead of becoming a highlight,
+ * and `vertical-align` is cell alignment here, not subscript/superscript.
+ */
+function getTableCellTextMarks(styles: ClipboardStyleDeclarations, textColor: string): JSONContent["marks"] {
+  const marks: NonNullable<JSONContent["marks"]> = [
+    { type: "textStyle", attrs: { color: textColor, ...getTextStyleFontAttrs(styles) } },
+  ];
+  const fontWeight = styles.get("font-weight")?.toLowerCase();
+  const fontStyle = styles.get("font-style")?.toLowerCase();
+  const textDecoration = (styles.get("text-decoration") ?? styles.get("text-decoration-line"))?.toLowerCase();
+
+  if (fontWeight === "bold" || fontWeight === "bolder" || (/^\d+$/.test(fontWeight ?? "") && Number(fontWeight) >= 600)) {
+    marks.push({ type: "bold" });
+  }
+  if (fontStyle === "italic" || fontStyle === "oblique") marks.push({ type: "italic" });
+  if (textDecoration?.includes("underline")) marks.push({ type: "underline" });
+  if (textDecoration?.includes("line-through")) marks.push({ type: "strike" });
+
+  return marks;
+}
+
 function getHtmlTableRows(table: HTMLTableElement, styleMap: ClipboardStyleMap): ClipboardTableRow[] {
-  const rows = Array.from(table.querySelectorAll("tr")).map((row) =>
-    ({
+  const tableTextAlign = getTableTextAlign(table, styleMap);
+  const rows = Array.from(table.querySelectorAll("tr")).map((row) => {
+    const rowTextAlign = getTableRowTextAlign(row, styleMap, tableTextAlign);
+
+    return {
       attrs: getTableRowAttrs(row, getElementStyleDeclarations(row, styleMap)),
       cells: Array.from(row.children)
         .filter((cell): cell is HTMLTableCellElement => isCrossRealmTableCell(cell))
         .map((cell) => {
           const styles = getElementStyleDeclarations(cell, styleMap);
           const textColor = normalizeTextColorValue(styles.get("color")) ?? DEFAULT_HTML_TABLE_TEXT_COLOR;
-          const inheritedMarks = [{ type: "textStyle", attrs: { color: textColor } }];
-          const attrs = getTableCellAttrs(cell, styles, DEFAULT_HTML_TABLE_CELL_BACKGROUND_COLOR);
+          const inheritedMarks = getTableCellTextMarks(styles, textColor);
+          const attrs = getTableCellAttrs(cell, styles, DEFAULT_HTML_TABLE_CELL_BACKGROUND_COLOR, rowTextAlign);
           const segments = ensureReadableSpreadsheetSegments(
             getClipboardCellChildSegments(cell, styleMap, inheritedMarks),
             attrs?.backgroundColor,
@@ -745,8 +983,8 @@ function getHtmlTableRows(table: HTMLTableElement, styleMap: ClipboardStyleMap):
             textColor,
           };
         }),
-    }),
-  );
+    };
+  });
 
   return rows.filter((row) => row.cells.length > 0);
 }
@@ -764,46 +1002,87 @@ function createParagraphContent(text: string, marks?: JSONContent["marks"]): JSO
     : { type: "paragraph" };
 }
 
-function createParagraphContentFromSegments(segments: ClipboardTextSegment[]): JSONContent[] {
-  const paragraphs: ClipboardTextSegment[][] = [[]];
+type ClipboardParagraph = {
+  segments: ClipboardTextSegment[];
+  align?: ClipboardTextAlign;
+};
+
+function splitSegmentsIntoParagraphs(segments: ClipboardTextSegment[]): ClipboardParagraph[] {
+  const paragraphs: ClipboardParagraph[] = [{ segments: [] }];
 
   for (const segment of segments) {
     const parts = segment.text.split("\n");
 
     parts.forEach((part, index) => {
+      const paragraph = paragraphs[paragraphs.length - 1];
       if (part) {
-        paragraphs[paragraphs.length - 1].push({ text: part, marks: segment.marks });
+        paragraph.segments.push({ text: part, marks: segment.marks });
+        // A paragraph takes the alignment of the block its first text came from.
+        if (paragraph.segments.length === 1 && segment.align) paragraph.align = segment.align;
       }
 
       if (index < parts.length - 1) {
-        paragraphs.push([]);
+        paragraphs.push({ segments: [] });
       }
     });
   }
 
-  return paragraphs.map((paragraphSegments) => {
-    const content = paragraphSegments.map((segment) => ({
-      type: "text",
-      text: segment.text,
-      ...(segment.marks ? { marks: segment.marks } : {}),
-    }));
+  return paragraphs;
+}
 
-    return content.length > 0 ? { type: "paragraph", content } : { type: "paragraph" };
-  });
+function createParagraphJson(paragraph: ClipboardParagraph, textAlign?: ClipboardTextAlign | null): JSONContent {
+  const content = paragraph.segments.map((segment) => ({
+    type: "text",
+    text: segment.text,
+    ...(segment.marks ? { marks: segment.marks } : {}),
+  }));
+
+  return {
+    type: "paragraph",
+    ...(textAlign ? { attrs: { textAlign } } : {}),
+    ...(content.length > 0 ? { content } : {}),
+  };
+}
+
+/**
+ * Resolves cell vs. paragraph alignment. A single effective alignment is stored on the cell, so
+ * UEditor's cell alignment tools and `data-text-align` styling keep working. Mixed alignments are
+ * stored per paragraph instead, because a cell-level `data-text-align` would override them.
+ */
+function createAlignedCellContent(cell: ClipboardTableCell, paragraphs: ClipboardParagraph[]) {
+  const cellAlign = cell.attrs?.textAlign ?? null;
+  const effectiveAligns = paragraphs.map((paragraph) => paragraph.align ?? cellAlign);
+  const textAligns = new Set(effectiveAligns.filter((_, index) => paragraphs[index].segments.length > 0));
+
+  if (textAligns.size <= 1) {
+    const sharedAlign = textAligns.size === 1 ? Array.from(textAligns)[0] : cellAlign;
+    const { textAlign: _textAlign, ...attrsWithoutAlign } = cell.attrs ?? {};
+    const attrs: ClipboardTableCellAttrs = sharedAlign ? { ...attrsWithoutAlign, textAlign: sharedAlign } : attrsWithoutAlign;
+    return {
+      attrs: Object.keys(attrs).length > 0 ? attrs : undefined,
+      content: paragraphs.map((paragraph) => createParagraphJson(paragraph)),
+    };
+  }
+
+  const { textAlign: _textAlign, ...attrs } = cell.attrs ?? {};
+  return {
+    attrs: Object.keys(attrs).length > 0 ? attrs : undefined,
+    content: paragraphs.map((paragraph, index) => createParagraphJson(paragraph, effectiveAligns[index])),
+  };
 }
 
 function createTableCellContent(cell: ClipboardTableCell): JSONContent {
   const lines = cell.text.split("\n");
   const marks = createTextMarks(cell);
-  const paragraphs =
+  const { attrs, content } =
     cell.segments && cell.segments.length > 0
-      ? createParagraphContentFromSegments(cell.segments)
-      : (lines.length > 0 ? lines : [""]).map((line) => createParagraphContent(line, marks));
+      ? createAlignedCellContent(cell, splitSegmentsIntoParagraphs(cell.segments))
+      : { attrs: cell.attrs, content: (lines.length > 0 ? lines : [""]).map((line) => createParagraphContent(line, marks)) };
 
   return {
     type: cell.isHeader ? "tableHeader" : "tableCell",
-    ...(cell.attrs ? { attrs: cell.attrs } : {}),
-    content: paragraphs.length > 0 ? paragraphs : [{ type: "paragraph" }],
+    ...(attrs ? { attrs } : {}),
+    content: content.length > 0 ? content : [{ type: "paragraph" }],
   };
 }
 
