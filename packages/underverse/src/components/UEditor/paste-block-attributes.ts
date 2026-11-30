@@ -47,17 +47,17 @@ export const PasteBlockAttributes = Extension.create({
           const merged = newState.doc.nodeAt(targetPos);
           if (!merged || merged.type !== source.type) return null;
 
+          // Take each source attribute that differs from the schema default (alignment, indent…).
           const attrs: Record<string, unknown> = { ...merged.attrs };
-          let changed = false;
-          for (const [name, spec] of Object.entries(merged.type.spec.attrs ?? {})) {
-            const sourceValue = source.attrs[name];
-            const defaultValue = (spec as { default?: unknown }).default;
-            if (sourceValue === undefined || sourceValue === defaultValue || sourceValue === attrs[name]) continue;
-            attrs[name] = sourceValue;
-            changed = true;
+          for (const name in attrs) {
+            const value = source.attrs[name];
+            const spec = merged.type.spec.attrs?.[name] as { default?: unknown } | undefined;
+            if (value !== undefined && value !== spec?.default) attrs[name] = value;
           }
 
-          return changed ? newState.tr.setNodeMarkup(targetPos, undefined, attrs) : null;
+          return JSON.stringify(attrs) === JSON.stringify(merged.attrs)
+            ? null
+            : newState.tr.setNodeMarkup(targetPos, undefined, attrs);
         },
       }),
     ];

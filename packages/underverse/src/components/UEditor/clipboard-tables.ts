@@ -455,9 +455,7 @@ const TEXT_ALIGN_ALIASES: Record<string, ClipboardTextAlign> = {
   right: "right",
   end: "right",
   center: "center",
-  "center-across": "center",
   justify: "justify",
-  distributed: "justify",
 };
 
 function normalizeTextAlignValue(value: string | null | undefined): ClipboardTextAlign | null {
@@ -472,7 +470,7 @@ function normalizeTextAlignValue(value: string | null | undefined): ClipboardTex
   return TEXT_ALIGN_ALIASES[normalized] ?? null;
 }
 
-const ALIGN_ATTRIBUTE_TAGS = /^(?:T[DHR]|TBODY|THEAD|TFOOT|P|DIV|H[1-6])$/;
+const ALIGN_ATTRIBUTE_TAGS = /^(?:T[DHR]|P|DIV|H[1-6])$/;
 
 const TEXT_BLOCK_TAGS = /^(?:P|DIV|LI|H[1-6])$/;
 
@@ -501,22 +499,13 @@ function getTableTextAlign(table: HTMLTableElement, styleMap: ClipboardStyleMap)
   return normalizeTextAlignValue(getElementStyleDeclarations(table, styleMap).get("text-align"));
 }
 
-/** Alignment a row passes to its cells: its own, else its tbody/thead/tfoot, else the table's CSS. */
+/** Alignment a row passes to its cells: its own, else the table's CSS `text-align`. */
 function getTableRowTextAlign(
   row: HTMLTableRowElement,
   styleMap: ClipboardStyleMap,
   tableTextAlign: ClipboardTextAlign | null,
 ) {
-  const rowAlign = getElementOwnTextAlign(row, getElementStyleDeclarations(row, styleMap));
-  if (rowAlign) return rowAlign;
-
-  const section = row.parentElement;
-  if (section && isCrossRealmHTMLElement(section) && /^(?:TBODY|THEAD|TFOOT)$/.test(section.tagName)) {
-    const sectionAlign = getElementOwnTextAlign(section, getElementStyleDeclarations(section, styleMap));
-    if (sectionAlign) return sectionAlign;
-  }
-
-  return tableTextAlign;
+  return getElementOwnTextAlign(row, getElementStyleDeclarations(row, styleMap)) ?? tableTextAlign;
 }
 
 function parsePositiveInteger(value: string | null | undefined, max = 100) {
@@ -986,45 +975,26 @@ function splitSegmentsIntoParagraphs(segments: ClipboardTextSegment[]): Clipboar
   return paragraphs;
 }
 
-function createParagraphJson(paragraph: ClipboardParagraph, textAlign?: ClipboardTextAlign | null): JSONContent {
+function createParagraphJson(paragraph: ClipboardParagraph): JSONContent {
   const content = paragraph.segments.map((segment) => ({
     type: "text",
     text: segment.text,
     ...(segment.marks ? { marks: segment.marks } : {}),
   }));
 
-  return {
-    type: "paragraph",
-    ...(textAlign ? { attrs: { textAlign } } : {}),
-    ...(content.length > 0 ? { content } : {}),
-  };
+  return content.length > 0 ? { type: "paragraph", content } : { type: "paragraph" };
 }
 
 /**
- * Resolves cell vs. paragraph alignment. A single effective alignment is stored on the cell, so
- * UEditor's cell alignment tools and `data-text-align` styling keep working. Mixed alignments are
- * stored per paragraph instead, because a cell-level `data-text-align` would override them.
+ * When every text paragraph in a cell shares one alignment (Word puts it on `<p align>` inside the
+ * cell), it becomes the cell's alignment so UEditor's cell alignment tools keep working. Mixed
+ * paragraph alignments keep the cell's own alignment; spreadsheets never produce them.
  */
 function createAlignedCellContent(cell: ClipboardTableCell, paragraphs: ClipboardParagraph[]) {
-  const cellAlign = cell.attrs?.textAlign ?? null;
-  const effectiveAligns = paragraphs.map((paragraph) => paragraph.align ?? cellAlign);
-  const textAligns = new Set(effectiveAligns.filter((_, index) => paragraphs[index].segments.length > 0));
-
-  if (textAligns.size <= 1) {
-    const sharedAlign = textAligns.size === 1 ? Array.from(textAligns)[0] : cellAlign;
-    const { textAlign: _textAlign, ...attrsWithoutAlign } = cell.attrs ?? {};
-    const attrs: ClipboardTableCellAttrs = sharedAlign ? { ...attrsWithoutAlign, textAlign: sharedAlign } : attrsWithoutAlign;
-    return {
-      attrs: Object.keys(attrs).length > 0 ? attrs : undefined,
-      content: paragraphs.map((paragraph) => createParagraphJson(paragraph)),
-    };
-  }
-
-  const { textAlign: _textAlign, ...attrs } = cell.attrs ?? {};
-  return {
-    attrs: Object.keys(attrs).length > 0 ? attrs : undefined,
-    content: paragraphs.map((paragraph, index) => createParagraphJson(paragraph, effectiveAligns[index])),
-  };
+  const aligns = new Set(paragraphs.filter((paragraph) => paragraph.segments.length > 0).map((paragraph) => paragraph.align));
+  const [sharedAlign] = aligns;
+  const attrs = aligns.size === 1 && sharedAlign ? { ...cell.attrs, textAlign: sharedAlign } : cell.attrs;
+  return { attrs, content: paragraphs.map(createParagraphJson) };
 }
 
 function createTableCellContent(cell: ClipboardTableCell): JSONContent {

@@ -160,11 +160,7 @@ function isTransparentOrWhite(color: string) {
 
 function getInlineHighlightColor(element: HTMLElement) {
   const color = getStyleValue(element, "background-color");
-  if (color && !isTransparentOrWhite(color)) return color;
-
-  // Word marks highlights with `mso-highlight` next to (or instead of) `background`.
-  const msoHighlight = (element.getAttribute("style") ?? "").match(/mso-highlight\s*:\s*([^;]+)/i)?.[1]?.trim();
-  return msoHighlight && !isTransparentOrWhite(msoHighlight) ? msoHighlight : null;
+  return color && !isTransparentOrWhite(color) ? color : null;
 }
 
 function convertInlineBackgroundsToHighlights(doc: Document) {
@@ -335,18 +331,19 @@ function buildList(doc: Document, group: WordListItem[]) {
 
 /* ------------------------------ Block text styles ------------------------------ */
 
-function isRelativeFontSize(value: string) {
-  return /%|em$|^(?:smaller|larger|inherit|initial|unset)$/i.test(value.trim()) && !/rem$/i.test(value.trim());
-}
-
+/**
+ * A text style an element provides to its text. CSS-wide keywords defer to the parent, relative font
+ * sizes depend on a parent the editor does not keep, and table cells keep their color as a cell attribute.
+ */
 function getProvidedTextStyle(element: HTMLElement, property: (typeof PUSHED_TEXT_PROPERTIES)[number]) {
   const value = getStyleValue(element, property);
-  if (!value || /^(?:inherit|initial|unset|normal)$/i.test(value) && property !== "line-height") return null;
-  if (property === "font-size" && isRelativeFontSize(value)) return null;
-  if (property === "line-height" && /^(?:inherit|initial|unset)$/i.test(value)) return null;
-  // Table cells keep their text color as a cell attribute.
-  if (property === "color" && (element.tagName === "TD" || element.tagName === "TH")) return null;
-  return value;
+  return !value
+    || /^(?:inherit|initial|unset)$/i.test(value)
+    || (value === "normal" && property !== "line-height")
+    || (property === "font-size" && /%|[^r]em$|^(?:smaller|larger)$/i.test(value))
+    || (property === "color" && /^T[DH]$/.test(element.tagName))
+    ? null
+    : value;
 }
 
 function pushBlockTextStylesToSpans(doc: Document) {

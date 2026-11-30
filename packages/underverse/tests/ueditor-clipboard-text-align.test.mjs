@@ -117,29 +117,29 @@ test("clipboard HTML table parser inherits table-level text-align but ignores th
   assert.equal(positioned.content[0].content[1].attrs?.textAlign, undefined);
 });
 
-test("clipboard HTML table parser keeps mixed paragraph alignment inside one cell", async () => {
+test("clipboard HTML table parser promotes paragraph alignment inside a cell to the cell", async () => {
   const { getClipboardTableContent } = await importTsModule(path.join(componentsRoot, "UEditor/clipboard-tables.ts"));
   const table = getClipboardTableContent(clipboardData({
     html: [
       "<table><tbody><tr>",
+      // Word tables put alignment on the paragraph inside the cell.
+      '<td><p class="MsoNormal" align="center">Word center</p></td>',
+      '<td><div style="text-align:right">One</div><div style="text-align:right">Two</div></td>',
       '<td><p style="text-align:left">Left line</p><p style="text-align:right">Right line</p></td>',
       '<td style="text-align:center"><p>Inherited</p><p style="text-align:right">Own right</p></td>',
-      '<td><div style="text-align:center">One</div><div style="text-align:center">Two</div></td>',
       "</tr></tbody></table>",
     ].join(""),
   }));
 
-  const [mixed, cellWithOverride, uniform] = table.content[0].content;
-  assert.equal(mixed.attrs?.textAlign, undefined);
-  assert.deepEqual(mixed.content.map((paragraph) => paragraph.attrs?.textAlign), ["left", "right"]);
-  assert.equal(cellText(mixed), "Left line\nRight line");
-
-  assert.equal(cellWithOverride.attrs?.textAlign, undefined);
-  assert.deepEqual(cellWithOverride.content.map((paragraph) => paragraph.attrs?.textAlign), ["center", "right"]);
-
-  // Uniform block alignment is promoted to the cell so table alignment tools keep working.
-  assert.equal(uniform.attrs?.textAlign, "center");
+  const [word, uniform, mixed, cellWithOverride] = table.content[0].content;
+  assert.equal(word.attrs?.textAlign, "center");
+  assert.equal(uniform.attrs?.textAlign, "right");
   assert.deepEqual(uniform.content.map((paragraph) => paragraph.attrs?.textAlign), [undefined, undefined]);
+
+  // Mixed paragraph alignments (spreadsheets never produce them) keep the cell's own alignment.
+  assert.equal(mixed.attrs?.textAlign, undefined);
+  assert.equal(cellText(mixed), "Left line\nRight line");
+  assert.equal(cellWithOverride.attrs?.textAlign, "center");
 });
 
 async function renderEditor(props) {
