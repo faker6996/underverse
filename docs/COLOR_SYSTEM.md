@@ -84,7 +84,7 @@ Các hue này **KHÔNG đổi theo brand**, đảm bảo consistency về ý ngh
 | Token                  | Light                                  | Dark                                   |
 | ---------------------- | -------------------------------------- | -------------------------------------- |
 | `--primary`            | L:52% C:brand-c H:brand-h              | L:70% C:brand-c H:brand-h              |
-| `--primary-foreground` | L:98.5% (white)                        | L:10% (black)                          |
+| `--primary-foreground` | L:98.5% (white)                        | L:18% (dark text)                      |
 | `--secondary`          | L:54% C:secondary-c H:secondary-h      | L:62%                                  |
 | `--accent`             | color-mix(primary 14%, background)     | color-mix(primary 14%, background)     |
 | `--ring`               | color-mix(primary 70%, background 30%) | color-mix(primary 60%, background 40%) |
@@ -93,10 +93,11 @@ Các hue này **KHÔNG đổi theo brand**, đảm bảo consistency về ý ngh
 
 | Token           | Light              | Dark         | Foreground  |
 | --------------- | ------------------ | ------------ | ----------- |
-| `--destructive` | L:56% C:0.19 H:22  | L:62%        | White/Black |
-| `--success`     | L:44% C:0.16 H:145 | L:62%        | White/Black |
-| `--warning`     | L:62% C:0.16 H:60  | L:78% C:0.14 | Dark text   |
-| `--info`        | L:62% C:0.14 H:210 | L:76% C:0.11 | White/Black |
+| `--destructive` | L:56% C:0.19 H:22  | L:62%        | White/Dark  |
+| `--success`     | L:52% C:0.16 H:145 | L:62%        | White/Dark  |
+| `--warning`     | L:62% C:0.16 H:60  | L:68% C:0.15 | Dark text   |
+| `--info`        | L:52% C:0.14 H:210 | L:76% C:0.11 | White/Dark  |
+| `--placeholder` | L:52% C:0.012      | L:65% C:0.014 | —          |
 
 ### Soft Variants (auto-derived)
 
@@ -114,12 +115,18 @@ Tất cả token combinations đều đạt **WCAG AA 4.5:1** contrast ratio:
 
 | Combination                          | Light    | Dark     |
 | ------------------------------------ | -------- | -------- |
-| foreground / background              | ✅ 14:1  | ✅ 15:1  |
-| primary / primary-foreground         | ✅ 7:1   | ✅ 6:1   |
-| destructive / destructive-foreground | ✅ 5.5:1 | ✅ 4.8:1 |
-| success / success-foreground         | ✅ 6:1   | ✅ 4.5:1 |
-| warning / warning-foreground         | ✅ 5.5:1 | ✅ 8:1   |
-| muted-foreground / background        | ✅ 5:1   | ✅ 5.5:1 |
+| foreground / background              | ✅ 15.9:1 | ✅ 15.8:1 |
+| primary / primary-foreground         | ✅ 5.3:1  | ✅ 6.8:1  |
+| secondary / secondary-foreground     | ✅ 5.0:1  | ✅ 5.0:1  |
+| destructive / destructive-foreground | ✅ 4.9:1  | ✅ 4.7:1  |
+| success / success-foreground         | ✅ 4.9:1  | ✅ 5.5:1  |
+| warning / warning-foreground         | ✅ 5.1:1  | ✅ 6.3:1  |
+| info / info-foreground               | ✅ 4.7:1  | ✅ 9.1:1  |
+| muted-foreground / background        | ✅ 8.4:1  | ✅ 7.6:1  |
+| placeholder / card                   | ✅ 5.4:1  | ✅ 5.4:1  |
+| placeholder / muted                  | ✅ 4.8:1  | ✅ 4.8:1  |
+
+Ở dark mode, các nền màu đặc (primary, success, info…) sáng hơn để còn dùng làm màu chữ/link trên nền tối, nên chữ trên nền màu dùng màu tối (L:18%) thay vì trắng. Chữ trắng trên các nền đó chỉ đạt 2–3.8:1.
 
 ## Tailwind Integration
 

@@ -67,7 +67,7 @@ const sizeStyles = {
 const variantStyles = {
   default: {
     container: "border-b border-border/60 bg-muted/30 p-1 rounded-t-2xl",
-    tab: "rounded-full border-b-2 border-transparent hover:bg-accent/40",
+    tab: "rounded-t-lg border-b-2 border-transparent hover:bg-accent/40",
     activeTab: "border-primary bg-background text-primary shadow-sm",
     inactiveTab: "text-muted-foreground hover:text-foreground",
   },

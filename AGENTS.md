@@ -31,3 +31,13 @@ When editing translations in `i18n/locales/` or `packages/underverse/locales/`, 
 For `en`, use concise, natural product UI English and keep terminology aligned with the module.
 
 Always translate by UI context, not literal word matching. Preserve JSON keys, placeholders, ICU syntax, and namespace structure exactly. Run `npm run i18n:check` after editing locales.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

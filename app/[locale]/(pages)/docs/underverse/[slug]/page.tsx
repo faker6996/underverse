@@ -122,7 +122,7 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-balance text-4xl font-bold tracking-[-0.035em] text-foreground sm:text-5xl">
+                <h1 className="text-balance text-4xl font-bold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-5xl">
                   {title}
                 </h1>
                 {doc.status && doc.status !== "stable" ? (

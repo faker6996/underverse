@@ -156,7 +156,7 @@ Underverse uses semantic Tailwind tokens. Applications that already use shadcn-s
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.62 0.16 60);
   --warning-foreground: oklch(0.16 0.012 255);
-  --info: oklch(0.62 0.14 210);
+  --info: oklch(0.52 0.14 210);
   --info-foreground: oklch(0.985 0 0);
   --border: oklch(0.7 0.01 255 / 22%);
   --input: oklch(0.7 0.01 255 / 30%);

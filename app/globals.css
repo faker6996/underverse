@@ -61,6 +61,7 @@
   --input-focus: var(--ring);
   --input-disabled: oklch(95% 0.01 var(--neutral-h));
   --input-invalid: var(--destructive);
+  --placeholder: oklch(52% 0.012 var(--neutral-h)); /* ≥4.5:1 on card and muted fills */
 
   /* Radius */
   --radius: 0.5rem;
@@ -78,7 +79,7 @@
   --warning: oklch(62% 0.16 var(--warning-h));
   --warning-foreground: oklch(16% 0.012 var(--neutral-h));
 
-  --info: oklch(62% 0.14 var(--info-h));
+  --info: oklch(52% 0.14 var(--info-h)); /* 52% keeps white text at AA (4.6:1) */
   --info-foreground: oklch(98.5% 0 0);
 
   /* Soft variants (derived automatically) */
@@ -126,10 +127,10 @@
 
   /* Primary: tăng L cho dark, giữ brand-h và brand-c */
   --primary: oklch(70% var(--brand-c) var(--brand-h));
-  --primary-foreground: oklch(98.5% 0 0); /* White text for better contrast on colored backgrounds */
+  --primary-foreground: oklch(18% 0.02 var(--neutral-h)); /* Dark text: bright dark-mode fills fail AA with white (2.6:1) */
 
   --secondary: oklch(62% var(--secondary-c) var(--secondary-h));
-  --secondary-foreground: oklch(98.5% 0 0); /* White text for better contrast */
+  --secondary-foreground: oklch(18% 0.02 var(--neutral-h));
 
   --accent: color-mix(in oklch, var(--primary) 14%, var(--background));
   --accent-foreground: var(--foreground);
@@ -138,19 +139,20 @@
   --input-focus: var(--ring);
   --input-disabled: oklch(26% 0.022 var(--neutral-h));
   --input-invalid: var(--destructive);
+  --placeholder: oklch(65% 0.014 var(--neutral-h));
 
   /* Semantic: nâng L lên để nổi trên nền tối */
   --destructive: oklch(62% 0.19 var(--destructive-h));
-  --destructive-foreground: oklch(98.5% 0 0); /* White text for better contrast */
+  --destructive-foreground: oklch(18% 0.02 var(--neutral-h));
 
   --success: oklch(62% 0.16 var(--success-h));
-  --success-foreground: oklch(98% 0 0); /* White text for dark green background */
+  --success-foreground: oklch(18% 0.02 var(--neutral-h));
 
   --warning: oklch(68% 0.15 var(--warning-h));
-  --warning-foreground: oklch(98.5% 0 0); /* White text for better contrast */
+  --warning-foreground: oklch(18% 0.02 var(--neutral-h));
 
   --info: oklch(76% 0.11 var(--info-h));
-  --info-foreground: oklch(98.5% 0 0); /* White text for better contrast */
+  --info-foreground: oklch(18% 0.02 var(--neutral-h));
 
   /* Soft variants (derived automatically) */
   --primary-soft: color-mix(in oklch, var(--primary) 16%, var(--background));
@@ -325,7 +327,7 @@ input[type="password"] {
 /* Unify placeholder color with tokens */
 input::placeholder,
 textarea::placeholder {
-  color: oklch(from var(--foreground) 70% c h / 0.6);
+  color: var(--placeholder);
 }
 
 /* Demo captions such as "Default" and "Compact" follow their open form control. */

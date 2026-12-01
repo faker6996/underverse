@@ -68,7 +68,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                 <span className="text-border" aria-hidden="true">/</span>
                 <span>{t("docs.componentCount", { count: DOCS_REGISTRY.length })}</span>
               </div>
-              <h1 className="text-balance text-4xl font-bold tracking-[-0.045em] text-foreground sm:text-5xl">
+              <h1 className="text-balance text-4xl font-bold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-5xl">
                 {t("docs.heroTitle")}
               </h1>
               <p className="mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground">
