@@ -169,7 +169,7 @@ const Marker: React.FC<{
       )}
       {/* Line */}
       {!last && showLine && (
-        <div className={cn("flex-1 border-l-2", LINE_STYLE_MAP[lineStyle])} style={{ borderColor: lineColor || "hsl(var(--border))" }} />
+        <div className={cn("flex-1 border-l-2", LINE_STYLE_MAP[lineStyle])} style={{ borderColor: lineColor || "var(--border)" }} />
       )}
     </div>
   );
@@ -375,7 +375,7 @@ export const TimelineItem = React.forwardRef<HTMLDivElement, TimelineItemProps>(
         {!isLast && ctx.showLine && (
           <div
             className={cn("h-px w-full border-t-2", LINE_STYLE_MAP[ctx.lineStyle])}
-            style={{ borderColor: ctx.lineColor || "hsl(var(--border))" }}
+            style={{ borderColor: ctx.lineColor || "var(--border)" }}
           />
         )}
         {contentBox}

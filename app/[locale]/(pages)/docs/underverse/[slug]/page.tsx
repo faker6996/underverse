@@ -190,7 +190,7 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
 
           <ComponentApiReference
             slug={doc.slug}
-            getPropDescription={(apiName, propName) => {
+            getPropDescription={(apiName, propName, sourceDescription) => {
               const group = toCamelCase(doc.slug);
               const candidates = [
                 [group, apiName, propName],
@@ -201,7 +201,9 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
                 const translated = translatedStringAt(propMessages, candidate);
                 if (translated) return translated;
               }
-              return null;
+              // English pages keep the JSDoc wording; other locales prefer a translated shared description.
+              const shared = translatedStringAt(propMessages, ["common", propName]);
+              return locale === "en" ? (sourceDescription ?? shared) : (shared ?? sourceDescription);
             }}
             labels={{
               eyebrow: t("docs.apiEyebrow"),

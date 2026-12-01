@@ -8,6 +8,8 @@ export { default as Button } from "./components/Button";
 export type { ButtonProps } from "./components/Button";
 /** Badge component for status chips, counters, and compact labels. */
 export { default as Badge } from "./components/Badge";
+/** Public props for `Badge` and `NotificationBadge`. */
+export type { BadgeProps, NotificationBadgeProps } from "./components/Badge";
 /** Specialized badge variants built on top of the base `Badge` component. */
 export {
   Badge as BadgeBase,
@@ -85,6 +87,8 @@ export { GlobalLoading, PageLoading, InlineLoading, ButtonLoading } from "./comp
 // Navigation / structure
 /** Breadcrumb navigation trail for hierarchical routes or resources. */
 export { default as Breadcrumb } from "./components/Breadcrumb";
+/** Public item and props types for the `Breadcrumb` component. */
+export type { BreadcrumbItem, BreadcrumbProps } from "./components/Breadcrumb";
 /** Tabs component family for segmented content switching and tabbed layouts. */
 export { Tabs, SimpleTabs, PillTabs, VerticalTabs } from "./components/Tab";
 /** Dropdown menu for action lists, context menus, and select-like popups. */

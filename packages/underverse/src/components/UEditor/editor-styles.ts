@@ -48,7 +48,7 @@ export const UEDITOR_PROSEMIRROR_CLASS_NAME = cn(
   "[&_.tableWrapper]:pb-1.5",
   "[&_.tableWrapper]:select-text",
   "[&_.tableWrapper]:scrollbar-thin",
-  "[&_.tableWrapper]:[scrollbar-color:hsl(var(--border))_transparent]",
+  "[&_.tableWrapper]:[scrollbar-color:var(--border)_transparent]",
   "[&_.tableWrapper::-webkit-scrollbar]:h-2",
   "[&_.tableWrapper::-webkit-scrollbar]:w-2",
   "[&_.tableWrapper::-webkit-scrollbar-track]:rounded-full",

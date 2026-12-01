@@ -2,6 +2,32 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
+## [2.2.3] - 2026-12-01
+
+### Fixed
+
+- **Breadcrumb Next.js SSR crash (HTTP 500)**: Removed the dynamic `require("next/link")` shim from `Breadcrumb` (`dist/` now has zero `__require(` calls). Previously, Node SSR loaded a second React instance through `next/dist/client/link.js`, causing an Invalid Hook Call error on any page rendering a `Breadcrumb` item with `href`.
+- **Hardcoded English defaults**: Replaced hardcoded English default labels with `useGlobalI18n()` lookups (with English fallback only when unset and explicit component props always taking precedence) across `DateRangePicker`, `LunarDateRangePicker`, `TimePicker` (placeholder, presets, `Now`, `Clear`, `Period`, `Valid time selected`), `MonthYearPicker` (placeholder, column labels, `This Month`, `Clear`, `Done`, `monthNames`), `SelectDropdown`, `SearchInput`, and `AccessDenied`.
+- **Badge wrapping & ARIA live-region noise**: Added `whitespace-nowrap` to `Badge` base classes so multi-word badges no longer break onto two lines in narrow table columns, and removed the default `role="status"` / `aria-live="polite"` from non-live badges. Pass `live` (to opt into `role="status" aria-live="polite"`) or an explicit `role` prop when a badge should announce status updates.
+
+### Added
+
+- **`linkComponent` configuration**: Added optional `linkComponent?: React.ElementType` to `BreadcrumbProps`, `SimpleBreadcrumbProps`, and `UnderverseUIConfig` (`UnderverseConfigProvider`). Defaults to `"a"`; pass `next/link` globally via `<UnderverseConfigProvider config={{ linkComponent: Link }}>` or per-instance via `<Breadcrumb linkComponent={Link} />`.
+- **New `GlobalI18nConfig` keys**:
+  - `dateRangePlaceholder` (`DateRangePicker`, default `"Select date range..."`)
+  - `lunarDateRangePlaceholder` (`LunarDateRangePicker`, default `"Select lunar date range..."`)
+  - `timePresetMorning`, `timePresetAfternoon`, `timePresetEvening`, `timePresetNight` (`TimePicker` presets)
+  - `timeNow`, `periodLabel` (`TimePicker` actions/headers)
+  - `monthLabel`, `yearLabel`, `thisMonth`, `done` (`MonthYearPicker` headers/actions)
+  - `search` (`SearchInput` search button `aria-label` in `mode="button"`)
+  - `accessDeniedTitle`, `accessDeniedDescription` (`AccessDenied` default title & description)
+  - Existing keys now also wired to component defaults: `selectTime` (`TimePicker` placeholder), `selectMonthYear` (`MonthYearPicker` placeholder), `selectPlaceholder` (`SelectDropdown` placeholder), `searchPlaceholder` (`SearchInput` placeholder), `validTimeSelected` (`TimePicker` success text), `clear`, `monthNames`.
+- **Badge soft variants**: Added `"primary-soft"`, `"secondary-soft"`, `"success-soft"`, `"warning-soft"`, `"danger-soft"`, `"destructive-soft"`, and `"info-soft"` variants backed by semantic `*-soft` theme tokens, plus exported `BadgeProps`, `NotificationBadgeProps`, `BreadcrumbItem`, and `BreadcrumbProps`.
+
+### Changed
+
+- **Semantic tokens without arbitrary opacity overrides**: Updated `Badge` variant borders/hovers to use `border-transparent`, `border-border`, `hover:bg-accent`, and `hover:opacity-90` instead of opacity-tinted borders/hovers (`border-*/20`, `border-border/50`, `hover:bg-*/80`), and replaced raw Tailwind palette gradients (`from-amber-400`, `from-orange-400`, `to-rose-400`, etc.) in `TimePicker` presets with semantic surface/accent tokens.
+
 ## [2.1.0] - 2026-11-16
 
 ### Changed

@@ -150,13 +150,13 @@ LunarUtils.formatLunarBadge(new Date()) // e.g., "(L11.17)"`;
           <h4 className="font-medium">{td("examples.dateUtils.utilityChecks")}</h4>
           <div className="text-sm space-y-1">
             <div>
-              <span className="text-muted-foreground">isToday(now):</span> {DateUtils.isToday(now) ? "✅ true" : "❌ false"}
+              <span className="text-muted-foreground">isToday(now):</span> {DateUtils.isToday(now) ? <span className="font-medium text-success">true</span> : <span className="font-medium text-destructive">false</span>}
             </div>
             <div>
-              <span className="text-muted-foreground">isYesterday(now):</span> {DateUtils.isYesterday(now) ? "✅ true" : "❌ false"}
+              <span className="text-muted-foreground">isYesterday(now):</span> {DateUtils.isYesterday(now) ? <span className="font-medium text-success">true</span> : <span className="font-medium text-destructive">false</span>}
             </div>
             <div>
-              <span className="text-muted-foreground">isYesterday(oneDayAgo):</span> {DateUtils.isYesterday(oneDayAgo) ? "✅ true" : "❌ false"}
+              <span className="text-muted-foreground">isYesterday(oneDayAgo):</span> {DateUtils.isYesterday(oneDayAgo) ? <span className="font-medium text-success">true</span> : <span className="font-medium text-destructive">false</span>}
             </div>
           </div>
         </div>
@@ -206,7 +206,7 @@ LunarUtils.formatLunarBadge(new Date()) // e.g., "(L11.17)"`;
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">{td("examples.dateUtils.formatTimeAgoExamples")}</h3>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm border rounded-lg">
+          <table className="min-w-full text-sm border border-border/60 rounded-lg">
             <thead className="bg-muted">
               <tr>
                 <th className="px-4 py-2 text-left">{td("examples.dateUtils.timeUnit")}</th>
@@ -217,28 +217,28 @@ LunarUtils.formatLunarBadge(new Date()) // e.g., "(L11.17)"`;
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2">{td("examples.dateUtils.justNow")}</td>
                 <td className="px-4 py-2">just now</td>
                 <td className="px-4 py-2">vừa xong</td>
                 <td className="px-4 py-2">방금</td>
                 <td className="px-4 py-2">たった今</td>
               </tr>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2">{td("examples.dateUtils.minutes")}</td>
                 <td className="px-4 py-2">5 minutes ago</td>
                 <td className="px-4 py-2">5 phút trước</td>
                 <td className="px-4 py-2">5분 전</td>
                 <td className="px-4 py-2">5分前</td>
               </tr>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2">{td("examples.dateUtils.hours")}</td>
                 <td className="px-4 py-2">2 hours ago</td>
                 <td className="px-4 py-2">2 giờ trước</td>
                 <td className="px-4 py-2">2시간 전</td>
                 <td className="px-4 py-2">2時間前</td>
               </tr>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2">{td("examples.dateUtils.days")}</td>
                 <td className="px-4 py-2">3 days ago</td>
                 <td className="px-4 py-2">3 ngày trước</td>

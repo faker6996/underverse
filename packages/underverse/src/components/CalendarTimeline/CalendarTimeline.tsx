@@ -1469,8 +1469,8 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                   {layout.visible.map(({ ev, left, width, lane }) => {
                     const top = layout.baseTop + lane * (layout.eventHeight + laneGap);
                     const isPreview = preview?.eventId === ev.id;
-                    const bg = ev.color ? ev.color : "hsl(var(--primary) / 0.15)";
-                    const border = ev.color ? ev.color : "hsl(var(--primary))";
+                    const bg = ev.color ? ev.color : "color-mix(in oklab, var(--primary) 15%, transparent)";
+                    const border = ev.color ? ev.color : "var(--primary)";
                     const aria =
                       formatters?.ariaEventLabel?.(ev, { locale: resolvedLocale, timeZone: resolvedTimeZone }) ??
                       (typeof ev.title === "string" ? ev.title : "Event");

@@ -5,16 +5,9 @@ import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { getBorderRadiusClass, getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
-
-let NextLink: React.ComponentType<{ href: string; className?: string; children: React.ReactNode }> | null = null;
-try {
-  NextLink = require("next/link").default;
-} catch {
-  NextLink = null;
-}
 import { ChevronRight, Home, MoreHorizontal } from "lucide-react";
 
-interface BreadcrumbItem {
+export interface BreadcrumbItem {
   label: string;
   href?: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -22,7 +15,7 @@ interface BreadcrumbItem {
 }
 
 /** Public props for the `Breadcrumb` component. */
-interface BreadcrumbProps {
+export interface BreadcrumbProps {
   items: BreadcrumbItem[];
   className?: string;
   separator?: React.ComponentType<{ className?: string }> | string;
@@ -33,6 +26,8 @@ interface BreadcrumbProps {
   homeHref?: string;
   collapsible?: boolean;
   borderMode?: BorderMode;
+  /** Custom link component (e.g. `next/link`). Falls back to `UnderverseConfigProvider`'s `linkComponent`, then `"a"`. */
+  linkComponent?: React.ElementType;
 }
 
 const sizeStyles = {
@@ -75,10 +70,12 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   homeHref = "/",
   collapsible = true,
   borderMode,
+  linkComponent,
 }) => {
   const gi18n = useGlobalI18n();
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.navigation?.borderMode ?? globalConfig.borderMode;
+  const LinkComponent: React.ElementType = linkComponent ?? globalConfig.linkComponent ?? "a";
   const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
   const pillRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
   const [isCollapsed, setIsCollapsed] = React.useState(false);
@@ -164,16 +161,11 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                     variant !== "pill" && itemRadiusClass,
                   );
 
-                  return NextLink ? (
-                    <NextLink href={item.href} className={linkClassName}>
+                  return (
+                    <LinkComponent href={item.href} className={linkClassName}>
                       {Icon && <Icon className={sizeStyles[size].icon} />}
                       <span>{item.label}</span>
-                    </NextLink>
-                  ) : (
-                    <a href={item.href} className={linkClassName}>
-                      {Icon && <Icon className={sizeStyles[size].icon} />}
-                      <span>{item.label}</span>
-                    </a>
+                    </LinkComponent>
                   );
                 })()
               ) : (
@@ -205,19 +197,20 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
 
 // Specialized Breadcrumb components
 /** Public props for the `SimpleBreadcrumb` component. */
-interface SimpleBreadcrumbProps {
+export interface SimpleBreadcrumbProps {
   items: string[];
   baseHref?: string;
   className?: string;
+  linkComponent?: React.ElementType;
 }
 
-export const SimpleBreadcrumb: React.FC<SimpleBreadcrumbProps> = ({ items, baseHref = "", className }) => {
+export const SimpleBreadcrumb: React.FC<SimpleBreadcrumbProps> = ({ items, baseHref = "", className, linkComponent }) => {
   const breadcrumbItems = items.map((item, index) => ({
     label: item,
     href: index < items.length - 1 ? `${baseHref}/${item.toLowerCase()}` : undefined,
   }));
 
-  return <Breadcrumb items={breadcrumbItems} variant="simple" className={className} />;
+  return <Breadcrumb items={breadcrumbItems} variant="simple" className={className} linkComponent={linkComponent} />;
 };
 
 /** Public props for the `IconBreadcrumb` component. */

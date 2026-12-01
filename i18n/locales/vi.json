@@ -586,7 +586,9 @@
         "selectedEventId": "Controlled id event đang chọn.",
         "eventSheetOpen": "Controlled trạng thái mở/đóng sheet.",
         "onEventSheetOpenChange": "Hàm xử lý thay đổi trạng thái mở/đóng sheet.",
-        "onSelectedEventIdChange": "Hàm xử lý thay đổi id event đang chọn."
+        "onSelectedEventIdChange": "Hàm xử lý thay đổi id event đang chọn.",
+        "showToday": "Hiển thị nút Hôm nay.",
+        "showClear": "Hiển thị nút Xoá."
       },
       "calendarTimeline": {
         "resources": "Danh sách resource (các hàng).",
@@ -658,7 +660,15 @@
         "onEventResize": "Gọi khi resize event.",
         "onEventDelete": "Gọi khi xoá event (chuột phải confirm).",
         "onMoreClick": "Gọi khi click nút +more.",
-        "virtualization": "Bật virtualization cho danh sách resource."
+        "virtualization": "Bật virtualization cho danh sách resource.",
+        "eventSheetOverlayOpacity": "Độ mờ lớp phủ phía sau bảng chi tiết sự kiện.",
+        "adaptiveSlotWidths": "Thu hẹp ô trống để ô có sự kiện rộng hơn (chế độ tháng/ngày).",
+        "dayEventStyle": "Chế độ ngày: kéo sự kiện theo thời lượng hoặc hiển thị gọn.",
+        "dayEventMaxWidth": "Chiều rộng tối đa của sự kiện ở chế độ ngày gọn (pixel).",
+        "enableEventTooltips": "Hiển thị tooltip trên sự kiện; tốn tài nguyên với dữ liệu lớn.",
+        "dayHeaderMode": "Chế độ ngày: ghi nhãn mọi ô hoặc chỉ những ô cần thiết.",
+        "daySlotCompression": "Thu gọn cột giờ trống khi `dayHeaderMode=\"smart\"`.",
+        "columnVirtualization": "Ảo hoá cột khi chế độ ngày có nhiều khung giờ."
       },
       "list": {
         "as": "Thẻ element để render (ul/ol/div).",
@@ -668,7 +678,14 @@
         "divided": "Thêm đường phân cách giữa các item.",
         "inset": "Thêm padding bên trong quanh item.",
         "hoverable": "Hiệu ứng hover cho item.",
-        "itemClassName": "Class áp dụng cho tất cả item (dùng để chỉnh padding)."
+        "itemClassName": "Class áp dụng cho tất cả item (dùng để chỉnh padding).",
+        "loadingCount": "Số dòng skeleton khi đang tải.",
+        "avatar": "Ảnh đại diện bên trái.",
+        "badge": "Badge hiển thị bên phải.",
+        "badgeVariant": "Màu của badge.",
+        "expanded": "Trạng thái mở rộng (điều khiển).",
+        "onExpandChange": "Gọi khi mục mở rộng hoặc thu gọn.",
+        "expandContent": "Nội dung hiển thị khi mở rộng."
       },
       "listItem": {
         "as": "Element render cho item (li/div/a/button).",
@@ -694,7 +711,17 @@
         "includeSeconds": "Cho phép chọn giây.",
         "minuteStep": "Bước tăng phút trong danh sách.",
         "secondStep": "Bước tăng giây trong danh sách.",
-        "clearable": "Hiển thị nút Clear trong popover."
+        "clearable": "Hiển thị nút Clear trong popover.",
+        "showNow": "Hiển thị nút Bây giờ.",
+        "showPresets": "Hiển thị mốc nhanh như Sáng, Tối.",
+        "allowManualInput": "Cho phép nhập giờ bằng bàn phím.",
+        "customPresets": "Danh sách mốc giờ và nhãn tuỳ chỉnh.",
+        "min": "Bí danh của `minTime`.",
+        "max": "Bí danh của `maxTime`.",
+        "minTime": "Giờ sớm nhất được chọn, ví dụ `09:00`.",
+        "maxTime": "Giờ muộn nhất được chọn, ví dụ `18:00`.",
+        "disabledTimes": "Các giờ bị khoá, dạng danh sách hoặc hàm kiểm tra.",
+        "onOpen": "Gọi khi mở bộ chọn."
       },
       "monthYearPicker": {
         "value": "Giá trị điều khiển (Date hoặc '{ month: number, year: number }').",
@@ -731,7 +758,12 @@
         "format": "Định dạng xuất cho onChange (hex hoặc rgba).",
         "presets": "Bảng màu mẫu để chọn nhanh.",
         "clearable": "Hiển thị nút xoá để reset.",
-        "className": "Class tuỳ chỉnh cho wrapper."
+        "className": "Class tuỳ chỉnh cho wrapper.",
+        "triggerClassName": "Class tuỳ biến cho nút mở.",
+        "copyable": "Hiển thị nút sao chép.",
+        "showRecent": "Hiển thị các màu dùng gần đây.",
+        "showHarmony": "Gợi ý các màu phối hợp.",
+        "maxRecent": "Số màu gần đây được ghi nhớ."
       },
       "grid": {
         "columns": "Số cột hoặc chuỗi template CSS.",
@@ -747,7 +779,21 @@
         "alignContent": "Căn toàn bộ nội dung lưới.",
         "justifyContent": "Căn toàn bộ nội dung lưới theo trục ngang.",
         "responsive": "Ghi đè theo breakpoint cho columns/rows/gap/minColumnWidth.",
-        "outlined": "Áp dụng viền bo tròn và nền giống Card."
+        "outlined": "Áp dụng viền bo tròn và nền giống Card.",
+        "justifySelf": "Căn ngang riêng cho mục này.",
+        "autoColumns": "Kích thước cột tự sinh, ví dụ `minmax(100px, 1fr)`.",
+        "autoFlow": "Hướng và mật độ tự sắp xếp.",
+        "colSpan": "Số cột mục này chiếm.",
+        "rowSpan": "Số hàng mục này chiếm.",
+        "colStart": "Đường cột bắt đầu.",
+        "colEnd": "Đường cột kết thúc.",
+        "rowStart": "Đường hàng bắt đầu.",
+        "rowEnd": "Đường hàng kết thúc.",
+        "area": "Tên vùng, phải khớp với `areas` của lưới.",
+        "alignSelf": "Căn dọc riêng cho mục này.",
+        "order": "Thứ tự hiển thị trong lưới.",
+        "hoverable": "Thêm hiệu ứng nổi lên khi rê chuột.",
+        "animationDelay": "Độ trễ hiệu ứng xuất hiện (mili giây)."
       },
       "watermark": {
         "text": "Chuỗi chữ watermark hiển thị (hỗ trợ đa dòng dạng mảng).",
@@ -773,7 +819,13 @@
         "interactive": "Cho phép click để bật/tắt hiển thị.",
         "animate": "Bật hiệu ứng fade cho chuyển đổi hiển thị.",
         "overlayClassName": "Class tuỳ chỉnh cho lớp overlay.",
-        "className": "Class tuỳ chỉnh cho wrapper."
+        "className": "Class tuỳ chỉnh cho wrapper.",
+        "animationVariant": "Kiểu hiệu ứng xuất hiện.",
+        "blur": "Làm mờ nội dung phía sau watermark.",
+        "blurAmount": "Độ mờ (pixel).",
+        "textShadow": "Thêm bóng chữ.",
+        "shadowColor": "Màu bóng chữ.",
+        "darkMode": "Tự điều chỉnh màu ở chế độ tối."
       },
       "timeline": {
         "align": "Căn nội dung so với đường timeline.",
@@ -815,7 +867,16 @@
         "areaClassName": "Class cho vùng bao ngoài.",
         "colorClassName": "Class màu cho icon.",
         "zIndex": "Z-index của lớp hiệu ứng.",
-        "className": "Class cho lớp animation bên trong."
+        "className": "Class cho lớp animation bên trong.",
+        "imageUrl": "Ảnh dùng thay cho icon.",
+        "randomizeEachLoop": "Ngẫu nhiên vị trí và tốc độ mỗi vòng lặp.",
+        "glow": "Thêm quầng sáng quanh icon.",
+        "glowColor": "Màu quầng sáng.",
+        "glowIntensity": "Cường độ quầng sáng.",
+        "trail": "Để lại vệt mờ phía sau icon.",
+        "trailLength": "Số đoạn của vệt.",
+        "physics": "Thiết lập trọng lực, gió và độ xoay.",
+        "easingFunction": "Đường cong chuyển động khi rơi."
       },
       "button": {
         "onClick": "Hàm xử lý khi click; có thể trả Promise (phù hợp với preventDoubleClick).",
@@ -856,7 +917,14 @@
         "onRemove": "Callback khi xoá (nhấn ×).",
         "icon": "Icon bên trái nội dung.",
         "clickable": "Cho phép hover/click.",
-        "onClick": "Xử lý click (chỉ hiệu lực khi clickable = true)."
+        "onClick": "Xử lý click (chỉ hiệu lực khi clickable = true).",
+        "from": "Class màu bắt đầu của gradient.",
+        "to": "Class màu kết thúc của gradient.",
+        "badgeClassName": "Class tuỳ biến cho badge số đếm.",
+        "position": "Góc đặt badge.",
+        "speed": "Tốc độ hiệu ứng nhấp nháy.",
+        "tags": "Danh sách tag hiển thị.",
+        "onTagRemove": "Gọi khi một tag bị xoá."
       },
       "avatar": {
         "src": "Đường dẫn ảnh.",
@@ -867,7 +935,10 @@
         "status": "Loại trạng thái: online, offline, busy, away, none.",
         "hideStatusOnHover": "Ẩn chấm trạng thái khi hover.",
         "className": "Class tuỳ biến.",
-        "onClick": "Xử lý khi click avatar."
+        "onClick": "Xử lý khi click avatar.",
+        "imageStrategy": "Render bằng thẻ `img` gốc hoặc `Image` của Next.js.",
+        "imageLoading": "Thuộc tính `loading` của ảnh; dùng `eager` cho ảnh ở đầu trang.",
+        "imageFetchPriority": "Thuộc tính `fetchpriority` của ảnh."
       },
       "breadcrumb": {
         "items": "Danh sách breadcrumb (label, href, icon).",
@@ -876,7 +947,8 @@
         "separator": "Ký tự/Node phân tách tuỳ chỉnh.",
         "showHome": "Hiển thị Home ở đầu.",
         "homeHref": "Đường dẫn cho Home.",
-        "className": "Class tuỳ biến."
+        "className": "Class tuỳ biến.",
+        "maxItems": "Số mục hiển thị trước khi thu gọn phần giữa."
       },
       "card": {
         "title": "Tiêu đề thẻ.",
@@ -886,7 +958,11 @@
         "clickable": "Cho phép click toàn bộ thẻ.",
         "onClick": "Xử lý click (khi clickable = true).",
         "className": "Class ngoài tuỳ biến.",
-        "contentClassName": "Class vùng nội dung. Hỗ trợ ghi đè padding thông minh (ví dụ: 'px-4' giữ nguyên 'py' mặc định)."
+        "contentClassName": "Class vùng nội dung. Hỗ trợ ghi đè padding thông minh (ví dụ: 'px-4' giữ nguyên 'py' mặc định).",
+        "headerClassName": "Class tuỳ biến cho phần header.",
+        "footerClassName": "Class tuỳ biến cho phần footer.",
+        "innerClassName": "Class tuỳ biến cho lớp bọc bên trong.",
+        "noPadding": "Bỏ khoảng đệm mặc định của nội dung."
       },
       "textarea": {
         "label": "Nhãn textarea.",
@@ -916,14 +992,26 @@
         "contentClassName": "Class tuỳ biến cho vùng nội dung.",
         "noPadding": "Tắt padding mặc định (hữu ích cho media).",
         "fullWidth": "Kéo modal full width, không margin hai bên.",
-        "children": "Nội dung modal."
+        "children": "Nội dung modal.",
+        "overlayClassName": "Class tuỳ biến cho lớp nền phủ.",
+        "portalContainer": "Nơi render portal, ví dụ trong iframe hoặc document riêng."
       },
       "tabs": {
         "tabs": "Danh sách tab (value, label, content, icon?, disabled?).",
         "variant": "Kiểu hiển thị.",
         "size": "Kích thước.",
         "orientation": "Hướng hiển thị (ngang/dọc).",
-        "stretch": "Giãn đều độ rộng tab."
+        "stretch": "Giãn đều độ rộng tab.",
+        "tabClassName": "Class tuỳ biến cho mọi tab.",
+        "activeTabClassName": "Class tuỳ biến cho tab đang chọn.",
+        "inactiveTabClassName": "Class tuỳ biến cho các tab chưa chọn.",
+        "indicatorClassName": "Class tuỳ biến cho thanh chỉ báo tab đang chọn.",
+        "onTabChange": "Gọi kèm giá trị tab vừa chọn.",
+        "noContentCard": "Hiển thị nội dung tab không có khung card.",
+        "noContentPadding": "Bỏ khoảng đệm của nội dung tab.",
+        "animateContent": "Tạo hiệu ứng khi đổi nội dung tab.",
+        "contained": "Đặt các pill trong một nền chung.",
+        "sidebarWidth": "Chiều rộng cột tab."
       },
       "toast": {
         "ToastProvider": "Provider bọc ứng dụng để dùng toast.",
@@ -934,21 +1022,28 @@
         "time": "Thời gian đếm ngược (mili-giây) trước khi tự động đóng toast.",
         "duration": "Thời gian hiển thị (mili-giây) trước khi tự động đóng. Đặt 0 để không tự tắt.",
         "overflowHidden": "Cờ clip theo từng toast cho bề mặt ngoài.",
-        "showProgress": "Ẩn/hiện thanh đếm thời gian (progress bar) của toast."
+        "showProgress": "Ẩn/hiện thanh đếm thời gian (progress bar) của toast.",
+        "viewportClassName": "Class tuỳ biến cho vùng xếp toast.",
+        "defaultShowProgress": "Mặc định hiển thị thanh đếm ngược.",
+        "defaultDuration": "Thời gian hiển thị mặc định (mili giây).",
+        "message": "Nội dung thông báo.",
+        "dismissible": "Hiển thị nút đóng."
       },
       "loading": {
         "GlobalLoading": "Overlay toàn màn hình.",
         "ButtonLoading": "Wrapper hiển thị loading cho nút.",
         "LoadingSpinner": "Spinner với size/color.",
         "LoadingDots": "Ba chấm động.",
-        "LoadingBar": "Thanh tiến trình."
+        "LoadingBar": "Thanh tiến trình.",
+        "progress": "Tiến độ từ 0 đến 100."
       },
       "tooltip": {
         "content": "Nội dung tooltip.",
         "placement": "Vị trí hiển thị.",
         "delay": "Độ trễ mở/đóng (ms) hoặc object {openBrace} open, close {closeBrace}.",
         "variant": "Kiểu màu.",
-        "disabled": "Vô hiệu hoá tooltip."
+        "disabled": "Vô hiệu hoá tooltip.",
+        "asChild": "Gắn trực tiếp vào phần tử con thay vì thêm lớp bọc."
       },
       "carousel": {
         "children": "Danh sách slide hiển thị trong carousel.",
@@ -968,7 +1063,9 @@
         "slideClassName": "Class cho từng slide.",
         "onSlideChange": "Callback khi chỉ số slide thay đổi.",
         "thumbnailRenderer": "Renderer thumbnail tùy chỉnh (child, index) => node.",
-        "ariaLabel": "Nhãn truy cập cho vùng carousel."
+        "ariaLabel": "Nhãn truy cập cho vùng carousel.",
+        "effectPreset": "Hiệu ứng chuyển slide có sẵn.",
+        "effectOptions": "Tuỳ chỉnh chi tiết cho hiệu ứng."
       },
       "skeleton": {
         "className": "Class tuỳ chỉnh cho skeleton.",
@@ -1063,7 +1160,10 @@
         "open": "Trạng thái mở (controlled).",
         "onOpenChange": "Callback khi trạng thái mở thay đổi.",
         "matchTriggerWidth": "Khớp chiều rộng với trigger.",
-        "contentWidth": "Chiều rộng cố định (px)."
+        "contentWidth": "Chiều rộng cố định (px).",
+        "contentProps": "Thuộc tính bổ sung cho phần tử nội dung.",
+        "contentScrollable": "Cho nội dung cuộn khi quá cao.",
+        "constrainToAvailableHeight": "Đặt vị trí và chiều cao theo phía còn nhiều chỗ nhất."
       },
       "sheet": {
         "open": "Trạng thái mở/đóng.",
@@ -1084,7 +1184,10 @@
         "resizable": "Cho phép kéo mép sheet để đổi kích thước.",
         "minSize": "Width/height nhỏ nhất khi resize, đơn vị px.",
         "maxSize": "Width/height lớn nhất khi resize, đơn vị px.",
-        "onResize": "Gọi với width/height mới sau khi resize."
+        "onResize": "Gọi với width/height mới sau khi resize.",
+        "snapPoints": "Các mức chiều cao mà sheet dừng lại.",
+        "defaultSnap": "Vị trí snap ban đầu (chỉ số).",
+        "navigation": "Nội dung điều hướng của sidebar."
       },
       "switch": {
         "checked": "Giá trị bật/tắt (controlled).",
@@ -1116,7 +1219,14 @@
         "size": "Kích thước slider.",
         "disabled": "Vô hiệu hoá.",
         "orientation": "Hướng (ngang/dọc).",
-        "noFocus": "Bỏ hiệu ứng focus."
+        "noFocus": "Bỏ hiệu ứng focus.",
+        "rangeValue": "Khoảng đã chọn ở chế độ `range` (điều khiển).",
+        "defaultRangeValue": "Khoảng ban đầu ở chế độ `range` khi không điều khiển.",
+        "onRangeChange": "Gọi liên tục khi khoảng thay đổi.",
+        "onRangeValueChange": "Gọi khi giá trị khoảng thay đổi.",
+        "showTooltip": "Hiển thị giá trị trong tooltip khi kéo.",
+        "tooltipClassName": "Class tuỳ biến cho tooltip giá trị.",
+        "useGradient": "Tô phần đã chọn bằng gradient."
       },
       "overlayControls": {
         "mode": "Chế độ: live/review.",
@@ -1180,7 +1290,9 @@
         },
         "ToggleGroup": {
           "items": "Mảng (value, label)."
-        }
+        },
+        "orientation": "Xếp tuỳ chọn theo hàng hoặc cột.",
+        "errorMessage": "Thông báo lỗi hiển thị dưới nhóm."
       },
       "scrollArea": {
         "className": "Class tuỳ chỉnh cho outer wrapper (đặt chiều cao, rộng, border, radius ở đây).",
@@ -1213,7 +1325,8 @@
         },
         "TableCaption": {
           "className": "Class tuỳ chỉnh."
-        }
+        },
+        "disableContainer": "Hiển thị bảng không có khung viền bao ngoài."
       },
       "progress": {
         "Progress": {
@@ -1275,7 +1388,9 @@
           "status": "loading | complete | error | paused.",
           "className": "Class tuỳ chỉnh.",
           "max": "Giá trị tối đa."
-        }
+        },
+        "strokeWidth": "Độ dày vòng tròn (pixel).",
+        "trackColor": "Màu phần nền chưa đạt."
       },
       "dropdownMenu": {
         "trigger": "Phần tử kích hoạt (nút/liên kết).",
@@ -1287,7 +1402,11 @@
         "disabled": "Vô hiệu hoá mở.",
         "isOpen": "Trạng thái mở (controlled).",
         "onOpenChange": "Hàm thay đổi trạng thái mở.",
-        "items": "Danh sách item (label, icon?, onClick, disabled?, destructive?)."
+        "items": "Danh sách item (label, icon?, onClick, disabled?, destructive?).",
+        "openOnHover": "Mở khi rê chuột, ngoài việc nhấn.",
+        "hoverCloseDelay": "Độ trễ đóng sau khi rời chuột (mili giây).",
+        "destructive": "Hiển thị mục như một thao tác xoá/nguy hiểm.",
+        "shortcut": "Gợi ý phím tắt."
       },
       "combobox": {
         "id": "Id input (aria).",
@@ -1305,7 +1424,11 @@
         "usePortal": "Render dropdown bằng portal.",
         "label": "Nhãn.",
         "required": "Hiển thị dấu bắt buộc.",
-        "fontBold": "In đậm nhãn."
+        "fontBold": "In đậm nhãn.",
+        "showSelectedIcon": "Hiển thị dấu tick cạnh tuỳ chọn đã chọn.",
+        "renderValue": "Hàm render tuỳ biến cho giá trị đã chọn trên nút.",
+        "selectedOption": "Tuỳ chọn đã chọn dùng khi kết quả từ server không chứa nó.",
+        "matchTriggerBackground": "Cho dropdown dùng màu nền của nút kích hoạt."
       },
       "multiCombobox": {
         "id": "Id input (aria).",
@@ -1323,7 +1446,11 @@
         "label": "Nhãn.",
         "title": "Tiêu đề phía trên control.",
         "required": "Hiển thị bắt buộc.",
-        "displayFormat": "Định dạng label hiển thị."
+        "displayFormat": "Định dạng label hiển thị.",
+        "showSelectedIcons": "Hiển thị dấu tick cạnh các tuỳ chọn đã chọn.",
+        "renderTag": "Hàm render tuỳ biến cho từng tag đã chọn.",
+        "maxTagsVisible": "Số tag hiển thị trước khi gộp thành “+N”.",
+        "selectedOptions": "Các tuỳ chọn đã chọn dùng khi kết quả từ server không chứa chúng."
       },
       "section": {
         "children": "Nội dung trong section.",
@@ -1335,7 +1462,8 @@
         "outlined": "Hiển thị viền nhẹ giống Card.",
         "gradientFrom": "Màu bắt đầu gradient (Tailwind class, vd: from-purple-500/20).",
         "gradientTo": "Màu kết thúc gradient (Tailwind class, vd: to-pink-500/20).",
-        "gradientDirection": "Hướng gradient (to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl)."
+        "gradientDirection": "Hướng gradient (to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl).",
+        "as": "Thẻ HTML dùng để render."
       },
       "smartImage": {
         "src": "URL ảnh.",
@@ -1352,7 +1480,9 @@
         "fit": "Object-fit (cover|contain).",
         "objectPosition": "Giá trị object-position.",
         "fallbackSrc": "Nguồn dự phòng khi lỗi.",
-        "imageClassName": "Class tuỳ chỉnh cho thẻ ảnh."
+        "imageClassName": "Class tuỳ chỉnh cho thẻ ảnh.",
+        "transition": "Hiện dần ảnh sau khi tải xong.",
+        "unoptimized": "Bỏ qua tối ưu ảnh của Next.js."
       },
       "categoryTreeSelect": {
         "categories": "Danh sách danh mục phẳng (id, name, parent_id).",
@@ -1375,7 +1505,16 @@
         "defaultExpanded": "Mở rộng tất cả các node mặc định.",
         "enableSearch": "Hiển thị ô tìm kiếm để lọc danh mục (mặc định: tự bật khi categories.length > 10).",
         "labels": "Nhãn i18n cho đa ngôn ngữ (emptyText, selectedText, searchPlaceholder, noResultsText).",
-        "className": "Class tuỳ chỉnh cho container."
+        "className": "Class tuỳ chỉnh cho container.",
+        "defaultExpandedIds": "Các nhánh mở sẵn khi không điều khiển.",
+        "expandToId": "Mở các nhánh cha để thấy nút này.",
+        "expandedIds": "Các nhánh đang mở (điều khiển).",
+        "onExpandedChange": "Gọi khi mở hoặc thu gọn nhánh.",
+        "leafOnlySelect": "Chỉ cho chọn nút lá.",
+        "renderItemActions": "Render thao tác ở cuối mỗi dòng.",
+        "baseIndent": "Khoảng thụt trái cho mọi cấp (rem).",
+        "indentSize": "Khoảng thụt thêm cho mỗi cấp (rem).",
+        "showTreeLines": "Hiển thị đường nối giữa các cấp."
       },
       "imageUpload": {
         "onUpload": "Callback khi tải xong.",
@@ -1419,7 +1558,21 @@
         "enableColumnVisibilityToggle": "Bật ẩn/hiện cột.",
         "overflowHidden": "Clip overflow của outer wrapper; tắt nếu muốn cho shadow và focus ring tràn ra ngoài.",
         "labels": "Nhãn i18n cho density tuỳ chọn.",
-        "className": "Class tuỳ chỉnh."
+        "className": "Class tuỳ chỉnh.",
+        "enableHeaderAlignToggle": "Cho phép đổi căn lề header từ thanh công cụ.",
+        "columnColorGroups": "Nhóm chú thích màu cột trong menu cột.",
+        "uppercaseHeader": "Viết hoa chữ trong header.",
+        "storageKey": "Khoá localStorage để ghi nhớ số dòng mỗi trang.",
+        "stickyHeader": "Giữ header cố định khi cuộn.",
+        "horizontalMode": "Cách bảng co giãn theo chiều ngang của vùng chứa.",
+        "virtualizedRows": "Ảo hoá các dòng khi trang có nhiều dữ liệu.",
+        "estimatedRowHeight": "Chiều cao dòng ước tính khi ảo hoá.",
+        "paginationAlign": "Căn lề của bộ phân trang.",
+        "paginationRange": "Số nút trang cố định ở mỗi đầu.",
+        "enableHeaderAutoFit": "Nhấp đúp header để co cột vừa nội dung.",
+        "sortByLabel": "Tiền tố nhãn nút sắp xếp cho mọi cột.",
+        "paginationVariant": "`default` dùng dấu ba chấm; `classic` chia theo khối 10 trang.",
+        "multiSort": "Cho phép sắp xếp nhiều cột; cột bấm trước được ưu tiên."
       },
       "numberInput": {
         "min": "Giá trị nhỏ nhất.",
@@ -1474,7 +1627,9 @@
         "weekdayLabels": "Tuỳ chỉnh nhãn ngày trong tuần; mặc định Su..Sa.",
         "disablePastDates": "Không cho phép chọn ngày trước hôm nay.",
         "minDate": "Ngày nhỏ nhất có thể chọn (bao gồm).",
-        "maxDate": "Ngày lớn nhất có thể chọn (bao gồm)."
+        "maxDate": "Ngày lớn nhất có thể chọn (bao gồm).",
+        "iconOnly": "Dùng nút lịch gọn thay cho ô nhập ngày.",
+        "iconOnlyDateFormat": "Định dạng ngày hiển thị trên nút dạng icon."
       },
       "dateRangePicker": {
         "id": "Thuộc tính id cho nút kích hoạt.",
@@ -1547,7 +1702,18 @@
         },
         "FormSubmitButton": {
           "loading": "Khoá và hiển thị bận khi submit."
-        }
+        },
+        "maxLength": "Số ký tự tối đa.",
+        "iconRight": "Icon hiển thị sau nhãn.",
+        "iConClassName": "Class tuỳ biến cho icon.",
+        "spinner": "Icon xoay tuỳ biến khi đang tải.",
+        "preserveChildrenOnLoading": "Giữ nhãn hiển thị cạnh icon xoay khi đang tải.",
+        "preventDoubleClick": "Bỏ qua lần nhấn lặp cho đến khi thao tác xong.",
+        "lockMs": "Thời gian khoá sau khi nhấn nếu hàm xử lý không bất đồng bộ (mili giây).",
+        "asContainer": "Cho nội dung bên trong tự bố cục.",
+        "noWrap": "Giữ icon và nhãn trên một dòng.",
+        "noHoverOverlay": "Tắt lớp sáng khi rê chuột.",
+        "gradient": "Dùng nền gradient."
       },
       "languageSwitcher": {
         "locales": "Danh sách ngôn ngữ (code, name, flag?).",
@@ -1560,6 +1726,225 @@
       },
       "themeToggle": {
         "noProps": "Component đọc/cập nhật ThemeContext; không có props công khai."
+      },
+      "common": {
+        "borderMode": "Kiểu bo góc cho component này, ghi đè cấu hình chung.",
+        "className": "Class tuỳ biến cho phần tử gốc.",
+        "getPortalContainer": "Trả về phần tử chứa popover và menu được render qua portal.",
+        "labelClassName": "Class tuỳ biến cho nhãn.",
+        "size": "Kích thước component.",
+        "disabled": "Vô hiệu hoá tương tác.",
+        "children": "Nội dung hiển thị bên trong component.",
+        "loading": "Hiển thị trạng thái đang tải.",
+        "label": "Nhãn hiển thị cùng điều khiển.",
+        "rightAddon": "Nội dung đặt bên trong ô nhập, ở cuối.",
+        "rightSection": "Nội dung gắn sau ô nhập và các nút có sẵn.",
+        "id": "Id của phần tử, dùng để liên kết nhãn và chữ hướng dẫn.",
+        "useOverlayScrollbar": "Dùng OverlayScrollbars cho vùng cuộn.",
+        "placeholder": "Gợi ý hiển thị khi chưa có giá trị.",
+        "maxHeight": "Chiều cao tối đa trước khi nội dung cuộn.",
+        "success": "Hiển thị trạng thái hợp lệ.",
+        "required": "Đánh dấu trường bắt buộc.",
+        "error": "Trạng thái hoặc thông báo lỗi.",
+        "rightIcon": "Icon hiển thị bên phải.",
+        "leftIcon": "Icon hiển thị bên trái.",
+        "clearable": "Hiển thị nút xoá giá trị.",
+        "hint": "Chữ hướng dẫn hiển thị dưới trường.",
+        "helperText": "Chữ hướng dẫn hiển thị dưới trường.",
+        "fullWidth": "Kéo giãn hết chiều rộng vùng chứa.",
+        "emptyText": "Nội dung hiển thị khi không có dữ liệu.",
+        "emptyHint": "Dòng gợi ý phụ cho trạng thái trống.",
+        "contentClassName": "Class tuỳ biến cho vùng nội dung.",
+        "containerClassName": "Class tuỳ biến cho vùng chứa bên ngoài.",
+        "overscan": "Số hàng render thêm ngoài vùng nhìn thấy khi ảo hoá.",
+        "searchPlaceholder": "Gợi ý trong ô tìm kiếm.",
+        "loadingText": "Nội dung hiển thị khi đang tải.",
+        "ariaLabel": "Tên truy cập cho trình đọc màn hình.",
+        "matchTriggerWidth": "Cho dropdown rộng bằng nút kích hoạt.",
+        "virtualized": "Ảo hoá danh sách tuỳ chọn dài.",
+        "estimatedItemHeight": "Chiều cao ước tính của mỗi hàng khi ảo hoá.",
+        "searchMode": "`auto` lọc tại chỗ; `manual` để bạn tự cung cấp kết quả lọc từ server.",
+        "onSearchChange": "Gọi khi từ khoá tìm kiếm thay đổi.",
+        "searchDebounceMs": "Độ trễ debounce cho `onSearchChange` (mili giây).",
+        "minSearchLength": "Độ dài từ khoá tối thiểu trước khi hiện tuỳ chọn.",
+        "maxInitialOptions": "Giới hạn số tuỳ chọn hiển thị trước khi người dùng nhập.",
+        "showSearchPromptWhenEmptyQuery": "Hiển thị lời nhắc thay cho tuỳ chọn khi từ khoá còn quá ngắn.",
+        "enableSearch": "Hiển thị ô tìm kiếm và bật lọc.",
+        "groupBy": "Trả về tên nhóm cho từng tuỳ chọn.",
+        "renderOption": "Hàm render tuỳ biến cho từng tuỳ chọn.",
+        "minDate": "Ngày sớm nhất được chọn (tính cả ngày đó).",
+        "maxDate": "Ngày muộn nhất được chọn (tính cả ngày đó).",
+        "formatDate": "Hàm định dạng ngày hiển thị.",
+        "clearLabel": "Nhãn của nút Xoá.",
+        "disablePastDates": "Không cho chọn ngày trước hôm nay.",
+        "searchDelay": "Độ trễ debounce ở chế độ `default` (mili giây).",
+        "searchButtonLabel": "Nhãn truy cập cho nút tìm kiếm.",
+        "animate": "Bật hiệu ứng chuyển động.",
+        "animated": "Bật hiệu ứng chuyển động.",
+        "dense": "Bố cục gọn, ít khoảng đệm hơn.",
+        "name": "Tên trường trong form.",
+        "defaultValue": "Giá trị ban đầu khi không điều khiển.",
+        "value": "Giá trị hiện tại (điều khiển).",
+        "onChange": "Gọi khi giá trị thay đổi.",
+        "onValueChange": "Gọi khi giá trị thay đổi.",
+        "variant": "Kiểu giao diện.",
+        "onClose": "Gọi khi đóng.",
+        "onClick": "Hàm xử lý khi nhấn.",
+        "title": "Tiêu đề.",
+        "description": "Mô tả bổ sung.",
+        "icon": "Icon hiển thị.",
+        "counter": "Hiển thị bộ đếm ký tự.",
+        "resize": "Hướng người dùng được phép kéo giãn.",
+        "theme": "Theme hiện tại.",
+        "labels": "Thay thế nội dung các nhãn có sẵn.",
+        "onClear": "Gọi khi giá trị bị xoá.",
+        "color": "Tông màu.",
+        "active": "Đánh dấu mục đang được chọn.",
+        "collapsible": "Cho phép thu gọn.",
+        "showSearch": "Hiển thị ô tìm kiếm.",
+        "columns": "Số cột của lưới.",
+        "onRemove": "Gọi khi một mục bị xoá.",
+        "mode": "Chế độ tương tác.",
+        "type": "Loại phần tử.",
+        "status": "Trạng thái hiển thị.",
+        "action": "Hành động hiển thị kèm mục.",
+        "showToolbar": "Hiển thị thanh công cụ.",
+        "onSearch": "Gọi khi người dùng tìm kiếm.",
+        "maxTags": "Số tag tối đa.",
+        "maxVisibleTags": "Số tag hiển thị trước khi gộp thành “+N”.",
+        "overflowHidden": "Cắt phần nội dung tràn khỏi vùng chứa.",
+        "open": "Trạng thái mở (điều khiển).",
+        "onOpenChange": "Gọi khi trạng thái mở thay đổi.",
+        "defaultOpen": "Trạng thái mở ban đầu khi không điều khiển.",
+        "style": "Style inline cho phần tử gốc.",
+        "onFocus": "Gọi khi điều khiển nhận focus.",
+        "onBlur": "Gọi khi điều khiển mất focus.",
+        "autoFocus": "Tự focus khi hiển thị.",
+        "readOnly": "Chỉ đọc, không chỉnh sửa được giá trị.",
+        "options": "Danh sách tuỳ chọn.",
+        "items": "Danh sách mục hiển thị.",
+        "onSelect": "Gọi khi chọn một mục.",
+        "align": "Căn chỉnh.",
+        "placement": "Vị trí so với nút kích hoạt.",
+        "trigger": "Phần tử dùng để mở.",
+        "showClearButton": "Hiển thị nút xoá.",
+        "locale": "Ngôn ngữ dùng để định dạng và hiển thị chữ có sẵn.",
+        "height": "Chiều cao (giá trị CSS hoặc pixel).",
+        "width": "Chiều rộng (giá trị CSS hoặc pixel)."
+      },
+      "ueditor": {
+        "maxImageFileSize": "Dung lượng ảnh tối đa (byte).",
+        "allowedImageMimeTypes": "Các kiểu MIME ảnh được phép chèn.",
+        "fallbackToDataUrl": "Giữ ảnh dạng data URL khi không có hàm tải lên.",
+        "editable": "Cho phép chỉnh sửa; đặt false để chỉ đọc.",
+        "autofocus": "Tự focus vào trình soạn thảo khi hiển thị.",
+        "showBubbleMenu": "Hiển thị menu định dạng khi bôi đen chữ.",
+        "showFloatingMenu": "Hiển thị menu chèn ở dòng trống.",
+        "showCharacterCount": "Hiển thị số ký tự ở footer.",
+        "maxCharacters": "Số ký tự tối đa.",
+        "minHeight": "Chiều cao tối thiểu của vùng soạn thảo.",
+        "fontFamilies": "Danh sách phông chữ trong bộ chọn phông.",
+        "onDisallowedFontFamily": "Gọi khi nội dung dán dùng phông ngoài danh sách cho phép.",
+        "fontSizes": "Danh sách cỡ chữ.",
+        "lineHeights": "Danh sách giãn dòng.",
+        "letterSpacings": "Danh sách khoảng cách chữ.",
+        "fetchMetadata": "Lấy tiêu đề, mô tả và ảnh cho thẻ bookmark.",
+        "showMenuBar": "Hiển thị thanh menu Tệp/Sửa/Xem.",
+        "onSave": "Gọi khi chọn lệnh Lưu trong menu.",
+        "onExport": "Gọi khi chọn lệnh Xuất trong menu.",
+        "onSourceCode": "Gọi khi chọn lệnh Xem mã nguồn.",
+        "content": "Nội dung HTML ban đầu hoặc được điều khiển.",
+        "onHtmlChange": "Gọi kèm HTML hiện tại sau mỗi lần cập nhật.",
+        "onJsonChange": "Gọi kèm JSON TipTap hiện tại sau mỗi lần cập nhật.",
+        "outputDebounceMs": "Độ trễ debounce cho callback HTML/JSON (mili giây).",
+        "uploadImage": "Tải ảnh lên ngay khi chèn nếu `imageInsertMode=\"upload\"`.",
+        "uploadImageForSave": "Tải ảnh nhúng lên khi gọi `prepareContentForSave`.",
+        "uploadImageConcurrency": "Số lượt tải lên song song tối đa khi lưu.",
+        "imageInsertMode": "Giữ ảnh chèn vào dạng base64 hoặc tải lên ngay.",
+        "onImageUploadError": "Gọi khi ảnh bị từ chối hoặc tải lên thất bại.",
+        "ariaLabelledBy": "Id của phần tử bên ngoài làm nhãn cho trình soạn thảo.",
+        "ariaDescribedBy": "Id của phần tử bên ngoài mô tả trình soạn thảo.",
+        "bubbleMenuPlacement": "Phía ưu tiên hiển thị menu khi chọn chữ.",
+        "enableAutocomplete": "Tự chuyển cú pháp kiểu Markdown thành tiêu đề, danh sách…",
+        "showFooter": "Hiển thị footer của trình soạn thảo.",
+        "tableCellHorizontalPadding": "Khoảng đệm ngang của ô bảng (pixel).",
+        "expandWideTables": "Cho bảng rộng cuộn theo trình soạn thảo thay vì cuộn riêng.",
+        "tableDateFormatSeparator": "Ký tự phân cách khi định dạng ngày trong ô bảng.",
+        "tableDateFormat": "Mẫu định dạng ngày trong ô bảng.",
+        "tableCurrencySymbol": "Ký hiệu tiền tệ trong ô bảng.",
+        "rounded": "Bo góc trình soạn thảo.",
+        "showFontFamilyControl": "Hiển thị bộ chọn phông kể cả khi chỉ có một phông.",
+        "disableFontFamilyControl": "Hiển thị bộ chọn phông ở dạng chỉ đọc.",
+        "allowedFontFamilyIds": "Giới hạn danh sách phông theo các id này.",
+        "fontFamilyPolicy": "Phạm vi áp dụng giới hạn phông: chỉ thanh công cụ hay cả HTML dán vào.",
+        "disallowedFontFamilyBehavior": "Cách xử lý phông dán vào nằm ngoài danh sách.",
+        "defaultFontFamily": "Phông chữ mặc định.",
+        "defaultFontSize": "Cỡ chữ mặc định.",
+        "uploadFile": "Tải tệp lên ngay khi chèn thẻ tệp.",
+        "uploadFileForSave": "Tải thẻ tệp nhúng lên khi gọi `prepareContentForSave`.",
+        "extraExtensions": "Extension TipTap bổ sung, nạp sau các extension có sẵn.",
+        "showPreviewButton": "Hiển thị nút xem trước trên thanh menu.",
+        "onPreview": "Gọi khi xem trước; trả về false để bỏ hộp thoại có sẵn."
+      },
+      "lunarDatePicker": {
+        "todayLabel": "Nhãn của nút Hôm nay.",
+        "weekdayLabels": "Tên các ngày trong tuần, bắt đầu từ Chủ nhật.",
+        "startDate": "Ngày bắt đầu của khoảng.",
+        "endDate": "Ngày kết thúc của khoảng."
+      },
+      "dateTimePicker": {
+        "includeSeconds": "Thêm cột giây.",
+        "format": "Định dạng 12 hoặc 24 giờ.",
+        "doneLabel": "Nhãn của nút Xong."
+      },
+      "emojiPicker": {
+        "onEmojiSelect": "Gọi kèm emoji vừa chọn.",
+        "showCategoryNav": "Hiển thị thanh danh mục.",
+        "chrome": "`standalone` có khung riêng; `embedded` nằm gọn trong vùng chứa khác."
+      },
+      "stickerPicker": {
+        "onStickerSelect": "Gọi kèm sticker vừa chọn.",
+        "showPackNav": "Hiển thị thanh chọn bộ sticker."
+      },
+      "musicPlayer": {
+        "playlist": "Danh sách bài hát.",
+        "autoPlay": "Tự phát khi tải xong.",
+        "showPlaylist": "Hiển thị danh sách bài dưới trình phát."
+      },
+      "clientOnly": {
+        "fallback": "Nội dung hiển thị trên server và trước khi hydrate."
+      },
+      "configProvider": {
+        "config": "Cấu hình mặc định áp dụng cho mọi component Underverse."
+      },
+      "languageSwitcherHeadless": {
+        "locales": "Danh sách ngôn ngữ trong menu.",
+        "currentLocale": "Mã ngôn ngữ đang dùng.",
+        "onSwitch": "Gọi kèm mã ngôn ngữ vừa chọn."
+      },
+      "tagInput": {
+        "placeholderWithTags": "Gợi ý khi đã có tag.",
+        "hideSearchButton": "Ẩn nút Tìm kiếm.",
+        "hideClearButton": "Ẩn nút Xoá tất cả."
+      },
+      "fileUpload": {
+        "onUpload": "Gọi sau khi tải tệp lên.",
+        "uploadHandler": "Hàm thực hiện việc tải lên.",
+        "maxSize": "Dung lượng tệp tối đa (MB).",
+        "maxFiles": "Số tệp tối đa.",
+        "accept": "Loại tệp được chấp nhận, ví dụ `.pdf,image/*`.",
+        "multiple": "Cho chọn nhiều tệp cùng lúc.",
+        "showFileList": "Hiển thị danh sách tệp đã chọn.",
+        "dragDropText": "Nội dung trong vùng kéo thả.",
+        "browseText": "Nhãn nút chọn tệp.",
+        "supportedFormatsText": "Nội dung mô tả định dạng hỗ trợ.",
+        "showTypeIcons": "Hiển thị icon theo loại tệp.",
+        "allowPreview": "Cho phép xem trước ảnh.",
+        "initialFiles": "Các tệp hiển thị sẵn ban đầu."
+      },
+      "translationProvider": {
+        "translations": "Bản dịch tuỳ chỉnh, gộp với bản dịch mặc định.",
+        "i18n": "Thay thế nhãn dùng chung cho mọi component."
       }
     },
     "examples": {

@@ -7,7 +7,7 @@ import { getBadgeBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 
 /** Public props for the `Badge` component. */
-interface BadgeProps {
+export interface BadgeProps {
   children?: React.ReactNode;
   variant?:
     | "default"
@@ -18,6 +18,13 @@ interface BadgeProps {
     | "danger"
     | "destructive"
     | "info"
+    | "primary-soft"
+    | "secondary-soft"
+    | "success-soft"
+    | "warning-soft"
+    | "danger-soft"
+    | "destructive-soft"
+    | "info-soft"
     | "outline"
     | "ghost"
     | "transparent"
@@ -35,18 +42,33 @@ interface BadgeProps {
   clickable?: boolean;
   onClick?: () => void;
   borderMode?: BorderMode;
+  /** Opt into an ARIA live status region (`role="status"` and `aria-live="polite"` by default). */
+  live?: boolean;
+  /** Explicit ARIA role override. Omitted by default unless `live` is enabled. */
+  role?: React.AriaRole;
+  /** Explicit ARIA live politeness override. */
+  "aria-live"?: React.AriaAttributes["aria-live"];
+  /** Accessible label for icon-only, dot, or count badges. */
+  "aria-label"?: string;
 }
 
 const variantStyles = {
-  default: "bg-muted text-muted-foreground border-border/50",
-  primary: "bg-primary text-primary-foreground border-primary/20",
-  secondary: "bg-secondary text-secondary-foreground border-secondary/20",
-  success: "bg-success text-success-foreground border-success/20",
-  warning: "bg-warning text-warning-foreground border-warning/20",
-  danger: "bg-destructive text-destructive-foreground border-destructive/20",
-  destructive: "bg-destructive text-destructive-foreground border-destructive/20",
-  info: "bg-info text-info-foreground border-info/20",
-  outline: "bg-transparent text-foreground border-border/50",
+  default: "bg-muted text-muted-foreground border-border",
+  primary: "bg-primary text-primary-foreground border-transparent",
+  secondary: "bg-secondary text-secondary-foreground border-transparent",
+  success: "bg-success text-success-foreground border-transparent",
+  warning: "bg-warning text-warning-foreground border-transparent",
+  danger: "bg-destructive text-destructive-foreground border-transparent",
+  destructive: "bg-destructive text-destructive-foreground border-transparent",
+  info: "bg-info text-info-foreground border-transparent",
+  "primary-soft": "bg-primary-soft text-primary border-transparent",
+  "secondary-soft": "bg-secondary-soft text-secondary border-transparent",
+  "success-soft": "bg-success-soft text-success border-transparent",
+  "warning-soft": "bg-warning-soft text-warning border-transparent",
+  "danger-soft": "bg-destructive-soft text-destructive border-transparent",
+  "destructive-soft": "bg-destructive-soft text-destructive border-transparent",
+  "info-soft": "bg-info-soft text-info border-transparent",
+  outline: "bg-transparent text-foreground border-border",
   ghost: "bg-transparent text-foreground border-transparent",
   transparent: "bg-transparent text-foreground border-transparent",
   gradient: "bg-linear-to-r from-primary to-secondary text-primary-foreground border-transparent",
@@ -54,18 +76,25 @@ const variantStyles = {
 
 // Hover styles chỉ dùng khi clickable=true
 const clickableVariantStyles = {
-  default: "hover:bg-muted/80",
-  primary: "hover:bg-primary/90",
-  secondary: "hover:bg-secondary/90",
-  success: "hover:bg-success/90",
-  warning: "hover:bg-warning/90",
-  danger: "hover:bg-destructive/90",
-  destructive: "hover:bg-destructive/90",
-  info: "hover:bg-info/90",
-  outline: "hover:bg-accent/50",
-  ghost: "hover:bg-accent/20 hover:text-accent-foreground",
-  transparent: "hover:bg-accent/30",
-  gradient: "hover:from-primary/90 hover:to-secondary/90",
+  default: "hover:bg-accent hover:text-accent-foreground",
+  primary: "hover:opacity-90",
+  secondary: "hover:opacity-90",
+  success: "hover:opacity-90",
+  warning: "hover:opacity-90",
+  danger: "hover:opacity-90",
+  destructive: "hover:opacity-90",
+  info: "hover:opacity-90",
+  "primary-soft": "hover:opacity-90",
+  "secondary-soft": "hover:opacity-90",
+  "success-soft": "hover:opacity-90",
+  "warning-soft": "hover:opacity-90",
+  "danger-soft": "hover:opacity-90",
+  "destructive-soft": "hover:opacity-90",
+  "info-soft": "hover:opacity-90",
+  outline: "hover:bg-accent hover:text-accent-foreground",
+  ghost: "hover:bg-accent hover:text-accent-foreground",
+  transparent: "hover:bg-accent hover:text-accent-foreground",
+  gradient: "hover:opacity-90",
 };
 
 const sizeStyles = {
@@ -100,6 +129,10 @@ export const Badge: React.FC<BadgeProps> = ({
   clickable = false,
   onClick,
   borderMode,
+  live = false,
+  role,
+  "aria-live": ariaLive,
+  "aria-label": ariaLabel,
 }) => {
   const gi18n = useGlobalI18n();
   const globalConfig = useUnderverseUIConfig();
@@ -110,6 +143,8 @@ export const Badge: React.FC<BadgeProps> = ({
   const shouldShowCount = isCountBadge && (count > 0 || showZero);
   const displayCount = count && count > maxCount ? `${maxCount}+` : count;
   const Icon = icon;
+  const resolvedRole = role ?? (live ? "status" : undefined);
+  const resolvedAriaLive = ariaLive ?? (live ? "polite" : undefined);
 
   const handleClick = (e: React.MouseEvent) => {
     if (clickable && onClick) {
@@ -125,7 +160,7 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const baseClasses = cn(
-    "inline-flex items-center border transition-all duration-200 tracking-wide",
+    "inline-flex items-center whitespace-nowrap border transition-all duration-200 tracking-wide",
     badgeRadiusClass,
     "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
     variantStyles[variant],
@@ -147,6 +182,9 @@ export const Badge: React.FC<BadgeProps> = ({
           className,
         )}
         onClick={handleClick}
+        role={resolvedRole}
+        aria-live={resolvedAriaLive}
+        aria-label={ariaLabel}
       />
     );
   }
@@ -167,8 +205,9 @@ export const Badge: React.FC<BadgeProps> = ({
           className,
         )}
         onClick={handleClick}
-        role="status"
-        aria-live="polite"
+        role={resolvedRole}
+        aria-live={resolvedAriaLive}
+        aria-label={ariaLabel}
       >
         {displayCount}
       </span>
@@ -176,7 +215,13 @@ export const Badge: React.FC<BadgeProps> = ({
   }
 
   return (
-    <span className={cn(baseClasses, "gap-1", sizeStyles[size], className)} onClick={handleClick} role="status">
+    <span
+      className={cn(baseClasses, "gap-1", sizeStyles[size], className)}
+      onClick={handleClick}
+      role={resolvedRole}
+      aria-live={resolvedAriaLive}
+      aria-label={ariaLabel}
+    >
       {Icon && (
         <Icon
           className={cn(
@@ -217,7 +262,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
 // Notification Badge component - wrapper for positioning badges over other elements
 /** Public props for the `NotificationBadge` component. */
-interface NotificationBadgeProps {
+export interface NotificationBadgeProps {
   children: React.ReactNode;
   count?: number;
   maxCount?: number;
@@ -230,6 +275,9 @@ interface NotificationBadgeProps {
   position?: "top-right" | "top-left" | "bottom-right" | "bottom-left";
   pulse?: boolean;
   borderMode?: BorderMode;
+  live?: boolean;
+  role?: React.AriaRole;
+  "aria-live"?: React.AriaAttributes["aria-live"];
 }
 
 const positionStyles = {
@@ -252,6 +300,9 @@ export const NotificationBadge: React.FC<NotificationBadgeProps> = ({
   position = "top-right",
   pulse = false,
   borderMode,
+  live,
+  role,
+  "aria-live": ariaLive,
 }) => {
   const shouldShow = dot || (typeof count === "number" && (count > 0 || showZero));
 
@@ -268,8 +319,10 @@ export const NotificationBadge: React.FC<NotificationBadgeProps> = ({
           size={size}
           pulse={pulse}
           borderMode={borderMode}
+          live={live}
+          role={role}
+          aria-live={ariaLive}
           className={cn("absolute transform scale-100 transition-transform duration-200", positionStyles[position], "shadow-sm", badgeClassName)}
-          aria-live="polite"
         />
       )}
     </div>

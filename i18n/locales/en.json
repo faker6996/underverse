@@ -586,7 +586,9 @@
         "selectedEventId": "Controlled selected event id.",
         "eventSheetOpen": "Controlled open state for the sheet.",
         "onEventSheetOpenChange": "Open state change handler for the sheet.",
-        "onSelectedEventIdChange": "Selected event id change handler."
+        "onSelectedEventIdChange": "Selected event id change handler.",
+        "showToday": "Shows the Today button.",
+        "showClear": "Shows the Clear button."
       },
       "calendarTimeline": {
         "resources": "List of resources (rows).",
@@ -658,7 +660,15 @@
         "onEventResize": "Called when an event is resized.",
         "onEventDelete": "Called when an event is deleted (via right click confirm).",
         "onMoreClick": "Called when the +more button is clicked.",
-        "virtualization": "Enable virtualization for resource rows."
+        "virtualization": "Enable virtualization for resource rows.",
+        "eventSheetOverlayOpacity": "Overlay opacity behind the event sheet.",
+        "adaptiveSlotWidths": "Shrinks empty slots so busy slots get more room (month/day view).",
+        "dayEventStyle": "Day view: span events across their duration or show them compact.",
+        "dayEventMaxWidth": "Maximum event width in compact day view, in pixels.",
+        "enableEventTooltips": "Shows tooltips on events; costly for large data sets.",
+        "dayHeaderMode": "Day view: label every slot, or only the useful ones.",
+        "daySlotCompression": "Compresses empty time columns when `dayHeaderMode=\"smart\"`.",
+        "columnVirtualization": "Virtualizes columns when the day view has many time slots."
       },
       "list": {
         "as": "Element to render as (ul/ol/div).",
@@ -668,7 +678,14 @@
         "divided": "Add separators between items.",
         "inset": "Inner padding around items.",
         "hoverable": "Highlight items on hover.",
-        "itemClassName": "Class applied to all list items (useful for padding)."
+        "itemClassName": "Class applied to all list items (useful for padding).",
+        "loadingCount": "Number of skeleton rows while loading.",
+        "avatar": "Avatar shown on the left.",
+        "badge": "Badge shown on the right.",
+        "badgeVariant": "Badge color.",
+        "expanded": "Expanded state (controlled).",
+        "onExpandChange": "Called when the item expands or collapses.",
+        "expandContent": "Content shown when expanded."
       },
       "listItem": {
         "as": "Element to render as (li/div/a/button).",
@@ -694,7 +711,17 @@
         "includeSeconds": "Allow picking seconds.",
         "minuteStep": "Minute increment for the list.",
         "secondStep": "Second increment for the list.",
-        "clearable": "Show Clear button inside popover."
+        "clearable": "Show Clear button inside popover.",
+        "showNow": "Shows the Now button.",
+        "showPresets": "Shows quick presets such as Morning or Evening.",
+        "allowManualInput": "Lets users type the time.",
+        "customPresets": "Your own preset labels and times.",
+        "min": "Alias for `minTime`.",
+        "max": "Alias for `maxTime`.",
+        "minTime": "Earliest allowed time, e.g. `09:00`.",
+        "maxTime": "Latest allowed time, e.g. `18:00`.",
+        "disabledTimes": "Times to disable, as a list or a predicate.",
+        "onOpen": "Called when the picker opens."
       },
       "monthYearPicker": {
         "value": "Controlled value (Date or '{ month: number, year: number }').",
@@ -731,7 +758,12 @@
         "format": "Output format for onChange (hex or rgba).",
         "presets": "Preset swatches to pick from.",
         "clearable": "Show clear button to reset.",
-        "className": "Custom class for the wrapper."
+        "className": "Custom class for the wrapper.",
+        "triggerClassName": "Custom class for the trigger button.",
+        "copyable": "Shows a copy-to-clipboard button.",
+        "showRecent": "Shows recently used colors.",
+        "showHarmony": "Suggests matching colors.",
+        "maxRecent": "How many recent colors to remember."
       },
       "grid": {
         "columns": "Number of columns or full CSS template.",
@@ -747,7 +779,21 @@
         "alignContent": "Align the grid content as a whole.",
         "justifyContent": "Justify the grid content as a whole.",
         "responsive": "Breakpoint overrides for columns/rows/gaps/minColumnWidth.",
-        "outlined": "Apply Card-like rounded border and background."
+        "outlined": "Apply Card-like rounded border and background.",
+        "justifySelf": "Horizontal alignment override for this item.",
+        "autoColumns": "Size of implicit columns, e.g. `minmax(100px, 1fr)`.",
+        "autoFlow": "Auto-placement direction and density.",
+        "colSpan": "Columns this item spans.",
+        "rowSpan": "Rows this item spans.",
+        "colStart": "Column line where the item starts.",
+        "colEnd": "Column line where the item ends.",
+        "rowStart": "Row line where the item starts.",
+        "rowEnd": "Row line where the item ends.",
+        "area": "Named area; must match the container's `areas`.",
+        "alignSelf": "Vertical alignment override for this item.",
+        "order": "Display order within the grid.",
+        "hoverable": "Adds a hover lift effect.",
+        "animationDelay": "Entrance animation delay, in milliseconds."
       },
       "watermark": {
         "text": "Watermark text to render (supports multi-line as array).",
@@ -773,7 +819,13 @@
         "interactive": "Enable click to toggle visibility.",
         "animate": "Enable fade animation for visibility toggle.",
         "overlayClassName": "Custom class for the overlay layer.",
-        "className": "Custom class for wrapper."
+        "className": "Custom class for wrapper.",
+        "animationVariant": "Entrance animation style.",
+        "blur": "Blurs the content behind the watermark.",
+        "blurAmount": "Blur strength, in pixels.",
+        "textShadow": "Adds a text shadow.",
+        "shadowColor": "Text shadow color.",
+        "darkMode": "Adjusts colors automatically in dark mode."
       },
       "timeline": {
         "align": "Content alignment relative to the line.",
@@ -815,7 +867,16 @@
         "areaClassName": "Custom class for the outer area.",
         "colorClassName": "Custom class for icon color.",
         "zIndex": "Z-index of the effect layer.",
-        "className": "Custom class for inner animation layer."
+        "className": "Custom class for inner animation layer.",
+        "imageUrl": "Image to use instead of an icon.",
+        "randomizeEachLoop": "Randomizes position and speed on every loop.",
+        "glow": "Adds a glow around each icon.",
+        "glowColor": "Glow color.",
+        "glowIntensity": "Glow strength.",
+        "trail": "Leaves a fading trail behind icons.",
+        "trailLength": "Number of trail segments.",
+        "physics": "Gravity, wind and rotation settings.",
+        "easingFunction": "Easing curve for the fall."
       },
       "button": {
         "onClick": "Click handler; may return a Promise (works with preventDoubleClick).",
@@ -856,7 +917,14 @@
         "onRemove": "Callback when removed (click ×).",
         "icon": "Left icon component.",
         "clickable": "Enable hover/click interactions.",
-        "onClick": "Click handler (effective when clickable = true)."
+        "onClick": "Click handler (effective when clickable = true).",
+        "from": "Gradient start color class.",
+        "to": "Gradient end color class.",
+        "badgeClassName": "Custom class for the count badge.",
+        "position": "Corner where the badge sits.",
+        "speed": "Pulse animation speed.",
+        "tags": "Tags to display.",
+        "onTagRemove": "Called when a tag is removed."
       },
       "avatar": {
         "src": "Image source URL.",
@@ -867,7 +935,10 @@
         "status": "Status type: online, offline, busy, away, none.",
         "hideStatusOnHover": "Hide status dot on hover.",
         "className": "Custom class.",
-        "onClick": "Click handler on avatar."
+        "onClick": "Click handler on avatar.",
+        "imageStrategy": "Render with native `img` or Next.js `Image`.",
+        "imageLoading": "Native image `loading` attribute; use `eager` above the fold.",
+        "imageFetchPriority": "Native image `fetchpriority` attribute."
       },
       "breadcrumb": {
         "items": "Breadcrumb items (label, href, icon).",
@@ -876,7 +947,8 @@
         "separator": "Custom separator character/node.",
         "showHome": "Show Home item at the start.",
         "homeHref": "Home link path.",
-        "className": "Custom class."
+        "className": "Custom class.",
+        "maxItems": "Items shown before the middle collapses."
       },
       "card": {
         "title": "Card title.",
@@ -886,7 +958,11 @@
         "clickable": "Make entire card clickable.",
         "onClick": "Click handler (effective when clickable = true).",
         "className": "Custom class for wrapper.",
-        "contentClassName": "Custom class for content area. Supports smart padding override (e.g., 'px-4' keeps default 'py')."
+        "contentClassName": "Custom class for content area. Supports smart padding override (e.g., 'px-4' keeps default 'py').",
+        "headerClassName": "Custom class for the header.",
+        "footerClassName": "Custom class for the footer.",
+        "innerClassName": "Custom class for the inner wrapper.",
+        "noPadding": "Removes the default content padding."
       },
       "textarea": {
         "label": "Textarea label.",
@@ -916,14 +992,26 @@
         "contentClassName": "Custom class for content area.",
         "noPadding": "Remove default body padding (useful for media).",
         "fullWidth": "Stretch modal to full width without side margin.",
-        "children": "Modal content."
+        "children": "Modal content.",
+        "overlayClassName": "Custom class for the backdrop.",
+        "portalContainer": "Portal target, e.g. for iframes or isolated documents."
       },
       "tabs": {
         "tabs": "List of tabs (value, label, content, icon?, disabled?).",
         "variant": "Display variant.",
         "size": "Size.",
         "orientation": "Orientation (horizontal/vertical).",
-        "stretch": "Evenly distribute tab widths."
+        "stretch": "Evenly distribute tab widths.",
+        "tabClassName": "Custom class for every tab.",
+        "activeTabClassName": "Custom class for the active tab.",
+        "inactiveTabClassName": "Custom class for inactive tabs.",
+        "indicatorClassName": "Custom class for the active indicator.",
+        "onTabChange": "Called with the newly selected tab value.",
+        "noContentCard": "Renders the panel without its card frame.",
+        "noContentPadding": "Removes the panel padding.",
+        "animateContent": "Animates panel changes.",
+        "contained": "Wraps the pills in a filled track.",
+        "sidebarWidth": "Width of the tab column."
       },
       "toast": {
         "ToastProvider": "Provider that enables toasts across the app.",
@@ -934,21 +1022,28 @@
         "time": "Duration in milliseconds before auto-dismissing (countdown timer).",
         "duration": "Duration in milliseconds before auto-dismissal. Set 0 for persistent toasts.",
         "overflowHidden": "Per-toast clipping flag for the outer surface.",
-        "showProgress": "Toggle countdown progress bar for toasts."
+        "showProgress": "Toggle countdown progress bar for toasts.",
+        "viewportClassName": "Custom class for the toast stack.",
+        "defaultShowProgress": "Shows the countdown bar by default.",
+        "defaultDuration": "Default display time, in milliseconds.",
+        "message": "Toast message.",
+        "dismissible": "Shows a close button."
       },
       "loading": {
         "GlobalLoading": "Full-screen loading overlay.",
         "ButtonLoading": "Wrapper to show loading state for a button.",
         "LoadingSpinner": "Spinner component with size/color.",
         "LoadingDots": "Three animated dots.",
-        "LoadingBar": "Progress bar component."
+        "LoadingBar": "Progress bar component.",
+        "progress": "Progress from 0 to 100."
       },
       "tooltip": {
         "content": "Tooltip content.",
         "placement": "Placement around the trigger.",
         "delay": "Open/close delay (ms) or object {openBrace} open, close {closeBrace}.",
         "variant": "Color variant.",
-        "disabled": "Disable tooltip."
+        "disabled": "Disable tooltip.",
+        "asChild": "Attaches to the child directly instead of adding a wrapper."
       },
       "checkbox": {
         "label": "Label content shown next to the box.",
@@ -981,7 +1076,9 @@
         "slideClassName": "Custom class for each slide wrapper.",
         "onSlideChange": "Callback when current slide index changes.",
         "thumbnailRenderer": "Custom renderer for thumbnails (child, index) => node.",
-        "ariaLabel": "Accessible label for the carousel region."
+        "ariaLabel": "Accessible label for the carousel region.",
+        "effectPreset": "Built-in transition effect.",
+        "effectOptions": "Fine-tuning options for the effect."
       },
       "skeleton": {
         "className": "Custom class for the skeleton.",
@@ -1063,7 +1160,10 @@
         "open": "Controlled open state.",
         "onOpenChange": "Callback when open state changes.",
         "matchTriggerWidth": "Match content width to trigger width.",
-        "contentWidth": "Fixed content width (px)."
+        "contentWidth": "Fixed content width (px).",
+        "contentProps": "Extra props for the content element.",
+        "contentScrollable": "Lets the content scroll when it is too tall.",
+        "constrainToAvailableHeight": "Fits placement and height to the roomiest side of the viewport."
       },
       "sheet": {
         "open": "Open/close state.",
@@ -1084,7 +1184,10 @@
         "resizable": "Allow dragging the sheet edge to resize it.",
         "minSize": "Minimum resizable width/height in pixels.",
         "maxSize": "Maximum resizable width/height in pixels.",
-        "onResize": "Called with the new width/height after resizing."
+        "onResize": "Called with the new width/height after resizing.",
+        "snapPoints": "Heights the sheet snaps to.",
+        "defaultSnap": "Index of the starting snap point.",
+        "navigation": "Navigation content for the sidebar."
       },
       "switch": {
         "checked": "Controlled checked value.",
@@ -1116,7 +1219,14 @@
         "size": "Slider size.",
         "disabled": "Disable slider.",
         "orientation": "Orientation (horizontal/vertical).",
-        "noFocus": "Remove focus ring styling."
+        "noFocus": "Remove focus ring styling.",
+        "rangeValue": "Selected range in `range` mode (controlled).",
+        "defaultRangeValue": "Initial range in `range` mode when uncontrolled.",
+        "onRangeChange": "Called continuously while the range changes.",
+        "onRangeValueChange": "Called when the range value changes.",
+        "showTooltip": "Shows the value in a tooltip while dragging.",
+        "tooltipClassName": "Custom class for the value tooltip.",
+        "useGradient": "Fills the active track with a gradient."
       },
       "overlayControls": {
         "mode": "Mode: live or review.",
@@ -1180,7 +1290,9 @@
         },
         "ToggleGroup": {
           "items": "Array of (value, label)."
-        }
+        },
+        "orientation": "Lays options out in a row or a column.",
+        "errorMessage": "Error message shown below the group."
       },
       "scrollArea": {
         "className": "Custom class for the outer wrapper (set height, width, border, radius here).",
@@ -1213,7 +1325,8 @@
         },
         "TableCaption": {
           "className": "Custom class."
-        }
+        },
+        "disableContainer": "Renders the table without its bordered container."
       },
       "progress": {
         "Progress": {
@@ -1275,7 +1388,9 @@
           "status": "loading | complete | error | paused.",
           "className": "Custom class.",
           "max": "Maximum value."
-        }
+        },
+        "strokeWidth": "Ring thickness in pixels.",
+        "trackColor": "Color of the unfilled track."
       },
       "dropdownMenu": {
         "trigger": "Trigger element (button/link).",
@@ -1287,7 +1402,11 @@
         "disabled": "Disable opening.",
         "isOpen": "Controlled open state.",
         "onOpenChange": "Open-state change handler.",
-        "items": "Menu items array (label, icon?, onClick, disabled?, destructive?)."
+        "items": "Menu items array (label, icon?, onClick, disabled?, destructive?).",
+        "openOnHover": "Opens on hover as well as click.",
+        "hoverCloseDelay": "Delay before closing after the pointer leaves, in milliseconds.",
+        "destructive": "Styles the item as a destructive action.",
+        "shortcut": "Keyboard shortcut hint."
       },
       "combobox": {
         "id": "Input id (aria).",
@@ -1305,7 +1424,11 @@
         "usePortal": "Render dropdown via portal.",
         "label": "Label text.",
         "required": "Show required asterisk.",
-        "fontBold": "Bold label text."
+        "fontBold": "Bold label text.",
+        "showSelectedIcon": "Shows a check icon next to the selected option.",
+        "renderValue": "Custom renderer for the selected value in the trigger.",
+        "selectedOption": "Selected option to show when server results don't include it.",
+        "matchTriggerBackground": "Gives the dropdown the trigger's background color."
       },
       "multiCombobox": {
         "id": "Input id (aria).",
@@ -1323,7 +1446,11 @@
         "label": "Label text.",
         "title": "Title above control.",
         "required": "Show required asterisk.",
-        "displayFormat": "Format selected option label."
+        "displayFormat": "Format selected option label.",
+        "showSelectedIcons": "Shows check icons next to selected options.",
+        "renderTag": "Custom renderer for each selected tag.",
+        "maxTagsVisible": "Tags shown before collapsing into “+N”.",
+        "selectedOptions": "Selected options to show when server results don't include them."
       },
       "section": {
         "children": "Section body content.",
@@ -1335,7 +1462,8 @@
         "outlined": "Show subtle border like Card.",
         "gradientFrom": "Gradient start color (Tailwind class, e.g. from-purple-500/20).",
         "gradientTo": "Gradient end color (Tailwind class, e.g. to-pink-500/20).",
-        "gradientDirection": "Gradient direction (to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl)."
+        "gradientDirection": "Gradient direction (to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl).",
+        "as": "HTML element to render."
       },
       "smartImage": {
         "src": "Image source URL.",
@@ -1352,7 +1480,9 @@
         "fit": "Object-fit (cover|contain).",
         "objectPosition": "Object-position CSS value.",
         "fallbackSrc": "Fallback src when load fails.",
-        "imageClassName": "Custom class for image element."
+        "imageClassName": "Custom class for image element.",
+        "transition": "Fades the image in after it loads.",
+        "unoptimized": "Skips Next.js image optimization."
       },
       "categoryTreeSelect": {
         "categories": "Flat list of categories (id, name, parent_id).",
@@ -1375,7 +1505,16 @@
         "defaultExpanded": "Expand all nodes by default.",
         "enableSearch": "Show search input to filter categories (default: auto when categories.length > 10).",
         "labels": "i18n labels for localization (emptyText, selectedText, searchPlaceholder, noResultsText).",
-        "className": "Custom class for container."
+        "className": "Custom class for container.",
+        "defaultExpandedIds": "Branches expanded at start when uncontrolled.",
+        "expandToId": "Expands the path so this node is visible.",
+        "expandedIds": "Expanded branches (controlled).",
+        "onExpandedChange": "Called when branches expand or collapse.",
+        "leafOnlySelect": "Only leaf nodes can be selected.",
+        "renderItemActions": "Renders actions at the end of each row.",
+        "baseIndent": "Left padding for every level, in rem.",
+        "indentSize": "Extra indent per level, in rem.",
+        "showTreeLines": "Shows guide lines between levels."
       },
       "imageUpload": {
         "onUpload": "Callback when file uploaded.",
@@ -1419,7 +1558,21 @@
         "enableColumnVisibilityToggle": "Allow column visibility toggle.",
         "overflowHidden": "Clip outer wrapper overflow; disable to allow shadows and focus rings to extend outside.",
         "labels": "Localized labels for density/options.",
-        "className": "Custom class."
+        "className": "Custom class.",
+        "enableHeaderAlignToggle": "Lets users change header alignment from the toolbar.",
+        "columnColorGroups": "Legend groups for column colors in the column menu.",
+        "uppercaseHeader": "Uppercases header text.",
+        "storageKey": "localStorage key for remembering page size.",
+        "stickyHeader": "Keeps the header visible while scrolling.",
+        "horizontalMode": "How the table fits its container horizontally.",
+        "virtualizedRows": "Virtualizes body rows for large pages.",
+        "estimatedRowHeight": "Estimated row height used by virtualization.",
+        "paginationAlign": "Alignment of the page controls.",
+        "paginationRange": "Page buttons pinned at each end.",
+        "enableHeaderAutoFit": "Double-click a header to fit the column to its content.",
+        "sortByLabel": "Prefix for the sort button label on every column.",
+        "paginationVariant": "`default` uses ellipses; `classic` pages in blocks of 10.",
+        "multiSort": "Allows sorting by several columns; earlier clicks take priority."
       },
       "input": {
         "label": "Label text shown above the input.",
@@ -1474,7 +1627,9 @@
         "weekdayLabels": "Custom weekday labels, falls back to Su..Sa.",
         "disablePastDates": "Disable selecting dates before today.",
         "minDate": "Minimum selectable date (inclusive).",
-        "maxDate": "Maximum selectable date (inclusive)."
+        "maxDate": "Maximum selectable date (inclusive).",
+        "iconOnly": "Uses a compact calendar button instead of the date field.",
+        "iconOnlyDateFormat": "Date format shown above the icon-only trigger."
       },
       "dateRangePicker": {
         "id": "Native id attribute for the trigger button.",
@@ -1547,7 +1702,18 @@
         },
         "FormSubmitButton": {
           "loading": "Disable and show busy state while submitting."
-        }
+        },
+        "maxLength": "Maximum number of characters.",
+        "iconRight": "Icon shown after the label.",
+        "iConClassName": "Custom class for the icon.",
+        "spinner": "Custom spinner icon for the loading state.",
+        "preserveChildrenOnLoading": "Keeps the label visible next to the spinner.",
+        "preventDoubleClick": "Ignores repeat clicks until the action finishes.",
+        "lockMs": "Lock time after a click when the handler isn't async, in milliseconds.",
+        "asContainer": "Lets children control their own layout.",
+        "noWrap": "Keeps the icon and label on one line.",
+        "noHoverOverlay": "Turns off the hover highlight.",
+        "gradient": "Uses the gradient background."
       },
       "languageSwitcher": {
         "locales": "Available language options (code, name, optional flag).",
@@ -1560,6 +1726,225 @@
       },
       "themeToggle": {
         "noProps": "This component reads and updates ThemeContext; it has no public props."
+      },
+      "common": {
+        "borderMode": "Border radius mode for this component; overrides the global config.",
+        "className": "Custom class for the root element.",
+        "getPortalContainer": "Returns the element that receives portalled popovers and menus.",
+        "labelClassName": "Custom class for the label.",
+        "size": "Component size.",
+        "disabled": "Disables interaction.",
+        "children": "Content rendered inside the component.",
+        "loading": "Shows the loading state.",
+        "label": "Label shown with the control.",
+        "rightAddon": "Content placed inside the field, at the end.",
+        "rightSection": "Content attached after the field and its built-in controls.",
+        "id": "Element id; also links the label and helper text.",
+        "useOverlayScrollbar": "Uses OverlayScrollbars for the scrollable area.",
+        "placeholder": "Hint text shown when empty.",
+        "maxHeight": "Maximum height before content scrolls.",
+        "success": "Shows the success state.",
+        "required": "Marks the field as required.",
+        "error": "Error state or message.",
+        "rightIcon": "Icon shown on the right.",
+        "leftIcon": "Icon shown on the left.",
+        "clearable": "Shows a button that clears the value.",
+        "hint": "Helper text shown below the field.",
+        "helperText": "Helper text shown below the field.",
+        "fullWidth": "Stretches to the full width of the container.",
+        "emptyText": "Text shown when there is nothing to display.",
+        "emptyHint": "Secondary text for the empty state.",
+        "contentClassName": "Custom class for the content panel.",
+        "containerClassName": "Custom class for the outer container.",
+        "overscan": "Extra rows rendered outside the visible range when virtualized.",
+        "searchPlaceholder": "Placeholder for the search box.",
+        "loadingText": "Text shown while loading.",
+        "ariaLabel": "Accessible name for screen readers.",
+        "matchTriggerWidth": "Makes the dropdown as wide as its trigger.",
+        "virtualized": "Virtualizes long option lists.",
+        "estimatedItemHeight": "Estimated row height used by virtualization.",
+        "searchMode": "`auto` filters locally; `manual` lets you supply server-filtered options.",
+        "onSearchChange": "Called when the search query changes.",
+        "searchDebounceMs": "Debounce delay for `onSearchChange`, in milliseconds.",
+        "minSearchLength": "Minimum query length before options are shown.",
+        "maxInitialOptions": "Limits options rendered before the user types.",
+        "showSearchPromptWhenEmptyQuery": "Shows a prompt instead of options until the query is long enough.",
+        "enableSearch": "Shows the search box and enables filtering.",
+        "groupBy": "Returns the group name for each option.",
+        "renderOption": "Custom renderer for each option.",
+        "minDate": "Earliest selectable date (inclusive).",
+        "maxDate": "Latest selectable date (inclusive).",
+        "formatDate": "Custom formatter for the displayed date.",
+        "clearLabel": "Label for the Clear button.",
+        "disablePastDates": "Disables dates before today.",
+        "searchDelay": "Debounce delay in `default` mode, in milliseconds.",
+        "searchButtonLabel": "Accessible label for the search button.",
+        "animate": "Enables transition animations.",
+        "animated": "Enables transition animations.",
+        "dense": "Compact layout with less padding.",
+        "name": "Form field name.",
+        "defaultValue": "Initial value when uncontrolled.",
+        "value": "Current value (controlled).",
+        "onChange": "Called when the value changes.",
+        "onValueChange": "Called when the value changes.",
+        "variant": "Visual variant.",
+        "onClose": "Called when it closes.",
+        "onClick": "Click handler.",
+        "title": "Title text.",
+        "description": "Supporting description text.",
+        "icon": "Icon component to display.",
+        "counter": "Shows the character counter.",
+        "resize": "Which directions the user can resize.",
+        "theme": "Current theme.",
+        "labels": "Text overrides for built-in labels.",
+        "onClear": "Called when the value is cleared.",
+        "color": "Color tone.",
+        "active": "Marks the item as active.",
+        "collapsible": "Allows collapsing.",
+        "showSearch": "Shows the search box.",
+        "columns": "Number of columns in the grid.",
+        "onRemove": "Called when an item is removed.",
+        "mode": "Interaction mode.",
+        "type": "Type of the element.",
+        "status": "Status to display.",
+        "action": "Action shown with the item.",
+        "showToolbar": "Shows the toolbar.",
+        "onSearch": "Called when a search is submitted.",
+        "maxTags": "Maximum number of tags.",
+        "maxVisibleTags": "Tags shown before collapsing into “+N”.",
+        "overflowHidden": "Clips content that overflows the container.",
+        "open": "Open state (controlled).",
+        "onOpenChange": "Called when the open state changes.",
+        "defaultOpen": "Initial open state when uncontrolled.",
+        "style": "Inline styles for the root element.",
+        "onFocus": "Called when the control receives focus.",
+        "onBlur": "Called when the control loses focus.",
+        "autoFocus": "Focuses the control on mount.",
+        "readOnly": "Read-only; the value can't be edited.",
+        "options": "List of options.",
+        "items": "Items to render.",
+        "onSelect": "Called when an item is selected.",
+        "align": "Alignment.",
+        "placement": "Position relative to the trigger.",
+        "trigger": "Element that opens it.",
+        "showClearButton": "Shows the clear button.",
+        "locale": "Locale used for formatting and built-in text.",
+        "height": "Height (CSS value or pixels).",
+        "width": "Width (CSS value or pixels)."
+      },
+      "ueditor": {
+        "maxImageFileSize": "Maximum image size in bytes.",
+        "allowedImageMimeTypes": "Image MIME types users may insert.",
+        "fallbackToDataUrl": "Keeps images as data URLs when no upload handler is set.",
+        "editable": "Allows editing; set false for read-only.",
+        "autofocus": "Focuses the editor on mount.",
+        "showBubbleMenu": "Shows the formatting menu on text selection.",
+        "showFloatingMenu": "Shows the insert menu on empty lines.",
+        "showCharacterCount": "Shows the character count in the footer.",
+        "maxCharacters": "Maximum number of characters.",
+        "minHeight": "Minimum height of the editing area.",
+        "fontFamilies": "Font catalog shown in the font picker.",
+        "onDisallowedFontFamily": "Called when pasted content uses a font outside the catalog.",
+        "fontSizes": "Font size options.",
+        "lineHeights": "Line height options.",
+        "letterSpacings": "Letter spacing options.",
+        "fetchMetadata": "Loads title, description and image for bookmark cards.",
+        "showMenuBar": "Shows the File/Edit/View menu bar.",
+        "onSave": "Called from the Save menu command.",
+        "onExport": "Called from the Export menu command.",
+        "onSourceCode": "Called from the View source command.",
+        "content": "Initial or controlled HTML content.",
+        "onHtmlChange": "Called with the current HTML after each update.",
+        "onJsonChange": "Called with the current TipTap JSON after each update.",
+        "outputDebounceMs": "Debounces the HTML/JSON callbacks, in milliseconds.",
+        "uploadImage": "Uploads an image right after insertion when `imageInsertMode=\"upload\"`.",
+        "uploadImageForSave": "Uploads embedded images during `prepareContentForSave`.",
+        "uploadImageConcurrency": "Maximum parallel uploads when saving.",
+        "imageInsertMode": "Keeps inserted images as base64 or uploads them immediately.",
+        "onImageUploadError": "Called when an image is rejected or fails to upload.",
+        "ariaLabelledBy": "Id of an external element that labels the editor.",
+        "ariaDescribedBy": "Id of an external element that describes the editor.",
+        "bubbleMenuPlacement": "Preferred side for the selection menu.",
+        "enableAutocomplete": "Turns Markdown-style shortcuts into headings, lists and more.",
+        "showFooter": "Shows the editor footer.",
+        "tableCellHorizontalPadding": "Horizontal table cell padding, in pixels.",
+        "expandWideTables": "Lets wide tables scroll with the editor instead of inside each table.",
+        "tableDateFormatSeparator": "Separator used when formatting dates in table cells.",
+        "tableDateFormat": "Date pattern used in table cells.",
+        "tableCurrencySymbol": "Currency symbol used in table cells.",
+        "rounded": "Rounds the editor corners.",
+        "showFontFamilyControl": "Shows the font picker even with a single font.",
+        "disableFontFamilyControl": "Shows the font picker as read-only.",
+        "allowedFontFamilyIds": "Limits the font catalog to these ids.",
+        "fontFamilyPolicy": "Where font restrictions apply: toolbar only, or pasted HTML too.",
+        "disallowedFontFamilyBehavior": "What to do with pasted fonts outside the catalog.",
+        "defaultFontFamily": "Default font family.",
+        "defaultFontSize": "Default font size.",
+        "uploadFile": "Uploads a file card right after insertion.",
+        "uploadFileForSave": "Uploads embedded file cards during `prepareContentForSave`.",
+        "extraExtensions": "Extra TipTap extensions added after the built-in ones.",
+        "showPreviewButton": "Shows the preview button in the menu bar.",
+        "onPreview": "Called on preview; return false to skip the built-in dialog."
+      },
+      "lunarDatePicker": {
+        "todayLabel": "Label for the Today button.",
+        "weekdayLabels": "Weekday headers, starting from Sunday.",
+        "startDate": "Range start date.",
+        "endDate": "Range end date."
+      },
+      "dateTimePicker": {
+        "includeSeconds": "Adds a seconds column.",
+        "format": "12- or 24-hour clock.",
+        "doneLabel": "Label for the Done button."
+      },
+      "emojiPicker": {
+        "onEmojiSelect": "Called with the selected emoji.",
+        "showCategoryNav": "Shows the category bar.",
+        "chrome": "`standalone` draws its own panel; `embedded` fits inside another surface."
+      },
+      "stickerPicker": {
+        "onStickerSelect": "Called with the selected sticker.",
+        "showPackNav": "Shows the sticker pack bar."
+      },
+      "musicPlayer": {
+        "playlist": "Songs to play.",
+        "autoPlay": "Starts playing on load.",
+        "showPlaylist": "Shows the playlist below the player."
+      },
+      "clientOnly": {
+        "fallback": "Rendered on the server and before hydration."
+      },
+      "configProvider": {
+        "config": "Global defaults applied to all Underverse components."
+      },
+      "languageSwitcherHeadless": {
+        "locales": "Languages offered in the menu.",
+        "currentLocale": "Code of the active language.",
+        "onSwitch": "Called with the chosen language code."
+      },
+      "tagInput": {
+        "placeholderWithTags": "Placeholder once tags have been added.",
+        "hideSearchButton": "Hides the Search button.",
+        "hideClearButton": "Hides the Clear all button."
+      },
+      "fileUpload": {
+        "onUpload": "Called after a file uploads.",
+        "uploadHandler": "Performs the actual upload.",
+        "maxSize": "Maximum file size, in MB.",
+        "maxFiles": "Maximum number of files.",
+        "accept": "Accepted file types, e.g. `.pdf,image/*`.",
+        "multiple": "Allows several files at once.",
+        "showFileList": "Shows the list of chosen files.",
+        "dragDropText": "Text inside the drop zone.",
+        "browseText": "Label for the browse button.",
+        "supportedFormatsText": "Text describing allowed formats.",
+        "showTypeIcons": "Shows an icon for each file type.",
+        "allowPreview": "Allows previewing images.",
+        "initialFiles": "Files shown at start."
+      },
+      "translationProvider": {
+        "translations": "Custom translations merged with the defaults.",
+        "i18n": "Global label overrides shared by all components."
       }
     },
     "examples": {

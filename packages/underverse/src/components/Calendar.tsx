@@ -495,7 +495,6 @@ export default function Calendar({
                     cellSz.cell,
                     !inMonth && "opacity-40",
                     disabled && "opacity-30 cursor-not-allowed",
-                    highlightWeekends && isWeekend && "bg-destructive/5",
                     isHolidayDay && "bg-destructive/5",
                     isToday && !selectedDay && "ring-2 ring-primary/40 border-primary/50",
                     selectedDay && "border-primary/60 bg-primary/5",
@@ -532,21 +531,21 @@ export default function Calendar({
                           type="button"
                           onClick={() => handleEventActivate(e, d, k, i)}
                           className={cn(
-                            "group w-full text-left px-2.5 py-1.5",
+                            "group @container w-full text-left px-1.5 py-1",
                             eventItemRadiusClass,
                             "transition-all duration-150",
                             "hover:bg-accent/50 hover:shadow-sm hover:-translate-y-0.5",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-                            "text-sm font-medium",
+                            "text-xs font-medium",
                             "border-l-[3px] bg-card/80",
                           )}
-                          style={{ borderLeftColor: e.color || "hsl(var(--primary))" }}
+                          style={{ borderLeftColor: e.color || "var(--primary)" }}
                           title={e.title}
                         >
-                          <div className="flex items-center gap-2">
+                          <div className="flex min-w-0 items-center gap-1">
                             <span className="truncate flex-1">{e.title ?? "Event"}</span>
                             {showEventBadges && e.badge && (
-                              <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground">{e.badge}</span>
+                              <span className="hidden shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground @min-[7rem]:inline">{e.badge}</span>
                             )}
                           </div>
                         </button>
@@ -592,7 +591,7 @@ export default function Calendar({
                       <span
                         key={String(e.id ?? i)}
                         className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: e.color || "hsl(var(--primary))" }}
+                        style={{ backgroundColor: e.color || "var(--primary)" }}
                       />
                     ))}
                   </span>
@@ -733,7 +732,6 @@ export default function Calendar({
                       "hover:border-border/60 hover:shadow-sm",
                       cellSz.cell,
                       disabled && "opacity-30 cursor-not-allowed",
-                      highlightWeekends && isWeekend && "bg-destructive/5",
                       isHolidayDay && "bg-destructive/5",
                       isToday && !selectedDay && "ring-2 ring-primary/40 border-primary/50",
                       selectedDay && "border-primary/60 bg-primary/5",
@@ -769,20 +767,20 @@ export default function Calendar({
                             type="button"
                             onClick={() => handleEventActivate(e, d, k, i)}
                             className={cn(
-                              "group w-full text-left rounded-r-lg px-2.5 py-1.5",
+                              "group @container w-full text-left rounded-r-lg px-1.5 py-1",
                               "transition-all duration-150",
                               "hover:bg-accent/50 hover:shadow-sm hover:-translate-y-0.5",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-                              "text-sm font-medium",
+                              "text-xs font-medium",
                               "border-l-[3px] bg-card/80",
                             )}
-                            style={{ borderLeftColor: e.color || "hsl(var(--primary))" }}
+                            style={{ borderLeftColor: e.color || "var(--primary)" }}
                             title={e.title}
                           >
-                            <div className="flex items-center gap-2">
+                            <div className="flex min-w-0 items-center gap-1">
                               <span className="truncate flex-1">{e.title ?? "Event"}</span>
                               {showEventBadges && e.badge && (
-                                <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground">{e.badge}</span>
+                                <span className="hidden shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground @min-[7rem]:inline">{e.badge}</span>
                               )}
                             </div>
                           </button>
@@ -823,7 +821,7 @@ export default function Calendar({
                         <span
                           key={String(e.id ?? i)}
                           className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: e.color || "hsl(var(--primary))" }}
+                          style={{ backgroundColor: e.color || "var(--primary)" }}
                         />
                       ))}
                     </span>
@@ -867,7 +865,7 @@ export default function Calendar({
                 </div>
               ) : null}
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full" style={{ backgroundColor: selectedEvent.color || "hsl(var(--primary))" }} />
+                <span className="h-3 w-3 rounded-full" style={{ backgroundColor: selectedEvent.color || "var(--primary)" }} />
                 <span className="text-sm text-muted-foreground">Color</span>
               </div>
             </div>

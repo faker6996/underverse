@@ -224,7 +224,7 @@
             },
             {
               "name": "variant",
-              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
+              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"primary-soft\" | \"secondary-soft\" | \"success-soft\" | \"warning-soft\" | \"danger-soft\" | \"destructive-soft\" | \"info-soft\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
               "required": false,
               "default": "\"default\"",
               "description": null,
@@ -236,7 +236,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:25"
+              "source": "packages/underverse/src/components/Badge.tsx:32"
             },
             {
               "name": "className",
@@ -244,7 +244,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:26"
+              "source": "packages/underverse/src/components/Badge.tsx:33"
             },
             {
               "name": "dot",
@@ -252,7 +252,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:27"
+              "source": "packages/underverse/src/components/Badge.tsx:34"
             },
             {
               "name": "count",
@@ -260,7 +260,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:28"
+              "source": "packages/underverse/src/components/Badge.tsx:35"
             },
             {
               "name": "maxCount",
@@ -268,7 +268,7 @@
               "required": false,
               "default": "99",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:29"
+              "source": "packages/underverse/src/components/Badge.tsx:36"
             },
             {
               "name": "showZero",
@@ -276,7 +276,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:30"
+              "source": "packages/underverse/src/components/Badge.tsx:37"
             },
             {
               "name": "pulse",
@@ -284,7 +284,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:31"
+              "source": "packages/underverse/src/components/Badge.tsx:38"
             },
             {
               "name": "removable",
@@ -292,7 +292,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:32"
+              "source": "packages/underverse/src/components/Badge.tsx:39"
             },
             {
               "name": "onRemove",
@@ -300,7 +300,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:33"
+              "source": "packages/underverse/src/components/Badge.tsx:40"
             },
             {
               "name": "icon",
@@ -308,7 +308,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:34"
+              "source": "packages/underverse/src/components/Badge.tsx:41"
             },
             {
               "name": "clickable",
@@ -316,7 +316,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:35"
+              "source": "packages/underverse/src/components/Badge.tsx:42"
             },
             {
               "name": "onClick",
@@ -324,7 +324,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:36"
+              "source": "packages/underverse/src/components/Badge.tsx:43"
             },
             {
               "name": "borderMode",
@@ -332,7 +332,39 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:37"
+              "source": "packages/underverse/src/components/Badge.tsx:44"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Opt into an ARIA live status region (`role=\"status\"` and `aria-live=\"polite\"` by default).",
+              "source": "packages/underverse/src/components/Badge.tsx:46"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA role override. Omitted by default unless `live` is enabled.",
+              "source": "packages/underverse/src/components/Badge.tsx:48"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA live politeness override.",
+              "source": "packages/underverse/src/components/Badge.tsx:50"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible label for icon-only, dot, or count badges.",
+              "source": "packages/underverse/src/components/Badge.tsx:52"
             }
           ]
         },
@@ -352,7 +384,7 @@
             },
             {
               "name": "variant",
-              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
+              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"primary-soft\" | \"secondary-soft\" | \"success-soft\" | \"warning-soft\" | \"danger-soft\" | \"destructive-soft\" | \"info-soft\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
               "required": false,
               "default": "\"default\"",
               "description": null,
@@ -364,7 +396,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:25"
+              "source": "packages/underverse/src/components/Badge.tsx:32"
             },
             {
               "name": "className",
@@ -372,7 +404,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:26"
+              "source": "packages/underverse/src/components/Badge.tsx:33"
             },
             {
               "name": "dot",
@@ -380,7 +412,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:27"
+              "source": "packages/underverse/src/components/Badge.tsx:34"
             },
             {
               "name": "count",
@@ -388,7 +420,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:28"
+              "source": "packages/underverse/src/components/Badge.tsx:35"
             },
             {
               "name": "maxCount",
@@ -396,7 +428,7 @@
               "required": false,
               "default": "99",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:29"
+              "source": "packages/underverse/src/components/Badge.tsx:36"
             },
             {
               "name": "showZero",
@@ -404,7 +436,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:30"
+              "source": "packages/underverse/src/components/Badge.tsx:37"
             },
             {
               "name": "pulse",
@@ -412,7 +444,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:31"
+              "source": "packages/underverse/src/components/Badge.tsx:38"
             },
             {
               "name": "removable",
@@ -420,7 +452,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:32"
+              "source": "packages/underverse/src/components/Badge.tsx:39"
             },
             {
               "name": "onRemove",
@@ -428,7 +460,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:33"
+              "source": "packages/underverse/src/components/Badge.tsx:40"
             },
             {
               "name": "icon",
@@ -436,7 +468,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:34"
+              "source": "packages/underverse/src/components/Badge.tsx:41"
             },
             {
               "name": "clickable",
@@ -444,7 +476,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:35"
+              "source": "packages/underverse/src/components/Badge.tsx:42"
             },
             {
               "name": "onClick",
@@ -452,7 +484,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:36"
+              "source": "packages/underverse/src/components/Badge.tsx:43"
             },
             {
               "name": "borderMode",
@@ -460,7 +492,39 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:37"
+              "source": "packages/underverse/src/components/Badge.tsx:44"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Opt into an ARIA live status region (`role=\"status\"` and `aria-live=\"polite\"` by default).",
+              "source": "packages/underverse/src/components/Badge.tsx:46"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA role override. Omitted by default unless `live` is enabled.",
+              "source": "packages/underverse/src/components/Badge.tsx:48"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA live politeness override.",
+              "source": "packages/underverse/src/components/Badge.tsx:50"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible label for icon-only, dot, or count badges.",
+              "source": "packages/underverse/src/components/Badge.tsx:52"
             }
           ]
         },
@@ -476,7 +540,7 @@
               "required": false,
               "default": "\"from-primary\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:343"
+              "source": "packages/underverse/src/components/Badge.tsx:396"
             },
             {
               "name": "to",
@@ -484,7 +548,7 @@
               "required": false,
               "default": "\"to-secondary\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:344"
+              "source": "packages/underverse/src/components/Badge.tsx:397"
             },
             {
               "name": "onClick",
@@ -492,7 +556,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:36"
+              "source": "packages/underverse/src/components/Badge.tsx:43"
             },
             {
               "name": "children",
@@ -508,7 +572,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:34"
+              "source": "packages/underverse/src/components/Badge.tsx:41"
             },
             {
               "name": "size",
@@ -516,7 +580,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:25"
+              "source": "packages/underverse/src/components/Badge.tsx:32"
             },
             {
               "name": "className",
@@ -524,7 +588,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:26"
+              "source": "packages/underverse/src/components/Badge.tsx:33"
             },
             {
               "name": "borderMode",
@@ -532,7 +596,31 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:37"
+              "source": "packages/underverse/src/components/Badge.tsx:44"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA role override. Omitted by default unless `live` is enabled.",
+              "source": "packages/underverse/src/components/Badge.tsx:48"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible label for icon-only, dot, or count badges.",
+              "source": "packages/underverse/src/components/Badge.tsx:52"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA live politeness override.",
+              "source": "packages/underverse/src/components/Badge.tsx:50"
             },
             {
               "name": "dot",
@@ -540,7 +628,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:27"
+              "source": "packages/underverse/src/components/Badge.tsx:34"
             },
             {
               "name": "count",
@@ -548,7 +636,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:28"
+              "source": "packages/underverse/src/components/Badge.tsx:35"
             },
             {
               "name": "maxCount",
@@ -556,7 +644,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:29"
+              "source": "packages/underverse/src/components/Badge.tsx:36"
             },
             {
               "name": "showZero",
@@ -564,7 +652,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:30"
+              "source": "packages/underverse/src/components/Badge.tsx:37"
             },
             {
               "name": "pulse",
@@ -572,7 +660,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:31"
+              "source": "packages/underverse/src/components/Badge.tsx:38"
             },
             {
               "name": "removable",
@@ -580,7 +668,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:32"
+              "source": "packages/underverse/src/components/Badge.tsx:39"
             },
             {
               "name": "onRemove",
@@ -588,7 +676,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:33"
+              "source": "packages/underverse/src/components/Badge.tsx:40"
             },
             {
               "name": "clickable",
@@ -596,7 +684,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:35"
+              "source": "packages/underverse/src/components/Badge.tsx:42"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Opt into an ARIA live status region (`role=\"status\"` and `aria-live=\"polite\"` by default).",
+              "source": "packages/underverse/src/components/Badge.tsx:46"
             }
           ]
         },
@@ -612,7 +708,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:326"
+              "source": "packages/underverse/src/components/Badge.tsx:379"
             },
             {
               "name": "disabled",
@@ -620,7 +716,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:327"
+              "source": "packages/underverse/src/components/Badge.tsx:380"
             },
             {
               "name": "children",
@@ -632,7 +728,7 @@
             },
             {
               "name": "variant",
-              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
+              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"primary-soft\" | \"secondary-soft\" | \"success-soft\" | \"warning-soft\" | \"danger-soft\" | \"destructive-soft\" | \"info-soft\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
               "required": false,
               "default": "\"outline\"",
               "description": null,
@@ -644,7 +740,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:25"
+              "source": "packages/underverse/src/components/Badge.tsx:32"
             },
             {
               "name": "className",
@@ -652,7 +748,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:26"
+              "source": "packages/underverse/src/components/Badge.tsx:33"
             },
             {
               "name": "dot",
@@ -660,7 +756,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:27"
+              "source": "packages/underverse/src/components/Badge.tsx:34"
             },
             {
               "name": "count",
@@ -668,7 +764,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:28"
+              "source": "packages/underverse/src/components/Badge.tsx:35"
             },
             {
               "name": "maxCount",
@@ -676,7 +772,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:29"
+              "source": "packages/underverse/src/components/Badge.tsx:36"
             },
             {
               "name": "showZero",
@@ -684,7 +780,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:30"
+              "source": "packages/underverse/src/components/Badge.tsx:37"
             },
             {
               "name": "pulse",
@@ -692,7 +788,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:31"
+              "source": "packages/underverse/src/components/Badge.tsx:38"
             },
             {
               "name": "removable",
@@ -700,7 +796,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:32"
+              "source": "packages/underverse/src/components/Badge.tsx:39"
             },
             {
               "name": "onRemove",
@@ -708,7 +804,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:33"
+              "source": "packages/underverse/src/components/Badge.tsx:40"
             },
             {
               "name": "icon",
@@ -716,7 +812,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:34"
+              "source": "packages/underverse/src/components/Badge.tsx:41"
             },
             {
               "name": "clickable",
@@ -724,7 +820,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:35"
+              "source": "packages/underverse/src/components/Badge.tsx:42"
             },
             {
               "name": "onClick",
@@ -732,7 +828,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:36"
+              "source": "packages/underverse/src/components/Badge.tsx:43"
             },
             {
               "name": "borderMode",
@@ -740,7 +836,39 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:37"
+              "source": "packages/underverse/src/components/Badge.tsx:44"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Opt into an ARIA live status region (`role=\"status\"` and `aria-live=\"polite\"` by default).",
+              "source": "packages/underverse/src/components/Badge.tsx:46"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA role override. Omitted by default unless `live` is enabled.",
+              "source": "packages/underverse/src/components/Badge.tsx:48"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA live politeness override.",
+              "source": "packages/underverse/src/components/Badge.tsx:50"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible label for icon-only, dot, or count badges.",
+              "source": "packages/underverse/src/components/Badge.tsx:52"
             }
           ]
         },
@@ -756,7 +884,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:221"
+              "source": "packages/underverse/src/components/Badge.tsx:266"
             },
             {
               "name": "count",
@@ -764,7 +892,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:222"
+              "source": "packages/underverse/src/components/Badge.tsx:267"
             },
             {
               "name": "maxCount",
@@ -772,7 +900,7 @@
               "required": false,
               "default": "99",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:223"
+              "source": "packages/underverse/src/components/Badge.tsx:268"
             },
             {
               "name": "showZero",
@@ -780,7 +908,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:224"
+              "source": "packages/underverse/src/components/Badge.tsx:269"
             },
             {
               "name": "dot",
@@ -788,7 +916,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:225"
+              "source": "packages/underverse/src/components/Badge.tsx:270"
             },
             {
               "name": "variant",
@@ -796,7 +924,7 @@
               "required": false,
               "default": "\"danger\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:226"
+              "source": "packages/underverse/src/components/Badge.tsx:271"
             },
             {
               "name": "size",
@@ -804,7 +932,7 @@
               "required": false,
               "default": "\"sm\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:227"
+              "source": "packages/underverse/src/components/Badge.tsx:272"
             },
             {
               "name": "className",
@@ -812,7 +940,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:228"
+              "source": "packages/underverse/src/components/Badge.tsx:273"
             },
             {
               "name": "badgeClassName",
@@ -820,7 +948,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:229"
+              "source": "packages/underverse/src/components/Badge.tsx:274"
             },
             {
               "name": "position",
@@ -828,7 +956,7 @@
               "required": false,
               "default": "\"top-right\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:230"
+              "source": "packages/underverse/src/components/Badge.tsx:275"
             },
             {
               "name": "pulse",
@@ -836,7 +964,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:231"
+              "source": "packages/underverse/src/components/Badge.tsx:276"
             },
             {
               "name": "borderMode",
@@ -844,7 +972,31 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:232"
+              "source": "packages/underverse/src/components/Badge.tsx:277"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Badge.tsx:278"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Badge.tsx:279"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/Badge.tsx:280"
             }
           ]
         },
@@ -860,7 +1012,7 @@
               "required": false,
               "default": "\"normal\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:359"
+              "source": "packages/underverse/src/components/Badge.tsx:412"
             },
             {
               "name": "children",
@@ -872,7 +1024,7 @@
             },
             {
               "name": "variant",
-              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
+              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"primary-soft\" | \"secondary-soft\" | \"success-soft\" | \"warning-soft\" | \"danger-soft\" | \"destructive-soft\" | \"info-soft\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
               "required": false,
               "default": null,
               "description": null,
@@ -884,7 +1036,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:25"
+              "source": "packages/underverse/src/components/Badge.tsx:32"
             },
             {
               "name": "className",
@@ -892,7 +1044,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:26"
+              "source": "packages/underverse/src/components/Badge.tsx:33"
             },
             {
               "name": "dot",
@@ -900,7 +1052,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:27"
+              "source": "packages/underverse/src/components/Badge.tsx:34"
             },
             {
               "name": "count",
@@ -908,7 +1060,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:28"
+              "source": "packages/underverse/src/components/Badge.tsx:35"
             },
             {
               "name": "maxCount",
@@ -916,7 +1068,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:29"
+              "source": "packages/underverse/src/components/Badge.tsx:36"
             },
             {
               "name": "showZero",
@@ -924,7 +1076,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:30"
+              "source": "packages/underverse/src/components/Badge.tsx:37"
             },
             {
               "name": "pulse",
@@ -932,7 +1084,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:31"
+              "source": "packages/underverse/src/components/Badge.tsx:38"
             },
             {
               "name": "removable",
@@ -940,7 +1092,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:32"
+              "source": "packages/underverse/src/components/Badge.tsx:39"
             },
             {
               "name": "onRemove",
@@ -948,7 +1100,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:33"
+              "source": "packages/underverse/src/components/Badge.tsx:40"
             },
             {
               "name": "icon",
@@ -956,7 +1108,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:34"
+              "source": "packages/underverse/src/components/Badge.tsx:41"
             },
             {
               "name": "clickable",
@@ -964,7 +1116,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:35"
+              "source": "packages/underverse/src/components/Badge.tsx:42"
             },
             {
               "name": "onClick",
@@ -972,7 +1124,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:36"
+              "source": "packages/underverse/src/components/Badge.tsx:43"
             },
             {
               "name": "borderMode",
@@ -980,7 +1132,39 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:37"
+              "source": "packages/underverse/src/components/Badge.tsx:44"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Opt into an ARIA live status region (`role=\"status\"` and `aria-live=\"polite\"` by default).",
+              "source": "packages/underverse/src/components/Badge.tsx:46"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA role override. Omitted by default unless `live` is enabled.",
+              "source": "packages/underverse/src/components/Badge.tsx:48"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA live politeness override.",
+              "source": "packages/underverse/src/components/Badge.tsx:50"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible label for icon-only, dot, or count badges.",
+              "source": "packages/underverse/src/components/Badge.tsx:52"
             }
           ]
         },
@@ -996,7 +1180,7 @@
               "required": false,
               "default": "\"offline\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:282"
+              "source": "packages/underverse/src/components/Badge.tsx:335"
             },
             {
               "name": "onClick",
@@ -1004,7 +1188,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:36"
+              "source": "packages/underverse/src/components/Badge.tsx:43"
             },
             {
               "name": "children",
@@ -1020,7 +1204,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:34"
+              "source": "packages/underverse/src/components/Badge.tsx:41"
             },
             {
               "name": "size",
@@ -1028,7 +1212,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:25"
+              "source": "packages/underverse/src/components/Badge.tsx:32"
             },
             {
               "name": "className",
@@ -1036,7 +1220,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:26"
+              "source": "packages/underverse/src/components/Badge.tsx:33"
             },
             {
               "name": "borderMode",
@@ -1044,7 +1228,31 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:37"
+              "source": "packages/underverse/src/components/Badge.tsx:44"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA role override. Omitted by default unless `live` is enabled.",
+              "source": "packages/underverse/src/components/Badge.tsx:48"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible label for icon-only, dot, or count badges.",
+              "source": "packages/underverse/src/components/Badge.tsx:52"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA live politeness override.",
+              "source": "packages/underverse/src/components/Badge.tsx:50"
             },
             {
               "name": "dot",
@@ -1052,7 +1260,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:27"
+              "source": "packages/underverse/src/components/Badge.tsx:34"
             },
             {
               "name": "count",
@@ -1060,7 +1268,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:28"
+              "source": "packages/underverse/src/components/Badge.tsx:35"
             },
             {
               "name": "maxCount",
@@ -1068,7 +1276,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:29"
+              "source": "packages/underverse/src/components/Badge.tsx:36"
             },
             {
               "name": "showZero",
@@ -1076,7 +1284,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:30"
+              "source": "packages/underverse/src/components/Badge.tsx:37"
             },
             {
               "name": "pulse",
@@ -1084,7 +1292,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:31"
+              "source": "packages/underverse/src/components/Badge.tsx:38"
             },
             {
               "name": "removable",
@@ -1092,7 +1300,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:32"
+              "source": "packages/underverse/src/components/Badge.tsx:39"
             },
             {
               "name": "onRemove",
@@ -1100,7 +1308,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:33"
+              "source": "packages/underverse/src/components/Badge.tsx:40"
             },
             {
               "name": "clickable",
@@ -1108,7 +1316,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:35"
+              "source": "packages/underverse/src/components/Badge.tsx:42"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Opt into an ARIA live status region (`role=\"status\"` and `aria-live=\"polite\"` by default).",
+              "source": "packages/underverse/src/components/Badge.tsx:46"
             }
           ]
         },
@@ -1124,7 +1340,7 @@
               "required": false,
               "default": "[]",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:299"
+              "source": "packages/underverse/src/components/Badge.tsx:352"
             },
             {
               "name": "onTagRemove",
@@ -1132,7 +1348,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:300"
+              "source": "packages/underverse/src/components/Badge.tsx:353"
             },
             {
               "name": "maxTags",
@@ -1140,7 +1356,7 @@
               "required": false,
               "default": "3",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:301"
+              "source": "packages/underverse/src/components/Badge.tsx:354"
             },
             {
               "name": "onClick",
@@ -1148,7 +1364,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:36"
+              "source": "packages/underverse/src/components/Badge.tsx:43"
             },
             {
               "name": "children",
@@ -1164,11 +1380,11 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:34"
+              "source": "packages/underverse/src/components/Badge.tsx:41"
             },
             {
               "name": "variant",
-              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
+              "type": "| \"default\" | \"primary\" | \"secondary\" | \"success\" | \"warning\" | \"danger\" | \"destructive\" | \"info\" | \"primary-soft\" | \"secondary-soft\" | \"success-soft\" | \"warning-soft\" | \"danger-soft\" | \"destructive-soft\" | \"info-soft\" | \"outline\" | \"ghost\" | \"transparent\" | \"gradient\"",
               "required": false,
               "default": "\"outline\"",
               "description": null,
@@ -1180,7 +1396,7 @@
               "required": false,
               "default": "\"sm\"",
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:25"
+              "source": "packages/underverse/src/components/Badge.tsx:32"
             },
             {
               "name": "className",
@@ -1188,7 +1404,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:26"
+              "source": "packages/underverse/src/components/Badge.tsx:33"
             },
             {
               "name": "borderMode",
@@ -1196,7 +1412,31 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:37"
+              "source": "packages/underverse/src/components/Badge.tsx:44"
+            },
+            {
+              "name": "role",
+              "type": "React.AriaRole",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA role override. Omitted by default unless `live` is enabled.",
+              "source": "packages/underverse/src/components/Badge.tsx:48"
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible label for icon-only, dot, or count badges.",
+              "source": "packages/underverse/src/components/Badge.tsx:52"
+            },
+            {
+              "name": "aria-live",
+              "type": "React.AriaAttributes[\"aria-live\"]",
+              "required": false,
+              "default": null,
+              "description": "Explicit ARIA live politeness override.",
+              "source": "packages/underverse/src/components/Badge.tsx:50"
             },
             {
               "name": "dot",
@@ -1204,7 +1444,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:27"
+              "source": "packages/underverse/src/components/Badge.tsx:34"
             },
             {
               "name": "count",
@@ -1212,7 +1452,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:28"
+              "source": "packages/underverse/src/components/Badge.tsx:35"
             },
             {
               "name": "maxCount",
@@ -1220,7 +1460,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:29"
+              "source": "packages/underverse/src/components/Badge.tsx:36"
             },
             {
               "name": "showZero",
@@ -1228,7 +1468,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:30"
+              "source": "packages/underverse/src/components/Badge.tsx:37"
             },
             {
               "name": "pulse",
@@ -1236,7 +1476,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:31"
+              "source": "packages/underverse/src/components/Badge.tsx:38"
             },
             {
               "name": "onRemove",
@@ -1244,7 +1484,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:33"
+              "source": "packages/underverse/src/components/Badge.tsx:40"
             },
             {
               "name": "clickable",
@@ -1252,7 +1492,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Badge.tsx:35"
+              "source": "packages/underverse/src/components/Badge.tsx:42"
+            },
+            {
+              "name": "live",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Opt into an ARIA live status region (`role=\"status\"` and `aria-live=\"polite\"` by default).",
+              "source": "packages/underverse/src/components/Badge.tsx:46"
             }
           ]
         }
@@ -2581,7 +2829,7 @@
               "name": "searchButtonLabel",
               "type": "string",
               "required": false,
-              "default": "\"Search\"",
+              "default": null,
               "description": "Accessible label for the search action in `button` mode.",
               "source": "packages/underverse/src/components/Input.tsx:390"
             },
@@ -2735,7 +2983,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:547"
+              "source": "packages/underverse/src/components/Input.tsx:550"
             },
             {
               "name": "strengthLabels",
@@ -2743,7 +2991,7 @@
               "required": false,
               "default": "[\"Weak\", \"Fair\", \"Good\", \"Strong\"]",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:548"
+              "source": "packages/underverse/src/components/Input.tsx:551"
             },
             {
               "name": "variant",
@@ -2903,7 +3151,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:605"
+              "source": "packages/underverse/src/components/Input.tsx:608"
             },
             {
               "name": "max",
@@ -2911,7 +3159,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:606"
+              "source": "packages/underverse/src/components/Input.tsx:609"
             },
             {
               "name": "step",
@@ -2919,7 +3167,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:607"
+              "source": "packages/underverse/src/components/Input.tsx:610"
             },
             {
               "name": "showSteppers",
@@ -2927,7 +3175,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:608"
+              "source": "packages/underverse/src/components/Input.tsx:611"
             },
             {
               "name": "onIncrement",
@@ -2935,7 +3183,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:609"
+              "source": "packages/underverse/src/components/Input.tsx:612"
             },
             {
               "name": "onDecrement",
@@ -2943,7 +3191,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:610"
+              "source": "packages/underverse/src/components/Input.tsx:613"
             },
             {
               "name": "formatThousands",
@@ -2951,7 +3199,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:611"
+              "source": "packages/underverse/src/components/Input.tsx:614"
             },
             {
               "name": "locale",
@@ -2959,7 +3207,7 @@
               "required": false,
               "default": "\"vi-VN\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:612"
+              "source": "packages/underverse/src/components/Input.tsx:615"
             },
             {
               "name": "value",
@@ -2967,7 +3215,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:613"
+              "source": "packages/underverse/src/components/Input.tsx:616"
             },
             {
               "name": "onChange",
@@ -2975,7 +3223,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:614"
+              "source": "packages/underverse/src/components/Input.tsx:617"
             },
             {
               "name": "variant",
@@ -3135,7 +3383,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:770"
+              "source": "packages/underverse/src/components/Input.tsx:773"
             },
             {
               "name": "labelClassName",
@@ -3143,7 +3391,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/Input.tsx:772"
+              "source": "packages/underverse/src/components/Input.tsx:775"
             },
             {
               "name": "error",
@@ -3151,7 +3399,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:773"
+              "source": "packages/underverse/src/components/Input.tsx:776"
             },
             {
               "name": "description",
@@ -3159,7 +3407,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:774"
+              "source": "packages/underverse/src/components/Input.tsx:777"
             },
             {
               "name": "variant",
@@ -3167,7 +3415,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:775"
+              "source": "packages/underverse/src/components/Input.tsx:778"
             },
             {
               "name": "size",
@@ -3175,7 +3423,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:776"
+              "source": "packages/underverse/src/components/Input.tsx:779"
             },
             {
               "name": "borderMode",
@@ -3183,7 +3431,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:777"
+              "source": "packages/underverse/src/components/Input.tsx:780"
             },
             {
               "name": "resize",
@@ -3191,7 +3439,7 @@
               "required": false,
               "default": "\"vertical\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:778"
+              "source": "packages/underverse/src/components/Input.tsx:781"
             },
             {
               "name": "counter",
@@ -3199,7 +3447,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:779"
+              "source": "packages/underverse/src/components/Input.tsx:782"
             },
             {
               "name": "useOverlayScrollbar",
@@ -3207,7 +3455,7 @@
               "required": false,
               "default": "false",
               "description": "Enable OverlayScrollbars on textarea viewport. Default: false",
-              "source": "packages/underverse/src/components/Input.tsx:781"
+              "source": "packages/underverse/src/components/Input.tsx:784"
             }
           ]
         }
@@ -3231,7 +3479,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:770"
+              "source": "packages/underverse/src/components/Input.tsx:773"
             },
             {
               "name": "labelClassName",
@@ -3239,7 +3487,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/Input.tsx:772"
+              "source": "packages/underverse/src/components/Input.tsx:775"
             },
             {
               "name": "error",
@@ -3247,7 +3495,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:773"
+              "source": "packages/underverse/src/components/Input.tsx:776"
             },
             {
               "name": "description",
@@ -3255,7 +3503,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:774"
+              "source": "packages/underverse/src/components/Input.tsx:777"
             },
             {
               "name": "variant",
@@ -3263,7 +3511,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:775"
+              "source": "packages/underverse/src/components/Input.tsx:778"
             },
             {
               "name": "size",
@@ -3271,7 +3519,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:776"
+              "source": "packages/underverse/src/components/Input.tsx:779"
             },
             {
               "name": "borderMode",
@@ -3279,7 +3527,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:777"
+              "source": "packages/underverse/src/components/Input.tsx:780"
             },
             {
               "name": "resize",
@@ -3287,7 +3535,7 @@
               "required": false,
               "default": "\"vertical\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:778"
+              "source": "packages/underverse/src/components/Input.tsx:781"
             },
             {
               "name": "counter",
@@ -3295,7 +3543,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:779"
+              "source": "packages/underverse/src/components/Input.tsx:782"
             },
             {
               "name": "useOverlayScrollbar",
@@ -3303,7 +3551,7 @@
               "required": false,
               "default": "false",
               "description": "Enable OverlayScrollbars on textarea viewport. Default: false",
-              "source": "packages/underverse/src/components/Input.tsx:781"
+              "source": "packages/underverse/src/components/Input.tsx:784"
             }
           ]
         },
@@ -3471,7 +3719,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:605"
+              "source": "packages/underverse/src/components/Input.tsx:608"
             },
             {
               "name": "max",
@@ -3479,7 +3727,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:606"
+              "source": "packages/underverse/src/components/Input.tsx:609"
             },
             {
               "name": "step",
@@ -3487,7 +3735,7 @@
               "required": false,
               "default": "1",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:607"
+              "source": "packages/underverse/src/components/Input.tsx:610"
             },
             {
               "name": "showSteppers",
@@ -3495,7 +3743,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:608"
+              "source": "packages/underverse/src/components/Input.tsx:611"
             },
             {
               "name": "onIncrement",
@@ -3503,7 +3751,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:609"
+              "source": "packages/underverse/src/components/Input.tsx:612"
             },
             {
               "name": "onDecrement",
@@ -3511,7 +3759,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:610"
+              "source": "packages/underverse/src/components/Input.tsx:613"
             },
             {
               "name": "formatThousands",
@@ -3519,7 +3767,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:611"
+              "source": "packages/underverse/src/components/Input.tsx:614"
             },
             {
               "name": "locale",
@@ -3527,7 +3775,7 @@
               "required": false,
               "default": "\"vi-VN\"",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:612"
+              "source": "packages/underverse/src/components/Input.tsx:615"
             },
             {
               "name": "value",
@@ -3535,7 +3783,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:613"
+              "source": "packages/underverse/src/components/Input.tsx:616"
             },
             {
               "name": "onChange",
@@ -3543,7 +3791,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:614"
+              "source": "packages/underverse/src/components/Input.tsx:617"
             },
             {
               "name": "variant",
@@ -3703,7 +3951,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:547"
+              "source": "packages/underverse/src/components/Input.tsx:550"
             },
             {
               "name": "strengthLabels",
@@ -3711,7 +3959,7 @@
               "required": false,
               "default": "[\"Weak\", \"Fair\", \"Good\", \"Strong\"]",
               "description": null,
-              "source": "packages/underverse/src/components/Input.tsx:548"
+              "source": "packages/underverse/src/components/Input.tsx:551"
             },
             {
               "name": "variant",
@@ -3893,7 +4141,7 @@
               "name": "searchButtonLabel",
               "type": "string",
               "required": false,
-              "default": "\"Search\"",
+              "default": null,
               "description": "Accessible label for the search action in `button` mode.",
               "source": "packages/underverse/src/components/Input.tsx:390"
             },
@@ -5038,7 +5286,7 @@
               "type": "string[]",
               "required": true,
               "default": "[]",
-              "description": "Danh sách tags hiện tại",
+              "description": "Current tags.",
               "source": "packages/underverse/src/components/TagInput.tsx:21"
             },
             {
@@ -5046,7 +5294,7 @@
               "type": "(tags: string[]) => void",
               "required": true,
               "default": null,
-              "description": "Callback khi danh sách tags thay đổi",
+              "description": "Called when the tag list changes.",
               "source": "packages/underverse/src/components/TagInput.tsx:24"
             },
             {
@@ -5054,7 +5302,7 @@
               "type": "(tags: string[]) => void",
               "required": true,
               "default": null,
-              "description": "Callback khi user muốn tìm kiếm (Ctrl+Enter hoặc click Search)",
+              "description": "Called when the user searches (Ctrl+Enter or the Search button).",
               "source": "packages/underverse/src/components/TagInput.tsx:27"
             },
             {
@@ -5070,7 +5318,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Placeholder khi chưa có tags",
+              "description": "Placeholder when there are no tags.",
               "source": "packages/underverse/src/components/TagInput.tsx:33"
             },
             {
@@ -5078,7 +5326,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Placeholder khi đã có tags",
+              "description": "Placeholder once tags have been added.",
               "source": "packages/underverse/src/components/TagInput.tsx:36"
             },
             {
@@ -5086,7 +5334,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Label hiển thị phía trên input",
+              "description": "Label shown above the input.",
               "source": "packages/underverse/src/components/TagInput.tsx:39"
             },
             {
@@ -5102,7 +5350,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Ẩn nút Search",
+              "description": "Hide the Search button.",
               "source": "packages/underverse/src/components/TagInput.tsx:45"
             },
             {
@@ -5110,7 +5358,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Ẩn nút Clear All",
+              "description": "Hide the Clear all button.",
               "source": "packages/underverse/src/components/TagInput.tsx:48"
             },
             {
@@ -5142,7 +5390,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Loading state - hiển thị spinner trên nút Search",
+              "description": "Loading state; shows a spinner on the Search button.",
               "source": "packages/underverse/src/components/TagInput.tsx:60"
             },
             {
@@ -5190,7 +5438,7 @@
               "type": "string[]",
               "required": true,
               "default": "[]",
-              "description": "Danh sách tags hiện tại",
+              "description": "Current tags.",
               "source": "packages/underverse/src/components/TagInput.tsx:21"
             },
             {
@@ -5198,7 +5446,7 @@
               "type": "(tags: string[]) => void",
               "required": true,
               "default": null,
-              "description": "Callback khi danh sách tags thay đổi",
+              "description": "Called when the tag list changes.",
               "source": "packages/underverse/src/components/TagInput.tsx:24"
             },
             {
@@ -5206,7 +5454,7 @@
               "type": "(tags: string[]) => void",
               "required": true,
               "default": null,
-              "description": "Callback khi user muốn tìm kiếm (Ctrl+Enter hoặc click Search)",
+              "description": "Called when the user searches (Ctrl+Enter or the Search button).",
               "source": "packages/underverse/src/components/TagInput.tsx:27"
             },
             {
@@ -5222,7 +5470,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Placeholder khi chưa có tags",
+              "description": "Placeholder when there are no tags.",
               "source": "packages/underverse/src/components/TagInput.tsx:33"
             },
             {
@@ -5230,7 +5478,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Placeholder khi đã có tags",
+              "description": "Placeholder once tags have been added.",
               "source": "packages/underverse/src/components/TagInput.tsx:36"
             },
             {
@@ -5238,7 +5486,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Label hiển thị phía trên input",
+              "description": "Label shown above the input.",
               "source": "packages/underverse/src/components/TagInput.tsx:39"
             },
             {
@@ -5254,7 +5502,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Ẩn nút Search",
+              "description": "Hide the Search button.",
               "source": "packages/underverse/src/components/TagInput.tsx:45"
             },
             {
@@ -5262,7 +5510,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Ẩn nút Clear All",
+              "description": "Hide the Clear all button.",
               "source": "packages/underverse/src/components/TagInput.tsx:48"
             },
             {
@@ -5294,7 +5542,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Loading state - hiển thị spinner trên nút Search",
+              "description": "Loading state; shows a spinner on the Search button.",
               "source": "packages/underverse/src/components/TagInput.tsx:60"
             },
             {
@@ -5855,7 +6103,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:47"
+              "source": "packages/underverse/src/components/DatePicker.tsx:48"
             },
             {
               "name": "value",
@@ -5863,7 +6111,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:48"
+              "source": "packages/underverse/src/components/DatePicker.tsx:49"
             },
             {
               "name": "onChange",
@@ -5871,7 +6119,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:49"
+              "source": "packages/underverse/src/components/DatePicker.tsx:50"
             },
             {
               "name": "formatDate",
@@ -5879,7 +6127,7 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function",
-              "source": "packages/underverse/src/components/DatePicker.tsx:51"
+              "source": "packages/underverse/src/components/DatePicker.tsx:52"
             },
             {
               "name": "placeholder",
@@ -5887,7 +6135,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:52"
+              "source": "packages/underverse/src/components/DatePicker.tsx:53"
             },
             {
               "name": "className",
@@ -5895,7 +6143,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:53"
+              "source": "packages/underverse/src/components/DatePicker.tsx:54"
             },
             {
               "name": "disabled",
@@ -5903,7 +6151,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:54"
+              "source": "packages/underverse/src/components/DatePicker.tsx:55"
             },
             {
               "name": "size",
@@ -5911,7 +6159,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:55"
+              "source": "packages/underverse/src/components/DatePicker.tsx:56"
             },
             {
               "name": "label",
@@ -5919,7 +6167,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:56"
+              "source": "packages/underverse/src/components/DatePicker.tsx:57"
             },
             {
               "name": "labelClassName",
@@ -5927,7 +6175,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/DatePicker.tsx:58"
+              "source": "packages/underverse/src/components/DatePicker.tsx:59"
             },
             {
               "name": "required",
@@ -5935,7 +6183,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:59"
+              "source": "packages/underverse/src/components/DatePicker.tsx:60"
             },
             {
               "name": "todayLabel",
@@ -5943,7 +6191,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:60"
+              "source": "packages/underverse/src/components/DatePicker.tsx:61"
             },
             {
               "name": "clearLabel",
@@ -5951,7 +6199,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:61"
+              "source": "packages/underverse/src/components/DatePicker.tsx:62"
             },
             {
               "name": "weekdayLabels",
@@ -5959,7 +6207,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:62"
+              "source": "packages/underverse/src/components/DatePicker.tsx:63"
             },
             {
               "name": "disablePastDates",
@@ -5967,7 +6215,7 @@
               "required": false,
               "default": "false",
               "description": "Disable selecting past dates (before today)",
-              "source": "packages/underverse/src/components/DatePicker.tsx:64"
+              "source": "packages/underverse/src/components/DatePicker.tsx:65"
             },
             {
               "name": "minDate",
@@ -5975,7 +6223,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:66"
+              "source": "packages/underverse/src/components/DatePicker.tsx:67"
             },
             {
               "name": "maxDate",
@@ -5983,7 +6231,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:68"
+              "source": "packages/underverse/src/components/DatePicker.tsx:69"
             },
             {
               "name": "borderMode",
@@ -5991,7 +6239,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:69"
+              "source": "packages/underverse/src/components/DatePicker.tsx:70"
             },
             {
               "name": "iconOnly",
@@ -5999,7 +6247,7 @@
               "required": false,
               "default": "false",
               "description": "Render a compact calendar-button trigger instead of the editable date input.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:71"
+              "source": "packages/underverse/src/components/DatePicker.tsx:72"
             },
             {
               "name": "iconOnlyDateFormat",
@@ -6007,7 +6255,7 @@
               "required": false,
               "default": "\"locale\"",
               "description": "Date format displayed above an icon-only trigger.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:73"
+              "source": "packages/underverse/src/components/DatePicker.tsx:74"
             },
             {
               "name": "getPortalContainer",
@@ -6015,7 +6263,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:75"
+              "source": "packages/underverse/src/components/DatePicker.tsx:76"
             }
           ]
         },
@@ -6031,7 +6279,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:925"
+              "source": "packages/underverse/src/components/DatePicker.tsx:928"
             },
             {
               "name": "onChange",
@@ -6039,7 +6287,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:926"
+              "source": "packages/underverse/src/components/DatePicker.tsx:929"
             },
             {
               "name": "className",
@@ -6047,7 +6295,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:927"
+              "source": "packages/underverse/src/components/DatePicker.tsx:930"
             },
             {
               "name": "getPortalContainer",
@@ -6055,7 +6303,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:928"
+              "source": "packages/underverse/src/components/DatePicker.tsx:931"
             }
           ]
         },
@@ -6071,7 +6319,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:423"
+              "source": "packages/underverse/src/components/DatePicker.tsx:424"
             },
             {
               "name": "startDate",
@@ -6079,7 +6327,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:424"
+              "source": "packages/underverse/src/components/DatePicker.tsx:425"
             },
             {
               "name": "endDate",
@@ -6087,7 +6335,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:425"
+              "source": "packages/underverse/src/components/DatePicker.tsx:426"
             },
             {
               "name": "onChange",
@@ -6095,7 +6343,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:426"
+              "source": "packages/underverse/src/components/DatePicker.tsx:427"
             },
             {
               "name": "formatDate",
@@ -6103,18 +6351,10 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function applied to both start and end date",
-              "source": "packages/underverse/src/components/DatePicker.tsx:428"
-            },
-            {
-              "name": "placeholder",
-              "type": "string",
-              "required": false,
-              "default": "\"Select date range...\"",
-              "description": null,
               "source": "packages/underverse/src/components/DatePicker.tsx:429"
             },
             {
-              "name": "className",
+              "name": "placeholder",
               "type": "string",
               "required": false,
               "default": null,
@@ -6122,7 +6362,7 @@
               "source": "packages/underverse/src/components/DatePicker.tsx:430"
             },
             {
-              "name": "label",
+              "name": "className",
               "type": "string",
               "required": false,
               "default": null,
@@ -6130,7 +6370,7 @@
               "source": "packages/underverse/src/components/DatePicker.tsx:431"
             },
             {
-              "name": "labelClassName",
+              "name": "label",
               "type": "string",
               "required": false,
               "default": null,
@@ -6138,12 +6378,20 @@
               "source": "packages/underverse/src/components/DatePicker.tsx:432"
             },
             {
+              "name": "labelClassName",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/DatePicker.tsx:433"
+            },
+            {
               "name": "required",
               "type": "boolean",
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:433"
+              "source": "packages/underverse/src/components/DatePicker.tsx:434"
             },
             {
               "name": "disablePastDates",
@@ -6151,7 +6399,7 @@
               "required": false,
               "default": "false",
               "description": "Disable selecting past dates (before today)",
-              "source": "packages/underverse/src/components/DatePicker.tsx:435"
+              "source": "packages/underverse/src/components/DatePicker.tsx:436"
             },
             {
               "name": "minDate",
@@ -6159,7 +6407,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:437"
+              "source": "packages/underverse/src/components/DatePicker.tsx:438"
             },
             {
               "name": "maxDate",
@@ -6167,7 +6415,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:439"
+              "source": "packages/underverse/src/components/DatePicker.tsx:440"
             },
             {
               "name": "size",
@@ -6175,7 +6423,7 @@
               "required": false,
               "default": "\"md\"",
               "description": "Size variant",
-              "source": "packages/underverse/src/components/DatePicker.tsx:441"
+              "source": "packages/underverse/src/components/DatePicker.tsx:442"
             },
             {
               "name": "disabled",
@@ -6183,7 +6431,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:442"
+              "source": "packages/underverse/src/components/DatePicker.tsx:443"
             },
             {
               "name": "borderMode",
@@ -6191,7 +6439,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DatePicker.tsx:443"
+              "source": "packages/underverse/src/components/DatePicker.tsx:444"
             },
             {
               "name": "getPortalContainer",
@@ -6199,7 +6447,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/DatePicker.tsx:445"
+              "source": "packages/underverse/src/components/DatePicker.tsx:446"
             }
           ]
         }
@@ -6223,7 +6471,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:47"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:48"
             },
             {
               "name": "value",
@@ -6231,7 +6479,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:48"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:49"
             },
             {
               "name": "onChange",
@@ -6239,7 +6487,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:49"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:50"
             },
             {
               "name": "formatDate",
@@ -6247,7 +6495,7 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:51"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:52"
             },
             {
               "name": "placeholder",
@@ -6255,7 +6503,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:52"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:53"
             },
             {
               "name": "className",
@@ -6263,7 +6511,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:53"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:54"
             },
             {
               "name": "disabled",
@@ -6271,7 +6519,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:54"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:55"
             },
             {
               "name": "size",
@@ -6279,7 +6527,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:55"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:56"
             },
             {
               "name": "label",
@@ -6287,7 +6535,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:56"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:57"
             },
             {
               "name": "labelClassName",
@@ -6295,7 +6543,7 @@
               "required": false,
               "default": null,
               "description": "Custom class for label",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:58"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:59"
             },
             {
               "name": "required",
@@ -6303,7 +6551,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:59"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:60"
             },
             {
               "name": "todayLabel",
@@ -6311,7 +6559,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:60"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:61"
             },
             {
               "name": "clearLabel",
@@ -6319,7 +6567,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:61"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:62"
             },
             {
               "name": "weekdayLabels",
@@ -6327,7 +6575,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:62"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:63"
             },
             {
               "name": "disablePastDates",
@@ -6335,7 +6583,7 @@
               "required": false,
               "default": "false",
               "description": "Disable selecting past dates (before today)",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:64"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:65"
             },
             {
               "name": "minDate",
@@ -6343,7 +6591,7 @@
               "required": false,
               "default": null,
               "description": "Minimum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:66"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:67"
             },
             {
               "name": "maxDate",
@@ -6351,7 +6599,7 @@
               "required": false,
               "default": null,
               "description": "Maximum selectable date (inclusive). Compared by day in local timezone.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:68"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:69"
             },
             {
               "name": "borderMode",
@@ -6359,7 +6607,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:69"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:70"
             },
             {
               "name": "getPortalContainer",
@@ -6367,7 +6615,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:71"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:72"
             }
           ]
         },
@@ -6383,7 +6631,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:545"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:546"
             },
             {
               "name": "startDate",
@@ -6391,7 +6639,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:546"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:547"
             },
             {
               "name": "endDate",
@@ -6399,7 +6647,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:547"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:548"
             },
             {
               "name": "onChange",
@@ -6407,7 +6655,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:548"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:549"
             },
             {
               "name": "formatDate",
@@ -6415,18 +6663,10 @@
               "required": false,
               "default": null,
               "description": "Custom date display formatter function applied to both start and end date",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:550"
-            },
-            {
-              "name": "placeholder",
-              "type": "string",
-              "required": false,
-              "default": "\"Select lunar date range...\"",
-              "description": null,
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:551"
             },
             {
-              "name": "className",
+              "name": "placeholder",
               "type": "string",
               "required": false,
               "default": null,
@@ -6434,7 +6674,7 @@
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:552"
             },
             {
-              "name": "label",
+              "name": "className",
               "type": "string",
               "required": false,
               "default": null,
@@ -6442,7 +6682,7 @@
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:553"
             },
             {
-              "name": "labelClassName",
+              "name": "label",
               "type": "string",
               "required": false,
               "default": null,
@@ -6450,15 +6690,15 @@
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:554"
             },
             {
-              "name": "required",
-              "type": "boolean",
+              "name": "labelClassName",
+              "type": "string",
               "required": false,
-              "default": "false",
+              "default": null,
               "description": null,
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:555"
             },
             {
-              "name": "disablePastDates",
+              "name": "required",
               "type": "boolean",
               "required": false,
               "default": "false",
@@ -6466,15 +6706,15 @@
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:556"
             },
             {
-              "name": "minDate",
-              "type": "LunarPickerValue",
+              "name": "disablePastDates",
+              "type": "boolean",
               "required": false,
-              "default": null,
+              "default": "false",
               "description": null,
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:557"
             },
             {
-              "name": "maxDate",
+              "name": "minDate",
               "type": "LunarPickerValue",
               "required": false,
               "default": null,
@@ -6482,12 +6722,20 @@
               "source": "packages/underverse/src/components/LunarDatePicker.tsx:558"
             },
             {
+              "name": "maxDate",
+              "type": "LunarPickerValue",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:559"
+            },
+            {
               "name": "size",
               "type": "FormControlSize",
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:559"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:560"
             },
             {
               "name": "disabled",
@@ -6495,7 +6743,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:560"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:561"
             },
             {
               "name": "borderMode",
@@ -6503,7 +6751,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:561"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:562"
             },
             {
               "name": "getPortalContainer",
@@ -6511,7 +6759,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the calendar portal.",
-              "source": "packages/underverse/src/components/LunarDatePicker.tsx:563"
+              "source": "packages/underverse/src/components/LunarDatePicker.tsx:564"
             }
           ]
         }
@@ -6557,7 +6805,7 @@
               "name": "placeholder",
               "type": "string",
               "required": false,
-              "default": "\"Select time\"",
+              "default": null,
               "description": null,
               "source": "packages/underverse/src/components/TimePicker.tsx:34"
             },
@@ -6989,7 +7237,7 @@
               "name": "placeholder",
               "type": "string",
               "required": false,
-              "default": "\"Select month/year\"",
+              "default": null,
               "description": "Placeholder text",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:33"
             },
@@ -7061,7 +7309,7 @@
               "name": "monthNames",
               "type": "string[]",
               "required": false,
-              "default": "DEFAULT_MONTH_NAMES",
+              "default": null,
               "description": "Custom month names",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:51"
             },
@@ -7165,7 +7413,7 @@
               "name": "columnLabels",
               "type": "{ month?: string; year?: string }",
               "required": false,
-              "default": "{ month: \"Month\", year: \"Year\" }",
+              "default": null,
               "description": "Column labels",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
             },
@@ -7221,7 +7469,7 @@
               "name": "placeholder",
               "type": "string",
               "required": false,
-              "default": "\"Select month/year\"",
+              "default": null,
               "description": "Placeholder text",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:33"
             },
@@ -7293,7 +7541,7 @@
               "name": "monthNames",
               "type": "string[]",
               "required": false,
-              "default": "DEFAULT_MONTH_NAMES",
+              "default": null,
               "description": "Custom month names",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:51"
             },
@@ -7397,7 +7645,7 @@
               "name": "columnLabels",
               "type": "{ month?: string; year?: string }",
               "required": false,
-              "default": "{ month: \"Month\", year: \"Year\" }",
+              "default": null,
               "description": "Column labels",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:77"
             },
@@ -11666,7 +11914,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:26"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:19"
             },
             {
               "name": "className",
@@ -11674,7 +11922,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:27"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:20"
             },
             {
               "name": "separator",
@@ -11682,7 +11930,7 @@
               "required": false,
               "default": "ChevronRight",
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:28"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:21"
             },
             {
               "name": "size",
@@ -11690,7 +11938,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:29"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:22"
             },
             {
               "name": "variant",
@@ -11698,7 +11946,7 @@
               "required": false,
               "default": "\"default\"",
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:30"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:23"
             },
             {
               "name": "maxItems",
@@ -11706,7 +11954,7 @@
               "required": false,
               "default": "5",
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:31"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:24"
             },
             {
               "name": "showHome",
@@ -11714,7 +11962,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:32"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:25"
             },
             {
               "name": "homeHref",
@@ -11722,7 +11970,7 @@
               "required": false,
               "default": "\"/\"",
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:33"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:26"
             },
             {
               "name": "collapsible",
@@ -11730,7 +11978,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:34"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:27"
             },
             {
               "name": "borderMode",
@@ -11738,7 +11986,15 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/Breadcrumb.tsx:35"
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:28"
+            },
+            {
+              "name": "linkComponent",
+              "type": "React.ElementType",
+              "required": false,
+              "default": null,
+              "description": "Custom link component (e.g. `next/link`). Falls back to `UnderverseConfigProvider`'s `linkComponent`, then `\"a\"`.",
+              "source": "packages/underverse/src/components/Breadcrumb.tsx:30"
             }
           ]
         }
@@ -12282,7 +12538,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:27"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:28"
             },
             {
               "name": "children",
@@ -12290,7 +12546,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:28"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:29"
             },
             {
               "name": "className",
@@ -12298,7 +12554,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:29"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:30"
             },
             {
               "name": "contentClassName",
@@ -12306,7 +12562,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:30"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:31"
             },
             {
               "name": "placement",
@@ -12314,7 +12570,7 @@
               "required": false,
               "default": "\"bottom-start\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:31"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:32"
             },
             {
               "name": "closeOnSelect",
@@ -12322,7 +12578,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:32"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:33"
             },
             {
               "name": "disabled",
@@ -12330,7 +12586,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:33"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:34"
             },
             {
               "name": "isOpen",
@@ -12338,7 +12594,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:35"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:36"
             },
             {
               "name": "onOpenChange",
@@ -12346,7 +12602,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:36"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:37"
             },
             {
               "name": "openOnHover",
@@ -12354,7 +12610,7 @@
               "required": false,
               "default": "false",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:37"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:38"
             },
             {
               "name": "hoverCloseDelay",
@@ -12362,7 +12618,7 @@
               "required": false,
               "default": "120",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:38"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:39"
             },
             {
               "name": "items",
@@ -12370,7 +12626,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:39"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:40"
             },
             {
               "name": "borderMode",
@@ -12378,7 +12634,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:46"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:47"
             },
             {
               "name": "getPortalContainer",
@@ -12386,7 +12642,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the menu portal.",
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:48"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:49"
             }
           ]
         },
@@ -12402,7 +12658,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:387"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:388"
             },
             {
               "name": "label",
@@ -12410,7 +12666,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:388"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:389"
             },
             {
               "name": "description",
@@ -12418,7 +12674,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:389"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:390"
             },
             {
               "name": "icon",
@@ -12426,7 +12682,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:390"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:391"
             },
             {
               "name": "onClick",
@@ -12434,7 +12690,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:391"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:392"
             },
             {
               "name": "disabled",
@@ -12442,7 +12698,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:392"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:393"
             },
             {
               "name": "destructive",
@@ -12450,7 +12706,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:393"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:394"
             },
             {
               "name": "active",
@@ -12458,7 +12714,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:394"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:395"
             },
             {
               "name": "shortcut",
@@ -12466,7 +12722,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:395"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:396"
             },
             {
               "name": "className",
@@ -12474,7 +12730,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:396"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:397"
             },
             {
               "name": "closeOnSelect",
@@ -12482,7 +12738,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:397"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:398"
             },
             {
               "name": "borderMode",
@@ -12490,7 +12746,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:398"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:399"
             }
           ]
         },
@@ -12506,7 +12762,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:462"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:463"
             }
           ]
         },
@@ -12522,7 +12778,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:512"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:513"
             },
             {
               "name": "value",
@@ -12530,7 +12786,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:513"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:514"
             },
             {
               "name": "onChange",
@@ -12538,18 +12794,10 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:514"
-            },
-            {
-              "name": "placeholder",
-              "type": "string",
-              "required": false,
-              "default": "\"Select...\"",
-              "description": null,
               "source": "packages/underverse/src/components/DropdownMenu.tsx:515"
             },
             {
-              "name": "className",
+              "name": "placeholder",
               "type": "string",
               "required": false,
               "default": null,
@@ -12557,12 +12805,20 @@
               "source": "packages/underverse/src/components/DropdownMenu.tsx:516"
             },
             {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": null,
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:517"
+            },
+            {
               "name": "borderMode",
               "type": "BorderMode",
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:517"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:518"
             },
             {
               "name": "size",
@@ -12570,7 +12826,7 @@
               "required": false,
               "default": "\"md\"",
               "description": null,
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:518"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:519"
             },
             {
               "name": "getPortalContainer",
@@ -12578,7 +12834,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive the menu portal.",
-              "source": "packages/underverse/src/components/DropdownMenu.tsx:520"
+              "source": "packages/underverse/src/components/DropdownMenu.tsx:521"
             }
           ]
         }
@@ -13203,16 +13459,16 @@
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:140"
+              "description": "Alternate row background colors.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:141"
             },
             {
               "name": "columnDividers",
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Hiển thị đường kẻ dọc ngăn cách giữa các cột",
-              "source": "packages/underverse/src/components/DataTable/types.ts:142"
+              "description": "Show vertical dividers between columns.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:143"
             },
             {
               "name": "className",
@@ -13220,31 +13476,31 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:143"
+              "source": "packages/underverse/src/components/DataTable/types.ts:144"
             },
             {
               "name": "storageKey",
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Key để lưu pageSize vào localStorage. Nếu không cung cấp, pageSize sẽ không được persist",
-              "source": "packages/underverse/src/components/DataTable/types.ts:145"
+              "description": "localStorage key for persisting the page size. Without it, the page size is not remembered.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:146"
             },
             {
               "name": "stickyHeader",
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "Bật sticky header khi cuộn. Mặc định là false",
-              "source": "packages/underverse/src/components/DataTable/types.ts:147"
+              "description": "Keep the header visible while scrolling. Default: false",
+              "source": "packages/underverse/src/components/DataTable/types.ts:148"
             },
             {
               "name": "maxHeight",
               "type": "number | string",
               "required": false,
               "default": "500",
-              "description": "Chiều cao tối đa của bảng khi bật stickyHeader (mặc định: 500px)",
-              "source": "packages/underverse/src/components/DataTable/types.ts:149"
+              "description": "Maximum table height when `stickyHeader` is on. Default: 500px",
+              "source": "packages/underverse/src/components/DataTable/types.ts:150"
             },
             {
               "name": "horizontalMode",
@@ -13252,15 +13508,15 @@
               "required": false,
               "default": "\"auto\"",
               "description": "Horizontal sizing strategy for the table viewport.\n- \"auto\": default, prefer fitting the container and only scroll when content truly overflows\n- \"scroll\": preserve explicit column widths and force horizontal scrolling via min-width aggregation\n- \"fit\": use fixed table layout and suppress horizontal scrolling",
-              "source": "packages/underverse/src/components/DataTable/types.ts:156"
+              "source": "packages/underverse/src/components/DataTable/types.ts:157"
             },
             {
               "name": "overflowHidden",
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "Clip overflow của outer wrapper. Tắt khi cần cho phép shadow/focus ring tràn ra ngoài.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:158"
+              "description": "Clip overflow on the outer wrapper. Turn off to let shadows or focus rings extend outside.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:159"
             },
             {
               "name": "useOverlayScrollbar",
@@ -13268,7 +13524,7 @@
               "required": false,
               "default": "false",
               "description": "Enable OverlayScrollbars on table viewport. Default: false",
-              "source": "packages/underverse/src/components/DataTable/types.ts:160"
+              "source": "packages/underverse/src/components/DataTable/types.ts:161"
             },
             {
               "name": "virtualizedRows",
@@ -13276,7 +13532,7 @@
               "required": false,
               "default": "false",
               "description": "Virtualize body rows for large page sizes. Default: false",
-              "source": "packages/underverse/src/components/DataTable/types.ts:162"
+              "source": "packages/underverse/src/components/DataTable/types.ts:163"
             },
             {
               "name": "estimatedRowHeight",
@@ -13284,7 +13540,7 @@
               "required": false,
               "default": null,
               "description": "Estimated row height used by virtualized rendering. Defaults to the active density row height.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:164"
+              "source": "packages/underverse/src/components/DataTable/types.ts:165"
             },
             {
               "name": "overscan",
@@ -13292,7 +13548,7 @@
               "required": false,
               "default": "8",
               "description": "Number of extra rows rendered above and below the visible range. Default: 8",
-              "source": "packages/underverse/src/components/DataTable/types.ts:166"
+              "source": "packages/underverse/src/components/DataTable/types.ts:167"
             },
             {
               "name": "paginationAlign",
@@ -13300,7 +13556,7 @@
               "required": false,
               "default": "\"right\"",
               "description": "Alignment of the page navigation controls. Default: \"right\"",
-              "source": "packages/underverse/src/components/DataTable/types.ts:168"
+              "source": "packages/underverse/src/components/DataTable/types.ts:169"
             },
             {
               "name": "paginationRange",
@@ -13308,7 +13564,7 @@
               "required": false,
               "default": null,
               "description": "Number of page buttons pinned at each end. Defaults to 3 below 14 pages, otherwise 5.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:170"
+              "source": "packages/underverse/src/components/DataTable/types.ts:171"
             },
             {
               "name": "enableHeaderAutoFit",
@@ -13316,7 +13572,7 @@
               "required": false,
               "default": "true",
               "description": "Double-click leaf headers to auto-fit column width based on visible content. Default: true",
-              "source": "packages/underverse/src/components/DataTable/types.ts:172"
+              "source": "packages/underverse/src/components/DataTable/types.ts:173"
             },
             {
               "name": "labels",
@@ -13324,7 +13580,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:173"
+              "source": "packages/underverse/src/components/DataTable/types.ts:174"
             },
             {
               "name": "sortByLabel",
@@ -13332,7 +13588,7 @@
               "required": false,
               "default": null,
               "description": "Optional override for sort button label prefix across all sortable column headers",
-              "source": "packages/underverse/src/components/DataTable/types.ts:175"
+              "source": "packages/underverse/src/components/DataTable/types.ts:176"
             },
             {
               "name": "borderMode",
@@ -13340,7 +13596,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/DataTable/types.ts:176"
+              "source": "packages/underverse/src/components/DataTable/types.ts:177"
             },
             {
               "name": "getPortalContainer",
@@ -13348,7 +13604,7 @@
               "required": false,
               "default": null,
               "description": "Resolve the document element that should receive table dropdown portals.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:178"
+              "source": "packages/underverse/src/components/DataTable/types.ts:179"
             },
             {
               "name": "paginationVariant",
@@ -13356,15 +13612,15 @@
               "required": false,
               "default": "\"default\"",
               "description": "Pagination variant: \"default\" (ellipsis) or \"classic\" (blocks of 10 with fast forward/backward)",
-              "source": "packages/underverse/src/components/DataTable/types.ts:180"
+              "source": "packages/underverse/src/components/DataTable/types.ts:181"
             },
             {
               "name": "multiSort",
               "type": "boolean",
               "required": false,
               "default": "true",
-              "description": "Bật/tắt chế độ sắp xếp đa cột (khi bấm nhiều cột thì cột bấm trước được ưu tiên trước).\nMặc định: true.",
-              "source": "packages/underverse/src/components/DataTable/types.ts:185"
+              "description": "Sort by several columns; columns clicked earlier take priority.\nDefault: true.",
+              "source": "packages/underverse/src/components/DataTable/types.ts:186"
             }
           ]
         }
@@ -14211,7 +14467,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Thêm inner container wrapper với mx-auto – background vẫn full-width",
+              "description": "Wrap content in a centered inner container while the background stays full width.",
               "source": "packages/underverse/src/components/Section.tsx:22"
             },
             {
@@ -14219,7 +14475,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "className áp lên inner container khi contained=true",
+              "description": "Class for the inner container when `contained` is true.",
               "source": "packages/underverse/src/components/Section.tsx:24"
             },
             {
@@ -14227,7 +14483,7 @@
               "type": "boolean",
               "required": false,
               "default": "false",
-              "description": "Hiển thị viền mỏng xám nhạt giống Card",
+              "description": "Show a thin, light border like Card.",
               "source": "packages/underverse/src/components/Section.tsx:26"
             },
             {
@@ -16267,17 +16523,17 @@
               "name": "title",
               "type": "string",
               "required": false,
-              "default": "\"Access Restricted\"",
+              "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:13"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:14"
             },
             {
               "name": "description",
               "type": "string",
               "required": false,
-              "default": "\"You do not have permission to access this area.\"",
+              "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:14"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:15"
             },
             {
               "name": "variant",
@@ -16285,7 +16541,7 @@
               "required": false,
               "default": "\"destructive\"",
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:15"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:16"
             },
             {
               "name": "icon",
@@ -16293,7 +16549,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:16"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:17"
             },
             {
               "name": "className",
@@ -16301,7 +16557,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:17"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:18"
             },
             {
               "name": "children",
@@ -16309,7 +16565,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:18"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:19"
             },
             {
               "name": "overflowHidden",
@@ -16317,7 +16573,7 @@
               "required": false,
               "default": "true",
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:19"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:20"
             },
             {
               "name": "code",
@@ -16325,7 +16581,7 @@
               "required": false,
               "default": "\"403\"",
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:20"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:21"
             },
             {
               "name": "borderMode",
@@ -16333,7 +16589,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/components/AccessDenied.tsx:21"
+              "source": "packages/underverse/src/components/AccessDenied.tsx:22"
             }
           ]
         }
@@ -16357,7 +16613,7 @@
               "required": true,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:55"
+              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:57"
             },
             {
               "name": "config",
@@ -16365,7 +16621,7 @@
               "required": false,
               "default": null,
               "description": null,
-              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:56"
+              "source": "packages/underverse/src/contexts/UnderverseConfigContext.tsx:58"
             }
           ]
         },

@@ -40,7 +40,7 @@ export default function CheckboxExample() {
       {/* Controlled Checkbox */}
       <div className="space-y-2">
         <p className="text-sm font-medium">Controlled Checkbox</p>
-        <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Checkbox label="Đồng ý điều khoản" checked={checked1} onChange={(e) => setChecked1(e.target.checked)} />
           <p className="text-xs text-muted-foreground">Status: {checked1 ? "Checked" : "Unchecked"}</p>
         </div>
@@ -49,7 +49,7 @@ export default function CheckboxExample() {
       {/* Uncontrolled Checkbox */}
       <div className="space-y-2">
         <p className="text-sm font-medium">Uncontrolled Checkbox (with defaultChecked)</p>
-        <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Checkbox label="Remember me" defaultChecked />
           <Checkbox label="Subscribe to newsletter" defaultChecked={false} />
         </div>
@@ -64,7 +64,7 @@ export default function CheckboxExample() {
       {/* Disabled Checkbox */}
       <div className="space-y-2">
         <p className="text-sm font-medium">Disabled Checkbox</p>
-        <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Checkbox label="Disabled (unchecked)" disabled />
           <Checkbox label="Disabled (checked)" checked disabled />
         </div>

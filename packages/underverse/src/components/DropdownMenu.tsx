@@ -7,6 +7,7 @@ import { Popover } from "./Popover";
 import { ChevronRight } from "lucide-react";
 import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
+import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { formControlFixedClass, formControlOutlineClass, formControlSizeStyles, formControlValueClass, type FormControlSize } from "../constants/form-control-size";
 
 type DropdownMenuContextValue = {
@@ -524,13 +525,15 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
   options,
   value,
   onChange,
-  placeholder = "Select...",
+  placeholder,
   className,
   borderMode,
   size = "md",
   getPortalContainer,
 }) => {
   const globalConfig = useUnderverseUIConfig();
+  const gi18n = useGlobalI18n();
+  const resolvedPlaceholder = placeholder ?? gi18n.selectPlaceholder ?? "Select...";
   const resolvedBorderMode = borderMode ?? globalConfig.dropdownMenu?.borderMode ?? globalConfig.borderMode;
   
   return (
@@ -547,7 +550,7 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
           className,
         )}
       >
-        <span className={cn(formControlValueClass, "max-w-64 text-foreground/90")}>{value || placeholder}</span>
+        <span className={cn(formControlValueClass, "max-w-64 text-foreground/90")}>{value || resolvedPlaceholder}</span>
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" className="shrink-0 opacity-70">
           <path d="M6 8l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

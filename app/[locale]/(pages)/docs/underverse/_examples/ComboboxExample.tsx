@@ -122,7 +122,6 @@ export default function ComboboxExample() {
       {/* Section 1: Basic */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">1</span>
           Basic with Label
         </h4>
         <Combobox options={options} value={value} onChange={setValue} label="Fruit" required allowClear placeholder="Select a fruit" />
@@ -134,7 +133,6 @@ export default function ComboboxExample() {
       {/* Section 2: With Icons & Descriptions */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">2</span>
           Icons & Descriptions
         </h4>
         <Combobox
@@ -152,7 +150,6 @@ export default function ComboboxExample() {
       {/* Section 3: Grouped Options */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">3</span>
           Grouped Options
         </h4>
         <Combobox
@@ -170,7 +167,6 @@ export default function ComboboxExample() {
       {/* Section 4: Error State */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-destructive/10 text-destructive flex items-center justify-center text-xs">4</span>
           Error State
         </h4>
         <Combobox
@@ -188,7 +184,6 @@ export default function ComboboxExample() {
       {/* Section 5: Required validation */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-warning/10 text-warning flex items-center justify-center text-xs">5</span>
           Required Validation
         </h4>
         <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
@@ -209,7 +204,6 @@ export default function ComboboxExample() {
       {/* Section 6: Sizes */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">6</span>
           Sizes
         </h4>
         <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-5">
@@ -224,7 +218,6 @@ export default function ComboboxExample() {
       {/* Section 7: Variants */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">7</span>
           Variants
         </h4>
         <div className="flex flex-wrap items-end gap-3">

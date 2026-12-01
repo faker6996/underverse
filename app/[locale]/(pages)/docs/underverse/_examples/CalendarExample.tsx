@@ -83,7 +83,7 @@ export default function CalendarExample() {
               <div className="space-y-4">
                 <div className="text-sm text-muted-foreground">{date.toDateString()}</div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-full" style={{ backgroundColor: event.color || "hsl(var(--primary))" }} />
+                  <span className="h-3 w-3 rounded-full" style={{ backgroundColor: event.color || "var(--primary)" }} />
                   <div className="font-medium">{event.title ?? "Event"}</div>
                 </div>
                 {event.badge ? (

@@ -74,10 +74,10 @@ const SIZE_STYLES: Record<Size, { label: string; desc: string; icon: string; ava
 
 const BADGE_VARIANTS = {
   default: "bg-muted text-muted-foreground",
-  success: "bg-success-soft text-success",
+  success: "bg-success-soft text-[color-mix(in_oklab,var(--success)_75%,var(--foreground))]",
   warning: "bg-warning-soft text-warning-foreground dark:text-warning",
-  error: "bg-destructive-soft text-destructive",
-  info: "bg-info-soft text-info",
+  error: "bg-destructive-soft text-[color-mix(in_oklab,var(--destructive)_75%,var(--foreground))]",
+  info: "bg-info-soft text-[color-mix(in_oklab,var(--info)_75%,var(--foreground))]",
 };
 
 // Skeleton component for loading state

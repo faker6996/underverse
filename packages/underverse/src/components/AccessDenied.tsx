@@ -5,6 +5,7 @@ import { cn } from "../utils/cn";
 import React, { useState, useEffect, useId, useRef } from "react";
 import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
+import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 
 type Variant = "destructive" | "warning" | "info";
 
@@ -58,8 +59,8 @@ const VARIANT_DESIGNS: Record<Variant, {
 };
 
 export default function AccessDenied({
-  title = "Access Restricted",
-  description = "You do not have permission to access this area.",
+  title,
+  description,
   variant = "destructive",
   icon: Icon,
   className,
@@ -68,6 +69,9 @@ export default function AccessDenied({
   code = "403",
   borderMode,
 }: AccessDeniedProps) {
+  const gi18n = useGlobalI18n();
+  const resolvedTitle = title ?? gi18n.accessDeniedTitle ?? "Access Restricted";
+  const resolvedDescription = description ?? gi18n.accessDeniedDescription ?? "You do not have permission to access this area.";
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.card?.borderMode ?? globalConfig.borderMode;
   const panelRadiusClass = resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl";
@@ -358,10 +362,10 @@ export default function AccessDenied({
         {/* 6. Typography block */}
         <div className="space-y-2.5 max-w-sm mx-auto">
           <h3 className="text-xl md:text-2xl font-bold tracking-tight text-foreground transition-colors duration-300">
-            {title}
+            {resolvedTitle}
           </h3>
           <p className="text-sm md:text-base text-muted-foreground/80 leading-relaxed font-normal">
-            {description}
+            {resolvedDescription}
           </p>
         </div>
 

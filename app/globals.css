@@ -246,6 +246,17 @@ body {
     color 200ms ease;
 }
 
+/* Tailwind 4 defaults `border` to currentColor; keep bare borders on the theme token. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border, currentColor);
+  }
+}
+
 /* Fluid headings and consistent typography scale */
 @layer base {
   h1 {

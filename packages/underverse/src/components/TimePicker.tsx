@@ -143,17 +143,17 @@ function isCompleteTimeInput(input: string, fmt: TimeFormat, includeSeconds?: bo
 
 // Time presets with icons
 const PRESETS = {
-  morning: { h: 9, m: 0, s: 0, icon: Coffee, label: "Morning", color: "from-amber-400 to-orange-400" },
-  afternoon: { h: 14, m: 0, s: 0, icon: Sun, label: "Afternoon", color: "from-yellow-400 to-amber-400" },
-  evening: { h: 18, m: 0, s: 0, icon: Sunset, label: "Evening", color: "from-orange-400 to-rose-400" },
-  night: { h: 21, m: 0, s: 0, icon: Moon, label: "Night", color: "from-indigo-400 to-purple-400" },
+  morning: { h: 9, m: 0, s: 0, icon: Coffee, gi18nKey: "timePresetMorning" as const, fallback: "Morning" },
+  afternoon: { h: 14, m: 0, s: 0, icon: Sun, gi18nKey: "timePresetAfternoon" as const, fallback: "Afternoon" },
+  evening: { h: 18, m: 0, s: 0, icon: Sunset, gi18nKey: "timePresetEvening" as const, fallback: "Evening" },
+  night: { h: 21, m: 0, s: 0, icon: Moon, gi18nKey: "timePresetNight" as const, fallback: "Night" },
 };
 
 export default function TimePicker({
   value,
   defaultValue,
   onChange,
-  placeholder = "Select time",
+  placeholder,
   disabled = false,
   size: requestedSize = "md",
   label,
@@ -188,6 +188,11 @@ export default function TimePicker({
   const size: PickerSize = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const tv = useSmartTranslations("ValidationInput");
   const gi18n = useGlobalI18n();
+  const resolvedPlaceholder = placeholder ?? gi18n.selectTime ?? "Select time";
+  const resolvedNowLabel = gi18n.timeNow ?? "Now";
+  const resolvedClearLabel = gi18n.clear ?? "Clear";
+  const resolvedPeriodLabel = gi18n.periodLabel ?? "Period";
+  const resolvedValidTimeLabel = gi18n.validTimeSelected ?? "Valid time selected";
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
   const autoId = React.useId();
@@ -578,7 +583,7 @@ export default function TimePicker({
         type="button"
         role="combobox"
         disabled={disabled}
-        aria-label={gi18n.selectTime ?? "Select time"}
+        aria-label={gi18n.selectTime ?? resolvedPlaceholder}
         aria-labelledby={labelId}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -624,7 +629,7 @@ export default function TimePicker({
               hasCommittedValue ? "text-foreground" : "",
             )}
           >
-            {hasCommittedValue ? display : placeholder}
+            {hasCommittedValue ? display : resolvedPlaceholder}
           </span>
         </div>
         <span className={cn("ml-2 shrink-0 transition-all duration-300 text-muted-foreground group-hover:text-foreground", open && "rotate-180 text-primary")}>
@@ -715,29 +720,25 @@ export default function TimePicker({
       {showPresets && (
         <div className={cn("grid grid-cols-2 gap-2", compactPanel && "gap-1.5")}>
           {(Object.keys(PRESETS) as Array<keyof typeof PRESETS>).map((preset) => {
-            const { icon: Icon, label, color } = PRESETS[preset];
+            const { icon: Icon, gi18nKey, fallback } = PRESETS[preset];
+            const presetLabel = gi18n[gi18nKey] ?? fallback;
             return (
               <button
                 key={preset}
                 type="button"
                 className={cn(
-                  "group relative font-medium rounded-xl border border-border/50 overflow-hidden",
+                  "group relative font-medium rounded-xl border border-border overflow-hidden",
                   panelSz.presetPadding,
                   panelSz.presetText,
-                  "bg-linear-to-br from-background to-muted/30",
-                  "hover:border-primary/40 hover:shadow-md transition-all duration-300",
+                  "bg-background hover:bg-accent hover:border-primary/40 hover:shadow-sm transition-all duration-200",
                   animate && "hover:scale-[1.02] active:scale-[0.98]",
                 )}
                 onClick={() => setPreset(preset)}
-                aria-label={`Set time to ${label}`}
+                aria-label={presetLabel}
               >
-                <div
-                  className={cn("absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300", "bg-linear-to-r", color)}
-                  style={{ opacity: 0.08 }}
-                />
                 <div className="relative flex items-center gap-2">
                   <Icon className={cn("text-muted-foreground group-hover:text-primary transition-colors", panelSz.icon)} />
-                  <span className="text-foreground/80 group-hover:text-foreground transition-colors">{label}</span>
+                  <span className="text-foreground/80 group-hover:text-foreground transition-colors">{presetLabel}</span>
                 </div>
               </button>
             );
@@ -881,7 +882,7 @@ export default function TimePicker({
                   : "min-w-17.5 max-w-22.5",
             )}
           >
-            <div className={cn(panelSz.periodLabel, "font-bold uppercase tracking-wider text-muted-foreground/70 text-center")}>Period</div>
+            <div className={cn(panelSz.periodLabel, "font-bold uppercase tracking-wider text-muted-foreground/70 text-center")}>{resolvedPeriodLabel}</div>
             <div
               ref={periodRef}
               className={cn("flex flex-col p-1 rounded-xl bg-muted/30", panelSz.periodGap)}
@@ -949,7 +950,7 @@ export default function TimePicker({
               aria-label={gi18n.setCurrentTime ?? "Set current time"}
             >
               <Clock className={panelSz.icon} />
-              Now
+              {resolvedNowLabel}
             </button>
           )}
           {clearable && (
@@ -972,7 +973,7 @@ export default function TimePicker({
               aria-label={gi18n.clearTime ?? "Clear selected time"}
             >
               <X className={panelSz.icon} />
-              Clear
+              {resolvedClearLabel}
             </button>
           )}
         </div>
@@ -1095,7 +1096,7 @@ export default function TimePicker({
           {success && !effectiveError && (
             <div className="flex items-center gap-2 text-success bg-success/10 px-3 py-1.5 rounded-lg">
               <Check className="w-3.5 h-3.5 shrink-0" />
-              <span className="font-medium">Valid time selected</span>
+              <span className="font-medium">{resolvedValidTimeLabel}</span>
             </div>
           )}
           {helperText && !effectiveError && !success && <span className="text-muted-foreground/80 italic">{helperText}</span>}

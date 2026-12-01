@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
+import { BarChart3, FileText, LayoutDashboard, MessageSquare, Settings, User } from "lucide-react";
 import Grid from "@/components/ui/Grid";
 import CodeBlock from "../_components/CodeBlock";
 import { Tabs } from "@/components/ui/Tab";
@@ -63,14 +64,23 @@ export default function GridExample() {
       <div className="space-y-3">
         <p className="text-sm font-semibold text-foreground/90">Hoverable Items</p>
         <Grid minColumnWidth={180} gap={16} variant="card" className="p-4">
-          {["Dashboard", "Analytics", "Settings", "Profile", "Reports", "Messages"].map((item, i) => (
+          {[
+            { label: "Dashboard", Icon: LayoutDashboard },
+            { label: "Analytics", Icon: BarChart3 },
+            { label: "Settings", Icon: Settings },
+            { label: "Profile", Icon: User },
+            { label: "Reports", Icon: FileText },
+            { label: "Messages", Icon: MessageSquare },
+          ].map(({ label, Icon }) => (
             <Grid.Item
-              key={i}
+              key={label}
               hoverable
               className="bg-linear-to-br from-accent/10 to-accent/5 border border-accent/20 rounded-lg p-6 flex flex-col items-center justify-center gap-2"
             >
-              <div className="w-10 h-10 rounded-full bg-accent/20" />
-              <p className="text-sm font-medium">{item}</p>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="text-sm font-medium">{label}</p>
             </Grid.Item>
           ))}
         </Grid>

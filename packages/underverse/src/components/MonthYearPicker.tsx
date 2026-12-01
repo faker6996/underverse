@@ -109,7 +109,7 @@ export default function MonthYearPicker({
   value,
   defaultValue,
   onChange,
-  placeholder = "Select month/year",
+  placeholder,
   disabled = false,
   size: requestedSize = "md",
   label,
@@ -118,7 +118,7 @@ export default function MonthYearPicker({
   clearable = true,
   variant = "default",
   matchTriggerWidth = false,
-  monthNames = DEFAULT_MONTH_NAMES,
+  monthNames,
   shortMonthNames = DEFAULT_SHORT_MONTH_NAMES,
   minYear,
   maxYear,
@@ -131,7 +131,7 @@ export default function MonthYearPicker({
   onOpen,
   onClose,
   showThisMonth = true,
-  columnLabels = { month: "Month", year: "Year" },
+  columnLabels,
   className,
   borderMode,
   getPortalContainer,
@@ -142,6 +142,13 @@ export default function MonthYearPicker({
   const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
   const gi18n = useGlobalI18n();
   const tv = useSmartTranslations("ValidationInput");
+  const resolvedPlaceholder = placeholder ?? gi18n.selectMonthYear ?? "Select month/year";
+  const resolvedMonthNames = monthNames ?? gi18n.monthNames ?? DEFAULT_MONTH_NAMES;
+  const resolvedMonthLabel = columnLabels?.month ?? gi18n.monthLabel ?? "Month";
+  const resolvedYearLabel = columnLabels?.year ?? gi18n.yearLabel ?? "Year";
+  const resolvedThisMonth = gi18n.thisMonth ?? "This Month";
+  const resolvedClear = gi18n.clear ?? "Clear";
+  const resolvedDone = gi18n.done ?? "Done";
   const autoId = React.useId();
   const triggerId = `month-year-picker-trigger-${autoId}`;
   const panelId = `${triggerId}-panel`;
@@ -357,7 +364,7 @@ export default function MonthYearPicker({
           <span
             className={cn(formControlValueClass, "font-medium transition-colors duration-200", !hasValue && "text-muted-foreground", hasValue && "text-foreground")}
           >
-            {hasValue ? display : placeholder}
+            {hasValue ? display : resolvedPlaceholder}
           </span>
         </div>
         <span className={cn("ml-2 shrink-0 transition-all duration-300 text-muted-foreground group-hover:text-foreground", open && "rotate-180 text-primary")}>
@@ -378,17 +385,17 @@ export default function MonthYearPicker({
             "font-bold tabular-nums tracking-wide text-foreground underline underline-offset-8 decoration-primary/60",
           )}
         >
-          {monthNames[parts.month]} {parts.year}
+          {resolvedMonthNames[parts.month]} {parts.year}
         </span>
       </div>
 
       {/* Wheel Columns */}
       <div className={cn("flex gap-3", compactPanel && "gap-2")}>
         <WheelColumn
-          labelText={columnLabels.month ?? "Month"}
+          labelText={resolvedMonthLabel}
           column="month"
           items={months}
-          formatItem={(m) => monthNames[m] ?? String(m)}
+          formatItem={(m) => resolvedMonthNames[m] ?? String(m)}
           columnWidth={MONTH_YEAR_COLUMN_WIDTH[effectivePanelSize].month}
           valueIndex={monthIndex}
           onSelect={(m) => tryUpdate({ ...parts, month: m })}
@@ -402,7 +409,7 @@ export default function MonthYearPicker({
           loop={true}
         />
         <WheelColumn
-          labelText={columnLabels.year ?? "Year"}
+          labelText={resolvedYearLabel}
           column="year"
           items={years}
           formatItem={String}
@@ -437,7 +444,7 @@ export default function MonthYearPicker({
             )}
           >
             <Calendar className="w-3.5 h-3.5" />
-            <span className="font-medium">This Month</span>
+            <span className="font-medium">{resolvedThisMonth}</span>
           </button>
         )}
         {clearable && hasValue && (
@@ -454,7 +461,7 @@ export default function MonthYearPicker({
             )}
           >
             <X className="w-3.5 h-3.5" />
-            <span className="font-medium">Clear</span>
+            <span className="font-medium">{resolvedClear}</span>
           </button>
         )}
         <button
@@ -470,7 +477,7 @@ export default function MonthYearPicker({
           )}
         >
           <Check className="w-3.5 h-3.5" />
-          <span className="font-medium">Done</span>
+          <span className="font-medium">{resolvedDone}</span>
         </button>
       </div>
     </div>

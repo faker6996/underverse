@@ -586,7 +586,9 @@
         "selectedEventId": "선택된 이벤트 id(제어).",
         "eventSheetOpen": "시트 열림 상태(제어).",
         "onEventSheetOpenChange": "시트 열림 상태 변경 핸들러.",
-        "onSelectedEventIdChange": "선택된 이벤트 id 변경 핸들러."
+        "onSelectedEventIdChange": "선택된 이벤트 id 변경 핸들러.",
+        "showToday": "오늘 버튼을 표시합니다.",
+        "showClear": "지우기 버튼을 표시합니다."
       },
       "calendarTimeline": {
         "resources": "리소스(행) 목록.",
@@ -658,7 +660,15 @@
         "onEventResize": "이벤트 리사이즈 시 호출.",
         "onEventDelete": "이벤트 삭제(우클릭 확인) 시 호출.",
         "onMoreClick": "+more 버튼 클릭 시 호출.",
-        "virtualization": "리소스 행 virtualization 활성화."
+        "virtualization": "리소스 행 virtualization 활성화.",
+        "eventSheetOverlayOpacity": "이벤트 시트 뒤 오버레이의 불투명도.",
+        "adaptiveSlotWidths": "빈 슬롯을 줄여 이벤트가 있는 슬롯에 공간을 더 줍니다(월/일 보기).",
+        "dayEventStyle": "일 보기: 이벤트를 기간만큼 늘리거나 간결하게 표시합니다.",
+        "dayEventMaxWidth": "간결한 일 보기에서 이벤트 최대 너비(픽셀).",
+        "enableEventTooltips": "이벤트에 툴팁을 표시합니다. 대량 데이터에서는 비용이 큽니다.",
+        "dayHeaderMode": "일 보기: 모든 슬롯 또는 필요한 슬롯에만 라벨을 표시합니다.",
+        "daySlotCompression": "`dayHeaderMode=\"smart\"`일 때 빈 시간 열을 압축합니다.",
+        "columnVirtualization": "일 보기에 시간 슬롯이 많을 때 열을 가상화합니다."
       },
       "list": {
         "as": "렌더링 엘리먼트(ul/ol/div).",
@@ -668,7 +678,14 @@
         "divided": "아이템 사이 구분선 추가.",
         "inset": "아이템 주변 내부 패딩.",
         "hoverable": "호버 시 하이라이트.",
-        "itemClassName": "모든 항목에 적용되는 클래스(패딩 조정용)."
+        "itemClassName": "모든 항목에 적용되는 클래스(패딩 조정용).",
+        "loadingCount": "로딩 중 표시할 스켈레톤 행 수.",
+        "avatar": "왼쪽에 표시할 아바타.",
+        "badge": "오른쪽에 표시할 배지.",
+        "badgeVariant": "배지 색상.",
+        "expanded": "펼침 상태(제어 모드).",
+        "onExpandChange": "항목을 펼치거나 접을 때 호출됩니다.",
+        "expandContent": "펼쳤을 때 표시할 내용."
       },
       "listItem": {
         "as": "아이템 렌더링 엘리먼트(li/div/a/button).",
@@ -694,7 +711,17 @@
         "includeSeconds": "초 선택 허용.",
         "minuteStep": "분 리스트 증분.",
         "secondStep": "초 리스트 증분.",
-        "clearable": "Popover 내부에 Clear 버튼 표시."
+        "clearable": "Popover 내부에 Clear 버튼 표시.",
+        "showNow": "지금 버튼을 표시합니다.",
+        "showPresets": "아침, 저녁 같은 빠른 프리셋을 표시합니다.",
+        "allowManualInput": "시간을 직접 입력할 수 있게 합니다.",
+        "customPresets": "직접 정의한 프리셋 라벨과 시간.",
+        "min": "`minTime`의 별칭.",
+        "max": "`maxTime`의 별칭.",
+        "minTime": "허용되는 가장 이른 시간. 예: `09:00`.",
+        "maxTime": "허용되는 가장 늦은 시간. 예: `18:00`.",
+        "disabledTimes": "비활성화할 시간 목록 또는 판별 함수.",
+        "onOpen": "선택기가 열릴 때 호출됩니다."
       },
       "monthYearPicker": {
         "value": "제어 값(Date 또는 '{ month: number, year: number }').",
@@ -731,7 +758,12 @@
         "format": "onChange 출력 포맷(hex 또는 rgba).",
         "presets": "빠른 선택을 위한 프리셋 스와치.",
         "clearable": "초기화 버튼 표시.",
-        "className": "래퍼에 대한 커스텀 클래스."
+        "className": "래퍼에 대한 커스텀 클래스.",
+        "triggerClassName": "트리거 버튼의 커스텀 클래스.",
+        "copyable": "클립보드 복사 버튼을 표시합니다.",
+        "showRecent": "최근 사용한 색상을 표시합니다.",
+        "showHarmony": "어울리는 색상을 제안합니다.",
+        "maxRecent": "기억할 최근 색상 수."
       },
       "grid": {
         "columns": "열 수 또는 전체 CSS 템플릿.",
@@ -747,7 +779,21 @@
         "alignContent": "그리드 전체 내용 정렬.",
         "justifyContent": "그리드 전체 내용 가로 정렬.",
         "responsive": "브레이크포인트별 columns/rows/gap/minColumnWidth 덮어쓰기.",
-        "outlined": "Card와 유사한 테두리와 배경 적용."
+        "outlined": "Card와 유사한 테두리와 배경 적용.",
+        "justifySelf": "이 항목의 가로 정렬 재정의.",
+        "autoColumns": "암시적 열 크기. 예: `minmax(100px, 1fr)`.",
+        "autoFlow": "자동 배치 방향과 밀도.",
+        "colSpan": "이 항목이 차지할 열 수.",
+        "rowSpan": "이 항목이 차지할 행 수.",
+        "colStart": "항목이 시작되는 열 라인.",
+        "colEnd": "항목이 끝나는 열 라인.",
+        "rowStart": "항목이 시작되는 행 라인.",
+        "rowEnd": "항목이 끝나는 행 라인.",
+        "area": "이름 있는 영역. 컨테이너의 `areas`와 일치해야 합니다.",
+        "alignSelf": "이 항목의 세로 정렬 재정의.",
+        "order": "그리드 안에서의 표시 순서.",
+        "hoverable": "호버 시 떠오르는 효과를 추가합니다.",
+        "animationDelay": "등장 애니메이션 지연(밀리초)."
       },
       "watermark": {
         "text": "워터마크로 표시할 텍스트.",
@@ -773,7 +819,13 @@
         "interactive": "클릭으로 표시 전환 활성화.",
         "animate": "표시 전환에 페이드 애니메이션 활성화.",
         "overlayClassName": "오버레이 레이어 커스텀 클래스.",
-        "className": "래퍼 커스텀 클래스."
+        "className": "래퍼 커스텀 클래스.",
+        "animationVariant": "등장 애니메이션 스타일.",
+        "blur": "워터마크 뒤의 내용을 흐리게 합니다.",
+        "blurAmount": "흐림 정도(픽셀).",
+        "textShadow": "텍스트 그림자를 추가합니다.",
+        "shadowColor": "텍스트 그림자 색상.",
+        "darkMode": "다크 모드에서 색상을 자동 조정합니다."
       },
       "timeline": {
         "align": "타임라인 선을 기준으로 내용 정렬.",
@@ -815,7 +867,16 @@
         "areaClassName": "바깥 영역 커스텀 클래스.",
         "colorClassName": "아이콘 색상 클래스.",
         "zIndex": "효과 레이어의 z-index.",
-        "className": "내부 애니메이션 레이어 클래스."
+        "className": "내부 애니메이션 레이어 클래스.",
+        "imageUrl": "아이콘 대신 사용할 이미지.",
+        "randomizeEachLoop": "반복할 때마다 위치와 속도를 무작위로 바꿉니다.",
+        "glow": "각 아이콘에 빛 번짐 효과를 추가합니다.",
+        "glowColor": "빛 번짐 색상.",
+        "glowIntensity": "빛 번짐 강도.",
+        "trail": "아이콘 뒤에 사라지는 잔상을 남깁니다.",
+        "trailLength": "잔상 구간 수.",
+        "physics": "중력, 바람, 회전 설정.",
+        "easingFunction": "떨어지는 움직임의 이징 곡선."
       },
       "button": {
         "onClick": "클릭 핸들러. Promise 반환 가능( preventDoubleClick 과 함께 사용 시 유용).",
@@ -856,7 +917,14 @@
         "onRemove": "삭제 시 콜백(× 클릭).",
         "icon": "왼쪽 아이콘.",
         "clickable": "호버/클릭 활성화.",
-        "onClick": "클릭 핸들러(clickable=true 일 때만 동작)."
+        "onClick": "클릭 핸들러(clickable=true 일 때만 동작).",
+        "from": "그라데이션 시작 색상 클래스.",
+        "to": "그라데이션 끝 색상 클래스.",
+        "badgeClassName": "카운트 배지의 커스텀 클래스.",
+        "position": "배지를 배치할 모서리.",
+        "speed": "펄스 애니메이션 속도.",
+        "tags": "표시할 태그 목록.",
+        "onTagRemove": "태그가 삭제될 때 호출됩니다."
       },
       "avatar": {
         "src": "이미지 URL.",
@@ -867,7 +935,10 @@
         "status": "상태 유형: online, offline, busy, away, none.",
         "hideStatusOnHover": "호버 시 상태 점 숨김.",
         "className": "커스텀 클래스.",
-        "onClick": "아바타 클릭 핸들러."
+        "onClick": "아바타 클릭 핸들러.",
+        "imageStrategy": "기본 `img` 또는 Next.js `Image`로 렌더링합니다.",
+        "imageLoading": "이미지의 `loading` 속성. 첫 화면에는 `eager`를 사용하세요.",
+        "imageFetchPriority": "이미지의 `fetchpriority` 속성."
       },
       "breadcrumb": {
         "items": "빵부스러기 항목들(label, href, icon).",
@@ -876,7 +947,8 @@
         "separator": "사용자 정의 구분자.",
         "showHome": "처음에 Home 표시.",
         "homeHref": "Home 링크 경로.",
-        "className": "커스텀 클래스."
+        "className": "커스텀 클래스.",
+        "maxItems": "가운데를 접기 전에 표시할 항목 수."
       },
       "card": {
         "title": "카드 제목.",
@@ -886,7 +958,11 @@
         "clickable": "카드 전체를 클릭 가능하게.",
         "onClick": "클릭 핸들러(clickable=true 일 때).",
         "className": "랩퍼 커스텀 클래스.",
-        "contentClassName": "콘텐츠 영역 클래스."
+        "contentClassName": "콘텐츠 영역 클래스.",
+        "headerClassName": "헤더의 커스텀 클래스.",
+        "footerClassName": "푸터의 커스텀 클래스.",
+        "innerClassName": "안쪽 래퍼의 커스텀 클래스.",
+        "noPadding": "기본 콘텐츠 여백을 제거합니다."
       },
       "textarea": {
         "label": "텍스트영역 라벨.",
@@ -916,14 +992,26 @@
         "contentClassName": "콘텐츠 영역에 적용할 커스텀 클래스.",
         "noPadding": "기본 패딩 제거(미디어에 유용).",
         "fullWidth": "좌우 여백 없이 전체 너비로 확장.",
-        "children": "모달 내용."
+        "children": "모달 내용.",
+        "overlayClassName": "배경 오버레이의 커스텀 클래스.",
+        "portalContainer": "포털 대상. iframe이나 분리된 문서에서 유용합니다."
       },
       "tabs": {
         "tabs": "탭 목록(value, label, content, icon?, disabled?).",
         "variant": "표시 스타일.",
         "size": "크기.",
         "orientation": "방향(가로/세로).",
-        "stretch": "탭 너비를 균등 분배."
+        "stretch": "탭 너비를 균등 분배.",
+        "tabClassName": "모든 탭의 커스텀 클래스.",
+        "activeTabClassName": "활성 탭의 커스텀 클래스.",
+        "inactiveTabClassName": "비활성 탭의 커스텀 클래스.",
+        "indicatorClassName": "활성 표시기의 커스텀 클래스.",
+        "onTabChange": "새로 선택한 탭 값과 함께 호출됩니다.",
+        "noContentCard": "패널을 카드 프레임 없이 렌더링합니다.",
+        "noContentPadding": "패널 여백을 제거합니다.",
+        "animateContent": "패널 전환에 애니메이션을 적용합니다.",
+        "contained": "필 탭을 채워진 트랙 안에 넣습니다.",
+        "sidebarWidth": "탭 열의 너비."
       },
       "toast": {
         "ToastProvider": "앱 전역에서 토스트 사용을 가능하게 하는 Provider.",
@@ -934,21 +1022,28 @@
         "time": "토스트가 자동으로 닫히기 전 카운트다운 시간(밀리초).",
         "duration": "자동으로 닫히기 전 지속 시간(밀리초). 0 설정 시 자동 종료되지 않습니다.",
         "overflowHidden": "토스트 바깥 표면의 clip 여부를 개별 토스트마다 제어합니다.",
-        "showProgress": "토스트의 카운트다운 프로그레스 바 표시 여부를 제어합니다."
+        "showProgress": "토스트의 카운트다운 프로그레스 바 표시 여부를 제어합니다.",
+        "viewportClassName": "토스트 스택의 커스텀 클래스.",
+        "defaultShowProgress": "기본으로 카운트다운 바를 표시합니다.",
+        "defaultDuration": "기본 표시 시간(밀리초).",
+        "message": "토스트 메시지.",
+        "dismissible": "닫기 버튼을 표시합니다."
       },
       "loading": {
         "GlobalLoading": "전체 화면 로딩 오버레이.",
         "ButtonLoading": "버튼 로딩용 래퍼.",
         "LoadingSpinner": "사이즈/색 지정 가능한 스피너.",
         "LoadingDots": "점 3개 애니메이션.",
-        "LoadingBar": "진행 바."
+        "LoadingBar": "진행 바.",
+        "progress": "0~100 사이의 진행률."
       },
       "tooltip": {
         "content": "툴팁 내용.",
         "placement": "트리거 주변의 위치.",
         "delay": "열림/닫힘 지연(ms) 또는 {openBrace} open, close {closeBrace}.",
         "variant": "색상 변형.",
-        "disabled": "툴팁 비활성화."
+        "disabled": "툴팁 비활성화.",
+        "asChild": "래퍼를 추가하지 않고 자식 요소에 직접 연결합니다."
       },
       "carousel": {
         "children": "캐러셀에 표시할 슬라이드 목록.",
@@ -968,7 +1063,9 @@
         "slideClassName": "각 슬라이드 래퍼 클래스.",
         "onSlideChange": "슬라이드 변경 시 콜백.",
         "thumbnailRenderer": "커스텀 썸네일 렌더러.",
-        "ariaLabel": "캐러셀 영역 접근성 라벨."
+        "ariaLabel": "캐러셀 영역 접근성 라벨.",
+        "effectPreset": "기본 제공 전환 효과.",
+        "effectOptions": "효과의 세부 조정 옵션."
       },
       "skeleton": {
         "className": "스켈레톤 커스텀 클래스.",
@@ -1063,7 +1160,10 @@
         "open": "제어되는 열림 상태.",
         "onOpenChange": "열림 상태 변경 콜백.",
         "matchTriggerWidth": "트리거 너비에 맞춤.",
-        "contentWidth": "고정 폭(px)."
+        "contentWidth": "고정 폭(px).",
+        "contentProps": "콘텐츠 요소에 전달할 추가 속성.",
+        "contentScrollable": "내용이 너무 길면 스크롤되게 합니다.",
+        "constrainToAvailableHeight": "뷰포트에서 공간이 가장 넓은 쪽에 맞춰 위치와 높이를 정합니다."
       },
       "sheet": {
         "open": "열림/닫힘 상태.",
@@ -1084,7 +1184,10 @@
         "resizable": "시트 가장자리를 드래그해 크기를 조절.",
         "minSize": "리사이즈 시 최소 너비/높이(px).",
         "maxSize": "리사이즈 시 최대 너비/높이(px).",
-        "onResize": "리사이즈 후 새 너비/높이로 호출."
+        "onResize": "리사이즈 후 새 너비/높이로 호출.",
+        "snapPoints": "시트가 멈출 높이 목록.",
+        "defaultSnap": "시작 스냅 지점의 인덱스.",
+        "navigation": "사이드바의 내비게이션 내용."
       },
       "switch": {
         "checked": "제어되는 체크 값.",
@@ -1116,7 +1219,14 @@
         "size": "크기.",
         "disabled": "비활성화.",
         "orientation": "방향(가로/세로).",
-        "noFocus": "포커스 링 제거."
+        "noFocus": "포커스 링 제거.",
+        "rangeValue": "`range` 모드의 선택 범위(제어 모드).",
+        "defaultRangeValue": "비제어 `range` 모드의 초기 범위.",
+        "onRangeChange": "범위가 바뀌는 동안 계속 호출됩니다.",
+        "onRangeValueChange": "범위 값이 바뀔 때 호출됩니다.",
+        "showTooltip": "드래그 중 값을 툴팁으로 표시합니다.",
+        "tooltipClassName": "값 툴팁의 커스텀 클래스.",
+        "useGradient": "활성 트랙을 그라데이션으로 채웁니다."
       },
       "overlayControls": {
         "mode": "모드: live/review.",
@@ -1180,7 +1290,9 @@
         },
         "ToggleGroup": {
           "items": "(value, label) 배열."
-        }
+        },
+        "orientation": "옵션을 가로 또는 세로로 배치합니다.",
+        "errorMessage": "그룹 아래에 표시할 오류 메시지."
       },
       "scrollArea": {
         "className": "바깥 래퍼 커스텀 클래스(높이, 너비, 테두리, 라운드 지정).",
@@ -1213,7 +1325,8 @@
         },
         "TableCaption": {
           "className": "커스텀 클래스."
-        }
+        },
+        "disableContainer": "테두리 컨테이너 없이 표를 렌더링합니다."
       },
       "progress": {
         "Progress": {
@@ -1275,7 +1388,9 @@
           "status": "loading | complete | error | paused.",
           "className": "커스텀 클래스.",
           "max": "최대값."
-        }
+        },
+        "strokeWidth": "원형 선 두께(픽셀).",
+        "trackColor": "채워지지 않은 트랙 색상."
       },
       "dropdownMenu": {
         "trigger": "트리거 요소(버튼/링크).",
@@ -1287,7 +1402,11 @@
         "disabled": "열지 못하게 비활성화.",
         "isOpen": "제어되는 열림 상태.",
         "onOpenChange": "열림 상태 변경 핸들러.",
-        "items": "메뉴 항목 배열(label, icon?, onClick, disabled?, destructive?)."
+        "items": "메뉴 항목 배열(label, icon?, onClick, disabled?, destructive?).",
+        "openOnHover": "클릭뿐 아니라 마우스를 올려도 열립니다.",
+        "hoverCloseDelay": "포인터가 벗어난 뒤 닫히기까지의 지연(밀리초).",
+        "destructive": "항목을 파괴적 동작으로 표시합니다.",
+        "shortcut": "키보드 단축키 안내."
       },
       "combobox": {
         "id": "입력 id(aria).",
@@ -1305,7 +1424,11 @@
         "usePortal": "포털로 드롭다운 렌더링.",
         "label": "레이블.",
         "required": "필수 표시.",
-        "fontBold": "레이블 굵게."
+        "fontBold": "레이블 굵게.",
+        "showSelectedIcon": "선택한 옵션 옆에 체크 아이콘을 표시합니다.",
+        "renderValue": "트리거에 표시할 선택 값의 커스텀 렌더러.",
+        "selectedOption": "서버 결과에 없을 때 표시할 선택 옵션.",
+        "matchTriggerBackground": "드롭다운 배경을 트리거 배경과 맞춥니다."
       },
       "multiCombobox": {
         "id": "입력 id(aria).",
@@ -1323,7 +1446,11 @@
         "label": "레이블.",
         "title": "컨트롤 상단 제목.",
         "required": "필수 표시.",
-        "displayFormat": "선택 라벨 표시 형식화."
+        "displayFormat": "선택 라벨 표시 형식화.",
+        "showSelectedIcons": "선택한 옵션 옆에 체크 아이콘을 표시합니다.",
+        "renderTag": "선택된 각 태그의 커스텀 렌더러.",
+        "maxTagsVisible": "“+N”으로 묶기 전에 표시할 태그 수.",
+        "selectedOptions": "서버 결과에 없을 때 표시할 선택 옵션들."
       },
       "section": {
         "children": "섹션 본문 내용.",
@@ -1335,7 +1462,8 @@
         "outlined": "Card와 유사한 얇은 테두리 표시.",
         "gradientFrom": "그라데이션 시작 색상(Tailwind 클래스, 예: from-purple-500/20).",
         "gradientTo": "그라데이션 종료 색상(Tailwind 클래스, 예: to-pink-500/20).",
-        "gradientDirection": "그라데이션 방향(to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl)."
+        "gradientDirection": "그라데이션 방향(to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl).",
+        "as": "렌더링할 HTML 요소."
       },
       "smartImage": {
         "src": "이미지 URL.",
@@ -1352,7 +1480,9 @@
         "fit": "object-fit (cover|contain).",
         "objectPosition": "object-position CSS 값.",
         "fallbackSrc": "실패 시 대체 이미지.",
-        "imageClassName": "이미지 태그용 커스텀 클래스"
+        "imageClassName": "이미지 태그용 커스텀 클래스",
+        "transition": "로드 후 이미지를 서서히 표시합니다.",
+        "unoptimized": "Next.js 이미지 최적화를 건너뜁니다."
       },
       "categoryTreeSelect": {
         "categories": "카테고리 목록(id, name, parent_id).",
@@ -1375,7 +1505,16 @@
         "defaultExpanded": "모든 노드를 기본 확장.",
         "enableSearch": "카테고리 필터링을 위한 검색 입력 표시(기본: categories.length > 10일 때 자동).",
         "labels": "로컬라이제이션용 i18n 라벨 (emptyText, selectedText, searchPlaceholder, noResultsText).",
-        "className": "컨테이너의 커스텀 클래스."
+        "className": "컨테이너의 커스텀 클래스.",
+        "defaultExpandedIds": "비제어 모드에서 처음 펼칠 분기.",
+        "expandToId": "이 노드가 보이도록 상위 경로를 펼칩니다.",
+        "expandedIds": "펼쳐진 분기(제어 모드).",
+        "onExpandedChange": "분기를 펼치거나 접을 때 호출됩니다.",
+        "leafOnlySelect": "말단 노드만 선택할 수 있습니다.",
+        "renderItemActions": "각 행 끝에 동작을 렌더링합니다.",
+        "baseIndent": "모든 단계에 적용할 왼쪽 여백(rem).",
+        "indentSize": "단계마다 추가할 들여쓰기(rem).",
+        "showTreeLines": "단계 사이에 안내선을 표시합니다."
       },
       "imageUpload": {
         "onUpload": "업로드 완료 콜백.",
@@ -1419,7 +1558,21 @@
         "enableColumnVisibilityToggle": "열 표시 토글 허용.",
         "overflowHidden": "바깥 래퍼의 overflow를 clip; false면 shadow와 focus ring이 밖으로 확장될 수 있습니다.",
         "labels": "밀도/옵션 로컬라이즈 라벨.",
-        "className": "커스텀 클래스."
+        "className": "커스텀 클래스.",
+        "enableHeaderAlignToggle": "도구 모음에서 헤더 정렬을 바꿀 수 있게 합니다.",
+        "columnColorGroups": "열 메뉴에 표시할 열 색상 범례 그룹.",
+        "uppercaseHeader": "헤더 텍스트를 대문자로 표시합니다.",
+        "storageKey": "페이지 크기를 기억할 localStorage 키.",
+        "stickyHeader": "스크롤 중에도 헤더를 고정합니다.",
+        "horizontalMode": "표가 컨테이너 가로 폭에 맞추는 방식.",
+        "virtualizedRows": "큰 페이지에서 본문 행을 가상화합니다.",
+        "estimatedRowHeight": "가상화에 사용할 행 높이 추정값.",
+        "paginationAlign": "페이지 컨트롤 정렬.",
+        "paginationRange": "양 끝에 고정할 페이지 버튼 수.",
+        "enableHeaderAutoFit": "헤더를 더블클릭하면 열 너비를 내용에 맞춥니다.",
+        "sortByLabel": "모든 열 정렬 버튼 라벨의 접두어.",
+        "paginationVariant": "`default`는 말줄임표를, `classic`은 10페이지 단위 블록을 사용합니다.",
+        "multiSort": "여러 열로 정렬할 수 있습니다. 먼저 누른 열이 우선합니다."
       },
       "numberInput": {
         "min": "최소값.",
@@ -1474,7 +1627,9 @@
         "weekdayLabels": "요일 라벨 커스텀(기본 Su..Sa).",
         "disablePastDates": "오늘 이전 날짜 선택 비활성화.",
         "minDate": "선택 가능한 최소 날짜(포함).",
-        "maxDate": "선택 가능한 최대 날짜(포함)."
+        "maxDate": "선택 가능한 최대 날짜(포함).",
+        "iconOnly": "날짜 입력란 대신 간단한 달력 버튼을 사용합니다.",
+        "iconOnlyDateFormat": "아이콘 전용 트리거 위에 표시할 날짜 형식."
       },
       "dateRangePicker": {
         "id": "트리거 버튼의 네이티브 id 속성.",
@@ -1547,7 +1702,18 @@
         },
         "FormSubmitButton": {
           "loading": "제출 중 비활성화 및 busy 표시."
-        }
+        },
+        "maxLength": "최대 글자 수.",
+        "iconRight": "라벨 뒤에 표시할 아이콘.",
+        "iConClassName": "아이콘의 커스텀 클래스.",
+        "spinner": "로딩 상태의 커스텀 스피너 아이콘.",
+        "preserveChildrenOnLoading": "로딩 중 스피너 옆에 라벨을 유지합니다.",
+        "preventDoubleClick": "동작이 끝날 때까지 반복 클릭을 무시합니다.",
+        "lockMs": "핸들러가 비동기가 아닐 때 클릭 후 잠금 시간(밀리초).",
+        "asContainer": "자식 요소가 직접 레이아웃을 정하게 합니다.",
+        "noWrap": "아이콘과 라벨을 한 줄로 유지합니다.",
+        "noHoverOverlay": "호버 하이라이트를 끕니다.",
+        "gradient": "그라데이션 배경을 사용합니다."
       },
       "languageSwitcher": {
         "locales": "사용 가능한 언어 목록(code, name, flag?).",
@@ -1560,6 +1726,225 @@
       },
       "themeToggle": {
         "noProps": "이 컴포넌트는 ThemeContext를 사용합니다. 공개 props 가 없습니다."
+      },
+      "common": {
+        "borderMode": "이 컴포넌트의 모서리 둥글기 모드. 전역 설정을 덮어씁니다.",
+        "className": "루트 요소의 커스텀 클래스.",
+        "getPortalContainer": "포털로 렌더링되는 팝오버와 메뉴를 담을 요소를 반환합니다.",
+        "labelClassName": "라벨의 커스텀 클래스.",
+        "size": "컴포넌트 크기.",
+        "disabled": "상호작용을 비활성화합니다.",
+        "children": "컴포넌트 안에 렌더링할 내용.",
+        "loading": "로딩 상태를 표시합니다.",
+        "label": "컨트롤과 함께 표시할 라벨.",
+        "rightAddon": "입력 필드 안쪽 끝에 배치할 내용.",
+        "rightSection": "입력 필드와 기본 컨트롤 뒤에 붙는 내용.",
+        "id": "요소 id. 라벨과 도움말 연결에도 사용됩니다.",
+        "useOverlayScrollbar": "스크롤 영역에 OverlayScrollbars를 사용합니다.",
+        "placeholder": "값이 없을 때 표시할 안내 문구.",
+        "maxHeight": "내용이 스크롤되기 전 최대 높이.",
+        "success": "성공 상태를 표시합니다.",
+        "required": "필수 입력 항목으로 표시합니다.",
+        "error": "오류 상태 또는 메시지.",
+        "rightIcon": "오른쪽에 표시할 아이콘.",
+        "leftIcon": "왼쪽에 표시할 아이콘.",
+        "clearable": "값을 지우는 버튼을 표시합니다.",
+        "hint": "필드 아래에 표시할 도움말.",
+        "helperText": "필드 아래에 표시할 도움말.",
+        "fullWidth": "컨테이너 전체 너비로 늘립니다.",
+        "emptyText": "표시할 항목이 없을 때의 문구.",
+        "emptyHint": "빈 상태의 보조 문구.",
+        "contentClassName": "콘텐츠 패널의 커스텀 클래스.",
+        "containerClassName": "바깥 컨테이너의 커스텀 클래스.",
+        "overscan": "가상화 시 보이는 범위 밖에 추가로 렌더링할 행 수.",
+        "searchPlaceholder": "검색창의 안내 문구.",
+        "loadingText": "로딩 중에 표시할 문구.",
+        "ariaLabel": "스크린 리더용 접근성 이름.",
+        "matchTriggerWidth": "드롭다운 너비를 트리거와 같게 맞춥니다.",
+        "virtualized": "긴 옵션 목록을 가상화합니다.",
+        "estimatedItemHeight": "가상화에 사용할 행 높이 추정값.",
+        "searchMode": "`auto`는 로컬에서 필터링하고, `manual`은 서버에서 필터링한 옵션을 직접 전달합니다.",
+        "onSearchChange": "검색어가 바뀔 때 호출됩니다.",
+        "searchDebounceMs": "`onSearchChange` 디바운스 지연(밀리초).",
+        "minSearchLength": "옵션을 표시하기 전 최소 검색어 길이.",
+        "maxInitialOptions": "입력 전에 렌더링할 옵션 수를 제한합니다.",
+        "showSearchPromptWhenEmptyQuery": "검색어가 충분히 길어질 때까지 옵션 대신 안내를 표시합니다.",
+        "enableSearch": "검색창을 표시하고 필터링을 사용합니다.",
+        "groupBy": "각 옵션의 그룹 이름을 반환합니다.",
+        "renderOption": "각 옵션의 커스텀 렌더러.",
+        "minDate": "선택 가능한 가장 이른 날짜(포함).",
+        "maxDate": "선택 가능한 가장 늦은 날짜(포함).",
+        "formatDate": "표시할 날짜의 커스텀 포맷터.",
+        "clearLabel": "지우기 버튼 라벨.",
+        "disablePastDates": "오늘 이전 날짜를 선택할 수 없게 합니다.",
+        "searchDelay": "`default` 모드의 디바운스 지연(밀리초).",
+        "searchButtonLabel": "검색 버튼의 접근성 라벨.",
+        "animate": "전환 애니메이션을 사용합니다.",
+        "animated": "전환 애니메이션을 사용합니다.",
+        "dense": "여백을 줄인 촘촘한 레이아웃.",
+        "name": "폼 필드 이름.",
+        "defaultValue": "비제어 모드의 초깃값.",
+        "value": "현재 값(제어 모드).",
+        "onChange": "값이 바뀔 때 호출됩니다.",
+        "onValueChange": "값이 바뀔 때 호출됩니다.",
+        "variant": "스타일 변형.",
+        "onClose": "닫힐 때 호출됩니다.",
+        "onClick": "클릭 핸들러.",
+        "title": "제목.",
+        "description": "보조 설명.",
+        "icon": "표시할 아이콘 컴포넌트.",
+        "counter": "글자 수 카운터를 표시합니다.",
+        "resize": "사용자가 크기를 조절할 수 있는 방향.",
+        "theme": "현재 테마.",
+        "labels": "기본 라벨 문구를 대체합니다.",
+        "onClear": "값이 지워질 때 호출됩니다.",
+        "color": "색상 톤.",
+        "active": "항목을 활성 상태로 표시합니다.",
+        "collapsible": "접을 수 있게 합니다.",
+        "showSearch": "검색창을 표시합니다.",
+        "columns": "그리드 열 수.",
+        "onRemove": "항목이 삭제될 때 호출됩니다.",
+        "mode": "상호작용 모드.",
+        "type": "요소 유형.",
+        "status": "표시할 상태.",
+        "action": "항목과 함께 표시할 동작.",
+        "showToolbar": "도구 모음을 표시합니다.",
+        "onSearch": "검색을 실행할 때 호출됩니다.",
+        "maxTags": "최대 태그 수.",
+        "maxVisibleTags": "“+N”으로 묶기 전에 표시할 태그 수.",
+        "overflowHidden": "컨테이너를 넘치는 내용을 잘라냅니다.",
+        "open": "열림 상태(제어 모드).",
+        "onOpenChange": "열림 상태가 바뀔 때 호출됩니다.",
+        "defaultOpen": "비제어 모드의 초기 열림 상태.",
+        "style": "루트 요소의 인라인 스타일.",
+        "onFocus": "컨트롤이 포커스를 받을 때 호출됩니다.",
+        "onBlur": "컨트롤이 포커스를 잃을 때 호출됩니다.",
+        "autoFocus": "마운트 시 자동으로 포커스합니다.",
+        "readOnly": "읽기 전용. 값을 수정할 수 없습니다.",
+        "options": "옵션 목록.",
+        "items": "렌더링할 항목 목록.",
+        "onSelect": "항목을 선택할 때 호출됩니다.",
+        "align": "정렬.",
+        "placement": "트리거 기준 위치.",
+        "trigger": "열기에 사용하는 요소.",
+        "showClearButton": "지우기 버튼을 표시합니다.",
+        "locale": "서식과 기본 문구에 사용할 로케일.",
+        "height": "높이(CSS 값 또는 픽셀).",
+        "width": "너비(CSS 값 또는 픽셀)."
+      },
+      "ueditor": {
+        "maxImageFileSize": "이미지 최대 크기(바이트).",
+        "allowedImageMimeTypes": "삽입할 수 있는 이미지 MIME 유형.",
+        "fallbackToDataUrl": "업로드 핸들러가 없으면 이미지를 data URL로 유지합니다.",
+        "editable": "편집 허용 여부. false면 읽기 전용입니다.",
+        "autofocus": "마운트 시 에디터에 포커스합니다.",
+        "showBubbleMenu": "텍스트 선택 시 서식 메뉴를 표시합니다.",
+        "showFloatingMenu": "빈 줄에 삽입 메뉴를 표시합니다.",
+        "showCharacterCount": "푸터에 글자 수를 표시합니다.",
+        "maxCharacters": "최대 글자 수.",
+        "minHeight": "편집 영역의 최소 높이.",
+        "fontFamilies": "글꼴 선택기에 표시할 글꼴 목록.",
+        "onDisallowedFontFamily": "붙여넣은 내용이 허용 목록 밖의 글꼴을 쓸 때 호출됩니다.",
+        "fontSizes": "글꼴 크기 옵션.",
+        "lineHeights": "줄 높이 옵션.",
+        "letterSpacings": "자간 옵션.",
+        "fetchMetadata": "북마크 카드의 제목, 설명, 이미지를 불러옵니다.",
+        "showMenuBar": "파일/편집/보기 메뉴 바를 표시합니다.",
+        "onSave": "메뉴의 저장 명령에서 호출됩니다.",
+        "onExport": "메뉴의 내보내기 명령에서 호출됩니다.",
+        "onSourceCode": "소스 보기 명령에서 호출됩니다.",
+        "content": "초기 또는 제어되는 HTML 콘텐츠.",
+        "onHtmlChange": "업데이트마다 현재 HTML과 함께 호출됩니다.",
+        "onJsonChange": "업데이트마다 현재 TipTap JSON과 함께 호출됩니다.",
+        "outputDebounceMs": "HTML/JSON 콜백 디바운스 지연(밀리초).",
+        "uploadImage": "`imageInsertMode=\"upload\"`일 때 삽입 즉시 이미지를 업로드합니다.",
+        "uploadImageForSave": "`prepareContentForSave` 중에 포함된 이미지를 업로드합니다.",
+        "uploadImageConcurrency": "저장 시 최대 동시 업로드 수.",
+        "imageInsertMode": "삽입한 이미지를 base64로 유지할지 즉시 업로드할지 정합니다.",
+        "onImageUploadError": "이미지가 거부되거나 업로드에 실패하면 호출됩니다.",
+        "ariaLabelledBy": "에디터의 라벨 역할을 하는 외부 요소 id.",
+        "ariaDescribedBy": "에디터를 설명하는 외부 요소 id.",
+        "bubbleMenuPlacement": "선택 메뉴를 표시할 우선 방향.",
+        "enableAutocomplete": "마크다운식 입력을 제목, 목록 등으로 바꿉니다.",
+        "showFooter": "에디터 푸터를 표시합니다.",
+        "tableCellHorizontalPadding": "표 셀의 가로 여백(픽셀).",
+        "expandWideTables": "넓은 표를 표 내부가 아닌 에디터 스크롤로 넘기게 합니다.",
+        "tableDateFormatSeparator": "표 셀 날짜 서식의 구분자.",
+        "tableDateFormat": "표 셀의 날짜 형식.",
+        "tableCurrencySymbol": "표 셀의 통화 기호.",
+        "rounded": "에디터 모서리를 둥글게 합니다.",
+        "showFontFamilyControl": "글꼴이 하나뿐이어도 글꼴 선택기를 표시합니다.",
+        "disableFontFamilyControl": "글꼴 선택기를 읽기 전용으로 표시합니다.",
+        "allowedFontFamilyIds": "글꼴 목록을 이 id들로 제한합니다.",
+        "fontFamilyPolicy": "글꼴 제한 범위: 도구 모음만 또는 붙여넣은 HTML까지.",
+        "disallowedFontFamilyBehavior": "목록에 없는 붙여넣은 글꼴의 처리 방식.",
+        "defaultFontFamily": "기본 글꼴.",
+        "defaultFontSize": "기본 글꼴 크기.",
+        "uploadFile": "파일 카드를 삽입하자마자 업로드합니다.",
+        "uploadFileForSave": "`prepareContentForSave` 중에 포함된 파일 카드를 업로드합니다.",
+        "extraExtensions": "기본 확장 뒤에 추가할 TipTap 확장.",
+        "showPreviewButton": "메뉴 바에 미리보기 버튼을 표시합니다.",
+        "onPreview": "미리보기 시 호출됩니다. false를 반환하면 기본 대화상자를 건너뜁니다."
+      },
+      "lunarDatePicker": {
+        "todayLabel": "오늘 버튼 라벨.",
+        "weekdayLabels": "일요일부터 시작하는 요일 머리글.",
+        "startDate": "범위 시작 날짜.",
+        "endDate": "범위 종료 날짜."
+      },
+      "dateTimePicker": {
+        "includeSeconds": "초 단위 열을 추가합니다.",
+        "format": "12시간 또는 24시간 형식.",
+        "doneLabel": "완료 버튼 라벨."
+      },
+      "emojiPicker": {
+        "onEmojiSelect": "선택한 이모지와 함께 호출됩니다.",
+        "showCategoryNav": "카테고리 바를 표시합니다.",
+        "chrome": "`standalone`은 자체 패널을, `embedded`는 다른 영역 안에 맞춰 표시합니다."
+      },
+      "stickerPicker": {
+        "onStickerSelect": "선택한 스티커와 함께 호출됩니다.",
+        "showPackNav": "스티커 팩 바를 표시합니다."
+      },
+      "musicPlayer": {
+        "playlist": "재생할 곡 목록.",
+        "autoPlay": "로드되면 자동으로 재생합니다.",
+        "showPlaylist": "플레이어 아래에 재생 목록을 표시합니다."
+      },
+      "clientOnly": {
+        "fallback": "서버와 하이드레이션 전에 렌더링할 내용."
+      },
+      "configProvider": {
+        "config": "모든 Underverse 컴포넌트에 적용할 전역 기본값."
+      },
+      "languageSwitcherHeadless": {
+        "locales": "메뉴에 표시할 언어 목록.",
+        "currentLocale": "현재 언어 코드.",
+        "onSwitch": "선택한 언어 코드와 함께 호출됩니다."
+      },
+      "tagInput": {
+        "placeholderWithTags": "태그가 추가된 뒤의 안내 문구.",
+        "hideSearchButton": "검색 버튼을 숨깁니다.",
+        "hideClearButton": "모두 지우기 버튼을 숨깁니다."
+      },
+      "fileUpload": {
+        "onUpload": "파일 업로드 후 호출됩니다.",
+        "uploadHandler": "실제 업로드를 수행합니다.",
+        "maxSize": "최대 파일 크기(MB).",
+        "maxFiles": "최대 파일 수.",
+        "accept": "허용할 파일 형식. 예: `.pdf,image/*`.",
+        "multiple": "여러 파일을 한 번에 선택할 수 있습니다.",
+        "showFileList": "선택한 파일 목록을 표시합니다.",
+        "dragDropText": "드롭 영역 안의 문구.",
+        "browseText": "파일 선택 버튼 라벨.",
+        "supportedFormatsText": "허용 형식을 설명하는 문구.",
+        "showTypeIcons": "파일 형식별 아이콘을 표시합니다.",
+        "allowPreview": "이미지 미리보기를 허용합니다.",
+        "initialFiles": "처음에 표시할 파일."
+      },
+      "translationProvider": {
+        "translations": "기본 번역과 병합할 커스텀 번역.",
+        "i18n": "모든 컴포넌트에 공통 적용할 라벨 재정의."
       }
     },
     "examples": {

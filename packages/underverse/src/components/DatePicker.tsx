@@ -1,6 +1,7 @@
 "use client";
 
 import { useSmartLocale, useSmartTranslations } from "../hooks/useSmartTranslations";
+import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { cn } from "../utils/cn";
 import { formatDateShort, parseDateString } from "../utils/date";
 import { useShadCNAnimations } from "../utils/animations";
@@ -451,7 +452,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   endDate,
   onChange,
   formatDate,
-  placeholder = "Select date range...",
+  placeholder,
   className,
   label,
   labelClassName,
@@ -468,6 +469,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const locale = useSmartLocale();
   const t = useSmartTranslations("DatePicker");
   const tv = useSmartTranslations("ValidationInput");
+  const gi18n = useGlobalI18n();
+  const resolvedPlaceholder = placeholder ?? gi18n.dateRangePlaceholder ?? "Select date range...";
   const [isOpen, setIsOpen] = React.useState(false);
   const [viewMode, setViewMode] = React.useState<CalendarViewMode>("calendar");
   const [localRequiredError, setLocalRequiredError] = React.useState<string | undefined>();
@@ -832,7 +835,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const displayFormat = (date: Date) => formatDate ? formatDate(date) : formatDateShort(date);
 
   const displayLabel =
-    tempStart && tempEnd ? `${displayFormat(tempStart)} - ${displayFormat(tempEnd)}` : tempStart ? `${displayFormat(tempStart)} - ...` : placeholder;
+    tempStart && tempEnd ? `${displayFormat(tempStart)} - ${displayFormat(tempEnd)}` : tempStart ? `${displayFormat(tempStart)} - ...` : resolvedPlaceholder;
   const effectiveError = localRequiredError;
   const autoId = useId();
   const resolvedId = id ? String(id) : `daterangepicker-${autoId}`;
@@ -892,11 +895,11 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
             error={effectiveError}
             inputProps={{
               id: resolvedId,
-              "aria-label": tempStart ? displayLabel : placeholder,
+              "aria-label": tempStart ? displayLabel : resolvedPlaceholder,
               "aria-labelledby": labelId,
               "aria-controls": panelId,
               "aria-required": required,
-              placeholder,
+              placeholder: resolvedPlaceholder,
               value: isFocused ? inputValue : tempStart ? displayLabel : "",
               onChange: handleInputChange,
               onFocus: () => {

@@ -428,8 +428,8 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       mode = "default",
       onSearch,
       searchDelay = 300,
-      searchButtonLabel = "Search",
-      placeholder = "Search…",
+      searchButtonLabel,
+      placeholder,
       value,
       defaultValue,
       onChange,
@@ -450,6 +450,9 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     const isControlled = value !== undefined;
     const searchValue = isControlled ? value : uncontrolledValue;
     const searchText = String(searchValue ?? "");
+    const gi18n = useGlobalI18n();
+    const resolvedPlaceholder = placeholder ?? gi18n.searchPlaceholder ?? "Search…";
+    const resolvedSearchButtonLabel = searchButtonLabel ?? gi18n.search ?? "Search";
     const globalConfig = useUnderverseUIConfig();
     const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
     const searchButtonRadiusClass = searchButtonRadiusStyles[resolvedBorderMode] ?? getBorderRadiusClass(resolvedBorderMode);
@@ -483,7 +486,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             searchButtonWidthStyles[size],
             searchButtonRadiusClass,
           )}
-          aria-label={searchButtonLabel}
+          aria-label={resolvedSearchButtonLabel}
         >
           <Search className={formControlSizeStyles[size].icon} aria-hidden="true" />
         </button>
@@ -494,7 +497,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         ref={ref}
         type="search"
         leftIcon={mode === "default" ? Search : undefined}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         clearable={clearable}
         value={searchValue}
         onChange={(event) => {

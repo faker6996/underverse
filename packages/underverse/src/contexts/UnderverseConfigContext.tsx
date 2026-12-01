@@ -10,6 +10,8 @@ export interface ComponentBorderConfig {
 export interface UnderverseUIConfig {
   /** Global default border mode for all components that support it */
   borderMode?: BorderMode;
+  /** Default link component used by navigation components such as `Breadcrumb` (e.g. `next/link`). Defaults to `"a"`. */
+  linkComponent?: React.ElementType;
   button?: ComponentBorderConfig;
   input?: ComponentBorderConfig;
   combobox?: ComponentBorderConfig;

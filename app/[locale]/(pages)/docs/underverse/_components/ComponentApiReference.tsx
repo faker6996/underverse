@@ -97,7 +97,7 @@ function ComponentPropsTable({
 }: {
   api: GeneratedComponentApi;
   labels: ComponentApiReferenceLabels;
-  getPropDescription?: (apiName: string, propName: string) => string | null;
+  getPropDescription?: (apiName: string, propName: string, sourceDescription: string | null) => string | null;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border/70">
@@ -135,9 +135,9 @@ function ComponentPropsTable({
                 ) : null}
               </th>
               <td className="px-4 py-3.5 leading-6 text-muted-foreground">
-                {prop.description ??
-                  getPropDescription?.(api.name, prop.name) ??
-                  labels.noDescription}
+                {(getPropDescription
+                  ? getPropDescription(api.name, prop.name, prop.description)
+                  : prop.description) ?? labels.noDescription}
               </td>
               <td className="px-4 py-3.5">
                 <code className="whitespace-pre-wrap break-all rounded bg-muted/55 px-1.5 py-1 font-mono text-xs leading-5 text-foreground">
@@ -212,7 +212,7 @@ export default function ComponentApiReference({
 }: {
   slug: DocsSlug;
   labels: ComponentApiReferenceLabels;
-  getPropDescription?: (apiName: string, propName: string) => string | null;
+  getPropDescription?: (apiName: string, propName: string, sourceDescription: string | null) => string | null;
 }) {
   const contract = apiManifest.components[slug];
   if (!contract?.apis.length) return null;

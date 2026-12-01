@@ -127,7 +127,7 @@ export const Progress: React.FC<ProgressProps> = ({
           style={{
             width: indeterminate ? "100%" : `${percentage}%`,
             backgroundImage: striped
-              ? "linear-gradient(45deg, hsl(var(--foreground) / 0.15) 25%, transparent 25%, transparent 50%, hsl(var(--foreground) / 0.15) 50%, hsl(var(--foreground) / 0.15) 75%, transparent 75%, transparent)"
+              ? "linear-gradient(45deg, color-mix(in oklab, var(--foreground) 15%, transparent) 25%, transparent 25%, transparent 50%, color-mix(in oklab, var(--foreground) 15%, transparent) 50%, color-mix(in oklab, var(--foreground) 15%, transparent) 75%, transparent 75%, transparent)"
               : undefined,
           }}
         />
@@ -222,7 +222,7 @@ export const CircularProgress: React.FC<CircularProgressProps> = ({
           strokeLinecap="round"
           style={{
             filter: `drop-shadow(0 0 4px ${
-              isComplete ? "hsl(var(--success) / 0.3)" : isError ? "hsl(var(--destructive) / 0.3)" : "hsl(var(--primary) / 0.2)"
+              isComplete ? "color-mix(in oklab, var(--success) 30%, transparent)" : isError ? "color-mix(in oklab, var(--destructive) 30%, transparent)" : "color-mix(in oklab, var(--primary) 20%, transparent)"
             })`,
           }}
         />

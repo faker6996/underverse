@@ -1,6 +1,7 @@
 "use client";
 
 import { useSmartLocale, useSmartTranslations } from "../hooks/useSmartTranslations";
+import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { cn } from "../utils/cn";
 import { useShadCNAnimations } from "../utils/animations";
 import { Calendar } from "lucide-react";
@@ -569,7 +570,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   endDate,
   onChange,
   formatDate,
-  placeholder = "Select lunar date range...",
+  placeholder,
   className,
   label,
   labelClassName,
@@ -587,6 +588,8 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   const locale = useSmartLocale();
   const t = useSmartTranslations("DatePicker");
   const tv = useSmartTranslations("ValidationInput");
+  const gi18n = useGlobalI18n();
+  const resolvedPlaceholder = placeholder ?? gi18n.lunarDateRangePlaceholder ?? "Select lunar date range...";
   const [isOpen, setIsOpen] = React.useState(false);
   const [viewMode, setViewMode] = React.useState<CalendarViewMode>("calendar");
   const [localRequiredError, setLocalRequiredError] = React.useState<string | undefined>();
@@ -752,7 +755,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   const displayLabel = tempStart && tempEnd
     ? `${displayFormat(tempStart)} - ${displayFormat(tempEnd)}`
     : tempStart ? `${displayFormat(tempStart)} - ...`
-      : placeholder;
+      : resolvedPlaceholder;
 
   const effectiveError = localRequiredError;
   const autoId = useId();
@@ -804,7 +807,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
             type="button"
             role="combobox"
             disabled={disabled}
-            aria-label={tempStart ? displayLabel : placeholder}
+            aria-label={tempStart ? displayLabel : resolvedPlaceholder}
             aria-labelledby={labelId}
             aria-haspopup="dialog"
             aria-expanded={isOpen}
@@ -839,7 +842,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
                 <Calendar className={cn("transition-transform duration-300", s.calendarIcon, isOpen && "scale-110")} />
               </div>
               <span className={cn("min-w-0 flex-1 truncate whitespace-nowrap font-medium", !tempStart && "text-muted-foreground/60")}>
-                {tempStart ? displayLabel : placeholder}
+                {tempStart ? displayLabel : resolvedPlaceholder}
               </span>
             </div>
             <PickerChevron className="shrink-0" iconClassName={s.navIcon} isOpen={isOpen} />

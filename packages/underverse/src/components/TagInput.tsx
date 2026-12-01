@@ -17,34 +17,34 @@ import {
 
 /** Public props for the `TagInput` component. */
 export interface TagInputProps {
-  /** Danh sách tags hiện tại */
+  /** Current tags. */
   value: string[];
 
-  /** Callback khi danh sách tags thay đổi */
+  /** Called when the tag list changes. */
   onChange: (tags: string[]) => void;
 
-  /** Callback khi user muốn tìm kiếm (Ctrl+Enter hoặc click Search) */
+  /** Called when the user searches (Ctrl+Enter or the Search button). */
   onSearch: (tags: string[]) => void;
 
   /** Callback when all tags are cleared */
   onClear?: () => void;
 
-  /** Placeholder khi chưa có tags */
+  /** Placeholder when there are no tags. */
   placeholder?: string;
 
-  /** Placeholder khi đã có tags */
+  /** Placeholder once tags have been added. */
   placeholderWithTags?: string;
 
-  /** Label hiển thị phía trên input */
+  /** Label shown above the input. */
   label?: string;
 
   /** Custom class for label */
   labelClassName?: string;
 
-  /** Ẩn nút Search */
+  /** Hide the Search button. */
   hideSearchButton?: boolean;
 
-  /** Ẩn nút Clear All */
+  /** Hide the Clear all button. */
   hideClearButton?: boolean;
 
   /** Custom class cho container */
@@ -56,7 +56,7 @@ export interface TagInputProps {
   /** Disabled state */
   disabled?: boolean;
 
-  /** Loading state - hiển thị spinner trên nút Search */
+  /** Loading state; shows a spinner on the Search button. */
   loading?: boolean;
 
   /** Maximum number of tags allowed */

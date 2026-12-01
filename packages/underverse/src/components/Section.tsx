@@ -18,11 +18,11 @@ interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   spacing?: "none" | "sm" | "md" | "lg" | "xl";
   /** Horizontal padding (px). Default: "none" */
   paddingX?: "none" | "sm" | "md" | "lg" | "xl";
-  /** Thêm inner container wrapper với mx-auto – background vẫn full-width */
+  /** Wrap content in a centered inner container while the background stays full width. */
   contained?: boolean;
-  /** className áp lên inner container khi contained=true */
+  /** Class for the inner container when `contained` is true. */
   containerClassName?: string;
-  /** Hiển thị viền mỏng xám nhạt giống Card */
+  /** Show a thin, light border like Card. */
   outlined?: boolean;
   /** Gradient start color (CSS color value, e.g. "oklch(0.7 0.15 280 / 20%)") */
   gradientFrom?: string;

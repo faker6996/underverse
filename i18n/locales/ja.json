@@ -586,7 +586,9 @@
         "selectedEventId": "選択イベントID（制御）。",
         "eventSheetOpen": "シートの開閉状態（制御）。",
         "onEventSheetOpenChange": "シート開閉状態の変更ハンドラ。",
-        "onSelectedEventIdChange": "選択イベントIDの変更ハンドラ。"
+        "onSelectedEventIdChange": "選択イベントIDの変更ハンドラ。",
+        "showToday": "今日ボタンを表示します。",
+        "showClear": "クリアボタンを表示します。"
       },
       "calendarTimeline": {
         "resources": "リソース（行）の一覧。",
@@ -658,7 +660,15 @@
         "onEventResize": "イベントリサイズ時に呼び出し。",
         "onEventDelete": "イベント削除（右クリック確認）時に呼び出し。",
         "onMoreClick": "+more ボタンをクリックしたときに呼び出し。",
-        "virtualization": "リソース行の virtualization を有効化。"
+        "virtualization": "リソース行の virtualization を有効化。",
+        "eventSheetOverlayOpacity": "イベントシート背後のオーバーレイの不透明度。",
+        "adaptiveSlotWidths": "空のスロットを縮めて、予定のあるスロットに幅を回します（月／日表示）。",
+        "dayEventStyle": "日表示：予定を期間いっぱいに伸ばすか、コンパクトに表示します。",
+        "dayEventMaxWidth": "コンパクトな日表示での予定の最大幅（ピクセル）。",
+        "enableEventTooltips": "予定にツールチップを表示します。大量データでは負荷が高くなります。",
+        "dayHeaderMode": "日表示：すべてのスロット、または必要なスロットだけにラベルを表示します。",
+        "daySlotCompression": "`dayHeaderMode=\"smart\"` のとき空の時間列を詰めます。",
+        "columnVirtualization": "日表示で時間スロットが多いときに列を仮想化します。"
       },
       "list": {
         "as": "レンダー要素（ul/ol/div）。",
@@ -668,7 +678,14 @@
         "divided": "アイテム間に区切り線を追加。",
         "inset": "アイテムの周囲に内側余白。",
         "hoverable": "ホバー時にハイライト。",
-        "itemClassName": "全機能に適用するクラス（パディング調整用）。"
+        "itemClassName": "全機能に適用するクラス（パディング調整用）。",
+        "loadingCount": "読み込み中に表示するスケルトン行数。",
+        "avatar": "左側に表示するアバター。",
+        "badge": "右側に表示するバッジ。",
+        "badgeVariant": "バッジの色。",
+        "expanded": "展開状態（制御モード）。",
+        "onExpandChange": "項目を展開・折りたたみしたときに呼ばれます。",
+        "expandContent": "展開時に表示する内容。"
       },
       "listItem": {
         "as": "アイテムのレンダー要素（li/div/a/button）。",
@@ -694,7 +711,17 @@
         "includeSeconds": "秒の選択を許可。",
         "minuteStep": "分リストの増分。",
         "secondStep": "秒リストの増分。",
-        "clearable": "Popover 内に Clear ボタンを表示。"
+        "clearable": "Popover 内に Clear ボタンを表示。",
+        "showNow": "現在ボタンを表示します。",
+        "showPresets": "朝・夕方などのクイックプリセットを表示します。",
+        "allowManualInput": "時刻を直接入力できるようにします。",
+        "customPresets": "独自のプリセット名と時刻。",
+        "min": "`minTime` の別名。",
+        "max": "`maxTime` の別名。",
+        "minTime": "選択できる最も早い時刻。例：`09:00`。",
+        "maxTime": "選択できる最も遅い時刻。例：`18:00`。",
+        "disabledTimes": "無効にする時刻のリスト、または判定関数。",
+        "onOpen": "ピッカーが開いたときに呼ばれます。"
       },
       "monthYearPicker": {
         "value": "制御値（Date または '{ month: number, year: number }'）。",
@@ -731,7 +758,12 @@
         "format": "onChange の出力形式（hex または rgba）。",
         "presets": "クイック選択用のプリセットスウォッチ。",
         "clearable": "リセット用クリアボタンを表示。",
-        "className": "ラッパー用のカスタムクラス。"
+        "className": "ラッパー用のカスタムクラス。",
+        "triggerClassName": "トリガーボタンのカスタムクラス。",
+        "copyable": "クリップボードへのコピーボタンを表示します。",
+        "showRecent": "最近使った色を表示します。",
+        "showHarmony": "相性の良い色を提案します。",
+        "maxRecent": "記憶する最近の色の数。"
       },
       "grid": {
         "columns": "列数またはCSSテンプレート文字列。",
@@ -747,7 +779,21 @@
         "alignContent": "グリッド全体の内容整列。",
         "justifyContent": "グリッド全体の水平方向整列。",
         "responsive": "ブレークポイントごとの columns/rows/gap/minColumnWidth 上書き。",
-        "outlined": "Card風の角丸ボーダーと背景を適用。"
+        "outlined": "Card風の角丸ボーダーと背景を適用。",
+        "justifySelf": "この項目の横方向の配置を上書きします。",
+        "autoColumns": "暗黙の列のサイズ。例：`minmax(100px, 1fr)`。",
+        "autoFlow": "自動配置の方向と密度。",
+        "colSpan": "この項目がまたがる列数。",
+        "rowSpan": "この項目がまたがる行数。",
+        "colStart": "項目が始まる列ライン。",
+        "colEnd": "項目が終わる列ライン。",
+        "rowStart": "項目が始まる行ライン。",
+        "rowEnd": "項目が終わる行ライン。",
+        "area": "名前付き領域。コンテナの `areas` と一致させてください。",
+        "alignSelf": "この項目の縦方向の配置を上書きします。",
+        "order": "グリッド内での表示順。",
+        "hoverable": "ホバー時に浮き上がる効果を追加します。",
+        "animationDelay": "登場アニメーションの遅延（ミリ秒）。"
       },
       "watermark": {
         "text": "表示するウォーターマークのテキスト。",
@@ -773,7 +819,13 @@
         "interactive": "クリックで表示切替を有効化。",
         "animate": "表示切替にフェードアニメーションを有効化。",
         "overlayClassName": "オーバーレイレイヤーのカスタムクラス。",
-        "className": "ラッパーのカスタムクラス。"
+        "className": "ラッパーのカスタムクラス。",
+        "animationVariant": "登場アニメーションのスタイル。",
+        "blur": "ウォーターマーク背後の内容をぼかします。",
+        "blurAmount": "ぼかしの強さ（ピクセル）。",
+        "textShadow": "テキストに影を付けます。",
+        "shadowColor": "テキストの影の色。",
+        "darkMode": "ダークモードで色を自動調整します。"
       },
       "timeline": {
         "align": "タイムラインの線に対する配置。",
@@ -815,7 +867,16 @@
         "areaClassName": "外側エリアのカスタムクラス。",
         "colorClassName": "アイコン色のクラス。",
         "zIndex": "エフェクト層の z-index。",
-        "className": "内側アニメーション層のクラス。"
+        "className": "内側アニメーション層のクラス。",
+        "imageUrl": "アイコンの代わりに使う画像。",
+        "randomizeEachLoop": "ループごとに位置と速度をランダムにします。",
+        "glow": "各アイコンに発光効果を追加します。",
+        "glowColor": "発光の色。",
+        "glowIntensity": "発光の強さ。",
+        "trail": "アイコンの後ろに消えていく軌跡を残します。",
+        "trailLength": "軌跡のセグメント数。",
+        "physics": "重力・風・回転の設定。",
+        "easingFunction": "落下のイージングカーブ。"
       },
       "button": {
         "onClick": "クリック時のハンドラ。Promise を返すことも可能（preventDoubleClick と併用可）。",
@@ -856,7 +917,14 @@
         "onRemove": "削除時に呼ばれるコールバック（× クリック）。",
         "icon": "内容の左側アイコン。",
         "clickable": "ホバー／クリック動作を有効化。",
-        "onClick": "クリック時のハンドラ（clickable=true のとき有効）。"
+        "onClick": "クリック時のハンドラ（clickable=true のとき有効）。",
+        "from": "グラデーション開始色のクラス。",
+        "to": "グラデーション終了色のクラス。",
+        "badgeClassName": "カウントバッジのカスタムクラス。",
+        "position": "バッジを配置する角。",
+        "speed": "パルスアニメーションの速度。",
+        "tags": "表示するタグのリスト。",
+        "onTagRemove": "タグが削除されたときに呼ばれます。"
       },
       "avatar": {
         "src": "画像 URL。",
@@ -867,7 +935,10 @@
         "status": "ステータス種類: online, offline, busy, away, none。",
         "hideStatusOnHover": "ホバー時にステータスドットを非表示。",
         "className": "カスタムクラス。",
-        "onClick": "クリック時のハンドラ。"
+        "onClick": "クリック時のハンドラ。",
+        "imageStrategy": "ネイティブの `img` か Next.js の `Image` で描画します。",
+        "imageLoading": "画像の `loading` 属性。ファーストビューでは `eager` を使います。",
+        "imageFetchPriority": "画像の `fetchpriority` 属性。"
       },
       "breadcrumb": {
         "items": "パンくずの項目（label、href、icon）。",
@@ -876,7 +947,8 @@
         "separator": "区切り文字／ノード。",
         "showHome": "先頭に Home を表示。",
         "homeHref": "Home のリンク先。",
-        "className": "カスタムクラス。"
+        "className": "カスタムクラス。",
+        "maxItems": "中間を省略する前に表示する項目数。"
       },
       "card": {
         "title": "カードのタイトル。",
@@ -886,7 +958,11 @@
         "clickable": "カード全体をクリック可能に。",
         "onClick": "クリック時のハンドラ（clickable=true のとき有効）。",
         "className": "ラッパーのカスタムクラス。",
-        "contentClassName": "コンテンツ領域のカスタムクラス。"
+        "contentClassName": "コンテンツ領域のカスタムクラス。",
+        "headerClassName": "ヘッダーのカスタムクラス。",
+        "footerClassName": "フッターのカスタムクラス。",
+        "innerClassName": "内側ラッパーのカスタムクラス。",
+        "noPadding": "既定のコンテンツ余白を取り除きます。"
       },
       "textarea": {
         "label": "ラベル。",
@@ -916,14 +992,26 @@
         "contentClassName": "コンテンツ領域に適用するカスタムクラス。",
         "noPadding": "デフォルトのパディングを除去（メディアに便利）。",
         "fullWidth": "左右の余白なしで全幅に広げる。",
-        "children": "モーダルの内容。"
+        "children": "モーダルの内容。",
+        "overlayClassName": "背景オーバーレイのカスタムクラス。",
+        "portalContainer": "ポータルの描画先。iframe や別ドキュメントで役立ちます。"
       },
       "tabs": {
         "tabs": "タブ一覧（value, label, content, icon?, disabled?）。",
         "variant": "表示バリアント。",
         "size": "サイズ。",
         "orientation": "向き（横／縦）。",
-        "stretch": "タブ幅を均等に配分。"
+        "stretch": "タブ幅を均等に配分。",
+        "tabClassName": "すべてのタブのカスタムクラス。",
+        "activeTabClassName": "選択中タブのカスタムクラス。",
+        "inactiveTabClassName": "未選択タブのカスタムクラス。",
+        "indicatorClassName": "選択インジケーターのカスタムクラス。",
+        "onTabChange": "新しく選択したタブの値を渡して呼ばれます。",
+        "noContentCard": "パネルをカード枠なしで表示します。",
+        "noContentPadding": "パネルの余白を取り除きます。",
+        "animateContent": "パネル切り替えをアニメーションします。",
+        "contained": "ピルを塗りつぶしトラックの中に収めます。",
+        "sidebarWidth": "タブ列の幅。"
       },
       "toast": {
         "ToastProvider": "アプリ全体で toast を有効にする Provider。",
@@ -934,21 +1022,28 @@
         "time": "トーストが自動的に閉じるまでのカウントダウン時間（ミリ秒）。",
         "duration": "自動的に閉じるまでの表示時間（ミリ秒）。0 を設定すると自動終了しません。",
         "overflowHidden": "各 toast ごとに外側表面の clip を制御します。",
-        "showProgress": "トーストのカウントダウンプログレスバーの表示／非表示を切り替えます。"
+        "showProgress": "トーストのカウントダウンプログレスバーの表示／非表示を切り替えます。",
+        "viewportClassName": "トースト表示領域のカスタムクラス。",
+        "defaultShowProgress": "既定でカウントダウンバーを表示します。",
+        "defaultDuration": "既定の表示時間（ミリ秒）。",
+        "message": "トーストのメッセージ。",
+        "dismissible": "閉じるボタンを表示します。"
       },
       "loading": {
         "GlobalLoading": "全画面のローディングオーバーレイ。",
         "ButtonLoading": "ボタンのローディング状態を表示。",
         "LoadingSpinner": "サイズ／色を指定できるスピナー。",
         "LoadingDots": "3 つのドットアニメーション。",
-        "LoadingBar": "プログレスバー。"
+        "LoadingBar": "プログレスバー。",
+        "progress": "0〜100 の進捗。"
       },
       "tooltip": {
         "content": "ツールチップの内容。",
         "placement": "トリガの周囲の位置。",
         "delay": "開閉の遅延(ms) または {openBrace} open, close {closeBrace}。",
         "variant": "カラーバリアント。",
-        "disabled": "ツールチップを無効化。"
+        "disabled": "ツールチップを無効化。",
+        "asChild": "ラッパーを追加せず子要素に直接付けます。"
       },
       "carousel": {
         "children": "カルーセル内に表示するスライド。",
@@ -968,7 +1063,9 @@
         "slideClassName": "各スライドラッパーのクラス。",
         "onSlideChange": "スライドが変わった時のコールバック。",
         "thumbnailRenderer": "サムネイルのカスタムレンダラー。",
-        "ariaLabel": "カルーセル領域のアクセシブルラベル。"
+        "ariaLabel": "カルーセル領域のアクセシブルラベル。",
+        "effectPreset": "組み込みのトランジション効果。",
+        "effectOptions": "効果の細かな調整オプション。"
       },
       "skeleton": {
         "className": "スケルトンのカスタムクラス。",
@@ -1063,7 +1160,10 @@
         "open": "制御された開閉状態。",
         "onOpenChange": "開閉状態が変化したときのコールバック。",
         "matchTriggerWidth": "トリガーの幅に合わせる。",
-        "contentWidth": "固定幅(px)。"
+        "contentWidth": "固定幅(px)。",
+        "contentProps": "コンテンツ要素に渡す追加プロパティ。",
+        "contentScrollable": "内容が長すぎるときにスクロールできるようにします。",
+        "constrainToAvailableHeight": "ビューポートの最も広い側に合わせて位置と高さを決めます。"
       },
       "sheet": {
         "open": "開閉状態。",
@@ -1084,7 +1184,10 @@
         "resizable": "シートの端をドラッグしてサイズ変更できるようにする。",
         "minSize": "リサイズ時の最小幅/高さ(px)。",
         "maxSize": "リサイズ時の最大幅/高さ(px)。",
-        "onResize": "リサイズ後の新しい幅/高さで呼ばれる。"
+        "onResize": "リサイズ後の新しい幅/高さで呼ばれる。",
+        "snapPoints": "シートが止まる高さの一覧。",
+        "defaultSnap": "開始時のスナップ位置のインデックス。",
+        "navigation": "サイドバーのナビゲーション内容。"
       },
       "switch": {
         "checked": "制御されたオン/オフ値。",
@@ -1116,7 +1219,14 @@
         "size": "サイズ。",
         "disabled": "無効化。",
         "orientation": "向き（横/縦）。",
-        "noFocus": "フォーカス装飾を無効化。"
+        "noFocus": "フォーカス装飾を無効化。",
+        "rangeValue": "`range` モードの選択範囲（制御モード）。",
+        "defaultRangeValue": "非制御 `range` モードの初期範囲。",
+        "onRangeChange": "範囲が変わる間、継続的に呼ばれます。",
+        "onRangeValueChange": "範囲の値が変わったときに呼ばれます。",
+        "showTooltip": "ドラッグ中に値をツールチップで表示します。",
+        "tooltipClassName": "値ツールチップのカスタムクラス。",
+        "useGradient": "選択済みトラックをグラデーションで塗ります。"
       },
       "overlayControls": {
         "mode": "モード：live / review。",
@@ -1180,7 +1290,9 @@
         },
         "ToggleGroup": {
           "items": "value と label の配列。"
-        }
+        },
+        "orientation": "選択肢を横または縦に並べます。",
+        "errorMessage": "グループの下に表示するエラーメッセージ。"
       },
       "scrollArea": {
         "className": "外側ラッパーのカスタムクラス（高さ、幅、枠線、角丸を指定）。",
@@ -1213,7 +1325,8 @@
         },
         "TableCaption": {
           "className": "カスタムクラス。"
-        }
+        },
+        "disableContainer": "枠付きコンテナなしで表を表示します。"
       },
       "progress": {
         "Progress": {
@@ -1275,7 +1388,9 @@
           "status": "loading | complete | error | paused。",
           "className": "カスタムクラス。",
           "max": "最大値。"
-        }
+        },
+        "strokeWidth": "リングの太さ（ピクセル）。",
+        "trackColor": "未到達部分のトラック色。"
       },
       "dropdownMenu": {
         "trigger": "トリガー要素（ボタン/リンク）。",
@@ -1287,7 +1402,11 @@
         "disabled": "開けないように無効化。",
         "isOpen": "制御された開閉状態。",
         "onOpenChange": "開閉状態の変更ハンドラ。",
-        "items": "メニュー項目配列（label, icon?, onClick, disabled?, destructive?）。"
+        "items": "メニュー項目配列（label, icon?, onClick, disabled?, destructive?）。",
+        "openOnHover": "クリックだけでなくホバーでも開きます。",
+        "hoverCloseDelay": "ポインターが離れてから閉じるまでの遅延（ミリ秒）。",
+        "destructive": "項目を破壊的な操作として表示します。",
+        "shortcut": "キーボードショートカットの表示。"
       },
       "combobox": {
         "id": "入力の id（aria）。",
@@ -1305,7 +1424,11 @@
         "usePortal": "ポータルでドロップダウンを描画。",
         "label": "ラベル。",
         "required": "必須を表示。",
-        "fontBold": "ラベルを太字に。"
+        "fontBold": "ラベルを太字に。",
+        "showSelectedIcon": "選択中の項目の横にチェックアイコンを表示します。",
+        "renderValue": "トリガーに表示する選択値のカスタムレンダラー。",
+        "selectedOption": "サーバーの結果に含まれないときに表示する選択済み項目。",
+        "matchTriggerBackground": "ドロップダウンの背景をトリガーに合わせます。"
       },
       "multiCombobox": {
         "id": "入力の id（aria）。",
@@ -1323,7 +1446,11 @@
         "label": "ラベル。",
         "title": "コントロールの上のタイトル。",
         "required": "必須を表示。",
-        "displayFormat": "選択肢のラベル表示を整形。"
+        "displayFormat": "選択肢のラベル表示を整形。",
+        "showSelectedIcons": "選択中の項目の横にチェックアイコンを表示します。",
+        "renderTag": "選択済みタグごとのカスタムレンダラー。",
+        "maxTagsVisible": "「+N」にまとめる前に表示するタグ数。",
+        "selectedOptions": "サーバーの結果に含まれないときに表示する選択済み項目。"
       },
       "section": {
         "children": "セクションの内容。",
@@ -1335,7 +1462,8 @@
         "outlined": "Card 風の薄い枠線を表示。",
         "gradientFrom": "グラデーション開始色（Tailwindクラス、例: from-purple-500/20）。",
         "gradientTo": "グラデーション終了色（Tailwindクラス、例: to-pink-500/20）。",
-        "gradientDirection": "グラデーション方向（to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl）。"
+        "gradientDirection": "グラデーション方向（to-r|to-l|to-b|to-t|to-br|to-bl|to-tr|to-tl）。",
+        "as": "描画する HTML 要素。"
       },
       "smartImage": {
         "src": "画像 URL。",
@@ -1352,7 +1480,9 @@
         "fit": "object-fit（cover|contain）。",
         "objectPosition": "object-position CSS 値。",
         "fallbackSrc": "失敗時のフォールバック画像。",
-        "imageClassName": "画像タグ用カスタムクラス"
+        "imageClassName": "画像タグ用カスタムクラス",
+        "transition": "読み込み後に画像をフェードインします。",
+        "unoptimized": "Next.js の画像最適化をスキップします。"
       },
       "categoryTreeSelect": {
         "categories": "カテゴリ一覧（id, name, parent_id）。",
@@ -1375,7 +1505,16 @@
         "defaultExpanded": "すべてのノードをデフォルトで展開。",
         "enableSearch": "カテゴリを絞り込む検索入力を表示（デフォルト: categories.length > 10 のとき自動）。",
         "labels": "ローカライゼーション用の i18n ラベル（emptyText, selectedText, searchPlaceholder, noResultsText）。",
-        "className": "コンテナのカスタムクラス。"
+        "className": "コンテナのカスタムクラス。",
+        "defaultExpandedIds": "非制御モードで最初に展開する枝。",
+        "expandToId": "このノードが見えるよう親の経路を展開します。",
+        "expandedIds": "展開中の枝（制御モード）。",
+        "onExpandedChange": "枝を展開・折りたたみしたときに呼ばれます。",
+        "leafOnlySelect": "末端ノードのみ選択できます。",
+        "renderItemActions": "各行の末尾にアクションを表示します。",
+        "baseIndent": "すべての階層に付ける左余白（rem）。",
+        "indentSize": "階層ごとに追加するインデント（rem）。",
+        "showTreeLines": "階層間にガイド線を表示します。"
       },
       "imageUpload": {
         "onUpload": "アップロード完了時のコールバック。",
@@ -1419,7 +1558,21 @@
         "enableColumnVisibilityToggle": "列表示切替を許可。",
         "overflowHidden": "外側ラッパーの overflow を clip。false で shadow や focus ring のはみ出しを許可。",
         "labels": "密度/オプションのローカライズラベル。",
-        "className": "カスタムクラス。"
+        "className": "カスタムクラス。",
+        "enableHeaderAlignToggle": "ツールバーからヘッダーの配置を変更できるようにします。",
+        "columnColorGroups": "列メニューに表示する列色の凡例グループ。",
+        "uppercaseHeader": "ヘッダーの文字を大文字にします。",
+        "storageKey": "ページサイズを記憶する localStorage のキー。",
+        "stickyHeader": "スクロール中もヘッダーを固定します。",
+        "horizontalMode": "表がコンテナの横幅に合わせる方法。",
+        "virtualizedRows": "大きなページで本文の行を仮想化します。",
+        "estimatedRowHeight": "仮想化で使う行の推定高さ。",
+        "paginationAlign": "ページ操作の配置。",
+        "paginationRange": "両端に固定するページボタン数。",
+        "enableHeaderAutoFit": "ヘッダーをダブルクリックすると列幅を内容に合わせます。",
+        "sortByLabel": "全列の並べ替えボタンのラベル接頭辞。",
+        "paginationVariant": "`default` は省略記号、`classic` は 10 ページ単位のブロックで表示します。",
+        "multiSort": "複数列で並べ替えできます。先にクリックした列が優先されます。"
       },
       "numberInput": {
         "min": "最小値。",
@@ -1474,7 +1627,9 @@
         "weekdayLabels": "曜日ラベルをカスタマイズ（既定は Su..Sa）。",
         "disablePastDates": "今日より前の日付を選択不可にする。",
         "minDate": "選択可能な最小日付（含む）。",
-        "maxDate": "選択可能な最大日付（含む）。"
+        "maxDate": "選択可能な最大日付（含む）。",
+        "iconOnly": "日付入力欄の代わりにコンパクトなカレンダーボタンを使います。",
+        "iconOnlyDateFormat": "アイコンのみのトリガー上に表示する日付形式。"
       },
       "dateRangePicker": {
         "id": "トリガーボタンのネイティブ id 属性。",
@@ -1547,7 +1702,18 @@
         },
         "FormSubmitButton": {
           "loading": "送信中は無効化してビジー表示。"
-        }
+        },
+        "maxLength": "最大文字数。",
+        "iconRight": "ラベルの後ろに表示するアイコン。",
+        "iConClassName": "アイコンのカスタムクラス。",
+        "spinner": "読み込み中のカスタムスピナーアイコン。",
+        "preserveChildrenOnLoading": "読み込み中もスピナーの横にラベルを残します。",
+        "preventDoubleClick": "処理が終わるまで連続クリックを無視します。",
+        "lockMs": "ハンドラーが非同期でない場合のクリック後のロック時間（ミリ秒）。",
+        "asContainer": "子要素が自由にレイアウトできるようにします。",
+        "noWrap": "アイコンとラベルを 1 行に保ちます。",
+        "noHoverOverlay": "ホバー時のハイライトを無効にします。",
+        "gradient": "グラデーション背景を使います。"
       },
       "languageSwitcher": {
         "locales": "利用可能な言語（code, name, flag?）。",
@@ -1560,6 +1726,225 @@
       },
       "themeToggle": {
         "noProps": "このコンポーネントは ThemeContext を参照・更新します。公開 props はありません。"
+      },
+      "common": {
+        "borderMode": "このコンポーネントの角丸モード。グローバル設定を上書きします。",
+        "className": "ルート要素のカスタムクラス。",
+        "getPortalContainer": "ポータル表示するポップオーバーやメニューの配置先要素を返します。",
+        "labelClassName": "ラベルのカスタムクラス。",
+        "size": "コンポーネントのサイズ。",
+        "disabled": "操作を無効にします。",
+        "children": "コンポーネント内に表示する内容。",
+        "loading": "読み込み中の状態を表示します。",
+        "label": "コントロールと一緒に表示するラベル。",
+        "rightAddon": "入力欄の内側末尾に配置する内容。",
+        "rightSection": "入力欄と標準コントロールの後ろに付ける内容。",
+        "id": "要素の id。ラベルや補足テキストの関連付けにも使われます。",
+        "useOverlayScrollbar": "スクロール領域に OverlayScrollbars を使用します。",
+        "placeholder": "未入力時に表示するヒント。",
+        "maxHeight": "内容がスクロールするまでの最大高さ。",
+        "success": "成功状態を表示します。",
+        "required": "必須項目として表示します。",
+        "error": "エラー状態またはメッセージ。",
+        "rightIcon": "右側に表示するアイコン。",
+        "leftIcon": "左側に表示するアイコン。",
+        "clearable": "値をクリアするボタンを表示します。",
+        "hint": "項目の下に表示する補足テキスト。",
+        "helperText": "項目の下に表示する補足テキスト。",
+        "fullWidth": "コンテナの幅いっぱいに広げます。",
+        "emptyText": "表示する項目がないときのテキスト。",
+        "emptyHint": "空の状態の補足テキスト。",
+        "contentClassName": "コンテンツパネルのカスタムクラス。",
+        "containerClassName": "外側コンテナのカスタムクラス。",
+        "overscan": "仮想化時に表示範囲外へ追加で描画する行数。",
+        "searchPlaceholder": "検索ボックスのプレースホルダー。",
+        "loadingText": "読み込み中に表示するテキスト。",
+        "ariaLabel": "スクリーンリーダー向けのアクセシブルな名前。",
+        "matchTriggerWidth": "ドロップダウンの幅をトリガーに合わせます。",
+        "virtualized": "長い選択肢リストを仮想化します。",
+        "estimatedItemHeight": "仮想化で使う行の推定高さ。",
+        "searchMode": "`auto` はローカルで絞り込み、`manual` ではサーバーで絞り込んだ選択肢を渡します。",
+        "onSearchChange": "検索語が変わったときに呼ばれます。",
+        "searchDebounceMs": "`onSearchChange` のデバウンス遅延（ミリ秒）。",
+        "minSearchLength": "選択肢を表示する前の最小検索文字数。",
+        "maxInitialOptions": "入力前に表示する選択肢の数を制限します。",
+        "showSearchPromptWhenEmptyQuery": "検索語が十分な長さになるまで、選択肢の代わりに案内を表示します。",
+        "enableSearch": "検索ボックスを表示し、絞り込みを有効にします。",
+        "groupBy": "各選択肢のグループ名を返します。",
+        "renderOption": "各選択肢のカスタムレンダラー。",
+        "minDate": "選択できる最も早い日付（当日を含む）。",
+        "maxDate": "選択できる最も遅い日付（当日を含む）。",
+        "formatDate": "表示する日付のカスタムフォーマッター。",
+        "clearLabel": "クリアボタンのラベル。",
+        "disablePastDates": "今日より前の日付を選択できなくします。",
+        "searchDelay": "`default` モードのデバウンス遅延（ミリ秒）。",
+        "searchButtonLabel": "検索ボタンのアクセシブルなラベル。",
+        "animate": "トランジションアニメーションを有効にします。",
+        "animated": "トランジションアニメーションを有効にします。",
+        "dense": "余白を詰めたコンパクトなレイアウト。",
+        "name": "フォーム項目名。",
+        "defaultValue": "非制御モードの初期値。",
+        "value": "現在の値（制御モード）。",
+        "onChange": "値が変わったときに呼ばれます。",
+        "onValueChange": "値が変わったときに呼ばれます。",
+        "variant": "見た目のバリアント。",
+        "onClose": "閉じたときに呼ばれます。",
+        "onClick": "クリック時のハンドラー。",
+        "title": "タイトル。",
+        "description": "補足説明。",
+        "icon": "表示するアイコンコンポーネント。",
+        "counter": "文字数カウンターを表示します。",
+        "resize": "ユーザーがサイズ変更できる方向。",
+        "theme": "現在のテーマ。",
+        "labels": "組み込みラベルの文言を上書きします。",
+        "onClear": "値がクリアされたときに呼ばれます。",
+        "color": "カラートーン。",
+        "active": "項目をアクティブとして表示します。",
+        "collapsible": "折りたためるようにします。",
+        "showSearch": "検索ボックスを表示します。",
+        "columns": "グリッドの列数。",
+        "onRemove": "項目が削除されたときに呼ばれます。",
+        "mode": "操作モード。",
+        "type": "要素の種類。",
+        "status": "表示するステータス。",
+        "action": "項目と一緒に表示するアクション。",
+        "showToolbar": "ツールバーを表示します。",
+        "onSearch": "検索を実行したときに呼ばれます。",
+        "maxTags": "タグの最大数。",
+        "maxVisibleTags": "「+N」にまとめる前に表示するタグ数。",
+        "overflowHidden": "コンテナからはみ出す内容を切り取ります。",
+        "open": "開閉状態（制御モード）。",
+        "onOpenChange": "開閉状態が変わったときに呼ばれます。",
+        "defaultOpen": "非制御モードの初期開閉状態。",
+        "style": "ルート要素のインラインスタイル。",
+        "onFocus": "コントロールがフォーカスを得たときに呼ばれます。",
+        "onBlur": "コントロールがフォーカスを失ったときに呼ばれます。",
+        "autoFocus": "表示時に自動でフォーカスします。",
+        "readOnly": "読み取り専用。値は編集できません。",
+        "options": "選択肢のリスト。",
+        "items": "表示する項目のリスト。",
+        "onSelect": "項目を選択したときに呼ばれます。",
+        "align": "配置。",
+        "placement": "トリガーに対する表示位置。",
+        "trigger": "開くための要素。",
+        "showClearButton": "クリアボタンを表示します。",
+        "locale": "書式と組み込みテキストに使うロケール。",
+        "height": "高さ（CSS 値またはピクセル）。",
+        "width": "幅（CSS 値またはピクセル）。"
+      },
+      "ueditor": {
+        "maxImageFileSize": "画像の最大サイズ（バイト）。",
+        "allowedImageMimeTypes": "挿入できる画像の MIME タイプ。",
+        "fallbackToDataUrl": "アップロード処理がない場合、画像を data URL のまま保持します。",
+        "editable": "編集を許可します。false で読み取り専用。",
+        "autofocus": "表示時にエディターへフォーカスします。",
+        "showBubbleMenu": "テキスト選択時に書式メニューを表示します。",
+        "showFloatingMenu": "空行に挿入メニューを表示します。",
+        "showCharacterCount": "フッターに文字数を表示します。",
+        "maxCharacters": "最大文字数。",
+        "minHeight": "編集領域の最小高さ。",
+        "fontFamilies": "フォント選択に表示するフォント一覧。",
+        "onDisallowedFontFamily": "貼り付けた内容が許可外のフォントを使うときに呼ばれます。",
+        "fontSizes": "フォントサイズの選択肢。",
+        "lineHeights": "行の高さの選択肢。",
+        "letterSpacings": "文字間隔の選択肢。",
+        "fetchMetadata": "ブックマークカードのタイトル・説明・画像を取得します。",
+        "showMenuBar": "ファイル／編集／表示のメニューバーを表示します。",
+        "onSave": "メニューの保存コマンドから呼ばれます。",
+        "onExport": "メニューのエクスポートコマンドから呼ばれます。",
+        "onSourceCode": "ソース表示コマンドから呼ばれます。",
+        "content": "初期または制御される HTML コンテンツ。",
+        "onHtmlChange": "更新のたびに現在の HTML を渡して呼ばれます。",
+        "onJsonChange": "更新のたびに現在の TipTap JSON を渡して呼ばれます。",
+        "outputDebounceMs": "HTML/JSON コールバックのデバウンス（ミリ秒）。",
+        "uploadImage": "`imageInsertMode=\"upload\"` のとき、挿入直後に画像をアップロードします。",
+        "uploadImageForSave": "`prepareContentForSave` の実行時に埋め込み画像をアップロードします。",
+        "uploadImageConcurrency": "保存時の最大同時アップロード数。",
+        "imageInsertMode": "挿入した画像を base64 のまま保持するか、すぐにアップロードするかを決めます。",
+        "onImageUploadError": "画像が拒否された、またはアップロードに失敗したときに呼ばれます。",
+        "ariaLabelledBy": "エディターのラベルとなる外部要素の id。",
+        "ariaDescribedBy": "エディターを説明する外部要素の id。",
+        "bubbleMenuPlacement": "選択メニューを表示する優先方向。",
+        "enableAutocomplete": "Markdown 風の入力を見出しやリストなどに変換します。",
+        "showFooter": "エディターのフッターを表示します。",
+        "tableCellHorizontalPadding": "表セルの左右余白（ピクセル）。",
+        "expandWideTables": "幅の広い表を表ごとではなくエディター全体でスクロールさせます。",
+        "tableDateFormatSeparator": "表セルの日付書式で使う区切り文字。",
+        "tableDateFormat": "表セルの日付形式。",
+        "tableCurrencySymbol": "表セルの通貨記号。",
+        "rounded": "エディターの角を丸くします。",
+        "showFontFamilyControl": "フォントが 1 つでもフォント選択を表示します。",
+        "disableFontFamilyControl": "フォント選択を読み取り専用で表示します。",
+        "allowedFontFamilyIds": "フォント一覧をこれらの id に限定します。",
+        "fontFamilyPolicy": "フォント制限の適用範囲：ツールバーのみ、または貼り付けた HTML も。",
+        "disallowedFontFamilyBehavior": "一覧にない貼り付けフォントの扱い。",
+        "defaultFontFamily": "既定のフォント。",
+        "defaultFontSize": "既定のフォントサイズ。",
+        "uploadFile": "ファイルカードを挿入した直後にアップロードします。",
+        "uploadFileForSave": "`prepareContentForSave` の実行時に埋め込みファイルカードをアップロードします。",
+        "extraExtensions": "組み込み拡張の後に追加する TipTap 拡張。",
+        "showPreviewButton": "メニューバーにプレビューボタンを表示します。",
+        "onPreview": "プレビュー時に呼ばれます。false を返すと組み込みダイアログを表示しません。"
+      },
+      "lunarDatePicker": {
+        "todayLabel": "今日ボタンのラベル。",
+        "weekdayLabels": "日曜日から始まる曜日の見出し。",
+        "startDate": "範囲の開始日。",
+        "endDate": "範囲の終了日。"
+      },
+      "dateTimePicker": {
+        "includeSeconds": "秒の列を追加します。",
+        "format": "12 時間制または 24 時間制。",
+        "doneLabel": "完了ボタンのラベル。"
+      },
+      "emojiPicker": {
+        "onEmojiSelect": "選択した絵文字を渡して呼ばれます。",
+        "showCategoryNav": "カテゴリバーを表示します。",
+        "chrome": "`standalone` は独自のパネルを持ち、`embedded` は他の領域に収まります。"
+      },
+      "stickerPicker": {
+        "onStickerSelect": "選択したステッカーを渡して呼ばれます。",
+        "showPackNav": "ステッカーパックのバーを表示します。"
+      },
+      "musicPlayer": {
+        "playlist": "再生する曲のリスト。",
+        "autoPlay": "読み込み時に自動再生します。",
+        "showPlaylist": "プレーヤーの下にプレイリストを表示します。"
+      },
+      "clientOnly": {
+        "fallback": "サーバー側とハイドレーション前に表示する内容。"
+      },
+      "configProvider": {
+        "config": "すべての Underverse コンポーネントに適用するグローバル既定値。"
+      },
+      "languageSwitcherHeadless": {
+        "locales": "メニューに表示する言語の一覧。",
+        "currentLocale": "現在の言語コード。",
+        "onSwitch": "選択した言語コードを渡して呼ばれます。"
+      },
+      "tagInput": {
+        "placeholderWithTags": "タグ追加後のプレースホルダー。",
+        "hideSearchButton": "検索ボタンを非表示にします。",
+        "hideClearButton": "すべてクリアボタンを非表示にします。"
+      },
+      "fileUpload": {
+        "onUpload": "ファイルのアップロード後に呼ばれます。",
+        "uploadHandler": "実際のアップロードを行います。",
+        "maxSize": "最大ファイルサイズ（MB）。",
+        "maxFiles": "最大ファイル数。",
+        "accept": "受け付けるファイル形式。例：`.pdf,image/*`。",
+        "multiple": "複数ファイルを同時に選択できます。",
+        "showFileList": "選択したファイルの一覧を表示します。",
+        "dragDropText": "ドロップ領域内のテキスト。",
+        "browseText": "ファイル選択ボタンのラベル。",
+        "supportedFormatsText": "対応形式を説明するテキスト。",
+        "showTypeIcons": "ファイル形式ごとのアイコンを表示します。",
+        "allowPreview": "画像のプレビューを許可します。",
+        "initialFiles": "最初に表示するファイル。"
+      },
+      "translationProvider": {
+        "translations": "既定の翻訳とマージするカスタム翻訳。",
+        "i18n": "すべてのコンポーネント共通のラベル上書き。"
       }
     },
     "examples": {

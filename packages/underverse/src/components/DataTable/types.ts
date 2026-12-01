@@ -29,10 +29,10 @@ export type DataTableColumn<T> = {
   align?: "left" | "center" | "right";
   /** Header alignment for this column. Defaults to the table header alignment (`"center"` initially). */
   headerAlign?: "left" | "center" | "right";
-  /** Vị trí của icon sort/filter: "inline" (ngay sát text) hoặc "end" (cuối dòng). Mặc định là "end". */
+  /** Position of the sort/filter icons: "inline" (next to the text) or "end" (end of the cell). Default: "end". */
   iconPosition?: "inline" | "end";
   visible?: boolean; // default true
-  /** Cố định cột bên trái hoặc phải khi cuộn ngang */
+  /** Pin the column to the left or right while scrolling horizontally. */
   fixed?: "left" | "right";
 
   /** Advanced: Override auto-calculated colspan (defaults to number of leaf descendants) */
@@ -52,7 +52,7 @@ export type DataTableColumn<T> = {
 
 /** Configuration for a column color group in the visibility dropdown */
 export type ColumnColorGroup = {
-  /** Display label for this group (e.g. "Bắt buộc", "Tùy chọn") */
+  /** Display label for this group (e.g. "Required", "Optional") */
   label: string;
   /**
    * Optional override for the header cell text color of columns in this group.
@@ -137,15 +137,16 @@ export interface DataTableProps<T> {
   enableHeaderAlignToggle?: boolean;
   /** Uppercase all text displayed in table headers. Default: false */
   uppercaseHeader?: boolean;
-  striped?: boolean; // Bật/tắt màu nền sẽn kẽ cho các dòng
-  /** Hiển thị đường kẻ dọc ngăn cách giữa các cột */
+  /** Alternate row background colors. */
+  striped?: boolean;
+  /** Show vertical dividers between columns. */
   columnDividers?: boolean;
   className?: string;
-  /** Key để lưu pageSize vào localStorage. Nếu không cung cấp, pageSize sẽ không được persist */
+  /** localStorage key for persisting the page size. Without it, the page size is not remembered. */
   storageKey?: string;
-  /** Bật sticky header khi cuộn. Mặc định là false */
+  /** Keep the header visible while scrolling. Default: false */
   stickyHeader?: boolean;
-  /** Chiều cao tối đa của bảng khi bật stickyHeader (mặc định: 500px) */
+  /** Maximum table height when `stickyHeader` is on. Default: 500px */
   maxHeight?: number | string;
   /**
    * Horizontal sizing strategy for the table viewport.
@@ -154,7 +155,7 @@ export interface DataTableProps<T> {
    * - "fit": use fixed table layout and suppress horizontal scrolling
    */
   horizontalMode?: DataTableHorizontalMode;
-  /** Clip overflow của outer wrapper. Tắt khi cần cho phép shadow/focus ring tràn ra ngoài. */
+  /** Clip overflow on the outer wrapper. Turn off to let shadows or focus rings extend outside. */
   overflowHidden?: boolean;
   /** Enable OverlayScrollbars on table viewport. Default: false */
   useOverlayScrollbar?: boolean;
@@ -179,8 +180,8 @@ export interface DataTableProps<T> {
   /** Pagination variant: "default" (ellipsis) or "classic" (blocks of 10 with fast forward/backward) */
   paginationVariant?: "default" | "classic";
   /**
-   * Bật/tắt chế độ sắp xếp đa cột (khi bấm nhiều cột thì cột bấm trước được ưu tiên trước).
-   * Mặc định: true.
+   * Sort by several columns; columns clicked earlier take priority.
+   * Default: true.
    */
   multiSort?: boolean;
 }

@@ -632,7 +632,7 @@ const UEditor = React.forwardRef<UEditorRef, UEditorProps>(({
           formulaRangeSurfaceRef.current = node;
         }}
         className={cn(
-          "relative flex-1 overflow-x-auto overflow-y-auto scrollbar-thin [scrollbar-color:hsl(var(--border))_transparent]",
+          "relative flex-1 overflow-x-auto overflow-y-auto scrollbar-thin [scrollbar-color:var(--border)_transparent]",
           expandWideTables && "[&_.tableWrapper]:overflow-visible! [&_.tableWrapper]:pb-0!",
         )}
         style={{

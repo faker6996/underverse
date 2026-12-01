@@ -117,7 +117,6 @@ export default function MultiComboboxExample() {
       {/* Section 1: Basic */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">1</span>
           Basic Usage
         </h4>
         <MultiCombobox
@@ -137,7 +136,6 @@ export default function MultiComboboxExample() {
       {/* Section 2: With Icons & Descriptions */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">2</span>
           Icons & Descriptions
         </h4>
         <MultiCombobox
@@ -154,7 +152,6 @@ export default function MultiComboboxExample() {
       {/* Section 3: Grouped Options */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">3</span>
           Grouped Options
         </h4>
         <MultiCombobox
@@ -172,7 +169,6 @@ export default function MultiComboboxExample() {
       {/* Section 4: Error State */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-destructive/10 text-destructive flex items-center justify-center text-xs">4</span>
           Error State
         </h4>
         <MultiCombobox
@@ -190,7 +186,6 @@ export default function MultiComboboxExample() {
       {/* Section 5: Required validation */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-warning/10 text-warning flex items-center justify-center text-xs">5</span>
           Required Validation
         </h4>
         <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
@@ -211,7 +206,6 @@ export default function MultiComboboxExample() {
       {/* Section 6: Sizes */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">6</span>
           Sizes
         </h4>
         <div className="flex flex-wrap items-end gap-3">
@@ -224,7 +218,6 @@ export default function MultiComboboxExample() {
       {/* Section 7: Variants */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">7</span>
           Variants
         </h4>
         <div className="flex flex-wrap items-end gap-3">
@@ -237,7 +230,6 @@ export default function MultiComboboxExample() {
       {/* Section 8: Max Selected & Tags */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">8</span>
           Max Selected & Tags Limit
         </h4>
         <MultiCombobox
@@ -254,7 +246,6 @@ export default function MultiComboboxExample() {
       {/* Section 9: Long Names Overflow Test */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-destructive/10 text-destructive flex items-center justify-center text-xs">9</span>
           Long Names (Overflow Test)
         </h4>
         <MultiCombobox

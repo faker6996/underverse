@@ -27,9 +27,11 @@ import * as React from "react";
  */
 export interface GlobalI18nConfig {
   // ── Inputs / search ──────────────────────────────────────────────────────
-  /** Placeholder for search inputs inside dropdowns. Default: "Search..." */
+  /** Placeholder for search inputs (SearchInput and dropdown search fields). Default: "Search..." */
   searchPlaceholder?: string;
-  /** Placeholder shown on trigger button/input when nothing is selected. Default: "Select..." */
+  /** Accessible label for the SearchInput search button (`mode="button"`). Default: "Search" */
+  search?: string;
+  /** Placeholder shown on trigger button/input when nothing is selected (Combobox, SelectDropdown, etc.). Default: "Select..." */
   selectPlaceholder?: string;
   /** Placeholder for CategoryTreeSelect trigger when nothing is selected. Falls back to `selectPlaceholder`. */
   selectCategoryPlaceholder?: string;
@@ -53,11 +55,23 @@ export interface GlobalI18nConfig {
   tryDifferentSearch?: string;
 
   // ── Date / time ───────────────────────────────────────────────────────────
+  /** Placeholder for DateRangePicker when no range is selected. Default: "Select date range..." */
+  dateRangePlaceholder?: string;
+  /** Placeholder for LunarDateRangePicker when no lunar range is selected. Default: "Select lunar date range..." */
+  lunarDateRangePlaceholder?: string;
   /** "Today" button label in DatePicker / CalendarTimeline. Default: "Today" */
   today?: string;
-  /** "Clear" button label in DatePicker / TimePicker. Default: "Clear" */
+  /** "Clear" button label in DatePicker / TimePicker / MonthYearPicker. Default: "Clear" */
   clear?: string;
-  /** aria-label announced when a valid time is selected in TimePicker. Default: "Valid time selected" */
+  /** "Done" button label in MonthYearPicker. Default: "Done" */
+  done?: string;
+  /** "This Month" button label in MonthYearPicker. Default: "This Month" */
+  thisMonth?: string;
+  /** Column header label for "Month" in MonthYearPicker. Default: "Month" */
+  monthLabel?: string;
+  /** Column header label for "Year" in MonthYearPicker. Default: "Year" */
+  yearLabel?: string;
+  /** Message / aria-label shown when a valid time is selected in TimePicker. Default: "Valid time selected" */
   validTimeSelected?: string;
 
   // ── Dynamic / count labels ────────────────────────────────────────────────
@@ -101,8 +115,20 @@ export interface GlobalI18nConfig {
   decreaseValue?: string;
 
   // ── TimePicker ────────────────────────────────────────────────────────────
-  /** aria-label for the TimePicker trigger button. Default: "Select time" */
+  /** Default placeholder and aria-label for the TimePicker trigger button. Default: "Select time" */
   selectTime?: string;
+  /** Preset label for Morning (09:00) in TimePicker. Default: "Morning" */
+  timePresetMorning?: string;
+  /** Preset label for Afternoon (14:00) in TimePicker. Default: "Afternoon" */
+  timePresetAfternoon?: string;
+  /** Preset label for Evening (18:00) in TimePicker. Default: "Evening" */
+  timePresetEvening?: string;
+  /** Preset label for Night (21:00) in TimePicker. Default: "Night" */
+  timePresetNight?: string;
+  /** "Now" button label in TimePicker. Default: "Now" */
+  timeNow?: string;
+  /** Column header label for the AM/PM period selector in TimePicker. Default: "Period" */
+  periodLabel?: string;
   /** aria-label for the inline time text input. Default: "Edit time value" */
   editTimeValue?: string;
   /** aria-label for the editable selected-time display. Default: "Edit selected time" */
@@ -162,8 +188,12 @@ export interface GlobalI18nConfig {
   // ── Misc component labels ─────────────────────────────────────────────────
   /** aria-label for the ColorPicker trigger button. Default: "Open color picker" */
   openColorPicker?: string;
-  /** aria-label for the MonthYearPicker trigger button. Default: "Select month and year" */
+  /** Default placeholder and aria-label for the MonthYearPicker trigger button. Default: "Select month/year" */
   selectMonthYear?: string;
+  /** Default title for AccessDenied when `title` prop is not provided. Default: "Access Restricted" */
+  accessDeniedTitle?: string;
+  /** Default description for AccessDenied when `description` prop is not provided. Default: "You do not have permission to access this area." */
+  accessDeniedDescription?: string;
   /** aria-label for the minimum-value thumb on a Slider. Default: "Minimum value" */
   minimumValue?: string;
   /** aria-label for the maximum-value thumb on a Slider. Default: "Maximum value" */

@@ -57,7 +57,7 @@ export default function SwitchExample() {
       {/* Sizes */}
       <div className="space-y-2">
         <p className="text-sm font-medium">Sizes</p>
-        <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Switch checked={checked3} onCheckedChange={setChecked3} size="sm" label="Small" />
           <Switch checked={checked3} onCheckedChange={setChecked3} size="md" label="Medium" />
           <Switch checked={checked3} onCheckedChange={setChecked3} size="lg" label="Large" />
@@ -67,7 +67,7 @@ export default function SwitchExample() {
       {/* Variants */}
       <div className="space-y-2">
         <p className="text-sm font-medium">Variants</p>
-        <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Switch checked={checked4} onCheckedChange={setChecked4} variant="default" label="Default" />
           <Switch checked={true} onCheckedChange={() => {}} variant="success" label="Success" />
           <Switch checked={true} onCheckedChange={() => {}} variant="warning" label="Warning" />
@@ -78,7 +78,7 @@ export default function SwitchExample() {
       {/* Disabled */}
       <div className="space-y-2">
         <p className="text-sm font-medium">Disabled</p>
-        <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Switch checked={false} onCheckedChange={() => {}} disabled label="Disabled (Off)" />
           <Switch checked={true} onCheckedChange={() => {}} disabled label="Disabled (On)" />
         </div>

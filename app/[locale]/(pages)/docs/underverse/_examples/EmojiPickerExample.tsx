@@ -314,7 +314,7 @@ export default function EmojiPickerExample() {
       <style dangerouslySetInnerHTML={{ __html: `
         .emoji-input-editable:empty:before {
           content: attr(placeholder);
-          color: hsl(var(--muted-foreground));
+          color: var(--muted-foreground);
           opacity: 0.6;
           pointer-events: none;
         }

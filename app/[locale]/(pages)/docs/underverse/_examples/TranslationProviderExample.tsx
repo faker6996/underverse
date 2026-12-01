@@ -159,7 +159,7 @@ function MyPage() {
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Supported Locales</h3>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm border rounded-lg">
+          <table className="min-w-full text-sm border border-border/60 rounded-lg">
             <thead className="bg-muted">
               <tr>
                 <th className="px-4 py-2 text-left">Locale</th>
@@ -169,25 +169,25 @@ function MyPage() {
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2 font-mono">en</td>
                 <td className="px-4 py-2">English</td>
                 <td className="px-4 py-2">🇺🇸</td>
                 <td className="px-4 py-2">Select a date</td>
               </tr>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2 font-mono">vi</td>
                 <td className="px-4 py-2">Tiếng Việt</td>
                 <td className="px-4 py-2">🇻🇳</td>
                 <td className="px-4 py-2">Chọn ngày</td>
               </tr>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2 font-mono">ko</td>
                 <td className="px-4 py-2">한국어</td>
                 <td className="px-4 py-2">🇰🇷</td>
                 <td className="px-4 py-2">날짜 선택</td>
               </tr>
-              <tr className="border-t">
+              <tr className="border-t border-border/60">
                 <td className="px-4 py-2 font-mono">ja</td>
                 <td className="px-4 py-2">日本語</td>
                 <td className="px-4 py-2">🇯🇵</td>

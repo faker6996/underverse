@@ -337,6 +337,59 @@ Supported locales:
 
 For a `next-intl` application, mount `NextIntlAdapter` inside `NextIntlClientProvider`. The adapter reads the active locale and messages, then falls back to the package's built-in locale messages for missing component strings.
 
+### Global flat i18n overrides (`i18n` prop)
+
+Pass `i18n` (`GlobalI18nConfig`) to `UnderverseNextIntlProvider` or `TranslationProvider` to localize built-in component defaults (component-level props such as `placeholder` or `title` always take precedence):
+
+```tsx
+<UnderverseNextIntlProvider
+  i18n={{
+    selectPlaceholder: "Chọn...",
+    searchPlaceholder: "Tìm kiếm…",
+    search: "Tìm kiếm",
+    dateRangePlaceholder: "Chọn khoảng ngày...",
+    lunarDateRangePlaceholder: "Chọn khoảng ngày âm lịch...",
+    selectTime: "Chọn thời gian",
+    timePresetMorning: "Sáng",
+    timePresetAfternoon: "Chiều",
+    timePresetEvening: "Tối",
+    timePresetNight: "Đêm",
+    timeNow: "Hiện tại",
+    periodLabel: "Buổi",
+    validTimeSelected: "Thời gian hợp lệ",
+    selectMonthYear: "Chọn tháng/năm",
+    monthLabel: "Tháng",
+    yearLabel: "Năm",
+    thisMonth: "Tháng này",
+    clear: "Xóa",
+    done: "Xong",
+    accessDeniedTitle: "Quyền truy cập bị hạn chế",
+    accessDeniedDescription: "Bạn không có quyền truy cập khu vực này.",
+  }}
+>
+  {children}
+</UnderverseNextIntlProvider>
+```
+
+### Custom link component (`next/link`)
+
+`Breadcrumb` renders native `<a>` tags by default so it stays SSR-safe without runtime `require("next/link")` calls. To use Next.js client-side routing globally, pass `linkComponent` via `UnderverseConfigProvider` (or per-instance via `<Breadcrumb linkComponent={Link} />`):
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { UnderverseConfigProvider } from "@underverse-ui/underverse";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <UnderverseConfigProvider config={{ linkComponent: Link }}>
+      {children}
+    </UnderverseConfigProvider>
+  );
+}
+```
+
 ## Optional integrations
 
 Install and configure only the integrations used by your application:

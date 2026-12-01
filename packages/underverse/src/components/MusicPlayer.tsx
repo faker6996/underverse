@@ -402,7 +402,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
           width: 16px;
           height: 16px;
           border-radius: 50%;
-          background: hsl(var(--primary));
+          background: var(--primary);
           cursor: pointer;
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
@@ -411,14 +411,14 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
           width: 16px;
           height: 16px;
           border-radius: 50%;
-          background: hsl(var(--primary));
+          background: var(--primary);
           cursor: pointer;
           border: none;
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
 
         .underverse-music-player input[type="range"]::-webkit-slider-runnable-track {
-          background: linear-gradient(to right, hsl(var(--primary)) var(--progress, 0%), hsl(var(--muted)) var(--progress, 0%));
+          background: linear-gradient(to right, var(--primary) var(--progress, 0%), var(--muted) var(--progress, 0%));
         }
       `}</style>
     </div>
