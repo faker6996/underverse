@@ -75,7 +75,7 @@ const SIZE_STYLES: Record<Size, { label: string; desc: string; icon: string; ava
 const BADGE_VARIANTS = {
   default: "bg-muted text-muted-foreground",
   success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning-foreground",
+  warning: "bg-warning-soft text-warning-foreground dark:text-warning",
   error: "bg-destructive-soft text-destructive",
   info: "bg-info-soft text-info",
 };

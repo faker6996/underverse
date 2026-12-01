@@ -319,7 +319,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
           onMouseLeave={() => setIsHovering(false)}
         >
           {/* Track background */}
-          <div className={cn("w-full bg-secondary relative overflow-hidden shadow-inner", trackRadiusClass, sizeStyles.track, trackClassName)}>
+          <div className={cn("w-full bg-muted-foreground/20 relative overflow-hidden shadow-inner", trackRadiusClass, sizeStyles.track, trackClassName)}>
             {/* Progress fill */}
             {isRange ? (
               <div

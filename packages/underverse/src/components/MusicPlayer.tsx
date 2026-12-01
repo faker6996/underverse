@@ -318,7 +318,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
         <div className="flex items-center justify-center gap-4 mb-6">
           <button
             onClick={playPrevious}
-            className={cn("w-12 h-12 flex items-center justify-center bg-secondary hover:bg-secondary/80 transition-colors text-secondary-foreground", transportRadiusClass)}
+            className={cn("w-12 h-12 flex items-center justify-center bg-muted hover:bg-accent transition-colors text-foreground", transportRadiusClass)}
           >
             <SkipBack size={24} />
           </button>
@@ -330,7 +330,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
           </button>
           <button
             onClick={playNext}
-            className={cn("w-12 h-12 flex items-center justify-center bg-secondary hover:bg-secondary/80 transition-colors text-secondary-foreground", transportRadiusClass)}
+            className={cn("w-12 h-12 flex items-center justify-center bg-muted hover:bg-accent transition-colors text-foreground", transportRadiusClass)}
           >
             <SkipForward size={24} />
           </button>
@@ -356,7 +356,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
         <div className="flex justify-center">
           <button
             onClick={() => setShowPlaylist(!showPlaylist)}
-            className={cn("flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/80 text-secondary-foreground transition-colors", controlRadiusClass)}
+            className={cn("flex items-center gap-2 px-4 py-2 bg-muted hover:bg-accent text-foreground transition-colors", controlRadiusClass)}
           >
             {showPlaylist ? <X size={20} /> : <List size={20} />}
             <span>{showPlaylist ? "Hide Playlist" : "Show Playlist"}</span>
@@ -377,7 +377,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
                   className={cn(
                     "flex items-center gap-3 p-3 cursor-pointer transition-all",
                     itemRadiusClass,
-                    index === currentSongIndex ? "bg-primary/20 border border-primary shadow-lg" : "bg-secondary/30 hover:bg-secondary/50",
+                    index === currentSongIndex ? "bg-primary/20 border border-primary shadow-lg" : "bg-muted/60 hover:bg-muted",
                   )}
                 >
                   <div className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-semibold">

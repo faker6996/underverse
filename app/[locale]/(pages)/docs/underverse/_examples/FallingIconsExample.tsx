@@ -231,7 +231,7 @@ export default function FallingIconsExample() {
                 className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   glowEnabled
                     ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                    : "bg-muted text-foreground hover:bg-accent"
                 }`}
               >
                 Glow {glowEnabled ? "ON" : "OFF"}
@@ -241,7 +241,7 @@ export default function FallingIconsExample() {
                 className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   trailEnabled
                     ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                    : "bg-muted text-foreground hover:bg-accent"
                 }`}
               >
                 Trail {trailEnabled ? "ON" : "OFF"}
@@ -253,7 +253,7 @@ export default function FallingIconsExample() {
           <div className="space-y-2 md:col-span-2">
             <label className="text-sm font-medium">Custom Image</label>
             <div className="flex items-center gap-3">
-              <label className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-secondary text-secondary-foreground hover:bg-secondary/80 cursor-pointer">
+              <label className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-muted text-foreground hover:bg-accent cursor-pointer">
                 Upload Image
                 <input
                   type="file"
@@ -290,7 +290,7 @@ export default function FallingIconsExample() {
             setTrailEnabled(false);
             clearImage();
           }}
-          className="w-full px-4 py-2 rounded-md text-sm font-medium transition-colors bg-secondary text-secondary-foreground hover:bg-secondary/80"
+          className="w-full px-4 py-2 rounded-md text-sm font-medium transition-colors bg-muted text-foreground hover:bg-accent"
         >
           Reset to Default
         </button>

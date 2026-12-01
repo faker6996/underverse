@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { cn } from "../utils/cn";
-import { Activity } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { loading, type LoadingState } from "../utils/loading";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
@@ -55,7 +55,7 @@ export const GlobalLoading: React.FC<GlobalLoadingProps> = ({ className, backdro
         aria-live="assertive"
         aria-busy
       >
-        <Activity className="w-6 h-6 animate-spin text-primary-background" aria-hidden />
+        <Loader2 className="w-6 h-6 animate-spin text-primary" aria-hidden />
         {state.text && <span className="text-base font-medium text-foreground">{state.text}</span>}
       </div>
     </div>
@@ -74,7 +74,7 @@ export const PageLoading: React.FC<PageLoadingProps> = ({ message, className }) 
   return (
     <div className={cn("min-h-screen flex items-center justify-center bg-background", className)}>
       <div className="text-center space-y-4">
-        <Activity className="w-8 h-8 animate-spin text-primary mx-auto" />
+        <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
         <div>
           <p className="text-lg font-medium text-foreground">{defaultMessage}</p>
           <p className="text-sm text-muted-foreground mt-2">{t("pleaseWait")}</p>
@@ -104,7 +104,7 @@ export const InlineLoading: React.FC<InlineLoadingProps> = ({ isLoading, text, c
 
   return (
     <div className={cn("flex items-center justify-center space-x-2", className)}>
-      <Activity className={cn("animate-spin text-primary", sizeClasses[size])} />
+      <Loader2 className={cn("animate-spin text-primary", sizeClasses[size])} />
       {text && <span className="text-sm text-muted-foreground animate-pulse">{text}</span>}
     </div>
   );
@@ -133,7 +133,7 @@ export const ButtonLoading: React.FC<ButtonLoadingProps> = ({ isLoading, childre
     <div className={cn("relative inline-block", isLoading && "cursor-not-allowed", className)}>
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <Activity className="w-4 h-4 animate-spin text-primary-foreground" />
+          <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" />
           {loadingText && <span className="ml-2 text-sm">{loadingText}</span>}
         </div>
       )}

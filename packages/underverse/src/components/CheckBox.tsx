@@ -42,7 +42,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             "hover:shadow-sm active:scale-95",
             isChecked
               ? "bg-primary border-primary shadow-md text-primary-foreground"
-              : "bg-background border-input hover:border-accent-foreground/30 hover:bg-accent/10",
+              : "bg-background border-muted-foreground/70 hover:border-foreground/70 hover:bg-accent/10",
             className,
           )}
         >

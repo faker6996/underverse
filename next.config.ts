@@ -85,10 +85,9 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/((?!images).*)",
-        headers: [
-          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
-          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-        ],
+        // No Cross-Origin-Embedder-Policy: nothing needs cross-origin isolation, and
+        // `require-corp` blocks the sticker CDN and demo avatars that send no CORP header.
+        headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }],
       },
       {
         // Long-cache FFmpeg WASM assets to reduce bandwidth

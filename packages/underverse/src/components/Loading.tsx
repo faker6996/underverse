@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { cn } from "../utils/cn";
-import { Activity } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 /** Public props for the `LoadingSpinner` component. */
 interface LoadingSpinnerProps {
@@ -29,7 +29,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   };
 
   return (
-    <Activity 
+    <Loader2 
       className={cn(
         'animate-spin',
         sizeClasses[size],

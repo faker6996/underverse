@@ -76,7 +76,9 @@ export const Avatar = React.memo(function Avatar({
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.avatar?.borderMode ?? globalConfig.borderMode;
   const avatarRadiusClass = resolvedBorderMode ? getSwitchBorderRadiusClass(resolvedBorderMode) : "rounded-full";
-  const hasValidSrc = !!(src && src.trim().length > 0);
+  const [imageFailed, setImageFailed] = React.useState(false);
+  React.useEffect(() => setImageFailed(false), [src]);
+  const hasValidSrc = !!(src && src.trim().length > 0) && !imageFailed;
   const fallbackText = (fallback || "?").trim().charAt(0).toUpperCase() || "?";
 
   return (
@@ -101,6 +103,7 @@ export const Avatar = React.memo(function Avatar({
             decoding="async"
             draggable={false}
             fetchPriority={imageFetchPriority}
+            onError={() => setImageFailed(true)}
             className="h-full w-full object-cover"
           />
         )}

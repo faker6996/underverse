@@ -83,12 +83,12 @@
   --info-foreground: oklch(98.5% 0 0);
 
   /* Soft variants (derived automatically) */
-  --primary-soft: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --secondary-soft: color-mix(in oklch, var(--secondary) 12%, var(--background));
-  --success-soft: color-mix(in oklch, var(--success) 12%, var(--background));
-  --warning-soft: color-mix(in oklch, var(--warning) 14%, var(--background));
-  --info-soft: color-mix(in oklch, var(--info) 12%, var(--background));
-  --destructive-soft: color-mix(in oklch, var(--destructive) 12%, var(--background));
+  --primary-soft: color-mix(in oklab, var(--primary) 12%, var(--background));
+  --secondary-soft: color-mix(in oklab, var(--secondary) 12%, var(--background));
+  --success-soft: color-mix(in oklab, var(--success) 12%, var(--background));
+  --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--background));
+  --info-soft: color-mix(in oklab, var(--info) 12%, var(--background));
+  --destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--background));
 
   /* Shadows */
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -155,12 +155,12 @@
   --info-foreground: oklch(18% 0.02 var(--neutral-h));
 
   /* Soft variants (derived automatically) */
-  --primary-soft: color-mix(in oklch, var(--primary) 16%, var(--background));
-  --secondary-soft: color-mix(in oklch, var(--secondary) 16%, var(--background));
-  --success-soft: color-mix(in oklch, var(--success) 16%, var(--background));
-  --warning-soft: color-mix(in oklch, var(--warning) 18%, var(--background));
-  --info-soft: color-mix(in oklch, var(--info) 16%, var(--background));
-  --destructive-soft: color-mix(in oklch, var(--destructive) 16%, var(--background));
+  --primary-soft: color-mix(in oklab, var(--primary) 16%, var(--background));
+  --secondary-soft: color-mix(in oklab, var(--secondary) 16%, var(--background));
+  --success-soft: color-mix(in oklab, var(--success) 16%, var(--background));
+  --warning-soft: color-mix(in oklab, var(--warning) 18%, var(--background));
+  --info-soft: color-mix(in oklab, var(--info) 16%, var(--background));
+  --destructive-soft: color-mix(in oklab, var(--destructive) 16%, var(--background));
 
   /* Shadows cho dark: "mềm" + ít gắt */
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);

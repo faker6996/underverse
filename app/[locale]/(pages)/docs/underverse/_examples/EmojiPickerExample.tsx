@@ -9,7 +9,7 @@ import { Tabs } from "@/components/ui/Tab";
 import { PropsDocsTable, type PropsRow } from "./PropsDocsTabPattern";
 import { Smile, Send, Trash2 } from "lucide-react";
 import { cn } from "@/packages/underverse/src/utils/cn";
-import { getEmojiUnifiedCode } from "@/packages/underverse/src/components/emoji-ui";
+import { getEmojiImageUrl, getEmojiUnifiedCode } from "@/packages/underverse/src/components/emoji-ui";
 
 interface ChatMessage {
   id: string;
@@ -40,7 +40,8 @@ export const EmojiText: React.FC<{ text: string }> = ({ text }) => {
           return (
             <Image
               key={index}
-              src={`/emojis/${unified}.png`}
+              src={getEmojiImageUrl(unified)}
+              unoptimized
               alt={part}
               title={part}
               width={22}
@@ -173,7 +174,7 @@ export default function EmojiPickerExample() {
             if (/\p{Extended_Pictographic}/u.test(part)) {
               const unified = getEmojiUnifiedCode(part);
               const img = document.createElement("img");
-              img.src = `/emojis/${unified}.png`;
+              img.src = getEmojiImageUrl(unified);
               img.alt = part;
               img.className = "inline-block h-5.5 w-5.5 mx-0.5 align-middle object-contain";
               frag.appendChild(img);
@@ -250,7 +251,7 @@ export default function EmojiPickerExample() {
 
   const handleEmojiSelect = (emoji: string) => {
     const unified = getEmojiUnifiedCode(emoji);
-    const imgHtml = `<img src="/emojis/${unified}.png" alt="${emoji}" class="inline-block h-5.5 w-5.5 mx-0.5 align-middle object-contain" />`;
+    const imgHtml = `<img src="${getEmojiImageUrl(unified)}" alt="${emoji}" class="inline-block h-5.5 w-5.5 mx-0.5 align-middle object-contain" />`;
     
     const inputEl = inputRef.current;
     if (!inputEl) return;

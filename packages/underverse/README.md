@@ -161,12 +161,12 @@ Underverse uses semantic Tailwind tokens. Applications that already use shadcn-s
   --border: oklch(0.7 0.01 255 / 22%);
   --input: oklch(0.7 0.01 255 / 30%);
   --ring: color-mix(in oklch, var(--primary) 70%, var(--background));
-  --primary-soft: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --secondary-soft: color-mix(in oklch, var(--secondary) 12%, var(--background));
-  --destructive-soft: color-mix(in oklch, var(--destructive) 12%, var(--background));
-  --success-soft: color-mix(in oklch, var(--success) 12%, var(--background));
-  --warning-soft: color-mix(in oklch, var(--warning) 14%, var(--background));
-  --info-soft: color-mix(in oklch, var(--info) 12%, var(--background));
+  --primary-soft: color-mix(in oklab, var(--primary) 12%, var(--background));
+  --secondary-soft: color-mix(in oklab, var(--secondary) 12%, var(--background));
+  --destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--background));
+  --success-soft: color-mix(in oklab, var(--success) 12%, var(--background));
+  --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--background));
+  --info-soft: color-mix(in oklab, var(--info) 12%, var(--background));
   --input-focus: var(--ring);
   --input-disabled: var(--muted);
   --input-invalid: var(--destructive);

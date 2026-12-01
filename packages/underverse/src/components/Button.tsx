@@ -3,7 +3,7 @@
 import React, { forwardRef, useCallback, useRef, useState } from "react";
 import { VARIANT_STYLES_BTN, SIZE_STYLES_BTN } from "../constants/button";
 import { cn } from "../utils/cn";
-import { Activity } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import { formControlSizeStyles } from "../constants/form-control-size";
@@ -86,7 +86,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const globalConfig = useUnderverseUIConfig();
     const resolvedBorderMode = borderMode ?? globalConfig.button?.borderMode ?? "full";
 
-    const SpinnerIcon = Spinner ?? Activity;
+    const SpinnerIcon = Spinner ?? Loader2;
     const [locked, setLocked] = useState(false);
     const lockTimer = useRef<NodeJS.Timeout | null>(null);
 

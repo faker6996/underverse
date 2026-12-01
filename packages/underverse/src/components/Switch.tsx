@@ -57,19 +57,19 @@ export const Switch: React.FC<SwitchProps> = ({
   const variantClasses = {
     default: {
       active: "bg-primary border-primary",
-      inactive: "bg-input border-input",
+      inactive: "bg-muted border-muted-foreground/60",
     },
     success: {
       active: "bg-success border-success",
-      inactive: "bg-input border-input",
+      inactive: "bg-muted border-muted-foreground/60",
     },
     warning: {
       active: "bg-warning border-warning",
-      inactive: "bg-input border-input",
+      inactive: "bg-muted border-muted-foreground/60",
     },
     danger: {
       active: "bg-destructive border-destructive",
-      inactive: "bg-input border-input",
+      inactive: "bg-muted border-muted-foreground/60",
     },
   } as const;
 
