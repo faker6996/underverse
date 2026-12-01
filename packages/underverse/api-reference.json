@@ -1,8 +1,8 @@
 {
   "package": "@underverse-ui/underverse",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "sourceEntry": "src/index.ts",
-  "totalExports": 292,
+  "totalExports": 296,
   "exports": [
     {
       "name": "*",
@@ -94,6 +94,13 @@
       "aliasOf": "Badge"
     },
     {
+      "name": "BadgeProps",
+      "kind": "type",
+      "source": "./components/Badge",
+      "reexport": true,
+      "local": false
+    },
+    {
       "name": "BORDER_MODE_DOCS_TYPE",
       "kind": "value",
       "source": "./utils/radius",
@@ -149,6 +156,20 @@
       "reexport": true,
       "local": false,
       "aliasOf": "default"
+    },
+    {
+      "name": "BreadcrumbItem",
+      "kind": "type",
+      "source": "./components/Breadcrumb",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "BreadcrumbProps",
+      "kind": "type",
+      "source": "./components/Breadcrumb",
+      "reexport": true,
+      "local": false
     },
     {
       "name": "Button",
@@ -1121,6 +1142,13 @@
     {
       "name": "NotificationBadge",
       "kind": "value",
+      "source": "./components/Badge",
+      "reexport": true,
+      "local": false
+    },
+    {
+      "name": "NotificationBadgeProps",
+      "kind": "type",
       "source": "./components/Badge",
       "reexport": true,
       "local": false
