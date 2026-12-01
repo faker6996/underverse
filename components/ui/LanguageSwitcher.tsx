@@ -68,9 +68,9 @@ export default function LanguageSwitcher() {
           }
           setIsOpen(next);
         }}
-        className="bg-muted hover:bg-accent"
+        className="h-9 w-9 rounded-lg bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground md:h-9 md:w-9"
       >
-        <Globe className="h-5 w-5" />
+        <Globe className="h-4 w-4" />
       </Button>
 
       {isOpen && (

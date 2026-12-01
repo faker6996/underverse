@@ -122,7 +122,7 @@
       "freeRelease": "공개 MIT 릴리스 · v{version}",
       "availableStatus": "설치 가능",
       "installTitle": "Underverse Free 설치",
-      "installDescription": "공개 2.0.23 릴리스를 명시적으로 설치하여 프로젝트가 문서화된 MIT 패키지 범위를 유지하도록 합니다.",
+      "installDescription": "이 문서와 같은 {version} 버전을 지정해 설치합니다.",
       "firstComponentTitle": "첫 컴포넌트 렌더링",
       "firstComponentDescription": "Free 패키지 엔트리에서 컴포넌트를 가져와 애플리케이션의 스타일 및 프로바이더와 조합하세요.",
       "features": {
@@ -133,7 +133,6 @@
       "componentsTitle": "컴포넌트 카탈로그",
       "componentsDescription": "작업별로 라이브러리를 탐색하세요. 각 페이지에는 실제 데모, import 경로, 사용 지침, 소스 링크가 있습니다.",
       "categoryCount": "컴포넌트 {count}개",
-      "componentDescription": "{name}은(는) {category} 모음에 속합니다. 실제 예제와 통합 방식, 구현 참고 사항을 확인하세요.",
       "components": "컴포넌트",
       "status": {
         "stable": "안정",
@@ -345,204 +344,267 @@
         "usageComment": "프로젝트에서 사용"
       },
       "button": {
-        "title": "Button"
+        "title": "Button",
+        "summary": "로딩, 아이콘, 중복 클릭 방지를 지원하는 12가지 변형의 버튼."
       },
       "badge": {
-        "title": "Badge"
+        "title": "Badge",
+        "summary": "상태, 개수, 삭제 가능한 태그를 위한 작은 라벨."
       },
       "avatar": {
-        "title": "Avatar"
+        "title": "Avatar",
+        "summary": "이니셜 대체 표시와 상태 점을 지원하는 사용자 이미지."
       },
       "breadcrumb": {
-        "title": "Breadcrumb"
+        "title": "Breadcrumb",
+        "summary": "긴 경로를 접어 주는 경로 내비게이션."
       },
       "card": {
-        "title": "Card"
+        "title": "Card",
+        "summary": "헤더, 푸터, 호버 상태를 갖춘 콘텐츠 컨테이너."
       },
       "checkbox": {
-        "title": "Checkbox"
+        "title": "Checkbox",
+        "summary": "라벨과 제어/비제어 모드를 지원하는 접근성 체크박스."
       },
       "textarea": {
-        "title": "Textarea"
+        "title": "Textarea",
+        "summary": "글자 수 카운터와 크기 조절을 지원하는 여러 줄 입력."
       },
       "modal": {
-        "title": "Modal"
+        "title": "Modal",
+        "summary": "포커스 가두기, 여러 크기, 키보드 닫기를 지원하는 대화상자."
       },
       "tabs": {
-        "title": "Tabs"
+        "title": "Tabs",
+        "summary": "밑줄, 필, 카드, 세로 스타일의 탭."
       },
       "toast": {
         "title": "Toast",
-        "description": "아래 버튼을 클릭하면 토스트가 표시됩니다."
+        "description": "아래 버튼을 클릭하면 토스트가 표시됩니다.",
+        "summary": "동작 버튼, 카운트다운, 쌓기를 지원하는 짧은 알림."
       },
       "imports": {
         "title": "임포트 경로",
         "orInternalImport": "또는 프로젝트 내부에서 가져오기"
       },
       "alert": {
-        "title": "Alert (with i18n)"
+        "title": "Alert",
+        "summary": "정보, 성공, 경고, 오류를 위한 인라인 메시지."
       },
       "accessDenied": {
-        "title": "AccessDenied"
+        "title": "AccessDenied",
+        "summary": "권한이 없을 때 쓰는 기본 403 페이지."
       },
       "clientOnly": {
-        "title": "ClientOnly"
+        "title": "ClientOnly",
+        "summary": "브라우저에서만 자식을 렌더링하고 서버에서는 대체 내용을 보여 줍니다."
       },
       "loading": {
-        "title": "Loading / GlobalLoading"
+        "title": "Loading / GlobalLoading",
+        "summary": "스피너, 점, 바, 전체 화면 로딩 오버레이."
       },
       "tooltip": {
-        "title": "Tooltip"
+        "title": "Tooltip",
+        "summary": "호버나 포커스 시 표시되는 짧은 힌트. 위치와 지연을 조절합니다."
       },
       "popover": {
-        "title": "Popover"
+        "title": "Popover",
+        "summary": "트리거에 붙어 위치를 알아서 맞추는 플로팅 패널."
       },
       "sheet": {
-        "title": "Sheet"
+        "title": "Sheet",
+        "summary": "스냅 지점과 크기 조절을 지원하는 측면·하단 드로어."
       },
       "switch": {
-        "title": "Switch"
+        "title": "Switch",
+        "summary": "여러 크기와 의미 색상을 지원하는 켜기/끄기 스위치."
       },
       "slider": {
-        "title": "Slider"
+        "title": "Slider",
+        "summary": "툴팁과 단계를 지원하는 단일 값 또는 범위 슬라이더."
       },
       "overlayControls": {
-        "title": "OverlayControls"
+        "title": "OverlayControls",
+        "summary": "동영상과 라이브 스트림용 자동 숨김 재생 컨트롤."
       },
       "radioGroup": {
-        "title": "RadioGroup"
+        "title": "RadioGroup",
+        "summary": "라디오, 카드, 버튼 형태로 목록에서 하나를 선택합니다."
       },
       "scrollArea": {
-        "title": "ScrollArea"
+        "title": "ScrollArea",
+        "summary": "스타일이 적용된 오버레이 스크롤바를 쓰는 스크롤 영역."
       },
       "table": {
-        "title": "Table"
+        "title": "Table",
+        "summary": "작고 정적인 데이터를 위한 기본 표 구성 요소."
       },
       "progress": {
-        "title": "Progress"
+        "title": "Progress",
+        "summary": "선형, 원형, 단계형 진행 표시기."
       },
       "skeleton": {
-        "title": "Skeleton"
+        "title": "Skeleton",
+        "summary": "데이터 로딩 중 레이아웃을 유지하는 자리 표시 도형."
       },
       "carousel": {
-        "title": "Carousel"
+        "title": "Carousel",
+        "summary": "자동 재생, 3D 효과, 썸네일을 지원하는 슬라이드 캐러셀."
       },
       "dropdownMenu": {
-        "title": "DropdownMenu"
+        "title": "DropdownMenu",
+        "summary": "아이콘, 단축키, 위험 항목을 지원하는 동작 메뉴."
       },
       "combobox": {
-        "title": "Combobox"
+        "title": "Combobox",
+        "summary": "긴 목록이나 서버 필터링 옵션을 위한 검색형 선택 상자."
       },
       "multiCombobox": {
-        "title": "MultiCombobox"
+        "title": "MultiCombobox",
+        "summary": "선택 항목을 태그로 보여 주는 검색형 다중 선택."
       },
       "section": {
-        "title": "Section"
+        "title": "Section",
+        "summary": "여백, 배경 변형, 안쪽 컨테이너를 갖춘 페이지 섹션."
       },
       "grid": {
-        "title": "Grid"
+        "title": "Grid",
+        "summary": "스팬, 영역, 반응형 열을 지원하는 CSS 그리드 레이아웃 도우미."
       },
       "list": {
-        "title": "List"
+        "title": "List",
+        "summary": "아바타, 배지, 동작, 접을 수 있는 행을 지원하는 목록."
       },
       "watermark": {
-        "title": "Watermark"
+        "title": "Watermark",
+        "summary": "콘텐츠 위에 반복되는 텍스트·이미지 워터마크."
       },
       "timeline": {
-        "title": "Timeline"
+        "title": "Timeline",
+        "summary": "활동, 단계, 이력을 위한 세로 타임라인."
       },
       "smartImage": {
-        "title": "SmartImage"
+        "title": "SmartImage",
+        "summary": "비율, 대체 이미지, Next.js 최적화를 지원하는 이미지."
       },
       "fallingIcons": {
-        "title": "FallingIcons"
+        "title": "FallingIcons",
+        "summary": "바람, 빛 번짐, 잔상을 지원하는 장식용 떨어지는 아이콘."
       },
       "musicPlayer": {
-        "title": "음악 플레이어"
+        "title": "음악 플레이어",
+        "summary": "재생 목록이 있는 간단한 오디오 플레이어."
       },
       "categoryTreeSelect": {
-        "title": "CategoryTreeSelect"
+        "title": "CategoryTreeSelect",
+        "summary": "중첩된 카테고리 트리에서 하나 또는 여러 항목을 선택합니다."
       },
       "imageUpload": {
-        "title": "ImageUpload"
+        "title": "ImageUpload",
+        "summary": "미리보기를 지원하는 드래그 앤 드롭 이미지 업로드."
       },
       "fileUpload": {
-        "title": "파일 업로드"
+        "title": "파일 업로드",
+        "summary": "형식·크기 제한, 진행률, 파일 목록을 지원하는 파일 업로드."
       },
       "notificationModal": {
-        "title": "NotificationModal (with i18n)"
+        "title": "NotificationModal",
+        "summary": "링크 열기 동작이 있는 단일 알림 상세 대화상자."
       },
       "dataTable": {
-        "title": "DataTable (with i18n)"
+        "title": "DataTable",
+        "summary": "그룹 헤더, 고정 열, 필터, 가상화를 지원하는 데이터 그리드."
       },
       "input": {
-        "title": "Input (with i18n)"
+        "title": "Input",
+        "summary": "유효성 상태를 지원하는 텍스트, 검색, 비밀번호, 숫자 입력 필드."
       },
       "tagInput": {
-        "title": "TagInput"
+        "title": "TagInput",
+        "summary": "입력한 텍스트를 태그로 만들고 개수 제한과 검색을 지원합니다."
       },
       "ueditor": {
-        "title": "UEditor"
+        "title": "UEditor",
+        "summary": "표, 수식, 이미지, 스프레드시트 붙여넣기를 지원하는 리치 텍스트 에디터."
       },
       "dateTimePicker": {
-        "title": "DateTimePicker"
+        "title": "DateTimePicker",
+        "summary": "하나의 팝오버에서 날짜와 시간을 선택합니다."
       },
       "lunarDatePicker": {
-        "title": "LunarDatePicker"
+        "title": "LunarDatePicker",
+        "summary": "양력과 함께 음력 날짜를 보여 주는 날짜 선택기."
       },
       "datePicker": {
-        "title": "DatePicker (with i18n)"
+        "title": "DatePicker",
+        "summary": "최소/최대 제한을 지원하는 날짜 및 기간 선택기."
       },
       "calendar": {
-        "title": "Calendar"
+        "title": "Calendar",
+        "summary": "이벤트, 공휴일, 범위 선택을 지원하는 월간·주간 달력."
       },
       "calendarTimeline": {
-        "title": "CalendarTimeline"
+        "title": "CalendarTimeline",
+        "summary": "드래그, 크기 조절, 충돌 확인을 지원하는 리소스 일정 타임라인."
       },
       "timePicker": {
-        "title": "TimePicker"
+        "title": "TimePicker",
+        "summary": "스크롤 휠, 프리셋, 허용 범위를 지원하는 시간 선택기."
       },
       "monthYearPicker": {
-        "title": "MonthYearPicker"
+        "title": "MonthYearPicker",
+        "summary": "스크롤 휠 방식의 월·연도 선택기."
       },
       "colorPicker": {
-        "title": "ColorPicker"
+        "title": "ColorPicker",
+        "summary": "HEX, RGB, HSL, 투명도, 최근 색상을 지원하는 색상 선택기."
       },
       "emojiPicker": {
-        "title": "EmojiPicker"
+        "title": "EmojiPicker",
+        "summary": "CDN의 Apple 스타일 이미지를 쓰는 검색 가능한 이모지 선택기."
       },
       "stickerPicker": {
-        "title": "StickerPicker"
+        "title": "StickerPicker",
+        "summary": "팩과 검색을 지원하며 필요할 때 불러오는 스티커 선택기."
       },
       "pagination": {
-        "title": "Pagination (with i18n)"
+        "title": "Pagination",
+        "summary": "페이지 크기, 안내 문구, 간결 모드를 지원하는 페이지 이동."
       },
       "form": {
-        "title": "Form (with i18n)"
+        "title": "Form",
+        "summary": "react-hook-form과 연결되고 검증 메시지를 표시하는 폼 필드."
       },
       "themeToggle": {
-        "title": "ThemeToggle (with i18n)"
+        "title": "ThemeToggle",
+        "summary": "라이트, 다크, 시스템 테마 전환기."
       },
       "notificationBell": {
-        "title": "NotificationBell (with i18n)"
+        "title": "NotificationBell"
       },
       "floatingContacts": {
         "title": "FloatingContacts"
       },
       "themeToggleHeadless": {
-        "title": "ThemeToggle (headless)"
+        "title": "ThemeToggle (headless)",
+        "summary": "앱 의존성이 없는 테마 전환기. 상태는 직접 전달합니다."
       },
       "languageSwitcherHeadless": {
-        "title": "LanguageSwitcher (headless)"
+        "title": "LanguageSwitcher (headless)",
+        "summary": "라우터 의존성이 없는 언어 메뉴."
       },
       "translationProvider": {
-        "title": "TranslationProvider"
+        "title": "TranslationProvider",
+        "summary": "영어, 베트남어, 한국어, 일본어로 컴포넌트 문구를 제공합니다."
       },
       "dateUtils": {
-        "title": "Date Utilities"
+        "title": "Date Utilities",
+        "summary": "날짜 서식, 상대 시간, 음력 변환 도우미."
       },
       "configProvider": {
-        "title": "전역 구성"
+        "title": "전역 구성",
+        "summary": "모서리 둥글기 같은 전역 기본값을 모든 컴포넌트에 설정합니다."
       }
     },
     "props": {
@@ -899,7 +961,7 @@
         "lockMs": "더블클릭 방지 잠금 시간(ms).",
         "asContainer": "자유 레이아웃(items-center 강제 안함).",
         "noWrap": "줄바꿈 방지.",
-        "noHoverOverlay": "기본 호버 오버레이 비활성화.",
+        "noHoverOverlay": "호버 그라데이션 오버레이를 생략합니다. 기본값은 true이며, false로 설정하면 표시됩니다.",
         "gradient": "그라데이션 배경 활성화 (variant=\"gradient\"와 동일).",
         "aria-label": "접근성 레이블(아이콘 전용 버튼에서 유용)."
       },

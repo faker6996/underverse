@@ -34,7 +34,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   asContainer?: boolean; // cho phép children tự do layout (không force items-center)
   // Ngăn xuống dòng khiến icon nằm trên, text nằm dưới
   noWrap?: boolean; // mặc định: true
-  // Tắt overlay gradient hover mặc định
+  /** Skip the hover gradient overlay. Default: true; set false to opt back in. */
   noHoverOverlay?: boolean;
   // Bật nền gradient (alias cho variant="gradient")
   gradient?: boolean;
@@ -66,7 +66,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       lockMs = 600,
       asContainer = false,
       noWrap = true,
-      noHoverOverlay = false,
+      noHoverOverlay = true,
       gradient = false,
       borderMode,
       ...rest

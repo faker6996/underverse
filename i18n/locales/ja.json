@@ -122,7 +122,7 @@
       "freeRelease": "公開 MIT リリース · v{version}",
       "availableStatus": "インストール可能",
       "installTitle": "Underverse Free をインストール",
-      "installDescription": "公開版 2.0.23 を明示的にインストールし、ドキュメント記載の MIT パッケージ範囲を維持します。",
+      "installDescription": "このドキュメントと同じバージョン {version} を指定してインストールします。",
       "firstComponentTitle": "最初のコンポーネントを表示",
       "firstComponentDescription": "Free パッケージエントリからコンポーネントを import し、アプリケーションのスタイルやプロバイダーと組み合わせます。",
       "features": {
@@ -133,7 +133,6 @@
       "componentsTitle": "コンポーネントカタログ",
       "componentsDescription": "目的別にライブラリを参照できます。各ページには実際のデモ、import パス、使用ガイド、ソースへのリンクがあります。",
       "categoryCount": "{count} コンポーネント",
-      "componentDescription": "{name} は {category} に含まれます。ライブサンプル、統合方法、実装上の注意点を確認できます。",
       "components": "コンポーネント",
       "status": {
         "stable": "安定版",
@@ -345,204 +344,267 @@
         "usageComment": "プロジェクトでの使用"
       },
       "button": {
-        "title": "Button"
+        "title": "Button",
+        "summary": "読み込み状態・アイコン・二重クリック防止に対応した 12 種類のボタン。"
       },
       "badge": {
-        "title": "Badge"
+        "title": "Badge",
+        "summary": "ステータス・件数・削除可能なタグ用の小さなラベル。"
       },
       "avatar": {
-        "title": "Avatar"
+        "title": "Avatar",
+        "summary": "イニシャル表示とステータスドットに対応したユーザー画像。"
       },
       "breadcrumb": {
-        "title": "Breadcrumb"
+        "title": "Breadcrumb",
+        "summary": "長い階層を折りたたむパンくずナビゲーション。"
       },
       "card": {
-        "title": "Card"
+        "title": "Card",
+        "summary": "ヘッダー・フッター・ホバー状態を備えたコンテンツコンテナ。"
       },
       "checkbox": {
-        "title": "Checkbox"
+        "title": "Checkbox",
+        "summary": "ラベル付きで制御・非制御モードに対応したチェックボックス。"
       },
       "textarea": {
-        "title": "Textarea"
+        "title": "Textarea",
+        "summary": "文字数カウンターとリサイズ制御に対応した複数行入力。"
       },
       "modal": {
-        "title": "Modal"
+        "title": "Modal",
+        "summary": "フォーカス制御・サイズ・キーボードでの終了に対応したダイアログ。"
       },
       "tabs": {
-        "title": "Tabs"
+        "title": "Tabs",
+        "summary": "下線・ピル・カード・縦型スタイルのタブ。"
       },
       "toast": {
         "title": "Toast",
-        "description": "以下のボタンをクリックするとトーストが表示されます。"
+        "description": "以下のボタンをクリックするとトーストが表示されます。",
+        "summary": "アクション・カウントダウン・重ね表示に対応した短い通知。"
       },
       "imports": {
         "title": "Import paths",
         "orInternalImport": "またはプロジェクト内部からインポート"
       },
       "alert": {
-        "title": "Alert (with i18n)"
+        "title": "Alert",
+        "summary": "情報・成功・警告・エラー用のインラインメッセージ。"
       },
       "accessDenied": {
-        "title": "AccessDenied"
+        "title": "AccessDenied",
+        "summary": "権限がないときの既製 403 ページ。"
       },
       "clientOnly": {
-        "title": "ClientOnly"
+        "title": "ClientOnly",
+        "summary": "ブラウザーでのみ子要素を描画し、サーバーでは代替内容を表示します。"
       },
       "loading": {
-        "title": "Loading / GlobalLoading"
+        "title": "Loading / GlobalLoading",
+        "summary": "スピナー・ドット・バーと全画面ローディング。"
       },
       "tooltip": {
-        "title": "Tooltip"
+        "title": "Tooltip",
+        "summary": "ホバーやフォーカスで出る短いヒント。位置と遅延を調整できます。"
       },
       "popover": {
-        "title": "Popover"
+        "title": "Popover",
+        "summary": "トリガーに付いて最適な位置に表示されるフローティングパネル。"
       },
       "sheet": {
-        "title": "Sheet"
+        "title": "Sheet",
+        "summary": "スナップ位置とリサイズに対応したサイド／ボトムドロワー。"
       },
       "switch": {
-        "title": "Switch"
+        "title": "Switch",
+        "summary": "複数サイズと意味別カラーに対応したオン／オフスイッチ。"
       },
       "slider": {
-        "title": "Slider"
+        "title": "Slider",
+        "summary": "ツールチップとステップに対応した単一値／範囲スライダー。"
       },
       "overlayControls": {
-        "title": "OverlayControls"
+        "title": "OverlayControls",
+        "summary": "動画やライブ配信向けの自動で隠れる再生コントロール。"
       },
       "radioGroup": {
-        "title": "RadioGroup"
+        "title": "RadioGroup",
+        "summary": "ラジオ・カード・ボタン形式で一覧から 1 つを選択します。"
       },
       "scrollArea": {
-        "title": "ScrollArea"
+        "title": "ScrollArea",
+        "summary": "スタイル付きオーバーレイスクロールバーのスクロール領域。"
       },
       "table": {
-        "title": "Table"
+        "title": "Table",
+        "summary": "小さく静的なデータ向けのシンプルな表コンポーネント。"
       },
       "progress": {
-        "title": "Progress"
+        "title": "Progress",
+        "summary": "線形・円形・ステップ形式の進捗インジケーター。"
       },
       "skeleton": {
-        "title": "Skeleton"
+        "title": "Skeleton",
+        "summary": "データ読み込み中にレイアウトを保つプレースホルダー。"
       },
       "carousel": {
-        "title": "Carousel"
+        "title": "Carousel",
+        "summary": "自動再生・3D 効果・サムネイルに対応したスライドカルーセル。"
       },
       "dropdownMenu": {
-        "title": "DropdownMenu"
+        "title": "DropdownMenu",
+        "summary": "アイコン・ショートカット・破壊的項目に対応したアクションメニュー。"
       },
       "combobox": {
-        "title": "Combobox"
+        "title": "Combobox",
+        "summary": "長いリストやサーバー絞り込みに向いた検索付きセレクト。"
       },
       "multiCombobox": {
-        "title": "MultiCombobox"
+        "title": "MultiCombobox",
+        "summary": "選択項目をタグで表示する検索付き複数選択。"
       },
       "section": {
-        "title": "Section"
+        "title": "Section",
+        "summary": "余白・背景バリエーション・内側コンテナを持つページセクション。"
       },
       "grid": {
-        "title": "Grid"
+        "title": "Grid",
+        "summary": "スパン・エリア・レスポンシブ列に対応した CSS グリッドレイアウト。"
       },
       "list": {
-        "title": "List"
+        "title": "List",
+        "summary": "アバター・バッジ・アクション・折りたたみ行に対応したリスト。"
       },
       "watermark": {
-        "title": "Watermark"
+        "title": "Watermark",
+        "summary": "コンテンツ上に繰り返し表示する文字／画像の透かし。"
       },
       "timeline": {
-        "title": "Timeline"
+        "title": "Timeline",
+        "summary": "アクティビティ・手順・履歴向けの縦型タイムライン。"
       },
       "smartImage": {
-        "title": "SmartImage"
+        "title": "SmartImage",
+        "summary": "アスペクト比・代替画像・Next.js 最適化に対応した画像。"
       },
       "fallingIcons": {
-        "title": "FallingIcons"
+        "title": "FallingIcons",
+        "summary": "風・発光・軌跡に対応した装飾用の落下アイコン。"
       },
       "musicPlayer": {
-        "title": "音楽プレーヤー"
+        "title": "音楽プレーヤー",
+        "summary": "プレイリスト付きのコンパクトな音楽プレーヤー。"
       },
       "categoryTreeSelect": {
-        "title": "CategoryTreeSelect"
+        "title": "CategoryTreeSelect",
+        "summary": "階層カテゴリのツリーから 1 つまたは複数を選択します。"
       },
       "imageUpload": {
-        "title": "ImageUpload"
+        "title": "ImageUpload",
+        "summary": "プレビュー付きのドラッグ＆ドロップ画像アップロード。"
       },
       "fileUpload": {
-        "title": "ファイルアップロード"
+        "title": "ファイルアップロード",
+        "summary": "形式・サイズ制限、進捗、ファイル一覧に対応したアップロード。"
       },
       "notificationModal": {
-        "title": "NotificationModal (with i18n)"
+        "title": "NotificationModal",
+        "summary": "リンクを開く操作付きの通知詳細ダイアログ。"
       },
       "dataTable": {
-        "title": "DataTable (with i18n)"
+        "title": "DataTable",
+        "summary": "グループヘッダー・固定列・フィルター・仮想化に対応したデータグリッド。"
       },
       "input": {
-        "title": "Input (with i18n)"
+        "title": "Input",
+        "summary": "検証状態に対応したテキスト・検索・パスワード・数値入力。"
       },
       "tagInput": {
-        "title": "TagInput"
+        "title": "TagInput",
+        "summary": "入力したテキストをタグにし、上限と検索に対応します。"
       },
       "ueditor": {
-        "title": "UEditor"
+        "title": "UEditor",
+        "summary": "表・数式・画像・スプレッドシート貼り付けに対応したリッチテキストエディター。"
       },
       "dateTimePicker": {
-        "title": "DateTimePicker"
+        "title": "DateTimePicker",
+        "summary": "1 つのポップオーバーで日付と時刻を選択します。"
       },
       "lunarDatePicker": {
-        "title": "LunarDatePicker"
+        "title": "LunarDatePicker",
+        "summary": "新暦と並べて旧暦の日付を表示する日付ピッカー。"
       },
       "datePicker": {
-        "title": "DatePicker (with i18n)"
+        "title": "DatePicker",
+        "summary": "最小・最大日付に対応した日付／期間ピッカー。"
       },
       "calendar": {
-        "title": "Calendar"
+        "title": "Calendar",
+        "summary": "予定・祝日・範囲選択に対応した月／週カレンダー。"
       },
       "calendarTimeline": {
-        "title": "CalendarTimeline"
+        "title": "CalendarTimeline",
+        "summary": "ドラッグ・リサイズ・重複チェックに対応したリソース別タイムライン。"
       },
       "timePicker": {
-        "title": "TimePicker"
+        "title": "TimePicker",
+        "summary": "スクロールホイール・プリセット・許可範囲に対応した時刻ピッカー。"
       },
       "monthYearPicker": {
-        "title": "MonthYearPicker"
+        "title": "MonthYearPicker",
+        "summary": "スクロールホイール式の年月ピッカー。"
       },
       "colorPicker": {
-        "title": "ColorPicker"
+        "title": "ColorPicker",
+        "summary": "HEX・RGB・HSL・透明度・最近の色に対応したカラーピッカー。"
       },
       "emojiPicker": {
-        "title": "EmojiPicker"
+        "title": "EmojiPicker",
+        "summary": "CDN の Apple 風画像を使った検索可能な絵文字ピッカー。"
       },
       "stickerPicker": {
-        "title": "StickerPicker"
+        "title": "StickerPicker",
+        "summary": "パックと検索に対応し、必要なときに読み込むステッカーピッカー。"
       },
       "pagination": {
-        "title": "Pagination (with i18n)"
+        "title": "Pagination",
+        "summary": "表示件数・情報表示・コンパクトモードに対応したページ送り。"
       },
       "form": {
-        "title": "Form (with i18n)"
+        "title": "Form",
+        "summary": "react-hook-form と連携し、検証メッセージを表示するフォーム項目。"
       },
       "themeToggle": {
-        "title": "ThemeToggle (with i18n)"
+        "title": "ThemeToggle",
+        "summary": "ライト・ダーク・システムのテーマ切り替え。"
       },
       "themeToggleHeadless": {
-        "title": "ThemeToggle (headless)"
+        "title": "ThemeToggle (headless)",
+        "summary": "アプリに依存しないテーマ切り替え。状態は呼び出し側で渡します。"
       },
       "languageSwitcherHeadless": {
-        "title": "LanguageSwitcher (headless)"
+        "title": "LanguageSwitcher (headless)",
+        "summary": "ルーターに依存しない言語メニュー。"
       },
       "notificationBell": {
-        "title": "NotificationBell (with i18n)"
+        "title": "NotificationBell"
       },
       "floatingContacts": {
         "title": "FloatingContacts"
       },
       "translationProvider": {
-        "title": "TranslationProvider"
+        "title": "TranslationProvider",
+        "summary": "英語・ベトナム語・韓国語・日本語でコンポーネントの文言を提供します。"
       },
       "dateUtils": {
-        "title": "Date Utilities"
+        "title": "Date Utilities",
+        "summary": "日付書式・相対時間・旧暦変換のヘルパー。"
       },
       "configProvider": {
-        "title": "グローバル構成"
+        "title": "グローバル構成",
+        "summary": "角丸などのグローバル既定値をすべてのコンポーネントに設定します。"
       }
     },
     "props": {
@@ -899,7 +961,7 @@
         "lockMs": "preventDoubleClick のロック時間(ms)。",
         "asContainer": "自由なレイアウト（items-center を強制しない）。",
         "noWrap": "内容の折り返しを防止する。",
-        "noHoverOverlay": "デフォルトのホバーグラデーションを無効化。",
+        "noHoverOverlay": "ホバー時のグラデーションを省きます。既定は true で、false にすると表示されます。",
         "gradient": "グラデーション背景を有効化（variant=\"gradient\" と同等）。",
         "aria-label": "アクセシビリティ用ラベル（アイコンのみのボタンで有効）。"
       },

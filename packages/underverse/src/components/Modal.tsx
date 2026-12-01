@@ -255,7 +255,7 @@ const Modal: React.FC<ModalProps> = ({
     >
       {/* Overlay */}
       <div
-        className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity duration-200 ease-out"
+        className="absolute inset-0 bg-background/75 backdrop-blur-[2px] transition-opacity duration-200 ease-out"
         style={{
           opacity: isOpen && !isAnimating ? 1 : 0,
         }}

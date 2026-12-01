@@ -3,11 +3,11 @@ import { formControlSizeStyles } from "./form-control-size";
 export const VARIANT_STYLES_BTN = {
   // Mặc định: tối giản, rõ ràng, dùng tokens hệ màu
   default:
-    "bg-background/80 backdrop-blur-sm text-foreground border border-border hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "bg-background text-foreground border border-border hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
   // Viền: trong suốt, viền tinh tế, hover nhẹ
   outline:
-    "bg-transparent backdrop-blur-sm border border-input hover:bg-accent/40 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "bg-transparent border border-input hover:bg-accent/40 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
   // Primary: dùng brand, bỏ hiệu ứng scale/shadow mạnh
   primary:
@@ -32,7 +32,7 @@ export const VARIANT_STYLES_BTN = {
   info: "bg-info text-info-foreground hover:bg-info/90 shadow-sm border border-info/20 focus-visible:ring-2 focus-visible:ring-info/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
   // Ghost: minimal
-  ghost: "bg-transparent hover:bg-accent/20 hover:text-accent-foreground backdrop-blur-sm transition-colors",
+  ghost: "bg-transparent hover:bg-accent/60 hover:text-accent-foreground transition-colors",
 
   // Link: chỉ văn bản
   link: "text-primary bg-transparent underline-offset-4 hover:underline hover:text-primary/85 transition-colors",

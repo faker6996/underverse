@@ -36,7 +36,7 @@ export default function BorderModeSwitcher({ value, onChange }: BorderModeSwitch
       trigger={
         <button
           type="button"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border/70 bg-muted/35 px-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Border radius mode: ${activeOption.label}`}
           title={`Border radius mode: ${activeOption.label}`}
         >

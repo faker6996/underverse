@@ -211,8 +211,8 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                     }}
                     className="mb-7 flex h-10 w-full items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 text-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Search className="h-4 w-4" aria-hidden="true" />
-                    <span>{t("docs.searchPlaceholder")}</span>
+                    <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 truncate text-left">{t("docs.searchPlaceholder")}</span>
                   </button>
                   {navigation}
 

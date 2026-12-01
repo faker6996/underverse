@@ -42,7 +42,7 @@ export default function DocsHeader({ onMobileMenuToggle, onSearchOpen, borderMod
           href={`/${locale}/docs/underverse`}
           className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group"
         >
-          <UnderverseLogo size={32} variant="glowing" />
+          <UnderverseLogo size={32} variant="minimal" />
           <span className="hidden text-base font-bold tracking-tight text-foreground sm:inline group-hover:text-primary transition-colors">
             Underverse <span className="text-primary font-extrabold">UI</span>
           </span>
@@ -74,24 +74,24 @@ export default function DocsHeader({ onMobileMenuToggle, onSearchOpen, borderMod
           </kbd>
         </button>
 
-        <nav className="ml-auto flex items-center gap-1.5" aria-label={t("headerActions")}> 
+        <nav className="ml-auto flex items-center gap-1" aria-label={t("headerActions")}>
           <button
             type="button"
             onClick={() => setDonationModalOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-rose-400"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={t("sponsor")}
           >
-            <Heart className="h-4 w-4 fill-rose-500 text-rose-500" aria-hidden="true" />
+            <Heart className="h-4 w-4 text-rose-500" aria-hidden="true" />
             <span className="hidden sm:inline">{t("sponsor")}</span>
           </button>
           <a
             href={UNDERVERSE_NPM_PACKAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
             aria-label={t("openPackage", { version: packageJson.version })}
           >
-            <Package className="h-4.5 w-4.5" aria-hidden="true" />
+            <Package className="h-4 w-4" aria-hidden="true" />
           </a>
           <BorderModeSwitcher value={borderMode} onChange={onBorderModeChange} />
           <ThemeToggle />

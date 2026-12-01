@@ -178,8 +178,8 @@
               "name": "noHoverOverlay",
               "type": "boolean",
               "required": false,
-              "default": "false",
-              "description": null,
+              "default": "true",
+              "description": "Skip the hover gradient overlay. Default: true; set false to opt back in.",
               "source": "packages/underverse/src/components/Button.tsx:38"
             },
             {
@@ -16445,7 +16445,7 @@
               "type": "boolean",
               "required": false,
               "default": null,
-              "description": null,
+              "description": "Skip the hover gradient overlay. Default: true; set false to opt back in.",
               "source": "packages/underverse/src/components/Button.tsx:38"
             },
             {

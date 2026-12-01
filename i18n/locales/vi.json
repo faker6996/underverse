@@ -122,7 +122,7 @@
       "freeRelease": "Bản MIT công khai · v{version}",
       "availableStatus": "Có thể cài đặt",
       "installTitle": "Cài đặt Underverse Free",
-      "installDescription": "Cài đặt rõ phiên bản công khai 2.0.23 để dự án luôn nằm đúng trong phạm vi gói MIT đã được ghi nhận.",
+      "installDescription": "Cài đúng phiên bản {version} để khớp với tài liệu này.",
       "firstComponentTitle": "Hiển thị component đầu tiên",
       "firstComponentDescription": "Import component từ entry của gói Free, sau đó kết hợp với style và provider của ứng dụng.",
       "features": {
@@ -133,7 +133,6 @@
       "componentsTitle": "Danh mục component",
       "componentsDescription": "Duyệt thư viện theo nhu cầu. Mỗi trang có demo thực tế, đường dẫn import, hướng dẫn sử dụng và liên kết mã nguồn.",
       "categoryCount": "{count} component",
-      "componentDescription": "{name} thuộc nhóm {category}. Xem demo trực tiếp, cách tích hợp và các lưu ý triển khai.",
       "components": "Component",
       "status": {
         "stable": "Ổn định",
@@ -345,204 +344,267 @@
         "usageComment": "Sử dụng trong dự án"
       },
       "button": {
-        "title": "Button"
+        "title": "Button",
+        "summary": "Nút bấm với 12 kiểu giao diện, trạng thái đang tải, icon và chống nhấn đúp."
       },
       "badge": {
-        "title": "Badge"
+        "title": "Badge",
+        "summary": "Nhãn nhỏ cho trạng thái, số đếm và tag có thể xoá."
       },
       "avatar": {
-        "title": "Avatar"
+        "title": "Avatar",
+        "summary": "Ảnh đại diện có chữ cái thay thế và chấm trạng thái."
       },
       "breadcrumb": {
-        "title": "Breadcrumb"
+        "title": "Breadcrumb",
+        "summary": "Thanh điều hướng theo đường dẫn, tự thu gọn khi quá dài."
       },
       "card": {
-        "title": "Card"
+        "title": "Card",
+        "summary": "Khung nội dung có header, footer và hiệu ứng khi rê chuột."
       },
       "checkbox": {
-        "title": "Checkbox"
+        "title": "Checkbox",
+        "summary": "Checkbox có nhãn, hỗ trợ cả chế độ điều khiển và không điều khiển."
       },
       "textarea": {
-        "title": "Textarea"
+        "title": "Textarea",
+        "summary": "Ô nhập nhiều dòng có bộ đếm ký tự và điều chỉnh kích thước."
       },
       "modal": {
-        "title": "Modal"
+        "title": "Modal",
+        "summary": "Hộp thoại giữ focus bên trong, nhiều kích thước và đóng bằng phím Esc."
       },
       "tabs": {
-        "title": "Tabs"
+        "title": "Tabs",
+        "summary": "Tab dạng gạch chân, pill, thẻ và dọc."
       },
       "toast": {
         "title": "Toast",
-        "description": "Các nút dưới đây sẽ hiển thị toast."
+        "description": "Các nút dưới đây sẽ hiển thị toast.",
+        "summary": "Thông báo ngắn có nút hành động, đếm ngược và xếp chồng."
       },
       "imports": {
         "title": "Import paths",
         "orInternalImport": "Hoặc import nội bộ dự án"
       },
       "alert": {
-        "title": "Alert (with i18n)"
+        "title": "Alert",
+        "summary": "Thông báo nằm trong trang cho thông tin, thành công, cảnh báo và lỗi."
       },
       "accessDenied": {
-        "title": "AccessDenied"
+        "title": "AccessDenied",
+        "summary": "Trang 403 dựng sẵn khi không có quyền truy cập."
       },
       "clientOnly": {
-        "title": "ClientOnly"
+        "title": "ClientOnly",
+        "summary": "Chỉ render nội dung trên trình duyệt, có nội dung thay thế phía server."
       },
       "loading": {
-        "title": "Loading / GlobalLoading"
+        "title": "Loading / GlobalLoading",
+        "summary": "Spinner, chấm, thanh tải và lớp phủ tải toàn màn hình."
       },
       "tooltip": {
-        "title": "Tooltip"
+        "title": "Tooltip",
+        "summary": "Gợi ý ngắn khi rê chuột hoặc focus, chỉnh được vị trí và độ trễ."
       },
       "popover": {
-        "title": "Popover"
+        "title": "Popover",
+        "summary": "Bảng nổi gắn với nút kích hoạt, tự chọn vị trí phù hợp."
       },
       "sheet": {
-        "title": "Sheet"
+        "title": "Sheet",
+        "summary": "Ngăn kéo trượt từ cạnh hoặc từ dưới lên, có điểm dừng và đổi kích thước."
       },
       "switch": {
-        "title": "Switch"
+        "title": "Switch",
+        "summary": "Công tắc bật/tắt với nhiều kích thước và màu theo ngữ nghĩa."
       },
       "slider": {
-        "title": "Slider"
+        "title": "Slider",
+        "summary": "Thanh trượt chọn một giá trị hoặc một khoảng, có tooltip."
       },
       "overlayControls": {
-        "title": "OverlayControls"
+        "title": "OverlayControls",
+        "summary": "Bộ điều khiển phát tự ẩn cho video và phát trực tiếp."
       },
       "radioGroup": {
-        "title": "RadioGroup"
+        "title": "RadioGroup",
+        "summary": "Chọn một mục trong danh sách, dạng radio, thẻ hoặc nút."
       },
       "scrollArea": {
-        "title": "ScrollArea"
+        "title": "ScrollArea",
+        "summary": "Vùng cuộn với thanh cuộn nổi được tạo kiểu."
       },
       "table": {
-        "title": "Table"
+        "title": "Table",
+        "summary": "Các thành phần bảng đơn giản cho dữ liệu nhỏ, cố định."
       },
       "progress": {
-        "title": "Progress"
+        "title": "Progress",
+        "summary": "Thanh tiến trình dạng ngang, vòng tròn và theo bước."
       },
       "skeleton": {
-        "title": "Skeleton"
+        "title": "Skeleton",
+        "summary": "Khối giữ chỗ giữ nguyên bố cục trong lúc tải dữ liệu."
       },
       "carousel": {
-        "title": "Carousel"
+        "title": "Carousel",
+        "summary": "Trình chiếu slide có tự chạy, hiệu ứng 3D và ảnh thu nhỏ."
       },
       "dropdownMenu": {
-        "title": "DropdownMenu"
+        "title": "DropdownMenu",
+        "summary": "Menu thao tác có icon, phím tắt và mục xoá."
       },
       "combobox": {
-        "title": "Combobox"
+        "title": "Combobox",
+        "summary": "Ô chọn có tìm kiếm, phù hợp danh sách dài hoặc lọc từ server."
       },
       "multiCombobox": {
-        "title": "MultiCombobox"
+        "title": "MultiCombobox",
+        "summary": "Ô chọn nhiều có tìm kiếm, hiển thị lựa chọn dạng tag."
       },
       "section": {
-        "title": "Section"
+        "title": "Section",
+        "summary": "Khối trang có khoảng cách, nền theo kiểu và vùng chứa bên trong."
       },
       "grid": {
-        "title": "Grid"
+        "title": "Grid",
+        "summary": "Công cụ bố cục CSS grid với span, vùng đặt tên và cột tự co giãn."
       },
       "list": {
-        "title": "List"
+        "title": "List",
+        "summary": "Danh sách có ảnh đại diện, badge, thao tác và dòng thu gọn được."
       },
       "watermark": {
-        "title": "Watermark"
+        "title": "Watermark",
+        "summary": "Watermark chữ hoặc ảnh lặp lại phủ lên nội dung."
       },
       "timeline": {
-        "title": "Timeline"
+        "title": "Timeline",
+        "summary": "Dòng thời gian dọc cho hoạt động, các bước và lịch sử."
       },
       "smartImage": {
-        "title": "SmartImage"
+        "title": "SmartImage",
+        "summary": "Ảnh có tỉ lệ khung, ảnh dự phòng và tuỳ chọn tối ưu của Next.js."
       },
       "fallingIcons": {
-        "title": "FallingIcons"
+        "title": "FallingIcons",
+        "summary": "Hiệu ứng trang trí icon rơi, có gió, quầng sáng và vệt mờ."
       },
       "musicPlayer": {
-        "title": "Trình phát nhạc"
+        "title": "Trình phát nhạc",
+        "summary": "Trình phát nhạc gọn kèm danh sách phát."
       },
       "categoryTreeSelect": {
-        "title": "CategoryTreeSelect"
+        "title": "CategoryTreeSelect",
+        "summary": "Chọn một hoặc nhiều mục từ cây danh mục nhiều cấp."
       },
       "imageUpload": {
-        "title": "ImageUpload"
+        "title": "ImageUpload",
+        "summary": "Tải ảnh lên bằng kéo thả, có xem trước."
       },
       "fileUpload": {
-        "title": "FileUpload"
+        "title": "FileUpload",
+        "summary": "Tải tệp lên có giới hạn loại và dung lượng, tiến trình và danh sách tệp."
       },
       "notificationModal": {
-        "title": "NotificationModal (with i18n)"
+        "title": "NotificationModal",
+        "summary": "Hộp thoại xem chi tiết một thông báo, có nút mở liên kết."
       },
       "dataTable": {
-        "title": "DataTable (with i18n)"
+        "title": "DataTable",
+        "summary": "Bảng dữ liệu có header nhiều tầng, cột cố định, bộ lọc và ảo hoá."
       },
       "input": {
-        "title": "Input (with i18n)"
+        "title": "Input",
+        "summary": "Ô nhập chữ, tìm kiếm, mật khẩu và số kèm trạng thái kiểm tra."
       },
       "tagInput": {
-        "title": "TagInput"
+        "title": "TagInput",
+        "summary": "Biến nội dung nhập thành tag, có giới hạn số lượng và tìm kiếm."
       },
       "ueditor": {
-        "title": "UEditor"
+        "title": "UEditor",
+        "summary": "Trình soạn thảo có bảng, công thức, ảnh và dán dữ liệu từ bảng tính."
       },
       "dateTimePicker": {
-        "title": "DateTimePicker"
+        "title": "DateTimePicker",
+        "summary": "Chọn ngày và giờ trong cùng một popover."
       },
       "lunarDatePicker": {
-        "title": "LunarDatePicker"
+        "title": "LunarDatePicker",
+        "summary": "Bộ chọn ngày hiển thị cả âm lịch bên cạnh dương lịch."
       },
       "datePicker": {
-        "title": "DatePicker (with i18n)"
+        "title": "DatePicker",
+        "summary": "Bộ chọn ngày và khoảng ngày, có giới hạn ngày sớm nhất/muộn nhất."
       },
       "calendar": {
-        "title": "Calendar"
+        "title": "Calendar",
+        "summary": "Lịch tháng và tuần có sự kiện, ngày lễ và chọn khoảng ngày."
       },
       "calendarTimeline": {
-        "title": "CalendarTimeline"
+        "title": "CalendarTimeline",
+        "summary": "Timeline theo nguồn lực để lập lịch, có kéo thả, đổi thời lượng và báo trùng lịch."
       },
       "timePicker": {
-        "title": "TimePicker"
+        "title": "TimePicker",
+        "summary": "Bộ chọn giờ dạng cuộn, có mốc nhanh và khoảng giờ cho phép."
       },
       "monthYearPicker": {
-        "title": "MonthYearPicker"
+        "title": "MonthYearPicker",
+        "summary": "Bộ chọn tháng và năm dạng cuộn."
       },
       "colorPicker": {
-        "title": "ColorPicker"
+        "title": "ColorPicker",
+        "summary": "Bộ chọn màu hỗ trợ HEX, RGB, HSL, độ trong suốt và màu gần đây."
       },
       "emojiPicker": {
-        "title": "EmojiPicker"
+        "title": "EmojiPicker",
+        "summary": "Bộ chọn emoji có tìm kiếm, dùng ảnh kiểu Apple tải từ CDN."
       },
       "stickerPicker": {
-        "title": "StickerPicker"
+        "title": "StickerPicker",
+        "summary": "Bộ chọn sticker theo bộ, có tìm kiếm và chỉ tải khi cần."
       },
       "pagination": {
-        "title": "Pagination (with i18n)"
+        "title": "Pagination",
+        "summary": "Phân trang có chọn số dòng mỗi trang, thông tin và chế độ gọn."
       },
       "form": {
-        "title": "Form (with i18n)"
+        "title": "Form",
+        "summary": "Các trường form kết nối react-hook-form, có thông báo lỗi."
       },
       "themeToggle": {
-        "title": "ThemeToggle (with i18n)"
+        "title": "ThemeToggle",
+        "summary": "Nút chuyển giao diện sáng, tối và theo hệ thống."
       },
       "themeToggleHeadless": {
-        "title": "ThemeToggle (headless)"
+        "title": "ThemeToggle (headless)",
+        "summary": "Nút chuyển theme không phụ thuộc ứng dụng; bạn tự truyền trạng thái."
       },
       "languageSwitcherHeadless": {
-        "title": "LanguageSwitcher (headless)"
+        "title": "LanguageSwitcher (headless)",
+        "summary": "Menu đổi ngôn ngữ không phụ thuộc router."
       },
       "notificationBell": {
-        "title": "NotificationBell (with i18n)"
+        "title": "NotificationBell"
       },
       "floatingContacts": {
         "title": "FloatingContacts"
       },
       "translationProvider": {
-        "title": "TranslationProvider"
+        "title": "TranslationProvider",
+        "summary": "Cung cấp chữ hiển thị của component bằng tiếng Anh, Việt, Hàn và Nhật."
       },
       "dateUtils": {
-        "title": "Date Utilities"
+        "title": "Date Utilities",
+        "summary": "Tiện ích định dạng ngày, thời gian tương đối và âm lịch."
       },
       "configProvider": {
-        "title": "Cấu hình chung"
+        "title": "Cấu hình chung",
+        "summary": "Thiết lập mặc định chung, như kiểu bo góc, cho mọi component."
       }
     },
     "props": {
@@ -899,7 +961,7 @@
         "lockMs": "Thời gian khoá (ms) cho chống double-click.",
         "asContainer": "Tự do bố cục (không ép items-center).",
         "noWrap": "Không xuống dòng nội dung.",
-        "noHoverOverlay": "Tắt overlay gradient khi hover.",
+        "noHoverOverlay": "Bỏ lớp gradient khi rê chuột. Mặc định bật; đặt false để hiện lại.",
         "gradient": "Bật nền gradient (tương đương variant=\"gradient\").",
         "aria-label": "Nhãn truy cập (đặc biệt cho nút chỉ có icon)."
       },

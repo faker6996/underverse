@@ -122,7 +122,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                   {t("docs.installTitle")}
                 </h2>
                 <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
-                  {t("docs.installDescription")}
+                  {t("docs.installDescription", { version: packageJson.version })}
                 </p>
               </div>
               <CodeBlock
@@ -210,7 +210,7 @@ export default async function UnderverseGuidePage({ params }: UnderverseGuidePag
                                 ) : null}
                               </div>
                               <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-                                {t("docs.componentDescription", { name: title, category: categoryTitle })}
+                                {t(translationPath(`sections.${item.translationKey}.summary`))}
                               </p>
                             </div>
                             <ArrowRight

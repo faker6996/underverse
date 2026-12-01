@@ -57,8 +57,7 @@ export async function generateMetadata({ params }: ComponentDetailPageProps): Pr
 
   const t = await getTranslations({ locale, namespace: "DocsUnderverse" });
   const title = t(translationPath(`sections.${doc.translationKey}.title`));
-  const category = t(translationPath(`tocGroups.${doc.category}`));
-  const description = t("docs.componentDescription", { name: title, category });
+  const description = t(translationPath(`sections.${doc.translationKey}.summary`));
   const canonical = `${SITE_URL}/${locale}/docs/underverse/${doc.slug}`;
 
   return {
@@ -83,7 +82,7 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
   const t = await getTranslations({ locale, namespace: "DocsUnderverse" });
   const title = t(translationPath(`sections.${doc.translationKey}.title`));
   const category = t(translationPath(`tocGroups.${doc.category}`));
-  const description = t("docs.componentDescription", { name: title, category });
+  const description = t(translationPath(`sections.${doc.translationKey}.summary`));
   const propMessages = t.raw("props") as unknown;
   const categoryGuidanceKey = `docs.categoryUse.${doc.category}` as "docs.categoryUse.core";
   const related = DOCS_REGISTRY.filter(

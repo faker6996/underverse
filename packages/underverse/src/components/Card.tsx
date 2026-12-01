@@ -77,7 +77,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         className={cn(
           "group/card bg-card text-card-foreground transition-[transform,box-shadow,border-color,background-color] duration-300 ease-soft",
           resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl max-md:rounded-xl",
-          "border border-border/50 shadow-sm backdrop-blur-sm",
+          "border border-border/50 shadow-sm",
           hoverable && "md:hover:-translate-y-0.5 md:hover:border-primary/15 md:hover:shadow-md",
           clickable && "cursor-pointer active:translate-y-px active:bg-accent/5 md:hover:bg-accent/5 md:hover:shadow-md",
           className,

@@ -122,7 +122,7 @@
       "freeRelease": "Public MIT release · v{version}",
       "availableStatus": "Available to install",
       "installTitle": "Install Underverse Free",
-      "installDescription": "Install the public 2.0.23 release explicitly so your project stays on the documented MIT package boundary.",
+      "installDescription": "Pin version {version} so your install matches these docs.",
       "firstComponentTitle": "Render your first component",
       "firstComponentDescription": "Import components from the Free package entry and compose them with your application styles and providers.",
       "features": {
@@ -133,7 +133,6 @@
       "componentsTitle": "Component catalog",
       "componentsDescription": "Browse the library by task. Each page includes a working demo, import path, usage guidance, and source reference.",
       "categoryCount": "{count} components",
-      "componentDescription": "{name} is part of the {category} collection. Review its live examples, integration pattern, and implementation notes.",
       "components": "Components",
       "status": {
         "stable": "Stable",
@@ -345,204 +344,267 @@
         "usageComment": "Usage in your project"
       },
       "button": {
-        "title": "Button"
+        "title": "Button",
+        "summary": "Buttons in 12 variants with loading, icons and double-click protection."
       },
       "badge": {
-        "title": "Badge"
+        "title": "Badge",
+        "summary": "Small labels for status, counts and removable tags."
       },
       "avatar": {
-        "title": "Avatar"
+        "title": "Avatar",
+        "summary": "User pictures with initials fallback and status dots."
       },
       "breadcrumb": {
-        "title": "Breadcrumb"
+        "title": "Breadcrumb",
+        "summary": "Path navigation that collapses long trails."
       },
       "card": {
-        "title": "Card"
+        "title": "Card",
+        "summary": "Content container with header, footer and hover states."
       },
       "checkbox": {
-        "title": "Checkbox"
+        "title": "Checkbox",
+        "summary": "Accessible checkbox with label, controlled and uncontrolled modes."
       },
       "textarea": {
-        "title": "Textarea"
+        "title": "Textarea",
+        "summary": "Multi-line input with counter, auto states and resize control."
       },
       "modal": {
-        "title": "Modal"
+        "title": "Modal",
+        "summary": "Dialog with focus trapping, sizes and keyboard closing."
       },
       "tabs": {
-        "title": "Tabs"
+        "title": "Tabs",
+        "summary": "Tabs in underline, pill, card and vertical styles."
       },
       "toast": {
         "title": "Toast",
-        "description": "The buttons below will display toast notifications."
+        "description": "The buttons below will display toast notifications.",
+        "summary": "Short notifications with actions, countdown and stacking."
       },
       "imports": {
         "title": "Import paths",
         "orInternalImport": "Or import from internal project"
       },
       "alert": {
-        "title": "Alert (with i18n)"
+        "title": "Alert",
+        "summary": "Inline messages for info, success, warning and errors."
       },
       "accessDenied": {
-        "title": "AccessDenied"
+        "title": "AccessDenied",
+        "summary": "Ready-made 403 page for missing permissions."
       },
       "clientOnly": {
-        "title": "ClientOnly"
+        "title": "ClientOnly",
+        "summary": "Renders children only in the browser, with a server fallback."
       },
       "loading": {
-        "title": "Loading / GlobalLoading"
+        "title": "Loading / GlobalLoading",
+        "summary": "Spinners, dots, bars and a full-screen loading overlay."
       },
       "tooltip": {
-        "title": "Tooltip"
+        "title": "Tooltip",
+        "summary": "Short hints on hover or focus, with placement and delay."
       },
       "popover": {
-        "title": "Popover"
+        "title": "Popover",
+        "summary": "Floating panel anchored to a trigger, with smart placement."
       },
       "sheet": {
-        "title": "Sheet"
+        "title": "Sheet",
+        "summary": "Side and bottom drawers, with snap points and resizing."
       },
       "switch": {
-        "title": "Switch"
+        "title": "Switch",
+        "summary": "On/off toggle in four sizes and semantic colors."
       },
       "slider": {
-        "title": "Slider"
+        "title": "Slider",
+        "summary": "Single value or range slider with tooltip and steps."
       },
       "overlayControls": {
-        "title": "OverlayControls"
+        "title": "OverlayControls",
+        "summary": "Auto-hiding playback controls for video and live streams."
       },
       "radioGroup": {
-        "title": "RadioGroup"
+        "title": "RadioGroup",
+        "summary": "Single choice from a list, as radios, cards or buttons."
       },
       "scrollArea": {
-        "title": "ScrollArea"
+        "title": "ScrollArea",
+        "summary": "Scroll container with styled overlay scrollbars."
       },
       "table": {
-        "title": "Table"
+        "title": "Table",
+        "summary": "Simple table primitives for small, static data."
       },
       "progress": {
-        "title": "Progress"
+        "title": "Progress",
+        "summary": "Linear, circular and step progress indicators."
       },
       "skeleton": {
-        "title": "Skeleton"
+        "title": "Skeleton",
+        "summary": "Placeholder shapes that hold layout while data loads."
       },
       "carousel": {
-        "title": "Carousel"
+        "title": "Carousel",
+        "summary": "Slide carousel with autoplay, 3D effects and thumbnails."
       },
       "dropdownMenu": {
-        "title": "DropdownMenu"
+        "title": "DropdownMenu",
+        "summary": "Action menu with icons, shortcuts and destructive items."
       },
       "combobox": {
-        "title": "Combobox"
+        "title": "Combobox",
+        "summary": "Searchable select for long or server-filtered option lists."
       },
       "multiCombobox": {
-        "title": "MultiCombobox"
+        "title": "MultiCombobox",
+        "summary": "Searchable multi-select that shows choices as tags."
       },
       "section": {
-        "title": "Section"
+        "title": "Section",
+        "summary": "Page section with spacing, background variants and an inner container."
       },
       "grid": {
-        "title": "Grid"
+        "title": "Grid",
+        "summary": "CSS grid layout helper with spans, areas and responsive columns."
       },
       "list": {
-        "title": "List"
+        "title": "List",
+        "summary": "Lists with avatars, badges, actions and collapsible rows."
       },
       "watermark": {
-        "title": "Watermark"
+        "title": "Watermark",
+        "summary": "Repeating text or image watermark over content."
       },
       "timeline": {
-        "title": "Timeline"
+        "title": "Timeline",
+        "summary": "Vertical timeline for activity, steps and history."
       },
       "smartImage": {
-        "title": "SmartImage"
+        "title": "SmartImage",
+        "summary": "Image with aspect ratio, fallback and optional Next.js optimization."
       },
       "fallingIcons": {
-        "title": "FallingIcons"
+        "title": "FallingIcons",
+        "summary": "Decorative falling icons with wind, glow and trails."
       },
       "musicPlayer": {
-        "title": "MusicPlayer"
+        "title": "MusicPlayer",
+        "summary": "Compact audio player with a playlist."
       },
       "categoryTreeSelect": {
-        "title": "CategoryTreeSelect"
+        "title": "CategoryTreeSelect",
+        "summary": "Pick one or many items from a nested category tree."
       },
       "imageUpload": {
-        "title": "ImageUpload"
+        "title": "ImageUpload",
+        "summary": "Drag-and-drop image upload with previews."
       },
       "fileUpload": {
-        "title": "FileUpload"
+        "title": "FileUpload",
+        "summary": "File upload with type and size limits, progress and file list."
       },
       "notificationModal": {
-        "title": "NotificationModal (with i18n)"
+        "title": "NotificationModal",
+        "summary": "Detail dialog for a single notification, with an open-link action."
       },
       "dataTable": {
-        "title": "DataTable (with i18n)"
+        "title": "DataTable",
+        "summary": "Data grid with grouped headers, sticky columns, filters and virtualization."
       },
       "input": {
-        "title": "Input (with i18n)"
+        "title": "Input",
+        "summary": "Text, search, password and number fields with validation states."
       },
       "tagInput": {
-        "title": "TagInput"
+        "title": "TagInput",
+        "summary": "Turn typed text into tags, with limits and search."
       },
       "ueditor": {
-        "title": "UEditor"
+        "title": "UEditor",
+        "summary": "Rich-text editor with tables, formulas, images and spreadsheet paste."
       },
       "lunarDatePicker": {
-        "title": "LunarDatePicker"
+        "title": "LunarDatePicker",
+        "summary": "Date picker that shows lunar dates alongside the solar calendar."
       },
       "datePicker": {
-        "title": "DatePicker (with i18n)"
+        "title": "DatePicker",
+        "summary": "Date and date-range picker with min/max limits."
       },
       "dateTimePicker": {
-        "title": "DateTimePicker"
+        "title": "DateTimePicker",
+        "summary": "Pick a date and time in one popover."
       },
       "calendar": {
-        "title": "Calendar"
+        "title": "Calendar",
+        "summary": "Month and week calendar with events, holidays and range selection."
       },
       "calendarTimeline": {
-        "title": "CalendarTimeline"
+        "title": "CalendarTimeline",
+        "summary": "Resource timeline for scheduling, with drag, resize and conflict checks."
       },
       "timePicker": {
-        "title": "TimePicker"
+        "title": "TimePicker",
+        "summary": "Time picker with scroll wheels, presets and allowed ranges."
       },
       "monthYearPicker": {
-        "title": "MonthYearPicker"
+        "title": "MonthYearPicker",
+        "summary": "Month and year picker with scroll wheels."
       },
       "colorPicker": {
-        "title": "ColorPicker"
+        "title": "ColorPicker",
+        "summary": "Color picker with HEX, RGB and HSL, alpha and recent colors."
       },
       "emojiPicker": {
-        "title": "EmojiPicker"
+        "title": "EmojiPicker",
+        "summary": "Searchable emoji picker with Apple-style images from a CDN."
       },
       "stickerPicker": {
-        "title": "StickerPicker"
+        "title": "StickerPicker",
+        "summary": "Sticker picker with packs and search, loaded on demand."
       },
       "pagination": {
-        "title": "Pagination (with i18n)"
+        "title": "Pagination",
+        "summary": "Page navigation with page size, info text and compact modes."
       },
       "form": {
-        "title": "Form (with i18n)"
+        "title": "Form",
+        "summary": "Form fields wired to react-hook-form, with validation messages."
       },
       "themeToggle": {
-        "title": "ThemeToggle (with i18n)"
+        "title": "ThemeToggle",
+        "summary": "Light, dark and system theme switcher."
       },
       "themeToggleHeadless": {
-        "title": "ThemeToggle (headless)"
+        "title": "ThemeToggle (headless)",
+        "summary": "Theme switcher without app dependencies; you pass the state."
       },
       "languageSwitcherHeadless": {
-        "title": "LanguageSwitcher (headless)"
+        "title": "LanguageSwitcher (headless)",
+        "summary": "Language menu without router dependencies."
       },
       "notificationBell": {
-        "title": "NotificationBell (with i18n)"
+        "title": "NotificationBell"
       },
       "floatingContacts": {
         "title": "FloatingContacts"
       },
       "translationProvider": {
-        "title": "TranslationProvider"
+        "title": "TranslationProvider",
+        "summary": "Provides component text in English, Vietnamese, Korean and Japanese."
       },
       "dateUtils": {
-        "title": "Date Utilities"
+        "title": "Date Utilities",
+        "summary": "Date formatting, relative time and lunar calendar helpers."
       },
       "configProvider": {
-        "title": "Global Config"
+        "title": "Global Config",
+        "summary": "Sets global defaults, such as corner radius, for every component."
       }
     },
     "props": {
@@ -899,7 +961,7 @@
         "lockMs": "Lock duration (ms) for preventDoubleClick.",
         "asContainer": "Free layout (don’t force items-center).",
         "noWrap": "Prevent line-wrapping for content.",
-        "noHoverOverlay": "Disable default hover gradient overlay.",
+        "noHoverOverlay": "Skips the hover gradient overlay. On by default; set false to show it.",
         "gradient": "Enable gradient background (alias for variant=\"gradient\").",
         "aria-label": "Accessibility label (especially for icon-only buttons)."
       },

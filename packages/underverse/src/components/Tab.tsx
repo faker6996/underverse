@@ -72,7 +72,7 @@ const variantStyles = {
     inactiveTab: "text-muted-foreground hover:text-foreground",
   },
   pills: {
-    container: "bg-muted/50 backdrop-blur-sm p-1.5 rounded-2xl border border-border/40",
+    container: "bg-muted/50 p-1.5 rounded-2xl border border-border/40",
     tab: "rounded-full transition-all duration-200",
     activeTab: "bg-background text-foreground shadow-md border border-border/50",
     inactiveTab: "text-muted-foreground hover:text-foreground hover:bg-background/50",
@@ -90,7 +90,7 @@ const variantStyles = {
     inactiveTab: "text-muted-foreground hover:text-foreground hover:bg-accent/50 hover:border-border/50",
   },
   "underline-card": {
-    container: "border-b border-border/60 bg-card/80 backdrop-blur-sm rounded-t-2xl p-1",
+    container: "border-b border-border/60 bg-card/80 rounded-t-2xl p-1",
     tab: "relative transition-all duration-200 rounded-t-xl border-b-2 border-transparent hover:border-primary/30 hover:bg-accent/30",
     activeTab: "text-primary border-primary font-semibold bg-accent/30",
     inactiveTab: "text-muted-foreground hover:text-foreground",
@@ -273,7 +273,7 @@ export const Tabs: React.FC<TabsProps> = ({
     !noContentPadding && sizeStyles[size].contentPadding,
     !noContentCard
       ? cn(
-          "bg-card border border-border/60 shadow-sm text-card-foreground backdrop-blur-sm",
+          "bg-card border border-border/60 shadow-sm text-card-foreground",
           resolvedBorderMode ? getPanelBorderRadiusClass(resolvedBorderMode) : "rounded-2xl md:rounded-3xl",
         )
       : "text-foreground",
