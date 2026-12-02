@@ -52,7 +52,7 @@ export default function InputExample() {
     `<Input label='Loading' placeholder='Loading...' loading />\n` +
     `<Input label='Success' placeholder='Looks good' success />\n\n` +
     `// Specialized\n` +
-    `<SearchInput mode='button' placeholder='Search' defaultValue='jgdjdfdfdg' onSearch={(value) => console.log(value)} />\n` +
+    `<SearchInput mode='button' defaultValue='jgdjdfdfdg' onSearch={(value) => console.log(value)} />\n` +
     `<PasswordInput label='Password' placeholder='••••••••' value={password} onChange={(e)=>setPassword(e.target.value)} showStrength />\n` +
     `<NumberInput label='Quantity' value={qty} onChange={(e)=>setQty(e.target.value)} min={0} max={99} showSteppers formatThousands />`;
 
@@ -110,7 +110,7 @@ export default function InputExample() {
       <div className="space-y-2">
         <p className="text-sm font-medium">Specialized</p>
         <div className="grid md:grid-cols-2 gap-3">
-          <SearchInput mode="button" placeholder="Search" defaultValue="jgdjdfdfdg" onSearch={setLastSearch} />
+          <SearchInput mode="button" defaultValue="jgdjdfdfdg" onSearch={setLastSearch} />
           <PasswordInput label="Password" placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)} showStrength />
           <NumberInput label="Quantity" value={qty} onChange={(e)=>setQty(e.target.value)} min={0} max={99} showSteppers formatThousands />
         </div>

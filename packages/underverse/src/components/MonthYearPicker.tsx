@@ -142,7 +142,6 @@ export default function MonthYearPicker({
   const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
   const gi18n = useGlobalI18n();
   const tv = useSmartTranslations("ValidationInput");
-  const t = useSmartTranslations("MonthYearPicker");
   const locale = useSmartLocale();
   const localizedMonthNames = React.useMemo(() => {
     if (locale === "en") return DEFAULT_MONTH_NAMES;
@@ -152,20 +151,13 @@ export default function MonthYearPicker({
       return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
     });
   }, [locale]);
-  const tr = React.useCallback(
-    (key: string, fallback: string) => {
-      const value = t(key);
-      return value && value !== key && value !== `MonthYearPicker.${key}` ? value : fallback;
-    },
-    [t],
-  );
-  const resolvedPlaceholder = placeholder ?? gi18n.selectMonthYear ?? tr("selectMonthYear", "Select month/year");
+  const resolvedPlaceholder = placeholder ?? gi18n.selectMonthYear ?? "Select month/year";
   const resolvedMonthNames = monthNames ?? gi18n.monthNames ?? localizedMonthNames;
-  const resolvedMonthLabel = columnLabels?.month ?? gi18n.monthLabel ?? tr("monthLabel", "Month");
-  const resolvedYearLabel = columnLabels?.year ?? gi18n.yearLabel ?? tr("yearLabel", "Year");
-  const resolvedThisMonth = gi18n.thisMonth ?? tr("thisMonth", "This Month");
-  const resolvedClear = gi18n.clear ?? tr("clear", "Clear");
-  const resolvedDone = gi18n.done ?? tr("done", "Done");
+  const resolvedMonthLabel = columnLabels?.month ?? gi18n.monthLabel ?? "Month";
+  const resolvedYearLabel = columnLabels?.year ?? gi18n.yearLabel ?? "Year";
+  const resolvedThisMonth = gi18n.thisMonth ?? "This Month";
+  const resolvedClear = gi18n.clear ?? "Clear";
+  const resolvedDone = gi18n.done ?? "Done";
   const autoId = React.useId();
   const triggerId = `month-year-picker-trigger-${autoId}`;
   const panelId = `${triggerId}-panel`;
@@ -354,7 +346,7 @@ export default function MonthYearPicker({
         type="button"
         role="combobox"
         disabled={disabled}
-        aria-label={gi18n.selectMonthYear ?? tr("selectMonthAndYear", "Select month and year")}
+        aria-label={gi18n.selectMonthYear ?? "Select month and year"}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}

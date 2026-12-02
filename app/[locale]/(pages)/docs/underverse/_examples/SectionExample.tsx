@@ -96,7 +96,7 @@ export default function SectionExample() {
 
       {/* as prop */}
       <div className="space-y-3">
-        <p className="text-sm font-medium">as prop (đổi tag HTML)</p>
+        <p className="text-sm font-medium">as prop (custom HTML tag)</p>
         <Section as="div" variant="muted" spacing="sm" paddingX="md">
           <div className="p-3 border rounded-md">Render như &lt;div&gt; thay vì &lt;section&gt;</div>
         </Section>

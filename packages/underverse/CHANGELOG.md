@@ -2,7 +2,7 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
-## [Unreleased]
+## [2.3.0] - 2026-12-02
 
 ### Changed
 
@@ -15,9 +15,13 @@ All notable changes to `@underverse-ui/underverse` are documented in this file.
 - **No more `transition-all`**: all 130 uses now transition only what they change. Most use Tailwind's `transition` (colors, opacity, shadow, transform), so layout properties no longer animate by accident. Progress bars, `Slider` fills, `Carousel` dots, and the UEditor table drag preview keep explicit size/position transitions. `CalendarTimeline` events no longer lag behind the pointer while resizing.
 - **Keyboard-only focus rings on buttons**: `Slider`, `Breadcrumb`, `Modal` close, `Toast` actions, interactive `Badge`, emoji/sticker grid buttons, and the UEditor menu bar use `focus-visible` rings, so a mouse click no longer leaves a ring. Text inputs keep their focus ring.
 
+### Build
+
+- **UTF-8 output**: the tsup build, the per-module ESM build, and the bundle-size checks (`verify:root-tree-shaking`, `check:treeshake`) now use `charset: "utf8"`, so Vietnamese, Korean, and Japanese strings ship as UTF-8 instead of `\uXXXX` escapes. This matches what Next.js and webpack emit and keeps the root UEditor consumer bundle at about 643 KB against the 660 KB budget.
+
 ### Fixed
 
-- **`TimePicker` and `MonthYearPicker` show English labels in other locales**: both now fall back to the built-in `vi`/`ko`/`ja` translations (new `TimePicker` and `MonthYearPicker` namespaces) when no `GlobalI18nConfig` value is set. `MonthYearPicker` month names and the selected value use the active locale (for example "Tháng 2 năm 2026", "2026년 2월"); English output is unchanged.
+- **English labels in Vietnamese, Korean, and Japanese apps**: `useGlobalI18n()` now layers built-in `vi`/`ko`/`ja` defaults for every `GlobalI18nConfig` key (placeholders, empty states, "Clear all", selected counts, ARIA labels, …) under the app's own `i18n` config, using the active locale (next-intl, `TranslationProvider`, or `<html lang>`). `Combobox`, `MultiCombobox`, `CategoryTreeSelect`, `SearchInput`, `TimePicker`, `MonthYearPicker`, `Carousel`, `Modal`, `Toast`, and other components that read it no longer show English in those locales. App-provided values still win, explicit `undefined` values are ignored, and English output is unchanged. `MonthYearPicker` month names and the selected value also follow the locale (for example "Tháng 2 năm 2026", "2026년 2월").
 - **`DateTimePicker` footer placement**: on medium screens the Clear/Done row rendered as a column beside the time picker; it now always sits below. "Done" uses the primary variant.
 - **`Pagination` page-size label** no longer wraps onto two lines, and uses full muted-foreground contrast.
 

@@ -30,6 +30,8 @@ export default defineConfig({
   esbuildOptions(options) {
     options.jsx = "automatic";
     options.jsxImportSource = "react";
+    // Emit vi/ko/ja strings as UTF-8 instead of \uXXXX escapes (up to 2x smaller for CJK).
+    options.charset = "utf8";
   },
   // Include JSON files (locales)
   loader: {

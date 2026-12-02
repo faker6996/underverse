@@ -262,7 +262,6 @@ export default function MultiComboboxExample() {
       {/* Section 10: Advanced */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-linear-to-r from-primary to-secondary text-white flex items-center justify-center text-xs">10</span>
           Advanced (Many Options + Search)
         </h4>
         <MultiCombobox

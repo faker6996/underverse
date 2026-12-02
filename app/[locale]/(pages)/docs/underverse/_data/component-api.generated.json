@@ -7317,7 +7317,7 @@
               "name": "shortMonthNames",
               "type": "string[]",
               "required": false,
-              "default": "DEFAULT_SHORT_MONTH_NAMES",
+              "default": null,
               "description": "Custom short month names for display",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:53"
             },
@@ -7549,7 +7549,7 @@
               "name": "shortMonthNames",
               "type": "string[]",
               "required": false,
-              "default": "DEFAULT_SHORT_MONTH_NAMES",
+              "default": null,
               "description": "Custom short month names for display",
               "source": "packages/underverse/src/components/MonthYearPicker.tsx:53"
             },

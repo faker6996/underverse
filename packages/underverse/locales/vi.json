@@ -510,33 +510,5 @@
       "sourceCodeHint": "Chỉnh sửa HTML trực tiếp và nhấn Áp dụng để cập nhật nội dung.",
       "invalidSource": "HTML chứa nội dung mà trình soạn thảo không thể đọc. Vui lòng sửa rồi thử lại."
     }
-  },
-  "TimePicker": {
-    "selectTime": "Chọn giờ",
-    "timeNow": "Bây giờ",
-    "clear": "Xóa",
-    "periodLabel": "Buổi",
-    "validTimeSelected": "Đã chọn giờ hợp lệ",
-    "editTimeValue": "Sửa giờ",
-    "editSelectedTime": "Sửa giờ đã chọn",
-    "hourLabel": "Giờ",
-    "minuteLabel": "Phút",
-    "secondLabel": "Giây",
-    "selectAmPm": "Chọn SA hoặc CH",
-    "setCurrentTime": "Đặt giờ hiện tại",
-    "clearTime": "Xóa giờ đã chọn",
-    "timePresetMorning": "Buổi sáng",
-    "timePresetAfternoon": "Buổi chiều",
-    "timePresetEvening": "Buổi tối",
-    "timePresetNight": "Ban đêm"
-  },
-  "MonthYearPicker": {
-    "selectMonthYear": "Chọn tháng/năm",
-    "monthLabel": "Tháng",
-    "yearLabel": "Năm",
-    "thisMonth": "Tháng này",
-    "clear": "Xóa",
-    "done": "Xong",
-    "selectMonthAndYear": "Chọn tháng và năm"
   }
 }

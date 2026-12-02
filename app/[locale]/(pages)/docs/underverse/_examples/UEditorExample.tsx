@@ -155,7 +155,7 @@ export default function UEditorExample() {
       </div>
 
       <div className="space-y-4" data-doc-preview="plain">
-        <p className="text-sm font-medium">Popup & Modal Window Test (Kiểm thử Cửa sổ Popup)</p>
+        <p className="text-sm font-medium">Popup & modal window test</p>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           Mở UEditor bên trong Dialog Modal hoặc Cửa sổ Popup riêng biệt (window.open) để kiểm tra tính năng resize hàng & cột trên Cross-Realm DOM.
         </p>

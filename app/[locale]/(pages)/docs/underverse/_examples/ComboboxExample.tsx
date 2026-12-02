@@ -239,7 +239,6 @@ export default function ComboboxExample() {
       {/* Section 8: Disabled */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-xs">8</span>
           Disabled State
         </h4>
         <Combobox options={options} value={valueDisabled} onChange={() => {}} disabled placeholder="Disabled" />
@@ -248,7 +247,6 @@ export default function ComboboxExample() {
       {/* Section 9: Advanced */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-linear-to-r from-primary to-secondary text-white flex items-center justify-center text-xs">9</span>
           Advanced (Many Options + Search)
         </h4>
         <Combobox

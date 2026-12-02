@@ -510,33 +510,5 @@
       "sourceCodeHint": "HTML을 직접 편집하고 적용을 클릭하여 에디터를 업데이트하세요.",
       "invalidSource": "편집기에서 읽을 수 없는 내용이 HTML에 포함되어 있습니다. 수정한 후 다시 시도해 주세요."
     }
-  },
-  "TimePicker": {
-    "selectTime": "시간 선택",
-    "timeNow": "지금",
-    "clear": "지우기",
-    "periodLabel": "오전/오후",
-    "validTimeSelected": "올바른 시간을 선택했습니다",
-    "editTimeValue": "시간 값 편집",
-    "editSelectedTime": "선택한 시간 편집",
-    "hourLabel": "시",
-    "minuteLabel": "분",
-    "secondLabel": "초",
-    "selectAmPm": "오전 또는 오후 선택",
-    "setCurrentTime": "현재 시간으로 설정",
-    "clearTime": "선택한 시간 지우기",
-    "timePresetMorning": "아침",
-    "timePresetAfternoon": "오후",
-    "timePresetEvening": "저녁",
-    "timePresetNight": "밤"
-  },
-  "MonthYearPicker": {
-    "selectMonthYear": "월/연도 선택",
-    "monthLabel": "월",
-    "yearLabel": "연도",
-    "thisMonth": "이번 달",
-    "clear": "지우기",
-    "done": "완료",
-    "selectMonthAndYear": "월과 연도 선택"
   }
 }

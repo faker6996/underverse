@@ -70,6 +70,7 @@ async function bundle({ name, source }) {
     bundle: true,
     format: "esm",
     minify: true,
+    charset: "utf8",
     metafile: true,
     platform: "browser",
     external: EXTERNAL,

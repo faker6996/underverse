@@ -154,6 +154,7 @@ export async function buildEsmModules({ log = true } = {}) {
     plugins: [preserveModulesPlugin],
     treeShaking: true,
     minify: false,
+    charset: "utf8",
     legalComments: "inline",
     write: false,
     logLevel: "warning",

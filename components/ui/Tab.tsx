@@ -338,11 +338,15 @@ function DocumentationExampleCard({
   const reactId = React.useId();
   const codeId = `${id}-code-${reactId.replace(/:/g, "")}`;
   const t = useTranslations("DocsUnderverse.docs");
+  const tTitles = useTranslations("DocsUnderverse.demoTitles");
+  // Demo headings are written in English in the examples; show the localized title when one exists.
+  const titleKey = slugify(title);
+  const displayTitle = tTitles.has(titleKey) ? tTitles(titleKey) : title;
 
   return (
     <article id={id} className="scroll-m-24" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`} data-doc-heading className="mb-3 text-lg font-semibold tracking-tight text-foreground">
-        {title}
+        {displayTitle}
       </h3>
 
       <div className="overflow-hidden rounded-2xl border border-border/80 bg-background shadow-sm">

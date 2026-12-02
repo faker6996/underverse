@@ -510,33 +510,5 @@
       "sourceCodeHint": "Edit HTML directly and click Apply to update the editor.",
       "invalidSource": "The HTML contains content this editor cannot read. Fix it and try again."
     }
-  },
-  "TimePicker": {
-    "selectTime": "Select time",
-    "timeNow": "Now",
-    "clear": "Clear",
-    "periodLabel": "Period",
-    "validTimeSelected": "Valid time selected",
-    "editTimeValue": "Edit time value",
-    "editSelectedTime": "Edit selected time",
-    "hourLabel": "Hour",
-    "minuteLabel": "Min",
-    "secondLabel": "Sec",
-    "selectAmPm": "Select AM or PM",
-    "setCurrentTime": "Set current time",
-    "clearTime": "Clear selected time",
-    "timePresetMorning": "Morning",
-    "timePresetAfternoon": "Afternoon",
-    "timePresetEvening": "Evening",
-    "timePresetNight": "Night"
-  },
-  "MonthYearPicker": {
-    "selectMonthYear": "Select month/year",
-    "monthLabel": "Month",
-    "yearLabel": "Year",
-    "thisMonth": "This Month",
-    "clear": "Clear",
-    "done": "Done",
-    "selectMonthAndYear": "Select month and year"
   }
 }

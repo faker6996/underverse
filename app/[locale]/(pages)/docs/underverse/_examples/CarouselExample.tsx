@@ -225,10 +225,13 @@ export default function CarouselExample() {
 
       {/* 7) Finite */}
       <div>
-        <h3 className="text-sm font-semibold mb-3 text-muted-foreground">Finite Carousel - Current: {currentSlide + 1}</h3>
+        <h3 className="text-sm font-semibold mb-3 text-muted-foreground">Finite Carousel</h3>
         <Carousel loop={false} autoScroll={false} onSlideChange={(idx) => setCurrentSlide(idx)}>
           {heroSlides.map((item) => renderImageSlide(item, "h-72"))}
         </Carousel>
+        <p className="mt-2 text-xs tabular-nums text-muted-foreground">
+          {currentSlide + 1} / {heroSlides.length}
+        </p>
       </div>
     </div>
   );

@@ -241,7 +241,7 @@ export default function ModalExample() {
         <Modal isOpen={open11} onClose={() => setOpen11(false)} title="Select Date" size="sm">
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">Pick a date for your appointment:</p>
-            <DatePicker value={selectedDate} onChange={setSelectedDate} label="Appointment Date" placeholder="Select a date" />
+            <DatePicker value={selectedDate} onChange={setSelectedDate} label="Appointment Date" />
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setOpen11(false)}>
                 Cancel

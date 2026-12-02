@@ -103,7 +103,6 @@ function App() {
             <div className="space-y-3.5">
               <Input placeholder="Text input" />
               <Combobox
-                placeholder="Select option"
                 options={[
                   { value: "1", label: "Design System" },
                   { value: "2", label: "Engineering" },
@@ -116,7 +115,6 @@ function App() {
                   { id: 1, name: "Technology" },
                   { id: 2, name: "Design", parent_id: 1 },
                 ]}
-                placeholder="Select category"
               />
               <ColorPicker value="#4f46e5" onChange={() => {}} />
               <div className="flex flex-wrap items-center gap-4 pt-1">

@@ -510,33 +510,5 @@
       "sourceCodeHint": "HTMLを直接編集し、適用をクリックしてエディターを更新します。",
       "invalidSource": "エディターで読み込めない内容が HTML に含まれています。修正してもう一度お試しください。"
     }
-  },
-  "TimePicker": {
-    "selectTime": "時刻を選択",
-    "timeNow": "現在",
-    "clear": "クリア",
-    "periodLabel": "午前/午後",
-    "validTimeSelected": "有効な時刻が選択されました",
-    "editTimeValue": "時刻を編集",
-    "editSelectedTime": "選択した時刻を編集",
-    "hourLabel": "時",
-    "minuteLabel": "分",
-    "secondLabel": "秒",
-    "selectAmPm": "午前または午後を選択",
-    "setCurrentTime": "現在時刻を設定",
-    "clearTime": "選択した時刻をクリア",
-    "timePresetMorning": "朝",
-    "timePresetAfternoon": "午後",
-    "timePresetEvening": "夕方",
-    "timePresetNight": "夜"
-  },
-  "MonthYearPicker": {
-    "selectMonthYear": "年月を選択",
-    "monthLabel": "月",
-    "yearLabel": "年",
-    "thisMonth": "今月",
-    "clear": "クリア",
-    "done": "完了",
-    "selectMonthAndYear": "年と月を選択"
   }
 }

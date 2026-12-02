@@ -39,7 +39,7 @@ export default function MonthYearPickerExample() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">Default</p>
-            <MonthYearPicker placeholder="Select month/year" />
+            <MonthYearPicker />
           </div>
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">Controlled</p>
@@ -166,7 +166,7 @@ export default function MonthYearPickerExample() {
 import { useState } from 'react'
 
 // Basic usage
-<MonthYearPicker placeholder="Select month/year" />
+<MonthYearPicker />
 
 // Controlled with {month, year}
 const [value, setValue] = useState({ month: 0, year: 2026 })

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useSmartLocale } from "../hooks/useSmartTranslations";
+import { GLOBAL_I18N_DEFAULTS } from "./global-i18n-defaults";
 
 /**
  * Flat i18n config for overriding built-in English labels across all components.
@@ -242,9 +244,25 @@ export interface GlobalI18nConfig {
 
 const GlobalI18nContext = React.createContext<GlobalI18nConfig | null>(null);
 
-/** Read the nearest `GlobalI18nConfig`. Returns `{}` when no provider is present. */
+const EMPTY_I18N: GlobalI18nConfig = {};
+
+/**
+ * Read the nearest `GlobalI18nConfig`, layered over built-in defaults for the active
+ * locale (vi/ko/ja). App-provided values win. For English it returns only what the app
+ * provided, so components keep their English literals.
+ */
 export function useGlobalI18n(): GlobalI18nConfig {
-  return React.useContext(GlobalI18nContext) ?? {};
+  const config = React.useContext(GlobalI18nContext) ?? EMPTY_I18N;
+  const locale = useSmartLocale();
+  return React.useMemo(
+    () => {
+      if (locale === "en") return config;
+      // Skip explicit `undefined` so an unset key never hides the localized default.
+      const overrides = Object.fromEntries(Object.entries(config).filter(([, value]) => value !== undefined));
+      return { ...GLOBAL_I18N_DEFAULTS[locale], ...overrides } as GlobalI18nConfig;
+    },
+    [config, locale],
+  );
 }
 
 export interface GlobalI18nProviderProps {

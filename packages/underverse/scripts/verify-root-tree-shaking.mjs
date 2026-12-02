@@ -30,6 +30,8 @@ async function bundleConsumer(name, source, { bundleLowlight = false } = {}) {
     logLevel: "silent",
     metafile: true,
     minify: true,
+    // Match real app bundlers (Next.js/webpack keep UTF-8); ASCII escaping inflates vi/ko/ja strings.
+    charset: "utf8",
     outdir: path.join(packageRoot, `.bundle-check-${name}`),
     platform: "browser",
     splitting: true,

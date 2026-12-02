@@ -55,7 +55,7 @@ export default function DatePickerExample() {
     `<DatePicker value={date2} onChange={setDate2} size='sm' label='Small (sm)' clearLabel={t('clear')} weekdayLabels={weekdays} />\n\n` +
     `// 2) Required validation via form submit\n` +
     `<form>\n` +
-    `  <DatePicker value={requiredDate} onChange={setRequiredDate} label='Required' required placeholder='Select date' clearLabel={t('clear')} />\n` +
+    `  <DatePicker value={requiredDate} onChange={setRequiredDate} label='Required' required clearLabel={t('clear')} />\n` +
     `  <DateRangePicker\n` +
     `    label='Required range'\n` +
     `    required\n` +
@@ -97,7 +97,7 @@ export default function DatePickerExample() {
 
       {/* 2) Placeholder + required */}
       <form className="max-w-sm space-y-3" onSubmit={(e) => e.preventDefault()}>
-        <DatePicker value={requiredDate} onChange={setRequiredDate} label="Required" required placeholder="Select date" clearLabel={t("clear")} />
+        <DatePicker value={requiredDate} onChange={setRequiredDate} label="Required" required clearLabel={t("clear")} />
         <DateRangePicker
           label="Required range"
           required
