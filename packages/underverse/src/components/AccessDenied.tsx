@@ -173,7 +173,7 @@ export default function AccessDenied({
     <Card
       borderMode={resolvedBorderMode}
       className={cn(
-        "relative p-8 md:p-12 text-center shadow-lg transition-all duration-500 ease-out",
+        "relative p-8 md:p-12 text-center shadow-lg transition duration-500 ease-out",
         "bg-linear-to-br from-card/95 via-card/90 to-card/85",
         "border backdrop-blur-md group/ad",
         design.borderColor,
@@ -295,7 +295,7 @@ export default function AccessDenied({
               className={cn(
                 "relative flex items-center justify-center p-4",
                 iconBoxRadiusClass,
-                "bg-linear-to-b border shadow-md transition-all duration-500 ease-out",
+                "bg-linear-to-b border shadow-md transition duration-500 ease-out",
                 "group-hover/ad:rotate-6 group-hover/ad:scale-105 group-hover/ad:shadow-lg",
                 design.iconBg,
                 design.iconBorder

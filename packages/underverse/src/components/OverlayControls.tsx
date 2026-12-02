@@ -384,7 +384,7 @@ export default function OverlayControls({
                 <div className="flex flex-col gap-1.5">
                   <span className="text-2xl font-bold text-white">{keyboardFeedback.value}%</span>
                   <div className="w-32 h-1.5 bg-white/30 rounded-full overflow-hidden">
-                    <div className="h-full bg-white rounded-full transition-all" style={{ width: `${keyboardFeedback.value}%` }} />
+                    <div className="h-full bg-white rounded-full transition-[width]" style={{ width: `${keyboardFeedback.value}%` }} />
                   </div>
                 </div>
               </div>

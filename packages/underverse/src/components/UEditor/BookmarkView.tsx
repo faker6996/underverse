@@ -145,7 +145,7 @@ export const BookmarkView: React.FC<NodeViewProps> = ({ node, updateAttributes, 
   return (
     <NodeViewWrapper
       className={cn(
-        "my-4 block overflow-hidden rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 transition-all duration-200 cursor-pointer select-none",
+        "my-4 block overflow-hidden rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 transition duration-200 cursor-pointer select-none",
         selected && "ring-2 ring-primary/45 border-primary/20 shadow-sm"
       )}
       onClick={handleOpenLink}

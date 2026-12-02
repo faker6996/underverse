@@ -27,7 +27,7 @@ export function DefaultGroupRow(props: {
         sizeConfig.groupRowClass,
         "bg-linear-to-r from-muted/40 to-muted/20 border-b border-border/40",
         "backdrop-blur-sm",
-        canToggle ? "cursor-pointer hover:from-muted/60 hover:to-muted/30 transition-all duration-200" : "cursor-default",
+        canToggle ? "cursor-pointer hover:from-muted/60 hover:to-muted/30 transition duration-200" : "cursor-default",
       )}
       aria-label={ariaLabel}
     >
@@ -60,7 +60,7 @@ export function ResourceRowCell<TResourceMeta>(props: {
       className={cn(
         "h-full w-full flex items-center border-b border-border/30 bg-linear-to-r from-card to-card/95 relative",
         sizeConfig.resourceRowClass,
-        "hover:from-muted/30 hover:to-muted/10 transition-all duration-200 group/uv-ct-row-header",
+        "hover:from-muted/30 hover:to-muted/10 transition duration-200 group/uv-ct-row-header",
       )}
     >
       <div className="shrink-0 opacity-0 group-hover/uv-ct-row-header:opacity-60 transition-opacity cursor-grab">
@@ -78,7 +78,7 @@ export function ResourceRowCell<TResourceMeta>(props: {
           className={cn(
             "absolute left-0 bottom-0 w-full h-3 cursor-row-resize z-20",
             "bg-transparent hover:bg-primary/10 active:bg-primary/15",
-            "transition-all",
+            "transition",
             "opacity-0 pointer-events-none",
             "group-hover/uv-ct-row-header:opacity-100 group-hover/uv-ct-row-header:pointer-events-auto",
           )}

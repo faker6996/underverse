@@ -112,7 +112,7 @@ export const Progress: React.FC<ProgressProps> = ({
       >
         <div
           className={cn(
-            "h-full transition-all duration-700 ease-out relative",
+            "h-full transition duration-700 ease-out relative",
             barRadiusClass,
             "before:absolute before:inset-0 before:opacity-30",
             indeterminate && "animate-pulse",
@@ -215,7 +215,7 @@ export const CircularProgress: React.FC<CircularProgressProps> = ({
           strokeDasharray={circumference}
           strokeDashoffset={indeterminate ? circumference * 0.25 : offset}
           className={cn(
-            "transition-all duration-700 ease-out",
+            "transition duration-700 ease-out",
             isComplete ? "stroke-success" : isError ? "stroke-destructive" : variantColors[variant],
             "drop-shadow-sm",
           )}
@@ -287,7 +287,7 @@ export const StepProgress: React.FC<StepProgressProps> = ({ steps, currentStep, 
               {/* Step Circle */}
               <div
                 className={cn(
-                  "border-2 flex items-center justify-center font-medium transition-all duration-300",
+                  "border-2 flex items-center justify-center font-medium transition duration-300",
                   stepRadiusClass,
                   "shadow-sm hover:shadow-md",
                   stepSizes[size],
@@ -349,7 +349,7 @@ export const MiniProgress: React.FC<MiniProgressProps> = ({ value, max = 100, cl
         aria-valuemax={max}
         aria-valuenow={Math.round(percentage)}
       >
-        <div className={cn("h-full transition-all duration-500 ease-out", barRadiusClass, variantStyles[variant])} style={{ width: `${percentage}%` }} />
+        <div className={cn("h-full transition-[width] duration-500 ease-out", barRadiusClass, variantStyles[variant])} style={{ width: `${percentage}%` }} />
       </div>
       {showValue && <span className="text-xs font-medium text-muted-foreground min-w-10 text-right">{Math.round(percentage)}%</span>}
     </div>
@@ -395,7 +395,7 @@ export const BatteryProgress: React.FC<BatteryProgressProps> = ({ value, max = 1
           <div className="absolute -right-1 top-0.5 w-0.5 h-1 bg-foreground/20 rounded-r-sm" />
           {/* Battery fill */}
           <div
-            className={cn("h-full transition-all duration-500 ease-out", batteryRadiusClass, variantStyles[getVariant()], charging && "animate-pulse")}
+            className={cn("h-full transition-[width] duration-500 ease-out", batteryRadiusClass, variantStyles[getVariant()], charging && "animate-pulse")}
             style={{ width: `${percentage}%` }}
           />
         </div>
@@ -439,7 +439,7 @@ export const SegmentedProgress: React.FC<SegmentedProgressProps> = ({ segments, 
         <div
           key={index}
           className={cn(
-            "flex-1 transition-all duration-300",
+            "flex-1 transition duration-300",
             barRadiusClass,
             segmentSizes[size],
             index < activeSegments ? variantStyles[variant] : "bg-muted/50",
@@ -528,7 +528,7 @@ export const LoadingProgress: React.FC<LoadingProgressProps> = ({
       >
         <div
           className={cn(
-            "h-full transition-all duration-300 ease-out",
+            "h-full transition-[width] duration-300 ease-out",
             barRadiusClass,
             variantStyles[getStatusColor()],
             status === "loading" && "animate-pulse",

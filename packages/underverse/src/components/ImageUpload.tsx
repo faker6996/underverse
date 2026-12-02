@@ -220,7 +220,7 @@ export default function ImageUpload({
       {/* Upload Area */}
       <div
         className={cn(
-          "relative border-2 border-dashed text-center transition-all duration-200",
+          "relative border-2 border-dashed text-center transition duration-200",
           panelRadiusClass,
           uploadAreaHeight ? "px-4 py-3 sm:px-6 sm:py-4" : "p-8",
           compactUploadArea && "px-3 py-2 sm:px-4 sm:py-3",

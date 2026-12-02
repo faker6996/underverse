@@ -82,7 +82,7 @@ function SliderTooltip({
   return (
     <div
       className={cn(
-        "absolute pointer-events-none transition-all duration-200 ease-out",
+        "absolute pointer-events-none transition duration-200 ease-out",
         "bg-popover text-popover-foreground shadow-lg border border-border/50",
         radiusClass,
         "whitespace-nowrap font-medium -translate-x-1/2 z-50",
@@ -324,7 +324,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
             {isRange ? (
               <div
                 className={cn(
-                  "absolute top-0 h-full transition-all duration-150",
+                  "absolute top-0 h-full transition-[left,width] duration-150",
                   trackRadiusClass,
                   useGradient
                     ? "bg-linear-to-r from-primary via-primary to-primary/80 shadow-[0_0_8px_rgba(var(--primary-rgb,147,51,234),0.3)]"
@@ -335,7 +335,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
             ) : (
               <div
                 className={cn(
-                  "absolute left-0 top-0 h-full transition-all duration-150",
+                  "absolute left-0 top-0 h-full transition-[width] duration-150",
                   trackRadiusClass,
                   useGradient
                     ? "bg-linear-to-r from-primary via-primary to-primary/80 shadow-[0_0_8px_rgba(var(--primary-rgb,147,51,234),0.3)]"
@@ -393,7 +393,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
               "[&::-webkit-slider-thumb]:rounded-full",
               "[&::-webkit-slider-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.15),0_0_0_1px_rgba(0,0,0,0.05)]",
               "[&::-webkit-slider-thumb]:cursor-pointer",
-              "[&::-webkit-slider-thumb]:transition-all [&::-webkit-slider-thumb]:duration-200 [&::-webkit-slider-thumb]:ease-out",
+              "[&::-webkit-slider-thumb]:transition [&::-webkit-slider-thumb]:duration-200 [&::-webkit-slider-thumb]:ease-out",
               size === "sm" && "[&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3",
               size === "md" && "[&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4",
               size === "lg" && "[&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5",
@@ -404,7 +404,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
               "[&::-moz-range-thumb]:rounded-full",
               "[&::-moz-range-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.15),0_0_0_1px_rgba(0,0,0,0.05)]",
               "[&::-moz-range-thumb]:cursor-pointer",
-              "[&::-moz-range-thumb]:transition-all [&::-moz-range-thumb]:duration-200 [&::-moz-range-thumb]:ease-out",
+              "[&::-moz-range-thumb]:transition [&::-moz-range-thumb]:duration-200 [&::-moz-range-thumb]:ease-out",
               size === "sm" && "[&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3",
               size === "md" && "[&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4",
               size === "lg" && "[&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5",

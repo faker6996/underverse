@@ -84,7 +84,7 @@ export const Avatar = React.memo(function Avatar({
   return (
     <div
       className={cn(
-        "group relative inline-flex items-center justify-center overflow-visible bg-muted text-foreground select-none transition-all duration-200 ease-soft",
+        "group relative inline-flex items-center justify-center overflow-visible bg-muted text-foreground select-none transition duration-200 ease-soft",
         avatarRadiusClass,
         onClick && "cursor-pointer hover:ring-2 hover:ring-primary/50 hover:ring-offset-2 hover:shadow-lg active:scale-95",
         sizeClasses[size],
@@ -129,7 +129,7 @@ export const Avatar = React.memo(function Avatar({
             <span
               className={cn(
                 "font-bold uppercase bg-linear-to-br from-primary to-primary/80 bg-clip-text text-transparent",
-                "transition-all duration-200 animate-fade-in",
+                "transition duration-200 animate-fade-in",
               )}
             >
               {fallbackText}

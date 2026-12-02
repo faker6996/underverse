@@ -460,7 +460,7 @@ export function WheelColumn<K extends string>({
                   role="option"
                   aria-selected={isSelected}
                   className={cn(
-                    "w-full snap-center flex items-center justify-center rounded-lg transition-all duration-200 font-bold tabular-nums",
+                    "w-full snap-center flex items-center justify-center rounded-lg transition-[transform,opacity,color,font-size] duration-200 font-bold tabular-nums",
                     isSelected ? cn("text-primary", ui.selectedText) : cn("text-muted-foreground hover:text-foreground/70", ui.unselectedText),
                   )}
                   style={{

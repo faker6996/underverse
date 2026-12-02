@@ -217,7 +217,7 @@ const GridRoot = React.forwardRef<HTMLDivElement, GridProps>(
     return (
       <div
         ref={ref}
-        className={cn(baseClass, getVariantClasses(variant, outlined, panelRadiusClass), animated && "transition-all duration-300 ease-in-out", className)}
+        className={cn(baseClass, getVariantClasses(variant, outlined, panelRadiusClass), animated && "transition duration-300 ease-in-out", className)}
         style={style}
         {...rest}
       >
@@ -285,7 +285,7 @@ export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(
           ref={ref}
           className={cn(
             itemRadiusClass,
-            hoverable && "transition-all duration-200 hover:scale-[1.02] hover:shadow-md cursor-pointer",
+            hoverable && "transition duration-200 hover:scale-[1.02] hover:shadow-md cursor-pointer",
             className,
           )}
           style={st}

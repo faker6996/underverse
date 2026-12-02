@@ -66,7 +66,7 @@ export const StickerGridButton: React.FC<{
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        "group flex items-center justify-center rounded-2xl transition-all duration-300",
+        "group flex items-center justify-center rounded-2xl transition duration-300",
         "bg-transparent hover:bg-primary/10 border border-transparent hover:border-primary/20",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
         "scale-100 hover:scale-105 active:scale-95",
@@ -80,7 +80,7 @@ export const StickerGridButton: React.FC<{
         src={imageUrl}
         alt={name}
         className={cn(
-          "object-contain transition-all duration-300 group-hover:drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)]",
+          "object-contain transition duration-300 group-hover:drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)]",
           animation ? "" : "group-hover:rotate-3",
           size === "sm" ? "h-9 w-9" : size === "lg" ? "h-20 w-20" : "h-16 w-16",
         )}

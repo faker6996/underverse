@@ -200,12 +200,12 @@ export function CalendarHeader({
   const s = datePickerSizeStyles[size];
   const navigate = (direction: NavDirection) => (viewMode === "year" ? onNavigateYearRange(direction) : onNavigateMonth(direction));
   const navClassName = scaled
-    ? cn("rounded-xl transition-all duration-200", s.navButton, navButtonBaseClass)
-    : cn("p-2 rounded-xl transition-all duration-200", navButtonBaseClass);
+    ? cn("rounded-xl transition duration-200", s.navButton, navButtonBaseClass)
+    : cn("p-2 rounded-xl transition duration-200", navButtonBaseClass);
   const navIconClassName = scaled ? s.navIcon : "h-4 w-4";
   const titleClassName = (active: boolean) =>
     cn(
-      scaled ? cn("rounded-lg px-2 py-0.5 font-bold transition-colors duration-200", pickerTextSize(size)) : "text-sm font-bold transition-all duration-200 px-2 py-1 rounded-lg",
+      scaled ? cn("rounded-lg px-2 py-0.5 font-bold transition-colors duration-200", pickerTextSize(size)) : "text-sm font-bold transition duration-200 px-2 py-1 rounded-lg",
       active ? "bg-primary/15 text-primary" : "text-foreground hover:bg-accent/50",
     );
 
@@ -250,7 +250,7 @@ export function CalendarWeekdays({ labels, size, className }: { labels: string[]
 }
 
 const quickSelectButtonClass =
-  "py-2 px-3 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-95";
+  "py-2 px-3 rounded-lg text-sm font-medium transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-95";
 
 /** 3x4 month grid. `selectedIndex` and `onSelect` use 0-based month indexes. */
 export function CalendarMonthGrid({ locale, selectedIndex, onSelect }: { locale: string; selectedIndex: number; onSelect: (monthIndex: number) => void }) {
@@ -327,7 +327,7 @@ export function CalendarDay({ day, size, selected, today, disabled, rowIndex, an
       className={cn(
         datePickerSizeStyles[size].dayCell,
         "datepicker-day rounded-lg relative cursor-pointer",
-        "transition-all duration-200 font-medium active:scale-95",
+        "transition duration-200 font-medium active:scale-95",
         disabled && "opacity-30 cursor-not-allowed text-muted-foreground active:scale-100",
         selected
           ? "bg-linear-to-br from-primary to-primary/80 text-primary-foreground font-bold shadow-lg scale-110 z-10 hover:from-primary hover:to-primary/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none"
@@ -394,7 +394,7 @@ export function RangeCalendarDay({ day, size, disabled, isInRange, isRangeStart,
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={cn(
-        "transition-all duration-200 focus:outline-none relative font-medium cursor-pointer",
+        "transition duration-200 focus:outline-none relative font-medium cursor-pointer",
         datePickerSizeStyles[size].dayCell,
         disabled && "opacity-30 cursor-not-allowed text-muted-foreground",
         !disabled && !isInRange && !isRangeStart && !isRangeEnd && "hover:bg-accent/80 hover:text-accent-foreground rounded-lg",
@@ -472,7 +472,7 @@ export function RequiredProxyInput({ hasValue, required, disabled, onInvalid }: 
 
 export function PickerChevron({ className, iconClassName, isOpen }: { className?: string; iconClassName: string; isOpen: boolean }) {
   return (
-    <span className={cn(className, "transition-all duration-300 text-muted-foreground group-hover:text-foreground", isOpen && "rotate-180 text-primary")}>
+    <span className={cn(className, "transition duration-300 text-muted-foreground group-hover:text-foreground", isOpen && "rotate-180 text-primary")}>
       <svg className={iconClassName} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
       </svg>
@@ -604,7 +604,7 @@ export const DateInputTrigger = React.forwardRef<HTMLDivElement, DateInputTrigge
         s.trigger,
         formControlSizeStyles[requestedSize].control,
         disabled ? "border-border/40 opacity-50 cursor-not-allowed" : ["focus-within:border-ring", "hover:bg-accent/10"],
-        "transition-all duration-300 ease-out",
+        "transition duration-300 ease-out",
         isOpen && "border-ring shadow-lg",
         error && "border-destructive/60 bg-destructive/5",
         className,
@@ -656,7 +656,7 @@ export const DateInputTrigger = React.forwardRef<HTMLDivElement, DateInputTrigge
               className={cn(
                 "inline-flex items-center justify-center rounded-lg p-1",
                 "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
-                "transition-all duration-200 cursor-pointer",
+                "transition duration-200 cursor-pointer",
               )}
             >
               <XIcon className="h-3.5 w-3.5" />

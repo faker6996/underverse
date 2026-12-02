@@ -73,7 +73,7 @@ const variantStyles = {
   },
   pills: {
     container: "bg-muted/50 p-1.5 rounded-2xl border border-border/40",
-    tab: "rounded-full transition-all duration-200",
+    tab: "rounded-full transition duration-200",
     activeTab: "bg-background text-foreground shadow-md border border-border/50",
     inactiveTab: "text-muted-foreground hover:text-foreground hover:bg-background/50",
   },
@@ -85,13 +85,13 @@ const variantStyles = {
   },
   card: {
     container: "bg-muted/20 p-1.5 rounded-2xl border border-border/30",
-    tab: "rounded-xl border border-transparent transition-all duration-200",
+    tab: "rounded-xl border border-transparent transition duration-200",
     activeTab: "bg-primary text-primary-foreground border-primary shadow-md",
     inactiveTab: "text-muted-foreground hover:text-foreground hover:bg-accent/50 hover:border-border/50",
   },
   "underline-card": {
     container: "border-b border-border/60 bg-card/80 rounded-t-2xl p-1",
-    tab: "relative transition-all duration-200 rounded-t-xl border-b-2 border-transparent hover:border-primary/30 hover:bg-accent/30",
+    tab: "relative transition duration-200 rounded-t-xl border-b-2 border-transparent hover:border-primary/30 hover:bg-accent/30",
     activeTab: "text-primary border-primary font-semibold bg-accent/30",
     inactiveTab: "text-muted-foreground hover:text-foreground",
   },
@@ -291,7 +291,7 @@ export const Tabs: React.FC<TabsProps> = ({
           const panelId = getTabPanelId(baseId, index);
           const tabHref = getTabHref(tab, panelId);
           const sharedClassName = cn(
-            "font-medium transition-all duration-200 cursor-pointer flex items-center gap-2",
+            "font-medium transition duration-200 cursor-pointer flex items-center gap-2",
             "focus:outline-none focus-visible:outline-none",
             "disabled:opacity-50 disabled:cursor-not-allowed",
             sizeStyles[size].tab,
@@ -359,7 +359,7 @@ export const Tabs: React.FC<TabsProps> = ({
         {variant === "underline" && orientation === "horizontal" && (
           <div
             className={cn(
-              "absolute bottom-0 h-0.5 bg-primary transition-all duration-300 ease-out",
+              "absolute bottom-0 h-0.5 bg-primary transition duration-300 ease-out",
               indicatorClassName,
             )}
             style={underlineStyle}
@@ -372,7 +372,7 @@ export const Tabs: React.FC<TabsProps> = ({
         role="tabpanel"
         id={panelId}
         aria-labelledby={tabId}
-        className={cn("transition-all duration-200", contentWrapperClasses)}
+        className={cn("transition duration-200", contentWrapperClasses)}
       >
         {animateContent ? (
           <div key={activeTab?.value} className="animate-fade-in">

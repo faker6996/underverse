@@ -142,7 +142,7 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
   return (
     <div
       className={cn(
-        "flex max-h-128 w-96 flex-col overflow-hidden transition-all duration-300",
+        "flex max-h-128 w-96 flex-col overflow-hidden transition duration-300",
         panelRadiusClass,
         "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]",
         className,
@@ -158,7 +158,7 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className={cn(
-                "w-full bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition-all duration-300",
+                "w-full bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition duration-300",
                 inputRadiusClass,
                 formControlOutlineClass,
                 "placeholder:text-muted-foreground/60",
@@ -180,7 +180,7 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
 
       {/* Scrollable list content */}
       <div
-        className="shrink overflow-y-auto px-4 py-3 scrollbar-thin scrollbar-thumb-muted-foreground/15 hover:scrollbar-thumb-muted-foreground/25 scrollbar-track-transparent transition-all duration-200"
+        className="shrink overflow-y-auto px-4 py-3 scrollbar-thin scrollbar-thumb-muted-foreground/15 hover:scrollbar-thumb-muted-foreground/25 scrollbar-track-transparent transition duration-200"
         style={{ height: maxHeight }}
       >
         {renderContent()}
@@ -196,7 +196,7 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
                 type="button"
                 onClick={() => setActivePackId(pack.id)}
                 className={cn(
-                  "p-1.5 transition-all duration-300 shrink-0",
+                  "p-1.5 transition duration-300 shrink-0",
                   itemRadiusClass,
                   activePackId === pack.id
                     ? "bg-primary/10 text-primary scale-110 shadow-sm ring-1 ring-primary/25"

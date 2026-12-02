@@ -76,7 +76,7 @@ export const EmojiGridButton: React.FC<{
       title={formatEmojiName(name)}
       onClick={onClick}
       className={cn(
-        "group flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300",
+        "group flex h-9 w-9 items-center justify-center rounded-xl transition duration-300",
         "bg-transparent hover:bg-primary/10 border border-transparent hover:border-primary/20",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
         "scale-100 hover:scale-110 active:scale-95",
@@ -91,7 +91,7 @@ export const EmojiGridButton: React.FC<{
           src={getEmojiImageUrl(unified)}
           alt={emoji}
           onError={() => setHasError(true)}
-          className="h-6.5 w-6.5 object-contain transition-all duration-300 group-hover:rotate-6 group-hover:drop-shadow-[0_2px_5px_rgba(0,0,0,0.15)]"
+          className="h-6.5 w-6.5 object-contain transition duration-300 group-hover:rotate-6 group-hover:drop-shadow-[0_2px_5px_rgba(0,0,0,0.15)]"
           loading="lazy"
         />
       )}

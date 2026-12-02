@@ -250,7 +250,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={!!errMsg}
             aria-describedby={[errorId, descId].filter(Boolean).join(" ") || undefined}
             className={cn(
-              "w-full text-foreground transition-all duration-200 ease-out",
+              "w-full text-foreground transition duration-200 ease-out",
               formControlFixedClass,
               "placeholder:text-muted-foreground focus:outline-none focus-visible:outline-none",
               "disabled:cursor-not-allowed disabled:opacity-50",
@@ -341,7 +341,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {variant === "minimal" && (
             <div
               className={cn(
-                "absolute bottom-0 left-0 h-0.5 bg-linear-to-r from-primary to-primary/60 transition-all duration-300",
+                "absolute bottom-0 left-0 h-0.5 bg-linear-to-r from-primary to-primary/60 transition duration-300",
                 // default hidden
                 "w-0 opacity-0",
                 // expand underline when focused within input container
@@ -892,7 +892,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           className={cn(
-            "w-full text-foreground transition-all duration-200",
+            "w-full text-foreground transition duration-200",
             getBorderRadiusClass(resolvedBorderMode),
             "placeholder:text-muted-foreground focus:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",

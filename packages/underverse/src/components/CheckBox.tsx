@@ -37,7 +37,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         <input type="checkbox" ref={ref} checked={isChecked} onChange={handleChange} className="hidden" {...props} />
         <div
           className={cn(
-            "w-5 h-5 border flex items-center justify-center transition-all duration-200 ease-soft",
+            "w-5 h-5 border flex items-center justify-center transition duration-200 ease-soft",
             radiusClass,
             "hover:shadow-sm active:scale-95",
             isChecked

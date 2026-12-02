@@ -606,7 +606,7 @@ export default function TimePicker({
           formControlFixedClass,
           formControlOutlineClass,
           "disabled:opacity-50 disabled:cursor-not-allowed",
-          "transition-all duration-300 ease-out",
+          "transition duration-300 ease-out",
           effectiveError && "border-destructive/60 bg-destructive/5",
           success && !effectiveError && "border-success/60 bg-success/5",
           !effectiveError && !success && "hover:bg-accent/10",
@@ -640,7 +640,7 @@ export default function TimePicker({
             {hasCommittedValue ? display : resolvedPlaceholder}
           </span>
         </div>
-        <span className={cn("ml-2 shrink-0 transition-all duration-300 text-muted-foreground group-hover:text-foreground", open && "rotate-180 text-primary")}>
+        <span className={cn("ml-2 shrink-0 transition duration-300 text-muted-foreground group-hover:text-foreground", open && "rotate-180 text-primary")}>
           <svg className={sz.icon} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
@@ -738,7 +738,7 @@ export default function TimePicker({
                   "group relative font-medium rounded-xl border border-border overflow-hidden",
                   panelSz.presetPadding,
                   panelSz.presetText,
-                  "bg-background hover:bg-accent hover:border-primary/40 hover:shadow-sm transition-all duration-200",
+                  "bg-background hover:bg-accent hover:border-primary/40 hover:shadow-sm transition duration-200",
                   animate && "active:scale-[0.98]",
                 )}
                 onClick={() => setPreset(preset)}
@@ -766,7 +766,7 @@ export default function TimePicker({
                 panelSz.presetPadding,
                 panelSz.presetText,
                 "bg-linear-to-br from-background to-muted/30",
-                "hover:border-primary/40 hover:bg-primary/5 hover:shadow-md transition-all duration-300",
+                "hover:border-primary/40 hover:bg-primary/5 hover:shadow-md transition duration-300",
                 animate && "active:scale-[0.98]",
               )}
               onClick={() => handleCustomPreset(preset.time)}
@@ -910,7 +910,7 @@ export default function TimePicker({
                     role="radio"
                     aria-checked={isSelected}
                     className={cn(
-                      "relative rounded-lg transition-all duration-300 font-bold overflow-hidden",
+                      "relative rounded-lg transition duration-300 font-bold overflow-hidden",
                       panelSz.periodButton,
                       "focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1",
                       isSelected && "bg-linear-to-r from-primary to-primary/80 text-primary-foreground shadow-lg",

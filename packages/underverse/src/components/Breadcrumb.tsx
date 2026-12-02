@@ -141,7 +141,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                 <button
                   onClick={handleCollapseToggle}
                   className={cn(
-                    "inline-flex items-center gap-1 transition-all duration-200",
+                    "inline-flex items-center gap-1 transition duration-200",
                     "hover:bg-accent",
                     itemRadiusClass,
                     sizeStyles[size].padding,
@@ -154,7 +154,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
               ) : item.href && !isLast && !item.disabled ? (
                 (() => {
                   const linkClassName = cn(
-                    "inline-flex items-center gap-1 font-medium transition-all duration-200",
+                    "inline-flex items-center gap-1 font-medium transition duration-200",
                     variantStyles[variant],
                     variant === "pill" && cn(sizeStyles[size].padding, pillRadiusClass),
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",

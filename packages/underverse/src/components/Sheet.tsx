@@ -335,7 +335,7 @@ export const Sheet: React.FC<SheetProps> = ({
       {/* Overlay */}
       <div
         className={cn(
-          "fixed inset-0 transition-all duration-300 ease-out",
+          "fixed inset-0 transition duration-300 ease-out",
           variant === "overlay" ? "bg-background/95 backdrop-blur-sm" : "bg-background/75 backdrop-blur-[2px]",
           overlayOpacity === undefined && (open && !isAnimating ? "opacity-100" : "opacity-0"),
         )}
@@ -348,7 +348,7 @@ export const Sheet: React.FC<SheetProps> = ({
         ref={sheetRef}
         className={cn(
           "fixed flex flex-col bg-background text-foreground shadow-2xl",
-          "border-border/50 transition-all duration-300 ease-out",
+          "border-border/50 transition duration-300 ease-out",
           positionStyles[side],
           sizeStyles[size][side],
           // Borders based on side

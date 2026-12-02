@@ -375,7 +375,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
                   key={song.id}
                   onClick={() => playSong(index)}
                   className={cn(
-                    "flex items-center gap-3 p-3 cursor-pointer transition-all",
+                    "flex items-center gap-3 p-3 cursor-pointer transition",
                     itemRadiusClass,
                     index === currentSongIndex ? "bg-primary/20 border border-primary shadow-lg" : "bg-muted/60 hover:bg-muted",
                   )}

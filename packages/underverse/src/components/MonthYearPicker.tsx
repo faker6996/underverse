@@ -368,7 +368,7 @@ export default function MonthYearPicker({
           formControlFixedClass,
           formControlOutlineClass,
           "disabled:opacity-50 disabled:cursor-not-allowed",
-          "transition-all duration-300 ease-out",
+          "transition duration-300 ease-out",
           effectiveError && "border-destructive/60 bg-destructive/5",
           success && !effectiveError && "border-success/60 bg-success/5",
           !effectiveError && !success && "hover:bg-accent/10",
@@ -391,7 +391,7 @@ export default function MonthYearPicker({
             {hasValue ? display : resolvedPlaceholder}
           </span>
         </div>
-        <span className={cn("ml-2 shrink-0 transition-all duration-300 text-muted-foreground group-hover:text-foreground", open && "rotate-180 text-primary")}>
+        <span className={cn("ml-2 shrink-0 transition duration-300 text-muted-foreground group-hover:text-foreground", open && "rotate-180 text-primary")}>
           <ChevronDown className={sz.icon} />
         </span>
       </button>

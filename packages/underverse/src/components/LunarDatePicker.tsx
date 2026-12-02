@@ -827,7 +827,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
                   "focus-within:border-ring",
                   "hover:bg-accent/10",
                 ],
-              "transition-all duration-300 ease-out text-left",
+              "transition duration-300 ease-out text-left",
               isOpen && "border-ring shadow-lg",
               effectiveError && "border-destructive/60 bg-destructive/5",
             )}

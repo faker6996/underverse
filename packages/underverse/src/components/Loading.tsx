@@ -101,7 +101,7 @@ export const LoadingBar: React.FC<LoadingBarProps> = ({
     >
       <div
         className={cn(
-          'bg-primary h-2 rounded-full transition-all duration-300',
+          'bg-primary h-2 rounded-full transition-[width] duration-300',
           animated && !progress && 'animate-pulse'
         )}
         style={{

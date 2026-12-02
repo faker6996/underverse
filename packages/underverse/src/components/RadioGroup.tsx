@@ -169,7 +169,7 @@ export const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItem
       return (
         <div
           className={cn(
-            "relative border transition-all duration-200 cursor-pointer",
+            "relative border transition duration-200 cursor-pointer",
             getBorderRadiusClass(borderMode ?? "xl"),
             "hover:bg-accent/50 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
             isSelected && "border-primary bg-primary/5 ring-1 ring-primary/20",
@@ -192,13 +192,13 @@ export const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItem
                 "aspect-square rounded-full border border-primary text-primary ring-offset-background",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 "disabled:cursor-not-allowed disabled:opacity-50",
-                "transition-all duration-200 mt-0.5",
+                "transition duration-200 mt-0.5",
                 sizeStyles[size].radio,
               )}
               onClick={() => onValueChange?.(value)}
             >
               <span
-                className={cn("flex items-center justify-center w-full h-full rounded-full transition-all duration-200", isSelected && "bg-primary")}
+                className={cn("flex items-center justify-center w-full h-full rounded-full transition duration-200", isSelected && "bg-primary")}
               >
                 {isSelected && <span className={cn("bg-primary-foreground rounded-full", sizeStyles[size].dot)} />}
               </span>
@@ -240,7 +240,7 @@ export const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItem
           id={radioId}
           disabled={isDisabled}
           className={cn(
-            "inline-flex items-center justify-center gap-2 border transition-all duration-200",
+            "inline-flex items-center justify-center gap-2 border transition duration-200",
             formControlLabelClass,
             getBorderRadiusClass(borderMode ?? "lg"),
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -285,12 +285,12 @@ export const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItem
             "aspect-square rounded-full border border-primary text-primary ring-offset-background",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             "disabled:cursor-not-allowed disabled:opacity-50",
-            "transition-all duration-200 hover:border-primary/80",
+            "transition duration-200 hover:border-primary/80",
             sizeStyles[size].radio,
           )}
           onClick={() => onValueChange?.(value)}
         >
-          <span className={cn("flex items-center justify-center w-full h-full rounded-full transition-all duration-200", isSelected && "bg-primary")}>
+          <span className={cn("flex items-center justify-center w-full h-full rounded-full transition duration-200", isSelected && "bg-primary")}>
             {isSelected && <span className={cn("bg-primary-foreground rounded-full", sizeStyles[size].dot)} />}
           </span>
         </button>
@@ -502,7 +502,7 @@ export const RadioButtonGroup: React.FC<RadioButtonGroupProps> = ({
             role="radio"
             aria-checked={isSelected}
             className={cn(
-              "relative inline-flex items-center justify-center gap-2 font-medium transition-all duration-200",
+              "relative inline-flex items-center justify-center gap-2 font-medium transition duration-200",
               "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
               "disabled:cursor-not-allowed disabled:opacity-50",
               sizeClasses[size],

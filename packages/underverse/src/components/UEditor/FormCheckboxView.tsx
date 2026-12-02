@@ -39,7 +39,7 @@ export const FormCheckboxView: React.FC<NodeViewProps> = ({ node, updateAttribut
         onClick={handleToggle}
         onKeyDown={handleKeyDown}
         className={cn(
-          "flex items-center justify-center w-5 h-5 border text-primary-foreground transition-all duration-200 outline-none",
+          "flex items-center justify-center w-5 h-5 border text-primary-foreground transition duration-200 outline-none",
           isCircle ? "rounded-full" : "rounded-md",
           isChecked
             ? "bg-primary border-primary scale-100"

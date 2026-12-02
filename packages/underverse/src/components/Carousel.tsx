@@ -601,7 +601,7 @@ export function Carousel({
               key={idx}
               onClick={() => scrollTo(idx)}
               className={cn(
-                "rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-75 active:opacity-70",
+                "rounded-full transition-[width,height,background-color,transform,opacity] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-75 active:opacity-70",
                 "max-md:w-1.5 max-md:h-1.5",
                 isHorizontal ? "w-2 h-2" : "w-2 h-2",
                 idx === currentIndex
@@ -631,7 +631,7 @@ export function Carousel({
               key={idx}
               onClick={() => scrollTo(idx)}
               className={cn(
-                "shrink-0 w-16 h-16 overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none active:scale-95",
+                "shrink-0 w-16 h-16 overflow-hidden border-2 transition focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none active:scale-95",
                 thumbRadiusClass,
                 "max-md:w-12 max-md:h-12",
                 idx === currentIndex ? "border-primary md:scale-110" : "border-transparent opacity-70 hover:opacity-100",

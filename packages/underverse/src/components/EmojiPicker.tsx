@@ -189,7 +189,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   return (
     <div
       className={cn(
-        "flex max-h-128 w-96 flex-col overflow-hidden transition-all duration-300",
+        "flex max-h-128 w-96 flex-col overflow-hidden transition duration-300",
         isEmbedded
           ? "bg-transparent"
           : cn(panelRadiusClass, "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"),
@@ -206,7 +206,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className={cn(
-                "w-full bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition-all duration-300",
+                "w-full bg-muted/20 py-2 pl-9.5 pr-9 text-sm transition duration-300",
                 inputRadiusClass,
                 formControlOutlineClass,
                 "placeholder:text-muted-foreground/60",
@@ -229,7 +229,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
       {/* Styled custom scrollbar container */}
       <div 
         ref={scrollContainerRef} 
-        className="shrink overflow-y-auto px-4 py-3 scrollbar-thin scrollbar-thumb-muted-foreground/15 hover:scrollbar-thumb-muted-foreground/25 scrollbar-track-transparent transition-all duration-200" 
+        className="shrink overflow-y-auto px-4 py-3 scrollbar-thin scrollbar-thumb-muted-foreground/15 hover:scrollbar-thumb-muted-foreground/25 scrollbar-track-transparent transition duration-200" 
         style={{ height: maxHeight }}
       >
         {search ? searchResultContent : <div className="space-y-3">{EMOJI_LIST.map((category) => renderEmojiCategory(category, true))}</div>}
@@ -245,7 +245,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                 type="button"
                 onClick={() => handleCategoryClick(category.id)}
                 className={cn(
-                  "p-2.5 transition-all duration-300",
+                  "p-2.5 transition duration-300",
                   itemRadiusClass,
                   activeCategory === category.id
                     ? "bg-primary/10 text-primary scale-115 shadow-sm"

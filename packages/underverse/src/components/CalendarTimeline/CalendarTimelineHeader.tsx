@@ -158,7 +158,7 @@ export function CalendarTimelineHeader(props: {
               size="icon"
               onClick={() => navigate(-1)}
               aria-label={labels.prev}
-              className={cn(sizeConfig.controlButtonIconClass, controlRadiusClass, "hover:bg-card/80 transition-all duration-200")}
+              className={cn(sizeConfig.controlButtonIconClass, controlRadiusClass, "hover:bg-card/80 transition duration-200")}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -171,7 +171,7 @@ export function CalendarTimelineHeader(props: {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={cn(sizeConfig.controlButtonTextClass, controlRadiusClass, "hover:bg-card/80 font-medium transition-all duration-200")}
+                  className={cn(sizeConfig.controlButtonTextClass, controlRadiusClass, "hover:bg-card/80 font-medium transition duration-200")}
                 >
                   {labels.today}
                 </Button>
@@ -246,7 +246,7 @@ export function CalendarTimelineHeader(props: {
               size="icon"
               onClick={() => navigate(1)}
               aria-label={labels.next}
-              className={cn(sizeConfig.controlButtonIconClass, controlRadiusClass, "hover:bg-card/80 transition-all duration-200")}
+              className={cn(sizeConfig.controlButtonIconClass, controlRadiusClass, "hover:bg-card/80 transition duration-200")}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -262,7 +262,7 @@ export function CalendarTimelineHeader(props: {
               icon={Plus}
               disabled={newEventDisabled}
               onClick={onNewEventClick}
-              className={cn(sizeConfig.controlButtonTextClass, controlRadiusClass, "font-medium transition-all duration-200 gap-1.5")}
+              className={cn(sizeConfig.controlButtonTextClass, controlRadiusClass, "font-medium transition duration-200 gap-1.5")}
             >
               <span className="hidden sm:inline">{newEventLabel}</span>
             </Button>
@@ -280,7 +280,7 @@ export function CalendarTimelineHeader(props: {
                   className={cn(
                   sizeConfig.controlButtonTextClass,
                   controlRadiusClass,
-                  "font-medium transition-all duration-200 gap-1.5",
+                  "font-medium transition duration-200 gap-1.5",
                   activeView === v
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "hover:bg-card/80 text-muted-foreground hover:text-foreground",
@@ -311,7 +311,7 @@ export function CalendarTimelineHeader(props: {
                 className={cn(
                   "absolute right-0 top-0 h-full w-3 cursor-col-resize z-20",
                   "bg-transparent hover:bg-primary/10 active:bg-primary/15",
-                  "transition-all",
+                  "transition",
                   "opacity-0 pointer-events-none",
                   "group-hover/uv-ct-top-left:opacity-100 group-hover/uv-ct-top-left:pointer-events-auto",
                 )}

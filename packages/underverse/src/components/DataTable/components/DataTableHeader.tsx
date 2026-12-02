@@ -182,7 +182,7 @@ export function DataTableHeader<T extends Record<string, any>>({
         <button
           type="button"
           className={cn(
-            "inline-flex items-center gap-0.5 p-1 rounded-lg transition-all duration-200 hover:bg-foreground/10",
+            "inline-flex items-center gap-0.5 p-1 rounded-lg transition duration-200 hover:bg-foreground/10",
             useEndIcon && isCenterAlign && "col-start-3 justify-self-end",
             isSorted ? "opacity-100 bg-foreground/10" : "opacity-60 hover:opacity-100",
           )}
@@ -267,7 +267,7 @@ export function DataTableHeader<T extends Record<string, any>>({
           type="button"
           title={hasFilterTooltip ? filterLabel : undefined}
           className={cn(
-            "p-1.5 rounded-lg transition-all duration-200 hover:bg-foreground/10",
+            "p-1.5 rounded-lg transition duration-200 hover:bg-foreground/10",
             filters[col.key] ? "bg-foreground/10 opacity-100" : "opacity-60 hover:opacity-100",
           )}
           aria-label={filterLabel}

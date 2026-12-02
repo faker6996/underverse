@@ -46,7 +46,7 @@ export const FormRadioView: React.FC<NodeViewProps> = ({ node, updateAttributes,
         onClick={handleSelect}
         onKeyDown={handleKeyDown}
         className={cn(
-          "flex items-center justify-center w-5 h-5 rounded-full border bg-background transition-all duration-200 outline-none",
+          "flex items-center justify-center w-5 h-5 rounded-full border bg-background transition duration-200 outline-none",
           isChecked ? "border-primary scale-100" : "border-border/70 hover:border-primary/50",
           selected && "ring-2 ring-primary/30 ring-offset-1",
           isEditable && "focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-1 focus-visible:border-primary"
@@ -54,7 +54,7 @@ export const FormRadioView: React.FC<NodeViewProps> = ({ node, updateAttributes,
       >
         <span
           className={cn(
-            "w-2.5 h-2.5 rounded-full bg-primary transition-all duration-200 ease-out-back",
+            "w-2.5 h-2.5 rounded-full bg-primary transition duration-200 ease-out-back",
             isChecked ? "scale-100 opacity-100" : "scale-50 opacity-0"
           )}
         />

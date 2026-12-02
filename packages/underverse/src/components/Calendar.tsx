@@ -490,7 +490,7 @@ export default function Calendar({
                     "border border-border/40 overflow-hidden",
                     eventCellRadiusClass,
                     "bg-card/50 backdrop-blur-sm",
-                    "transition-all duration-200",
+                    "transition duration-200",
                     "hover:border-border/60 hover:shadow-sm",
                     cellSz.cell,
                     !inMonth && "opacity-40",
@@ -533,7 +533,7 @@ export default function Calendar({
                           className={cn(
                             "group @container w-full text-left px-1.5 py-1",
                             eventItemRadiusClass,
-                            "transition-all duration-150",
+                            "transition duration-150",
                             "hover:bg-accent/50 hover:shadow-sm",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                             "text-xs font-medium",
@@ -569,7 +569,7 @@ export default function Calendar({
                 className={cn(
                   "flex items-center justify-center relative cursor-pointer",
                   dayRadiusClass,
-                  "transition-all duration-200 font-medium",
+                  "transition duration-200 font-medium",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                   sz.day,
                   !inMonth && "text-muted-foreground/50",
@@ -636,7 +636,7 @@ export default function Calendar({
             onClick={() => goByView(-1)}
             disabled={prevDisabled}
             className={cn(
-              "p-2 transition-all duration-200",
+              "p-2 transition duration-200",
               navBtnRadiusClass,
               "hover:bg-accent hover:shadow-sm active:scale-95",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
@@ -678,7 +678,7 @@ export default function Calendar({
             onClick={() => goByView(1)}
             disabled={nextDisabled}
             className={cn(
-              "p-2 transition-all duration-200",
+              "p-2 transition duration-200",
               navBtnRadiusClass,
               "hover:bg-accent hover:shadow-sm active:scale-95",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
@@ -728,7 +728,7 @@ export default function Calendar({
                       "border border-border/40 overflow-hidden",
                       eventCellRadiusClass,
                       "bg-card/50 backdrop-blur-sm",
-                      "transition-all duration-200",
+                      "transition duration-200",
                       "hover:border-border/60 hover:shadow-sm",
                       cellSz.cell,
                       disabled && "opacity-30 cursor-not-allowed",
@@ -768,7 +768,7 @@ export default function Calendar({
                             onClick={() => handleEventActivate(e, d, k, i)}
                             className={cn(
                               "group @container w-full text-left rounded-r-lg px-1.5 py-1",
-                              "transition-all duration-150",
+                              "transition duration-150",
                               "hover:bg-accent/50 hover:shadow-sm",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                               "text-xs font-medium",

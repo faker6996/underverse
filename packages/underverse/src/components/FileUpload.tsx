@@ -451,7 +451,7 @@ export default function FileUpload({
         className={cn(
           "group relative flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border/50",
           itemRadiusClass,
-          "transition-all duration-200 hover:bg-card hover:shadow-md hover:border-primary/20",
+          "transition duration-200 hover:bg-card hover:shadow-md hover:border-primary/20",
           file.status === "error" && "border-destructive/50 bg-destructive/5",
           file.status === "uploading" && "border-primary/30",
           currentSize.listItemPadding,
@@ -505,7 +505,7 @@ export default function FileUpload({
           {file.status === "uploading" && (
             <div className={cn("mt-2 h-1 bg-muted overflow-hidden", progressRadiusClass)}>
               <div
-                className={cn("h-full bg-linear-to-r from-primary to-primary/70 transition-all duration-300", progressRadiusClass)}
+                className={cn("h-full bg-linear-to-r from-primary to-primary/70 transition-[width] duration-300", progressRadiusClass)}
                 style={{ width: `${file.progress || 0}%` }}
               />
             </div>
@@ -568,7 +568,7 @@ export default function FileUpload({
       "border-2 border-dashed",
       panelRadiusClass,
       currentSize.padding,
-      "text-center transition-all duration-300",
+      "text-center transition duration-300",
       isDragging && !disabled
         ? "border-primary bg-primary/5 scale-[1.01] shadow-lg"
         : "border-border/50 hover:border-primary/50 hover:bg-muted/30",
@@ -577,12 +577,12 @@ export default function FileUpload({
     compact: cn(
       "border border-dashed p-4",
       compactPanelRadiusClass,
-      "flex items-center gap-4 transition-all duration-200",
+      "flex items-center gap-4 transition duration-200",
       isDragging && !disabled ? "border-primary bg-primary/5" : "border-border/50 hover:border-primary/50",
       disabled && "opacity-50 cursor-not-allowed",
     ),
     minimal: cn(
-      "p-3 transition-all duration-200",
+      "p-3 transition duration-200",
       subItemRadiusClass,
       isDragging && !disabled ? "bg-primary/10" : "hover:bg-muted/50",
       disabled && "opacity-50 cursor-not-allowed",

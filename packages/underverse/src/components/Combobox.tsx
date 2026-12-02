@@ -439,7 +439,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
             "dropdown-item group flex w-full items-center rounded-full text-left",
             itemSizeStyles[size],
             "outline-none focus:outline-none focus-visible:outline-none",
-            "transition-all duration-150",
+            "transition duration-150",
             !itemDisabled && "cursor-pointer hover:bg-accent/70 hover:shadow-sm",
             !itemDisabled && "focus:bg-accent/80 focus:text-accent-foreground",
             index === activeIndex && !itemDisabled && "bg-accent/60",
@@ -526,7 +526,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
                 size === "xs" ? "py-1 pl-7 text-xs" : size === "sm" ? "py-1.5 pl-8 text-xs" : size === "lg" ? "py-3 pl-10 text-base" : size === "xl" ? "py-3.5 pl-10 text-base" : "py-2.5 pl-9 text-sm",
                 "border border-transparent",
                 "focus:outline-none focus:bg-background focus:border-primary/30 focus:ring-2 focus:ring-primary/10",
-                "transition-all duration-200",
+                "transition duration-200",
                 "placeholder:text-muted-foreground/50",
               )}
               aria-autocomplete="list"
@@ -697,7 +697,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
       }
     },
     className: cn(
-      "group flex w-full items-center justify-between transition-all duration-200",
+      "group flex w-full items-center justify-between transition duration-200",
       formControlFixedClass,
       radiusClass,
       sizeStyles[size],
@@ -736,7 +736,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
               }
             }}
             className={cn(
-              "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all duration-200",
+              "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition duration-200",
               "p-1 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 focus-visible:ring-offset-1",
             )}
@@ -746,7 +746,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
         )}
         <ChevronDown
           className={cn(
-            "h-4 w-4 text-muted-foreground transition-all duration-300 ease-out",
+            "h-4 w-4 text-muted-foreground transition duration-300 ease-out",
             open && "rotate-180 text-primary",
             !open && "group-hover:text-foreground",
           )}

@@ -499,7 +499,7 @@ export function TableAutoFillHandle({
             width: dragState.previewRect.width,
             height: dragState.previewRect.height,
           }}
-          className="pointer-events-none absolute z-30 rounded-[2px] border-2 border-dashed border-primary bg-primary/10 transition-all duration-75 ease-out"
+          className="pointer-events-none absolute z-30 rounded-[2px] border-2 border-dashed border-primary bg-primary/10 transition-[top,left,width,height] duration-75 ease-out"
         />
       )}
     </>

@@ -279,7 +279,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             formControlFixedClass,
             "bg-background",
             formControlGroupOutlineClass,
-            "transition-all duration-200",
+            "transition duration-200",
             getBorderRadiusClass(resolvedBorderMode),
             isFocused && "shadow-md",
             disabled && "opacity-50 cursor-not-allowed",

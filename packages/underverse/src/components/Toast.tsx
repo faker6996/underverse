@@ -228,7 +228,7 @@ const ToastComponent: React.FC<ToastComponentProps> = ({
   return (
     <div
       className={cn(
-        "relative w-80 border backdrop-blur-md transition-all duration-300 pointer-events-auto",
+        "relative w-80 border backdrop-blur-md transition duration-300 pointer-events-auto",
         panelRadiusClass,
         "bg-card shadow-xl",
         "animate-in slide-in-from-right-full",

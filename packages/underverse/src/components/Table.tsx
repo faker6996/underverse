@@ -20,7 +20,7 @@ const TABLE_CONTAINER_BASE_CLASS = [
   "relative w-full overflow-auto",
   "border border-border/50",
   "bg-card text-card-foreground shadow-sm",
-  "backdrop-blur-sm transition-all duration-300",
+  "backdrop-blur-sm transition duration-300",
 ].join(" ");
 
 function assignRef<T>(ref: React.ForwardedRef<T>, value: T | null) {
@@ -107,7 +107,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
   <tr
     ref={ref}
     className={cn(
-      "border-b border-border/50 transition-all duration-300",
+      "border-b border-border/50 transition duration-300",
       "hover:bg-muted/30 hover:shadow-sm",
       "data-[state=selected]:bg-muted/50",
       className,

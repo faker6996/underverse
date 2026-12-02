@@ -24,7 +24,7 @@ export const CalloutView: React.FC<NodeViewProps> = ({ node, updateAttributes, s
   return (
     <NodeViewWrapper
       className={cn(
-        "flex items-start gap-4 rounded-xl border p-4 my-4 transition-all duration-200 border-border/50",
+        "flex items-start gap-4 rounded-xl border p-4 my-4 transition duration-200 border-border/50",
         selected && "ring-2 ring-primary/45 border-primary/20 shadow-sm"
       )}
       style={{ backgroundColor: currentBgColor }}

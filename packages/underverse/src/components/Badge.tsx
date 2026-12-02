@@ -160,7 +160,7 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const baseClasses = cn(
-    "inline-flex items-center whitespace-nowrap border transition-all duration-200 tracking-wide",
+    "inline-flex items-center whitespace-nowrap border transition duration-200 tracking-wide",
     badgeRadiusClass,
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
     variantStyles[variant],

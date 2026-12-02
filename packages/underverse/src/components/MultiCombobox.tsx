@@ -465,7 +465,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       >
         <div
           className={cn(
-            "dropdown-item flex cursor-pointer items-center gap-3 rounded-full transition-all duration-200",
+            "dropdown-item flex cursor-pointer items-center gap-3 rounded-full transition duration-200",
             sizeStyles[size].item,
             "hover:bg-accent/70 hover:shadow-sm",
             index === activeIndex && "bg-accent/60",
@@ -476,7 +476,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
           {/* Checkbox indicator */}
           <span
             className={cn(
-              "shrink-0 w-5 h-5 flex items-center justify-center rounded-md border-2 transition-all duration-200",
+              "shrink-0 w-5 h-5 flex items-center justify-center rounded-md border-2 transition duration-200",
               isSelected ? "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/30 bg-transparent",
             )}
           >
@@ -667,7 +667,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
       aria-activedescendant={activeIndex !== null ? `${resolvedId}-option-${activeIndex}` : undefined}
       onKeyDown={!isSearchEnabled ? handleKeyDown : undefined}
       className={cn(
-        "group flex w-full items-center gap-2 transition-all duration-200",
+        "group flex w-full items-center gap-2 transition duration-200",
         formControlFixedClass,
         formControlOutlineClass,
         getBorderRadiusClass(resolvedBorderMode),
@@ -694,7 +694,7 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
                   <span
                     key={option.value}
                     className={cn(
-                      "inline-flex min-w-0 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-primary/10 text-primary transition-all duration-200",
+                      "inline-flex min-w-0 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-primary/10 text-primary transition duration-200",
                       "hover:bg-primary/20",
                       sizeStyles[size].tag,
                     )}
@@ -759,14 +759,14 @@ export const MultiCombobox: React.FC<MultiComboboxProps> = ({
                 handleClearAll();
               }
             }}
-            className="opacity-0 group-hover:opacity-100 transition-all duration-200 p-1 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+            className="opacity-0 group-hover:opacity-100 transition duration-200 p-1 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
           >
             <X className="h-3.5 w-3.5" />
           </div>
         )}
         <ChevronDown
           className={cn(
-            "h-4 w-4 text-muted-foreground transition-all duration-300 ease-out",
+            "h-4 w-4 text-muted-foreground transition duration-300 ease-out",
             open && "rotate-180 text-primary",
             !open && "group-hover:text-foreground",
           )}

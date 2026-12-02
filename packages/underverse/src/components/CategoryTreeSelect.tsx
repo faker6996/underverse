@@ -779,7 +779,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
           aria-selected={viewOnly ? undefined : isSelected}
           onClick={() => !viewOnly && handleSelect(category.id, category)}
           className={cn(
-            "relative flex min-h-9 min-w-0 items-center rounded-3xl transition-all duration-200",
+            "relative flex min-h-9 min-w-0 items-center rounded-3xl transition duration-200",
             TREE_NODE_GAP_CLASS,
             !viewOnly && (isSelectable ? "cursor-pointer" : "cursor-default"),
             isSelectable && !isSelected && "hover:bg-accent/50",
@@ -810,7 +810,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
                 toggleExpand(category.id);
               }}
               className={cn(
-                "p-0.5 rounded-lg transition-all duration-200",
+                "p-0.5 rounded-lg transition duration-200",
                 " active:scale-95",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                 isExpanded && "text-primary",
@@ -844,7 +844,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
               {category.icon && <div className="h-4 w-4 shrink-0 flex items-center justify-center text-current">{category.icon}</div>}
               <span
                 className={cn(
-                  "min-w-0 flex-1 text-sm leading-snug wrap-anywhere transition-all duration-200",
+                  "min-w-0 flex-1 text-sm leading-snug wrap-anywhere transition duration-200",
                   isSelected ? "font-semibold text-primary" : "text-foreground/80",
                   !isSelectable && "text-foreground",
                 )}
@@ -906,7 +906,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
               "peer w-full rounded-full bg-background/90 py-2.5 pl-10 pr-10 text-sm shadow-sm",
               "border border-border/30",
               "focus:outline-none focus:bg-background focus:border-primary/30 focus:ring-2 focus:ring-primary/10",
-              "transition-all duration-200",
+              "transition duration-200",
               "placeholder:text-muted-foreground/50",
             )}
           />
@@ -1268,7 +1268,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
               }
             }}
             className={cn(
-              "group flex w-full items-center justify-between transition-all duration-200",
+              "group flex w-full items-center justify-between transition duration-200",
               formControlFixedClass,
               formControlOutlineClass,
               getBorderRadiusClass(resolvedBorderMode ?? "smooth"),
@@ -1283,7 +1283,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
             <div className="flex min-h-0 min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-left">
               <div
                 className={cn(
-                  "shrink-0 flex items-center justify-center rounded-lg transition-all duration-300",
+                  "shrink-0 flex items-center justify-center rounded-lg transition duration-300",
                   triggerSizeStyles[size].iconWrap,
                   isOpen ? "bg-primary/15 text-primary" : "bg-muted/50 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary",
                 )}
@@ -1309,7 +1309,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
                   aria-label={gi18n.clearSelection ?? "Clear selection"}
                   onClick={handleClear}
                   className={cn(
-                    "opacity-0 group-hover:opacity-100 transition-all duration-200",
+                    "opacity-0 group-hover:opacity-100 transition duration-200",
                     "p-1 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                   )}
@@ -1320,7 +1320,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
               {selectedCount > 0 && !singleSelect && (
                 <span className={cn("inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 font-bold text-primary", triggerSizeStyles[size].badge)}>{selectedCount}</span>
               )}
-              <span className={cn("transition-all duration-300 text-muted-foreground group-hover:text-foreground", isOpen && "rotate-180 text-primary")}>
+              <span className={cn("transition duration-300 text-muted-foreground group-hover:text-foreground", isOpen && "rotate-180 text-primary")}>
                 <ChevronDown className={triggerSizeStyles[size].actionIcon} />
               </span>
             </div>
