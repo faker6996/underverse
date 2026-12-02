@@ -144,7 +144,7 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
       className={cn(
         "flex max-h-128 w-96 flex-col overflow-hidden transition-all duration-300",
         panelRadiusClass,
-        "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2",
+        "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]",
         className,
       )}
     >
@@ -199,7 +199,7 @@ export const StickerPicker: React.FC<StickerPickerProps> = ({
                   "p-1.5 transition-all duration-300 shrink-0",
                   itemRadiusClass,
                   activePackId === pack.id
-                    ? "bg-primary/10 text-primary scale-110 shadow-sm shadow-primary/5 ring-1 ring-primary/25"
+                    ? "bg-primary/10 text-primary scale-110 shadow-sm ring-1 ring-primary/25"
                     : "text-muted-foreground/60 hover:bg-muted/40 hover:text-foreground hover:scale-105",
                 )}
               >

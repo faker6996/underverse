@@ -986,7 +986,10 @@
         "position": "Góc đặt badge.",
         "speed": "Tốc độ hiệu ứng nhấp nháy.",
         "tags": "Danh sách tag hiển thị.",
-        "onTagRemove": "Gọi khi một tag bị xoá."
+        "onTagRemove": "Gọi khi một tag bị xoá.",
+        "live": "Thông báo thay đổi số đếm cho trình đọc màn hình.",
+        "role": "Vai trò ARIA của badge.",
+        "aria-live": "Mức độ trình đọc màn hình thông báo khi cập nhật."
       },
       "avatar": {
         "src": "Đường dẫn ảnh.",
@@ -2086,6 +2089,22 @@
         "formatLunarDateDesc": "Định dạng LunarDateValue thành chuỗi tiêu chuẩn (DD/MM/YYYY).",
         "formatLunarBadgeDesc": "Trả về chuỗi huy hiệu ngày âm lịch nhỏ gọn cho UI (vd: '(L1.1)')."
       }
+    },
+    "apiDescriptions": {
+      "useToast": "Trả về các hàm để hiện và đóng toast; dùng bên trong ToastProvider.",
+      "TableBody": "Phần thân bảng (`tbody`) chứa các dòng dữ liệu.",
+      "TableCaption": "Chú thích của bảng, được trình đọc màn hình đọc.",
+      "TableCell": "Ô dữ liệu (`td`).",
+      "TableFooter": "Phần chân bảng (`tfoot`) cho tổng hoặc tóm tắt.",
+      "TableHead": "Ô tiêu đề (`th`).",
+      "TableRow": "Dòng của bảng (`tr`) có hiệu ứng khi rê chuột và khi được chọn.",
+      "FormActions": "Hàng chứa các nút của form, căn về cuối.",
+      "FormControl": "Bọc ô nhập và gắn id cùng các thuộc tính ARIA.",
+      "FormDescription": "Chữ hướng dẫn gắn với trường.",
+      "FormField": "Kết nối một trường với react-hook-form theo tên và luật kiểm tra.",
+      "FormItem": "Nhóm nhãn, ô nhập và thông báo của một trường.",
+      "FormMessage": "Hiển thị lỗi kiểm tra của trường.",
+      "useFormField": "Trả về id và trạng thái kiểm tra của trường hiện tại."
     }
   },
   "UEditor": {

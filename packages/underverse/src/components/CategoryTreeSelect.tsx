@@ -411,7 +411,7 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
   } = props;
 
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
 
   const [isOpen, setIsOpen] = useState(false);
   const [expandedNodes, setExpandedNodes] = useState<Set<number>>(() =>
@@ -811,10 +811,10 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
               }}
               className={cn(
                 "p-0.5 rounded-lg transition-all duration-200",
-                "hover:scale-110 active:scale-95",
+                " active:scale-95",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                 isExpanded && "text-primary",
-                shouldAutoExpandSearchResults && "opacity-60 cursor-not-allowed hover:scale-100 active:scale-100",
+                shouldAutoExpandSearchResults && "opacity-60 cursor-not-allowed active:scale-100",
               )}
               disabled={shouldAutoExpandSearchResults}
             >
@@ -1271,12 +1271,12 @@ export function CategoryTreeSelect(props: CategoryTreeSelectProps) {
               "group flex w-full items-center justify-between transition-all duration-200",
               formControlFixedClass,
               formControlOutlineClass,
-              getBorderRadiusClass(resolvedBorderMode ?? "full"),
+              getBorderRadiusClass(resolvedBorderMode ?? "smooth"),
               "backdrop-blur-sm",
               triggerSizeStyles[size].button,
               triggerVariantStyles[variant],
               disabled && "opacity-50 cursor-not-allowed hover:transform-none hover:shadow-none",
-              isOpen && "border-ring shadow-lg shadow-primary/10",
+              isOpen && "border-ring shadow-lg",
               effectiveError && "border-destructive",
             )}
           >

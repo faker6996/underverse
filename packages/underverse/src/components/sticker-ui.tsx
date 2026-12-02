@@ -68,7 +68,7 @@ export const StickerGridButton: React.FC<{
       className={cn(
         "group flex items-center justify-center rounded-2xl transition-all duration-300",
         "bg-transparent hover:bg-primary/10 border border-transparent hover:border-primary/20",
-        "focus:outline-none focus:ring-2 focus:ring-primary/20",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
         "scale-100 hover:scale-105 active:scale-95",
         size === "sm" ? "h-11 w-11 p-1" : size === "lg" ? "h-24 w-24 p-2.5" : "h-20 w-20 p-2",
         active ? "bg-primary/15 border-primary/30 ring-2 ring-primary/20" : "",

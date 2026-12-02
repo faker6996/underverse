@@ -65,7 +65,7 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
     ref,
   ) => {
     const globalConfig = useUnderverseUIConfig();
-    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
     const [internalValue, setInternalValue] = React.useState(defaultValue || "");
     const isControlled = value !== undefined;
     const currentValue = isControlled ? value : internalValue;
@@ -440,7 +440,7 @@ export const RadioButtonGroup: React.FC<RadioButtonGroupProps> = ({
   fullWidth = false,
 }) => {
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
   const [internalValue, setInternalValue] = React.useState(defaultValue || "");
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : internalValue;

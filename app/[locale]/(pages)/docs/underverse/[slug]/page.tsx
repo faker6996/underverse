@@ -84,6 +84,7 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
   const category = t(translationPath(`tocGroups.${doc.category}`));
   const description = t(translationPath(`sections.${doc.translationKey}.summary`));
   const propMessages = t.raw("props") as unknown;
+  const apiDescriptionMessages = t.raw("apiDescriptions") as unknown;
   const categoryGuidanceKey = `docs.categoryUse.${doc.category}` as "docs.categoryUse.core";
   const related = DOCS_REGISTRY.filter(
     (item) => item.category === doc.category && item.slug !== doc.slug,
@@ -204,6 +205,9 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPag
               const shared = translatedStringAt(propMessages, ["common", propName]);
               return locale === "en" ? (sourceDescription ?? shared) : (shared ?? sourceDescription);
             }}
+            getApiDescription={(apiName, sourceDescription) =>
+              translatedStringAt(apiDescriptionMessages, [apiName]) ?? sourceDescription
+            }
             labels={{
               eyebrow: t("docs.apiEyebrow"),
               title: t("docs.apiReference"),

@@ -4,7 +4,7 @@
 // LunarDateRangePicker. Internal to the package: not exported from index.ts.
 
 import * as React from "react";
-import { Calendar, ChevronLeft, ChevronRight, Sparkles, X as XIcon } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, X as XIcon } from "lucide-react";
 import { cn } from "../utils/cn";
 import { Popover } from "./Popover";
 import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
@@ -168,7 +168,7 @@ export function useCalendarWheelNavigation(
 
 const navButtonBaseClass = [
   "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground",
-  "hover:scale-110 active:scale-95 hover:shadow-md",
+  " active:scale-95 hover:shadow-md",
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
 ];
 
@@ -263,7 +263,7 @@ export function CalendarMonthGrid({ locale, selectedIndex, onSelect }: { locale:
           onClick={() => onSelect(idx)}
           className={cn(
             quickSelectButtonClass,
-            selectedIndex === idx ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground hover:scale-105",
+            selectedIndex === idx ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground",
           )}
         >
           {month}
@@ -284,7 +284,7 @@ export function CalendarYearGrid({ year, onSelect }: { year: number; onSelect: (
           key={y}
           type="button"
           onClick={() => onSelect(y)}
-          className={cn(quickSelectButtonClass, year === y ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground hover:scale-105")}
+          className={cn(quickSelectButtonClass, year === y ? "bg-primary text-primary-foreground shadow-md" : "hover:bg-accent/80 text-foreground")}
         >
           {y}
         </button>
@@ -330,9 +330,9 @@ export function CalendarDay({ day, size, selected, today, disabled, rowIndex, an
         "transition-all duration-200 font-medium active:scale-95",
         disabled && "opacity-30 cursor-not-allowed text-muted-foreground active:scale-100",
         selected
-          ? "bg-linear-to-br from-primary to-primary/80 text-primary-foreground font-bold shadow-lg shadow-primary/30 scale-110 z-10 hover:from-primary hover:to-primary/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none"
+          ? "bg-linear-to-br from-primary to-primary/80 text-primary-foreground font-bold shadow-lg scale-110 z-10 hover:from-primary hover:to-primary/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none"
           : !disabled &&
-              "hover:bg-accent/80 hover:text-accent-foreground hover:scale-105 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none focus:bg-accent/90",
+              "hover:bg-accent/80 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus:outline-none focus:bg-accent/90",
         today && !selected && "bg-primary/15 text-primary font-bold ring-2 ring-primary/30",
       )}
     >
@@ -397,11 +397,11 @@ export function RangeCalendarDay({ day, size, disabled, isInRange, isRangeStart,
         "transition-all duration-200 focus:outline-none relative font-medium cursor-pointer",
         datePickerSizeStyles[size].dayCell,
         disabled && "opacity-30 cursor-not-allowed text-muted-foreground",
-        !disabled && !isInRange && !isRangeStart && !isRangeEnd && "hover:bg-accent/80 hover:text-accent-foreground hover:scale-105 rounded-lg",
+        !disabled && !isInRange && !isRangeStart && !isRangeEnd && "hover:bg-accent/80 hover:text-accent-foreground rounded-lg",
         // Range selection styling - smooth continuous background with gradient
         isInRange && "bg-primary/15 text-foreground",
         (isRangeStart || isRangeEnd) &&
-          "bg-linear-to-br from-primary to-primary/80 text-primary-foreground hover:from-primary hover:to-primary/70 shadow-lg shadow-primary/25",
+          "bg-linear-to-br from-primary to-primary/80 text-primary-foreground hover:from-primary hover:to-primary/70 shadow-lg",
         // Only round the actual start and end of the range
         isRangeStart && !isRangeEnd && "rounded-l-lg rounded-r-none",
         isRangeEnd && !isRangeStart && "rounded-r-lg rounded-l-none",
@@ -426,38 +426,22 @@ export interface CalendarFooterProps {
 
 export function CalendarFooter({ size, todayLabel, clearLabel, todayDisabled, onToday, onClear }: CalendarFooterProps) {
   const s = datePickerSizeStyles[size];
+  const action = cn(
+    "inline-flex items-center justify-center rounded-md font-medium transition-colors",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    s.actionButton,
+  );
   return (
-    <div className={cn("flex items-center border-t border-border/50", s.footerMargin)}>
+    <div className={cn("flex items-center justify-between border-t border-border/50", s.footerMargin)}>
       <button
         type="button"
         onClick={onToday}
         disabled={todayDisabled}
-        className={cn(
-          "flex-1 font-semibold rounded-xl",
-          "bg-linear-to-r from-primary/10 to-primary/5 border border-primary/30",
-          "text-primary hover:from-primary/20 hover:to-primary/10 hover:border-primary/50",
-          "transition-all duration-300 flex items-center justify-center",
-          "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-primary/10",
-          s.actionButton,
-          todayDisabled && "opacity-50 cursor-not-allowed hover:scale-100 active:scale-100",
-        )}
+        className={cn(action, "text-primary hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-50")}
       >
-        <Sparkles className={s.actionIcon} />
         {todayLabel}
       </button>
-      <button
-        type="button"
-        onClick={onClear}
-        className={cn(
-          "flex-1 font-semibold rounded-xl",
-          "bg-linear-to-r from-destructive/10 to-destructive/5 border border-destructive/30",
-          "text-destructive hover:from-destructive/20 hover:to-destructive/10 hover:border-destructive/50",
-          "transition-all duration-300 flex items-center justify-center",
-          "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-destructive/10",
-          s.actionButton,
-        )}
-      >
-        <XIcon className={s.actionIcon} />
+      <button type="button" onClick={onClear} className={cn(action, "text-muted-foreground hover:bg-muted hover:text-foreground")}>
         {clearLabel}
       </button>
     </div>
@@ -621,7 +605,7 @@ export const DateInputTrigger = React.forwardRef<HTMLDivElement, DateInputTrigge
         formControlSizeStyles[requestedSize].control,
         disabled ? "border-border/40 opacity-50 cursor-not-allowed" : ["focus-within:border-ring", "hover:bg-accent/10"],
         "transition-all duration-300 ease-out",
-        isOpen && "border-ring shadow-lg shadow-primary/10",
+        isOpen && "border-ring shadow-lg",
         error && "border-destructive/60 bg-destructive/5",
         className,
       )}
@@ -672,7 +656,7 @@ export const DateInputTrigger = React.forwardRef<HTMLDivElement, DateInputTrigge
               className={cn(
                 "inline-flex items-center justify-center rounded-lg p-1",
                 "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
-                "transition-all duration-200 cursor-pointer hover:scale-110",
+                "transition-all duration-200 cursor-pointer",
               )}
             >
               <XIcon className="h-3.5 w-3.5" />

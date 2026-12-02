@@ -70,7 +70,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
 }) => {
   const size = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
   const t = useSmartTranslations("DateTimePicker");
   const tv = useSmartTranslations("ValidationInput");
   const locale = useSmartLocale();
@@ -339,7 +339,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
         }
         placement="bottom-start"
         borderMode={resolvedBorderMode}
-        contentClassName="p-0 overflow-hidden w-auto flex flex-col md:flex-row max-w-[calc(100vw-1rem)] max-h-[calc(100vh-6rem)] overflow-auto"
+        contentClassName="p-0 w-auto flex flex-col max-w-[calc(100vw-1rem)] max-h-[calc(100vh-6rem)] overflow-auto"
       >
         <div className="flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-border">
           {/* Calendar Section */}
@@ -382,7 +382,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           <Button variant="ghost" size={sizeStyles[size].buttonSize} onClick={handleClear} className="text-muted-foreground hover:text-foreground">
             {clearLabel || t?.("clear") || "Clear"}
           </Button>
-          <Button size={sizeStyles[size].buttonSize} onClick={handleApply}>
+          <Button variant="primary" size={sizeStyles[size].buttonSize} onClick={handleApply}>
             {doneLabel || t?.("done") || "Done"}
           </Button>
         </div>

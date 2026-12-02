@@ -78,7 +78,7 @@ export const EmojiGridButton: React.FC<{
       className={cn(
         "group flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300",
         "bg-transparent hover:bg-primary/10 border border-transparent hover:border-primary/20",
-        "focus:outline-none focus:ring-2 focus:ring-primary/20",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
         "scale-100 hover:scale-110 active:scale-95",
         active ? "bg-primary/15 border-primary/30 ring-2 ring-primary/20" : "",
         className,

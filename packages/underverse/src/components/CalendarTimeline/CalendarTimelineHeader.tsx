@@ -282,7 +282,7 @@ export function CalendarTimelineHeader(props: {
                   controlRadiusClass,
                   "font-medium transition-all duration-200 gap-1.5",
                   activeView === v
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "hover:bg-card/80 text-muted-foreground hover:text-foreground",
                 )}
               >

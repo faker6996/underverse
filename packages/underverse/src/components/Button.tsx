@@ -84,7 +84,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size === "xs" || size === "sm" ? formControlSizeStyles.sm.icon : size === "lg" || size === "xl" || size === "icon" ? formControlSizeStyles.lg.icon : formControlSizeStyles.md.icon;
 
     const globalConfig = useUnderverseUIConfig();
-    const resolvedBorderMode = borderMode ?? globalConfig.button?.borderMode ?? "full";
+    const resolvedBorderMode = borderMode ?? globalConfig.button?.borderMode ?? "smooth";
 
     const SpinnerIcon = Spinner ?? Loader2;
     const [locked, setLocked] = useState(false);

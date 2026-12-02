@@ -266,7 +266,7 @@ export default function ColorPicker({
   ...rest
 }: ColorPickerProps) {
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
   const gi18n = useGlobalI18n();
   const isControlled = value !== undefined;
   const initial = parseAnyColor(isControlled ? value! : defaultValue) || { r: 79, g: 70, b: 229, a: 1 };

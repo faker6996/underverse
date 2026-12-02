@@ -1571,7 +1571,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                           className={cn(
                             "relative h-full border overflow-hidden",
                             eventRadiusClass,
-                            "shadow-sm hover:shadow-md hover:scale-[1.02]",
+                            "shadow-sm hover:shadow-md",
                             "transition-all duration-150 ease-out",
                             "backdrop-blur-sm",
                             ev.className,
@@ -1674,7 +1674,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
                         "px-2 py-0.5",
                         badgeRadiusClass,
                         "bg-primary/10 text-primary hover:bg-primary/20",
-                        "transition-all duration-200 hover:scale-105",
+                        "transition-all duration-200",
                       )}
                       onClick={() => onMoreClick?.({ resourceId: r.id, hiddenEvents: layout.hidden })}
                     >

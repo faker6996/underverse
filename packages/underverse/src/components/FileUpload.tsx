@@ -570,7 +570,7 @@ export default function FileUpload({
       currentSize.padding,
       "text-center transition-all duration-300",
       isDragging && !disabled
-        ? "border-primary bg-primary/5 scale-[1.01] shadow-lg shadow-primary/10"
+        ? "border-primary bg-primary/5 scale-[1.01] shadow-lg"
         : "border-border/50 hover:border-primary/50 hover:bg-muted/30",
       disabled && "opacity-50 cursor-not-allowed",
     ),

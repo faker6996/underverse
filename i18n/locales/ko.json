@@ -986,7 +986,10 @@
         "position": "배지를 배치할 모서리.",
         "speed": "펄스 애니메이션 속도.",
         "tags": "표시할 태그 목록.",
-        "onTagRemove": "태그가 삭제될 때 호출됩니다."
+        "onTagRemove": "태그가 삭제될 때 호출됩니다.",
+        "live": "개수 변경을 스크린 리더에 알립니다.",
+        "role": "배지의 ARIA 역할.",
+        "aria-live": "업데이트를 스크린 리더가 알리는 방식."
       },
       "avatar": {
         "src": "이미지 URL.",
@@ -2086,6 +2089,22 @@
         "formatLunarDateDesc": "LunarDateValue를 표준 문자열(DD/MM/YYYY)로 포맷합니다.",
         "formatLunarBadgeDesc": "UI용 컴팩트한 음력 날짜 뱃지 문자열을 반환합니다 (예: '(L1.1)')."
       }
+    },
+    "apiDescriptions": {
+      "useToast": "토스트를 표시하고 닫는 함수를 반환합니다. ToastProvider 안에서 사용하세요.",
+      "TableBody": "데이터 행을 담는 표 본문(`tbody`).",
+      "TableCaption": "스크린 리더가 읽는 표 캡션.",
+      "TableCell": "데이터 셀(`td`).",
+      "TableFooter": "합계나 요약을 위한 표 푸터(`tfoot`).",
+      "TableHead": "헤더 셀(`th`).",
+      "TableRow": "호버·선택 스타일이 있는 표 행(`tr`).",
+      "FormActions": "폼 버튼을 끝쪽에 정렬해 담는 행.",
+      "FormControl": "입력 요소를 감싸고 id와 ARIA 속성을 연결합니다.",
+      "FormDescription": "필드와 연결되는 도움말.",
+      "FormField": "이름과 규칙으로 필드를 react-hook-form에 연결합니다.",
+      "FormItem": "필드의 라벨, 입력, 메시지를 묶습니다.",
+      "FormMessage": "필드의 검증 오류를 표시합니다.",
+      "useFormField": "현재 필드의 id와 검증 상태를 반환합니다."
     }
   },
   "UEditor": {

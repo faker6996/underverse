@@ -111,7 +111,6 @@ export const Switch: React.FC<SwitchProps> = ({
             sizeClasses[size].handle,
             "bg-background border border-border/50",
             checked ? sizeClasses[size].translate : "translate-x-0",
-            !disabled && "hover:scale-[1.02]",
             isPressed && "scale-95",
             disabled && "opacity-70",
           )}

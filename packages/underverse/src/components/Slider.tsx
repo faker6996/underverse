@@ -383,7 +383,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
             const baseInputClassName = cn(
               // Base styles
               "absolute w-full h-full appearance-none bg-transparent cursor-pointer",
-              !noFocus && cn("focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background", trackRadiusClass),
+              !noFocus && cn("focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background", trackRadiusClass),
               noFocus && "outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none",
 
               // Webkit styles for thumb

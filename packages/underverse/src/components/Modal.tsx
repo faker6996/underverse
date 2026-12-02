@@ -301,7 +301,7 @@ const Modal: React.FC<ModalProps> = ({
                 className={cn(
                   "opacity-70 ring-offset-background transition-opacity",
                   closeBtnRadiusClass,
-                  "hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                  "hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   "disabled:pointer-events-none ",
                 )}
               >

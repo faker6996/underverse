@@ -145,7 +145,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                     "hover:bg-accent",
                     itemRadiusClass,
                     sizeStyles[size].padding,
-                    "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                   )}
                   aria-label={gi18n.showAllBreadcrumbs ?? "Show all breadcrumb items"}
                 >
@@ -157,7 +157,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                     "inline-flex items-center gap-1 font-medium transition-all duration-200",
                     variantStyles[variant],
                     variant === "pill" && cn(sizeStyles[size].padding, pillRadiusClass),
-                    "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                     variant !== "pill" && itemRadiusClass,
                   );
 

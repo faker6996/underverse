@@ -2,6 +2,24 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **Default corner radius is now `smooth` (8px) instead of `pill`**: `Button`, `Input`/`Textarea`, `TagInput`, `Combobox`, `MultiCombobox`, `CategoryTreeSelect`, `DatePicker`, `DateTimePicker`, `LunarDatePicker`, `TimePicker`, `MonthYearPicker`, `ColorPicker`, and `RadioGroup` fall back to `smooth` when no `borderMode` is set on the component or in `UnderverseConfigProvider`. Icon-size buttons stay circular. To keep the previous look, set it globally: `<UnderverseConfigProvider config={{ borderMode: "pill", button: { borderMode: "pill" } }}>`.
+- **`secondary` Button and Badge are neutral**: they now use a neutral gray fill (`bg-muted` / `bg-foreground/10`) with foreground text instead of a solid `--secondary` fill, so a secondary action no longer competes with the primary one. `secondary-soft` badges and gradients still use the `--secondary` brand color.
+- **Button hover overlay is off by default**: `noHoverOverlay` now defaults to `true`; pass `noHoverOverlay={false}` to restore the hover gradient. The `ghost` variant has a more visible hover background.
+- **Less decorative blur**: removed `backdrop-blur` from opaque surfaces (`default`/`outline`/`ghost` buttons, `Card`, `Tabs` containers), and reduced the `Modal` and `Sheet` backdrop blur from 8px to 2px.
+- **Consistent picker footers**: `DatePicker`, `LunarDatePicker`, `TimePicker`, and `MonthYearPicker` footers use quiet text actions ("Today"/"Now" in the primary color, "Clear" in muted text) instead of gradient pills. Clearing a value is no longer styled as a destructive action. `MonthYearPicker` keeps a solid primary "Done".
+- **Calmer motion**: removed hover scale/lift effects from day cells, month navigation, time options, switches, tree items, timeline events, and badge remove buttons, and replaced colored glow shadows (`shadow-primary/25` and similar) with neutral shadows. Press feedback (`active:scale-*`) is unchanged.
+- **Keyboard-only focus rings on buttons**: `Slider`, `Breadcrumb`, `Modal` close, `Toast` actions, interactive `Badge`, emoji/sticker grid buttons, and the UEditor menu bar use `focus-visible` rings, so a mouse click no longer leaves a ring. Text inputs keep their focus ring.
+
+### Fixed
+
+- **`TimePicker` and `MonthYearPicker` show English labels in other locales**: both now fall back to the built-in `vi`/`ko`/`ja` translations (new `TimePicker` and `MonthYearPicker` namespaces) when no `GlobalI18nConfig` value is set. `MonthYearPicker` month names and the selected value use the active locale (for example "Tháng 2 năm 2026", "2026년 2월"); English output is unchanged.
+- **`DateTimePicker` footer placement**: on medium screens the Clear/Done row rendered as a column beside the time picker; it now always sits below. "Done" uses the primary variant.
+- **`Pagination` page-size label** no longer wraps onto two lines, and uses full muted-foreground contrast.
+
 ## [2.2.3] - 2026-12-01
 
 ### Fixed

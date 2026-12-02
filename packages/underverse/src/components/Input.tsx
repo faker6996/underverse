@@ -175,7 +175,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 
     // Radius by size for visual consistency with Combobox/DatePicker
     const globalConfig = useUnderverseUIConfig();
-    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
     const radiusClass = getBorderRadiusClass(resolvedBorderMode);
 
     return (
@@ -454,7 +454,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     const resolvedPlaceholder = placeholder ?? gi18n.searchPlaceholder ?? "Search…";
     const resolvedSearchButtonLabel = searchButtonLabel ?? gi18n.search ?? "Search";
     const globalConfig = useUnderverseUIConfig();
-    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
     const searchButtonRadiusClass = searchButtonRadiusStyles[resolvedBorderMode] ?? getBorderRadiusClass(resolvedBorderMode);
 
     const triggerSearch = useCallback(() => {

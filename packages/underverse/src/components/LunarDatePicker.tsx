@@ -299,7 +299,7 @@ export const LunarDatePicker: React.FC<LunarDatePickerProps> = ({
 }) => {
   const size = resolvePickerSize(requestedSize);
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
   const t = useSmartTranslations("DatePicker");
   const tv = useSmartTranslations("ValidationInput");
   const locale = useSmartLocale();
@@ -596,7 +596,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   const wheelContainerRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
 
   const [todayLunar] = React.useState<LunarPickerValue>(() => solarToLunar(new Date()));
 
@@ -828,7 +828,7 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
                   "hover:bg-accent/10",
                 ],
               "transition-all duration-300 ease-out text-left",
-              isOpen && "border-ring shadow-lg shadow-primary/10",
+              isOpen && "border-ring shadow-lg",
               effectiveError && "border-destructive/60 bg-destructive/5",
             )}
           >

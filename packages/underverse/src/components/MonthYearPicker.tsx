@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { cn } from "../utils/cn";
-import { useSmartTranslations } from "../hooks/useSmartTranslations";
+import { useSmartLocale, useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { Popover } from "./Popover";
-import { Calendar, X, Check, ChevronDown } from "lucide-react";
+import { Calendar, ChevronDown } from "lucide-react";
 import { getBorderRadiusClass, getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
 import { WHEEL_ITEM_HEIGHT, WheelColumn } from "./wheel-column";
@@ -119,7 +119,7 @@ export default function MonthYearPicker({
   variant = "default",
   matchTriggerWidth = false,
   monthNames,
-  shortMonthNames = DEFAULT_SHORT_MONTH_NAMES,
+  shortMonthNames,
   minYear,
   maxYear,
   minDate,
@@ -139,16 +139,33 @@ export default function MonthYearPicker({
 }: MonthYearPickerProps) {
   const size: PickerSize = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
   const gi18n = useGlobalI18n();
   const tv = useSmartTranslations("ValidationInput");
-  const resolvedPlaceholder = placeholder ?? gi18n.selectMonthYear ?? "Select month/year";
-  const resolvedMonthNames = monthNames ?? gi18n.monthNames ?? DEFAULT_MONTH_NAMES;
-  const resolvedMonthLabel = columnLabels?.month ?? gi18n.monthLabel ?? "Month";
-  const resolvedYearLabel = columnLabels?.year ?? gi18n.yearLabel ?? "Year";
-  const resolvedThisMonth = gi18n.thisMonth ?? "This Month";
-  const resolvedClear = gi18n.clear ?? "Clear";
-  const resolvedDone = gi18n.done ?? "Done";
+  const t = useSmartTranslations("MonthYearPicker");
+  const locale = useSmartLocale();
+  const localizedMonthNames = React.useMemo(() => {
+    if (locale === "en") return DEFAULT_MONTH_NAMES;
+    const format = new Intl.DateTimeFormat(locale, { month: "long" });
+    return Array.from({ length: 12 }, (_, month) => {
+      const name = format.format(new Date(2000, month, 1));
+      return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+    });
+  }, [locale]);
+  const tr = React.useCallback(
+    (key: string, fallback: string) => {
+      const value = t(key);
+      return value && value !== key && value !== `MonthYearPicker.${key}` ? value : fallback;
+    },
+    [t],
+  );
+  const resolvedPlaceholder = placeholder ?? gi18n.selectMonthYear ?? tr("selectMonthYear", "Select month/year");
+  const resolvedMonthNames = monthNames ?? gi18n.monthNames ?? localizedMonthNames;
+  const resolvedMonthLabel = columnLabels?.month ?? gi18n.monthLabel ?? tr("monthLabel", "Month");
+  const resolvedYearLabel = columnLabels?.year ?? gi18n.yearLabel ?? tr("yearLabel", "Year");
+  const resolvedThisMonth = gi18n.thisMonth ?? tr("thisMonth", "This Month");
+  const resolvedClear = gi18n.clear ?? tr("clear", "Clear");
+  const resolvedDone = gi18n.done ?? tr("done", "Done");
   const autoId = React.useId();
   const triggerId = `month-year-picker-trigger-${autoId}`;
   const panelId = `${triggerId}-panel`;
@@ -321,7 +338,14 @@ export default function MonthYearPicker({
   const monthIndex = parts.month;
   const yearIndex = years.indexOf(parts.year);
 
-  const display = `${shortMonthNames[parts.month]} ${parts.year}`;
+  const display = shortMonthNames
+    ? `${shortMonthNames[parts.month]} ${parts.year}`
+    : locale === "en"
+      ? `${DEFAULT_SHORT_MONTH_NAMES[parts.month]} ${parts.year}`
+      : (() => {
+          const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(parts.year, parts.month, 1));
+          return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+        })();
 
   const trigger =
     variant === "inline" ? null : (
@@ -330,7 +354,7 @@ export default function MonthYearPicker({
         type="button"
         role="combobox"
         disabled={disabled}
-        aria-label={gi18n.selectMonthYear ?? "Select month and year"}
+        aria-label={gi18n.selectMonthYear ?? tr("selectMonthAndYear", "Select month and year")}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}
@@ -348,7 +372,7 @@ export default function MonthYearPicker({
           effectiveError && "border-destructive/60 bg-destructive/5",
           success && !effectiveError && "border-success/60 bg-success/5",
           !effectiveError && !success && "hover:bg-accent/10",
-          open && "border-ring shadow-lg shadow-primary/10",
+          open && "border-ring shadow-lg",
           className,
         )}
       >
@@ -434,51 +458,43 @@ export default function MonthYearPicker({
             type="button"
             onClick={setThisMonth}
             className={cn(
-              "flex-1 flex items-center justify-center gap-1.5 rounded-full",
-              "bg-linear-to-r from-primary/10 via-primary/5 to-primary/10",
-              "border border-primary/30 text-primary",
-              "hover:from-primary/20 hover:via-primary/10 hover:to-primary/20 hover:border-primary/50",
-              "transition-all duration-300",
+              "inline-flex items-center justify-center rounded-md font-medium text-primary transition-colors hover:bg-primary/10",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               panelSz.actionText,
               panelSz.actionPadding,
             )}
           >
-            <Calendar className="w-3.5 h-3.5" />
-            <span className="font-medium">{resolvedThisMonth}</span>
+            {resolvedThisMonth}
           </button>
         )}
-        {clearable && hasValue && (
+        <div className="ml-auto flex items-center gap-1.5">
+          {clearable && hasValue && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className={cn(
+                "inline-flex items-center justify-center rounded-md font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                panelSz.actionText,
+                panelSz.actionPadding,
+              )}
+            >
+              {resolvedClear}
+            </button>
+          )}
           <button
             type="button"
-            onClick={handleClear}
+            onClick={() => handleOpenChange(false)}
             className={cn(
-              "flex items-center justify-center gap-1.5 rounded-full",
-              "bg-muted/50 text-muted-foreground border border-border/40",
-              "hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30",
-              "transition-all duration-300",
+              "inline-flex items-center justify-center rounded-md bg-primary font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               panelSz.actionText,
               panelSz.actionPadding,
             )}
           >
-            <X className="w-3.5 h-3.5" />
-            <span className="font-medium">{resolvedClear}</span>
+            {resolvedDone}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={() => handleOpenChange(false)}
-          className={cn(
-            "flex items-center justify-center gap-1.5 rounded-full",
-            "bg-primary text-primary-foreground",
-            "hover:bg-primary/90",
-            "transition-all duration-300 shadow-sm shadow-primary/20",
-            panelSz.actionText,
-            panelSz.actionPadding,
-          )}
-        >
-          <Check className="w-3.5 h-3.5" />
-          <span className="font-medium">{resolvedDone}</span>
-        </button>
+        </div>
       </div>
     </div>
   );

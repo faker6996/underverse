@@ -327,7 +327,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const triggerLabel = value ? formatDateDisplay(value) : placeholder || t("placeholder");
 
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
 
   return (
     <SingleDatePickerField
@@ -843,7 +843,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const panelId = `${resolvedId}-panel`;
 
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.datePicker?.borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
 
   return (
     <div className={cn("space-y-1.5", className)}>

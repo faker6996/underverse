@@ -55,7 +55,7 @@ export interface BadgeProps {
 const variantStyles = {
   default: "bg-muted text-muted-foreground border-border",
   primary: "bg-primary text-primary-foreground border-transparent",
-  secondary: "bg-secondary text-secondary-foreground border-transparent",
+  secondary: "bg-foreground/10 text-foreground border-transparent",
   success: "bg-success text-success-foreground border-transparent",
   warning: "bg-warning text-warning-foreground border-transparent",
   danger: "bg-destructive text-destructive-foreground border-transparent",
@@ -162,7 +162,7 @@ export const Badge: React.FC<BadgeProps> = ({
   const baseClasses = cn(
     "inline-flex items-center whitespace-nowrap border transition-all duration-200 tracking-wide",
     badgeRadiusClass,
-    "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
     variantStyles[variant],
     clickable && clickableVariantStyles[variant],
     clickable && "cursor-pointer hover:shadow-sm active:scale-95",
@@ -178,7 +178,7 @@ export const Badge: React.FC<BadgeProps> = ({
           dotSizeStyles[size],
           variantStyles[variant],
           pulse && "animate-pulse",
-          clickable && "cursor-pointer hover:scale-110",
+          clickable && "cursor-pointer",
           className,
         )}
         onClick={handleClick}

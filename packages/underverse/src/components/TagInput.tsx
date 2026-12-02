@@ -246,7 +246,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     const currentPlaceholder = value.length > 0 ? defaultPlaceholderWithTags : defaultPlaceholder;
 
     const globalConfig = useUnderverseUIConfig();
-    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+    const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
 
     return (
       <div className={cn("w-full space-y-2", className)}>

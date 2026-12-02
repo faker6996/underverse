@@ -534,7 +534,7 @@ export default function Calendar({
                             "group @container w-full text-left px-1.5 py-1",
                             eventItemRadiusClass,
                             "transition-all duration-150",
-                            "hover:bg-accent/50 hover:shadow-sm hover:-translate-y-0.5",
+                            "hover:bg-accent/50 hover:shadow-sm",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                             "text-xs font-medium",
                             "border-l-[3px] bg-card/80",
@@ -579,8 +579,8 @@ export default function Calendar({
                   isHolidayDay && "bg-destructive/5",
                   isHolidayDay && !selectedDay && holidayTextColor,
                   isToday && !selectedDay && "ring-2 ring-primary/60 bg-primary/5 font-bold",
-                  selectedDay && "bg-linear-to-br from-primary to-primary/90 text-primary-foreground shadow-md hover:shadow-lg hover:scale-105",
-                  !selectedDay && !disabled && "hover:bg-accent hover:text-accent-foreground hover:scale-105 active:scale-95",
+                  selectedDay && "bg-linear-to-br from-primary to-primary/90 text-primary-foreground shadow-md hover:shadow-lg",
+                  !selectedDay && !disabled && "hover:bg-accent hover:text-accent-foreground active:scale-95",
                 )}
                 title={holidayMatch?.name || d.toDateString()}
               >
@@ -769,7 +769,7 @@ export default function Calendar({
                             className={cn(
                               "group @container w-full text-left rounded-r-lg px-1.5 py-1",
                               "transition-all duration-150",
-                              "hover:bg-accent/50 hover:shadow-sm hover:-translate-y-0.5",
+                              "hover:bg-accent/50 hover:shadow-sm",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                               "text-xs font-medium",
                               "border-l-[3px] bg-card/80",

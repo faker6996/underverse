@@ -281,7 +281,7 @@ const ToastComponent: React.FC<ToastComponentProps> = ({
             className={cn(
               "p-1 hover:bg-accent hover:text-accent-foreground",
               closeBtnRadiusClass,
-              "transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50",
+              "transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
             )}
             aria-label={gi18n.closeToast ?? "Close toast"}
           >

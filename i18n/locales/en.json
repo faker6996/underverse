@@ -986,7 +986,10 @@
         "position": "Corner where the badge sits.",
         "speed": "Pulse animation speed.",
         "tags": "Tags to display.",
-        "onTagRemove": "Called when a tag is removed."
+        "onTagRemove": "Called when a tag is removed.",
+        "live": "Announces count changes to screen readers.",
+        "role": "ARIA role for the badge.",
+        "aria-live": "How politely screen readers announce updates."
       },
       "avatar": {
         "src": "Image source URL.",
@@ -2086,6 +2089,22 @@
         "formatLunarDateDesc": "Formats a LunarDateValue to a standard string (DD/MM/YYYY).",
         "formatLunarBadgeDesc": "Returns a compact lunar date badge string for UI (e.g., '(L1.1)')."
       }
+    },
+    "apiDescriptions": {
+      "useToast": "Returns helpers to show and dismiss toasts; use inside ToastProvider.",
+      "TableBody": "Table body (`tbody`) for data rows.",
+      "TableCaption": "Table caption, read by screen readers.",
+      "TableCell": "Data cell (`td`).",
+      "TableFooter": "Table footer (`tfoot`) for totals or summaries.",
+      "TableHead": "Header cell (`th`).",
+      "TableRow": "Table row (`tr`) with hover and selected styles.",
+      "FormActions": "Row for the form buttons, aligned at the end.",
+      "FormControl": "Wraps the input and wires up its id and ARIA attributes.",
+      "FormDescription": "Helper text linked to the field.",
+      "FormField": "Connects a field to react-hook-form by name and rules.",
+      "FormItem": "Groups a field’s label, control and messages.",
+      "FormMessage": "Shows the field’s validation error.",
+      "useFormField": "Returns the current field’s ids and validation state."
     }
   },
   "UEditor": {

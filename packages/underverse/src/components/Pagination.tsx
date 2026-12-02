@@ -252,7 +252,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       {/* Right: Page Size Selector */}
       {pageSizeOptions && onPageSizeChange ? (
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground/70 hidden sm:inline">{t("itemsPerPage")}:</span>
+          <span className="hidden whitespace-nowrap text-xs text-muted-foreground sm:inline">{t("itemsPerPage")}:</span>
           <Combobox
             options={pageSizeOptionsStrings}
             value={pageSize?.toString() || "10"}

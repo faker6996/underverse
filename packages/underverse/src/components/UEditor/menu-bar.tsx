@@ -915,7 +915,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
             title={t("menubar.preview")}
             className={cn(
               "ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors",
-              "hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
+              "hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             )}
           >
             <Eye className="h-4 w-4" aria-hidden="true" />

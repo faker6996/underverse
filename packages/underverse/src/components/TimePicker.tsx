@@ -187,14 +187,22 @@ export default function TimePicker({
 }: TimePickerProps) {
   const size: PickerSize = requestedSize === "xs" ? "sm" : requestedSize === "xl" ? "lg" : requestedSize;
   const tv = useSmartTranslations("ValidationInput");
+  const t = useSmartTranslations("TimePicker");
+  const tr = React.useCallback(
+    (key: string, fallback: string) => {
+      const value = t(key);
+      return value && value !== key && value !== `TimePicker.${key}` ? value : fallback;
+    },
+    [t],
+  );
   const gi18n = useGlobalI18n();
-  const resolvedPlaceholder = placeholder ?? gi18n.selectTime ?? "Select time";
-  const resolvedNowLabel = gi18n.timeNow ?? "Now";
-  const resolvedClearLabel = gi18n.clear ?? "Clear";
-  const resolvedPeriodLabel = gi18n.periodLabel ?? "Period";
-  const resolvedValidTimeLabel = gi18n.validTimeSelected ?? "Valid time selected";
+  const resolvedPlaceholder = placeholder ?? gi18n.selectTime ?? tr("selectTime", "Select time");
+  const resolvedNowLabel = gi18n.timeNow ?? tr("timeNow", "Now");
+  const resolvedClearLabel = gi18n.clear ?? tr("clear", "Clear");
+  const resolvedPeriodLabel = gi18n.periodLabel ?? tr("periodLabel", "Period");
+  const resolvedValidTimeLabel = gi18n.validTimeSelected ?? tr("validTimeSelected", "Valid time selected");
   const globalConfig = useUnderverseUIConfig();
-  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "full";
+  const resolvedBorderMode = borderMode ?? globalConfig.input?.borderMode ?? globalConfig.borderMode ?? "smooth";
   const autoId = React.useId();
   const isControlled = value !== undefined;
   const now = new Date();
@@ -602,7 +610,7 @@ export default function TimePicker({
           effectiveError && "border-destructive/60 bg-destructive/5",
           success && !effectiveError && "border-success/60 bg-success/5",
           !effectiveError && !success && "hover:bg-accent/10",
-          open && "border-ring shadow-lg shadow-primary/10",
+          open && "border-ring shadow-lg",
           className,
         )}
       >
@@ -678,7 +686,7 @@ export default function TimePicker({
                 stopDirectEdit("cancel");
               }
             }}
-            aria-label={gi18n.editTimeValue ?? "Edit time value"}
+            aria-label={gi18n.editTimeValue ?? tr("editTimeValue", "Edit time value")}
             className={cn(
               panelSz.timeText,
               "min-w-0 w-36 bg-transparent border-b border-primary/60 text-center font-bold tabular-nums tracking-wide text-foreground",
@@ -694,7 +702,7 @@ export default function TimePicker({
               "font-bold tabular-nums tracking-wide text-foreground underline underline-offset-8 decoration-primary/60",
               "rounded-md px-2 transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
             )}
-            aria-label={gi18n.editSelectedTime ?? "Edit selected time"}
+            aria-label={gi18n.editSelectedTime ?? tr("editSelectedTime", "Edit selected time")}
           >
             {display}
           </button>
@@ -721,7 +729,7 @@ export default function TimePicker({
         <div className={cn("grid grid-cols-2 gap-2", compactPanel && "gap-1.5")}>
           {(Object.keys(PRESETS) as Array<keyof typeof PRESETS>).map((preset) => {
             const { icon: Icon, gi18nKey, fallback } = PRESETS[preset];
-            const presetLabel = gi18n[gi18nKey] ?? fallback;
+            const presetLabel = gi18n[gi18nKey] ?? tr(gi18nKey, fallback);
             return (
               <button
                 key={preset}
@@ -731,7 +739,7 @@ export default function TimePicker({
                   panelSz.presetPadding,
                   panelSz.presetText,
                   "bg-background hover:bg-accent hover:border-primary/40 hover:shadow-sm transition-all duration-200",
-                  animate && "hover:scale-[1.02] active:scale-[0.98]",
+                  animate && "active:scale-[0.98]",
                 )}
                 onClick={() => setPreset(preset)}
                 aria-label={presetLabel}
@@ -759,7 +767,7 @@ export default function TimePicker({
                 panelSz.presetText,
                 "bg-linear-to-br from-background to-muted/30",
                 "hover:border-primary/40 hover:bg-primary/5 hover:shadow-md transition-all duration-300",
-                animate && "hover:scale-[1.02] active:scale-[0.98]",
+                animate && "active:scale-[0.98]",
               )}
               onClick={() => handleCustomPreset(preset.time)}
               aria-label={`Set time to ${preset.label}`}
@@ -778,7 +786,7 @@ export default function TimePicker({
           const hourIndex = Math.max(0, hours.indexOf(hourDisplay));
           return (
             <WheelColumn
-              labelText={gi18n.hourLabel ?? "Hour"}
+              labelText={gi18n.hourLabel ?? tr("hourLabel", "Hour")}
               column="hour"
               items={hours}
               valueIndex={hourIndex}
@@ -810,7 +818,7 @@ export default function TimePicker({
           const minuteIndex = Math.max(0, Math.min(minutes.length - 1, Math.round(parts.m / minuteStep)));
           return (
             <WheelColumn
-              labelText={gi18n.minuteLabel ?? "Min"}
+              labelText={gi18n.minuteLabel ?? tr("minuteLabel", "Min")}
               column="minute"
               items={minutes}
               valueIndex={minuteIndex}
@@ -846,7 +854,7 @@ export default function TimePicker({
               const secondIndex = Math.max(0, Math.min(seconds.length - 1, Math.round(parts.s / secondStep)));
               return (
                 <WheelColumn
-                  labelText={gi18n.secondLabel ?? "Sec"}
+                  labelText={gi18n.secondLabel ?? tr("secondLabel", "Sec")}
                   column="second"
                   items={seconds}
                   valueIndex={secondIndex}
@@ -887,7 +895,7 @@ export default function TimePicker({
               ref={periodRef}
               className={cn("flex flex-col p-1 rounded-xl bg-muted/30", panelSz.periodGap)}
               role="radiogroup"
-              aria-label={gi18n.selectAmPm ?? "Select AM or PM"}
+              aria-label={gi18n.selectAmPm ?? tr("selectAmPm", "Select AM or PM")}
               aria-labelledby={labelId}
               tabIndex={focusedColumn === "period" ? 0 : -1}
               onKeyDown={(e) => handleKeyDown(e, "period")}
@@ -905,9 +913,9 @@ export default function TimePicker({
                       "relative rounded-lg transition-all duration-300 font-bold overflow-hidden",
                       panelSz.periodButton,
                       "focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1",
-                      isSelected && "bg-linear-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/25",
+                      isSelected && "bg-linear-to-r from-primary to-primary/80 text-primary-foreground shadow-lg",
                       !isSelected && "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-                      animate && "hover:scale-[1.02] active:scale-[0.98]",
+                      animate && "active:scale-[0.98]",
                     )}
                     onClick={() => {
                       const pVal = p as "AM" | "PM";
@@ -930,26 +938,22 @@ export default function TimePicker({
 
       {/* Action Buttons */}
       {(showNow || clearable) && (
-        <div className={cn("flex items-center gap-2 pt-3 border-t border-border/50", compactPanel && "gap-1.5 pt-2.5")}>
+        <div className={cn("flex items-center justify-between gap-2 pt-3 border-t border-border/50", compactPanel && "gap-1.5 pt-2.5")}>
           {showNow && (
             <button
               type="button"
               className={cn(
-                "flex-1 font-semibold rounded-xl",
+                "inline-flex items-center justify-center rounded-md font-medium text-primary transition-colors hover:bg-primary/10",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 panelSz.actionPadding,
                 panelSz.actionText,
-                "bg-linear-to-r from-primary/10 to-primary/5 border border-primary/30",
-                "text-primary hover:from-primary/20 hover:to-primary/10 hover:border-primary/50",
-                "transition-all duration-300 flex items-center justify-center gap-2",
-                animate && "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-primary/10",
               )}
               onClick={() => {
                 setNow();
                 if (variant === "compact") handleOpenChange(false);
               }}
-              aria-label={gi18n.setCurrentTime ?? "Set current time"}
+              aria-label={gi18n.setCurrentTime ?? tr("setCurrentTime", "Set current time")}
             >
-              <Clock className={panelSz.icon} />
               {resolvedNowLabel}
             </button>
           )}
@@ -957,22 +961,18 @@ export default function TimePicker({
             <button
               type="button"
               className={cn(
-                "flex-1 font-semibold rounded-xl",
+                "ml-auto inline-flex items-center justify-center rounded-md font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 panelSz.actionPadding,
                 panelSz.actionText,
-                "bg-linear-to-r from-destructive/10 to-destructive/5 border border-destructive/30",
-                "text-destructive hover:from-destructive/20 hover:to-destructive/10 hover:border-destructive/50",
-                "transition-all duration-300 flex items-center justify-center gap-2",
-                animate && "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md hover:shadow-destructive/10",
               )}
               onClick={() => {
                 setParts(initial);
                 emit(undefined);
                 handleOpenChange(false);
               }}
-              aria-label={gi18n.clearTime ?? "Clear selected time"}
+              aria-label={gi18n.clearTime ?? tr("clearTime", "Clear selected time")}
             >
-              <X className={panelSz.icon} />
               {resolvedClearLabel}
             </button>
           )}

@@ -160,9 +160,11 @@ function ComponentPropsTable({
 function FunctionTable({
   functions,
   labels,
+  getApiDescription,
 }: {
   functions: GeneratedFunctionApi[];
   labels: ComponentApiReferenceLabels;
+  getApiDescription?: (apiName: string, sourceDescription: string | null) => string | null;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border/70">
@@ -195,7 +197,8 @@ function FunctionTable({
                 </code>
               </td>
               <td className="px-4 py-3.5 leading-6 text-muted-foreground">
-                {fn.description ?? labels.noDescription}
+                {(getApiDescription ? getApiDescription(fn.name, fn.description) : fn.description) ??
+                  labels.noDescription}
               </td>
             </tr>
           ))}
@@ -209,10 +212,12 @@ export default function ComponentApiReference({
   slug,
   labels,
   getPropDescription,
+  getApiDescription,
 }: {
   slug: DocsSlug;
   labels: ComponentApiReferenceLabels;
   getPropDescription?: (apiName: string, propName: string, sourceDescription: string | null) => string | null;
+  getApiDescription?: (apiName: string, sourceDescription: string | null) => string | null;
 }) {
   const contract = apiManifest.components[slug];
   if (!contract?.apis.length) return null;
@@ -257,9 +262,9 @@ export default function ComponentApiReference({
                   getPropDescription={getPropDescription}
                 />
               ) : api.kind === "namespace" ? (
-                <FunctionTable functions={api.members} labels={labels} />
+                <FunctionTable functions={api.members} labels={labels} getApiDescription={getApiDescription} />
               ) : (
-                <FunctionTable functions={[api]} labels={labels} />
+                <FunctionTable functions={[api]} labels={labels} getApiDescription={getApiDescription} />
               )}
             </section>
           );

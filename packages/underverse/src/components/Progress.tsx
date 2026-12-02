@@ -27,9 +27,9 @@ interface ProgressProps {
 const variantStyles = {
   default: "bg-muted-foreground",
   primary: "bg-linear-to-r from-primary via-primary/90 to-primary",
-  success: "bg-linear-to-r from-success via-success/90 to-success shadow-sm shadow-success/20",
+  success: "bg-linear-to-r from-success via-success/90 to-success shadow-sm",
   warning: "bg-linear-to-r from-warning via-warning/90 to-warning shadow-sm shadow-warning/20",
-  danger: "bg-linear-to-r from-destructive via-destructive/90 to-destructive shadow-sm shadow-destructive/20",
+  danger: "bg-linear-to-r from-destructive via-destructive/90 to-destructive shadow-sm",
   info: "bg-linear-to-r from-info via-info/90 to-info shadow-sm shadow-info/20",
 };
 
@@ -117,8 +117,8 @@ export const Progress: React.FC<ProgressProps> = ({
             "before:absolute before:inset-0 before:opacity-30",
             indeterminate && "animate-pulse",
             !indeterminate && variantStyles[variant],
-            isComplete && "bg-linear-to-r from-success via-success/90 to-success shadow-sm shadow-success/20",
-            isError && "bg-linear-to-r from-destructive via-destructive/90 to-destructive shadow-sm shadow-destructive/20",
+            isComplete && "bg-linear-to-r from-success via-success/90 to-success shadow-sm",
+            isError && "bg-linear-to-r from-destructive via-destructive/90 to-destructive shadow-sm",
             striped && "bg-linear-to-r from-transparent via-primary-foreground/20 to-transparent bg-size-[1rem_1rem]",
             animated && !indeterminate && "before:animate-pulse",
             // Shimmer effect for indeterminate
@@ -291,8 +291,8 @@ export const StepProgress: React.FC<StepProgressProps> = ({ steps, currentStep, 
                   stepRadiusClass,
                   "shadow-sm hover:shadow-md",
                   stepSizes[size],
-                  status === "completed" && ["border-success bg-success text-success-foreground", "shadow-success/20"],
-                  status === "current" && ["border-primary bg-primary/10 text-primary", "ring-2 ring-primary/20 ring-offset-2", "shadow-primary/20"],
+                  status === "completed" && ["border-success bg-success text-success-foreground", ""],
+                  status === "current" && ["border-primary bg-primary/10 text-primary", "ring-2 ring-primary/20 ring-offset-2", ""],
                   status === "upcoming" && ["border-muted-foreground/30 text-muted-foreground bg-background", "hover:border-muted-foreground/50"],
                 )}
               >

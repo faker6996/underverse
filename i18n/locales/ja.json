@@ -986,7 +986,10 @@
         "position": "バッジを配置する角。",
         "speed": "パルスアニメーションの速度。",
         "tags": "表示するタグのリスト。",
-        "onTagRemove": "タグが削除されたときに呼ばれます。"
+        "onTagRemove": "タグが削除されたときに呼ばれます。",
+        "live": "件数の変化をスクリーンリーダーに通知します。",
+        "role": "バッジの ARIA ロール。",
+        "aria-live": "更新をスクリーンリーダーが通知する度合い。"
       },
       "avatar": {
         "src": "画像 URL。",
@@ -2086,6 +2089,22 @@
         "formatLunarDateDesc": "LunarDateValueを標準文字列（DD/MM/YYYY）にフォーマットします。",
         "formatLunarBadgeDesc": "UI用のコンパクトな旧暦バッジ文字列を返します（例: '(L1.1)'）。"
       }
+    },
+    "apiDescriptions": {
+      "useToast": "トーストの表示・終了用の関数を返します。ToastProvider 内で使います。",
+      "TableBody": "データ行を入れる表本体（`tbody`）。",
+      "TableCaption": "スクリーンリーダーが読み上げる表のキャプション。",
+      "TableCell": "データセル（`td`）。",
+      "TableFooter": "合計や要約用の表フッター（`tfoot`）。",
+      "TableHead": "見出しセル（`th`）。",
+      "TableRow": "ホバー・選択スタイル付きの表の行（`tr`）。",
+      "FormActions": "フォームのボタンを末尾にそろえて並べる行。",
+      "FormControl": "入力要素を包み、id と ARIA 属性を関連付けます。",
+      "FormDescription": "項目に関連付けられる補足テキスト。",
+      "FormField": "名前とルールで項目を react-hook-form に接続します。",
+      "FormItem": "項目のラベル・入力・メッセージをまとめます。",
+      "FormMessage": "項目の検証エラーを表示します。",
+      "useFormField": "現在の項目の id と検証状態を返します。"
     }
   },
   "UEditor": {

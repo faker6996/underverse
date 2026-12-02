@@ -192,7 +192,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
         "flex max-h-128 w-96 flex-col overflow-hidden transition-all duration-300",
         isEmbedded
           ? "bg-transparent"
-          : cn(panelRadiusClass, "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] shadow-primary/2"),
+          : cn(panelRadiusClass, "border border-border/10 bg-linear-to-b from-card/98 to-card/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"),
         className,
       )}
     >
@@ -248,7 +248,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                   "p-2.5 transition-all duration-300",
                   itemRadiusClass,
                   activeCategory === category.id
-                    ? "bg-primary/10 text-primary scale-115 shadow-sm shadow-primary/5"
+                    ? "bg-primary/10 text-primary scale-115 shadow-sm"
                     : "text-muted-foreground/60 hover:bg-muted/40 hover:text-foreground hover:scale-105",
                 )}
               >
