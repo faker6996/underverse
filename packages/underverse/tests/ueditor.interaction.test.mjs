@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 
 import { importTsModule } from "./helpers/import-ts-module.mjs";
 import { installJSDOM } from "./helpers/setup-jsdom.mjs";
+import { activateTableCell } from "./helpers/table-cell.mjs";
 
 const restoreDom = installJSDOM();
 after(() => restoreDom());
@@ -43,13 +44,6 @@ function hoverColumnHandle(view, index = 0) {
 
 function hoverRowHandle(view, index = 0) {
   fireEvent.mouseMove(getEditorSurface(view), { clientX: -10, clientY: 22 + index * 44 });
-}
-
-function activateTableCell(cell) {
-  fireEvent.mouseOver(cell);
-  fireEvent.mouseDown(cell);
-  fireEvent.mouseUp(cell);
-  fireEvent.click(cell);
 }
 
 function suppressTextSelectionEndpointWarning(run) {

@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 
 import { importTsModule } from "./helpers/import-ts-module.mjs";
 import { installJSDOM } from "./helpers/setup-jsdom.mjs";
+import { activateTableCell } from "./helpers/table-cell.mjs";
 
 const restoreDom = installJSDOM();
 after(() => restoreDom());
@@ -20,13 +21,6 @@ function getEditorSurface(view) {
   const surface = view.container.querySelector(".relative.flex-1.overflow-y-auto");
   assert.ok(surface);
   return surface;
-}
-
-function activateTableCell(cell) {
-  fireEvent.mouseOver(cell);
-  fireEvent.mouseDown(cell);
-  fireEvent.mouseUp(cell);
-  fireEvent.click(cell);
 }
 
 test("Table axis color menu keeps the selected tab when the table controls re-render", async () => {
