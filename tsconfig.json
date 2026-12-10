@@ -12,13 +12,12 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
-      "@underverse-ui/underverse": ["packages/underverse/src/index.ts"],
-      "@underverse-ui/underverse/ueditor": ["packages/underverse/src/components/UEditor/index.ts"],
-      "@underverse-ui/underverse/data-table": ["packages/underverse/src/components/DataTable/index.ts"],
-      "@underverse-ui/underverse/calendar-timeline": ["packages/underverse/src/components/CalendarTimeline.tsx"]
+      "@underverse-ui/underverse": ["./packages/underverse/src/index.ts"],
+      "@underverse-ui/underverse/ueditor": ["./packages/underverse/src/components/UEditor/index.ts"],
+      "@underverse-ui/underverse/data-table": ["./packages/underverse/src/components/DataTable/index.ts"],
+      "@underverse-ui/underverse/calendar-timeline": ["./packages/underverse/src/components/CalendarTimeline.tsx"]
     },
     "types": ["node"],
     "allowJs": true,

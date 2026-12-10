@@ -502,6 +502,14 @@ const UEditorTable = Table.extend({
       : table;
   },
 
+  // TipTap >= 3.32.1 always returns its own pixel-based TableView, and extension
+  // node views take precedence over plugin-provided ones. When resizing is active,
+  // `dynamicColumnResizing` supplies the responsive UEditorTableView, so yield to it.
+  addNodeView() {
+    if (this.options.resizable && this.editor.isEditable) return null;
+    return this.parent?.() ?? null;
+  },
+
   addProseMirrorPlugins() {
     const isResizable = this.options.resizable && this.editor.isEditable;
 

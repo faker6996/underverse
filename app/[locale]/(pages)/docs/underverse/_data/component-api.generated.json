@@ -1515,7 +1515,7 @@
         {
           "name": "Avatar",
           "kind": "component",
-          "signature": "React.NamedExoticComponent<AvatarProps>",
+          "signature": "React.MemoExoticComponent<({ src, alt, fallback, size, showStatus, status, hideStatusOnHover, imageStrategy, imageLoading, imageFetchPriority, borderMode, className, onClick, ...props }: AvatarProps) => React.JSX.Element>",
           "source": "packages/underverse/src/components/Avatar.tsx",
           "props": [
             {
@@ -16469,7 +16469,7 @@
         {
           "name": "useFormField",
           "kind": "function",
-          "signature": "() => { invalid: boolean; isDirty: boolean; isTouched: boolean; isValidating: boolean; error?: import(\"react-hook-form/dist/index\").FieldError | undefined; id: string; name: string; formItemId: string; formDescriptionId: string; formMessageId: string; }",
+          "signature": "() => { invalid: boolean; isDirty: boolean; isTouched: boolean; isValidating: boolean; error?: import(\"react-hook-form\").FieldError | undefined; id: string; name: string; formItemId: string; formDescriptionId: string; formMessageId: string; }",
           "source": "packages/underverse/src/components/Form.tsx",
           "description": null
         }
