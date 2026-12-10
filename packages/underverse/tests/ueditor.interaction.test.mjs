@@ -4984,6 +4984,8 @@ test("UEditor resizes both outer edges of a responsive table while keeping perce
 
   tableWidth = 800;
   table.dispatchEvent(new CustomEvent("ueditor:table-layout-change", { bubbles: true }));
+  // The layout refresh is scheduled on the next animation frame; let it run before dragging again.
+  await new Promise((resolve) => setTimeout(resolve, 20));
   const expandedRightHandle = await waitFor(() => {
     const element = view.container.querySelector('[data-table-resize-handle="right"]');
     assert.ok(element);
