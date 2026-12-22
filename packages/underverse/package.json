@@ -84,7 +84,7 @@
     "test:tabs-class-names": "node --test ./tests/tabs-class-names.interaction.test.mjs",
     "test:sticker-ui": "node --test ./tests/sticker.interaction.test.mjs",
     "test:lunar": "node --test --experimental-strip-types ./tests/lunar-utils.test.mjs",
-    "test": "node --test --test-concurrency=4 --experimental-strip-types \"tests/*.test.mjs\" \"src/**/__tests__/*.test.mjs\"",
+    "test": "node --test --test-concurrency=4 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tests/helpers/github-reporter.mjs --test-reporter-destination=stdout --experimental-strip-types \"tests/*.test.mjs\" \"src/**/__tests__/*.test.mjs\"",
     "test:smoke": "npm run test:public-api && npm run test:components-smoke",
     "build": "npm run typecheck && npm run check:boundaries && npm run generate:api && tsup --config tsup.config.ts && npm run verify:package-exports && npm run verify:root-tree-shaking && npm run check:treeshake",
     "clean": "rimraf dist",
