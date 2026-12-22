@@ -2,6 +2,7 @@
 
 import Image, { ImageProps } from "next/image";
 import React from "react";
+import { useRenderSync } from "../hooks/useRenderSync";
 import { cn } from "../utils/cn";
 import { getPanelBorderRadiusClass, type BorderMode } from "../utils/radius";
 import { useUnderverseUIConfig } from "../contexts/UnderverseConfigContext";
@@ -106,10 +107,9 @@ export default function SmartImage({
   const [resolvedSrc, setResolvedSrc] = React.useState<string>(() => normalize(src));
 
   // Keep internal resolved source in sync when `src` prop changes
-  React.useEffect(() => {
-    const next = normalize(src);
-    setResolvedSrc((current) => (current === next ? current : next));
-  }, [normalize, src]);
+  useRenderSync([normalize, src], () => {
+    setResolvedSrc(normalize(src));
+  });
 
   const handleError: NonNullable<ImageProps["onError"]> = () => {
     // Ghi nhớ URL lỗi để lần sau bỏ qua

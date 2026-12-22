@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Calendar, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, GripVertical, Plus } from "lucide-react";
+import { useRenderSync } from "../../hooks/useRenderSync";
 import { cn } from "../../utils/cn";
 import { getBorderRadiusClass, getPanelBorderRadiusClass } from "../../utils/radius";
 import { useUnderverseUIConfig } from "../../contexts/UnderverseConfigContext";
@@ -82,11 +83,11 @@ export function CalendarTimelineHeader(props: {
   const [tempDate, setTempDate] = React.useState<Date>(() => now);
   const [calendarMonth, setCalendarMonth] = React.useState<Date>(() => now);
 
-  React.useEffect(() => {
+  useRenderSync([now, todayOpen], () => {
     if (!todayOpen) return;
     setTempDate(now);
     setCalendarMonth(now);
-  }, [now, todayOpen]);
+  });
 
   const monthLabel = React.useCallback(
     (date: Date) =>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Calendar as CalendarIcon, X } from "lucide-react";
+import { useRenderSync } from "../hooks/useRenderSync";
 import { cn } from "../utils/cn";
 import { Popover } from "./Popover";
 import Button from "./Button";
@@ -120,16 +121,16 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   const [tempDate, setTempDate] = React.useState<Date | undefined>(value);
   const [calendarMonth, setCalendarMonth] = React.useState<Date>(() => value ?? new Date());
 
-  React.useEffect(() => {
+  useRenderSync([value, open], () => {
     setTempDate(value);
     setCalendarMonth(value ?? new Date());
-  }, [value, open]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([disabled, required, value], () => {
     if (disabled || !required || value) {
       setLocalRequiredError(undefined);
     }
-  }, [disabled, required, value]);
+  });
 
   // Helper to get time string from date
   const getTimeString = (date?: Date) => {

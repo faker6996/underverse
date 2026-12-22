@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRenderSync } from "../../../hooks/useRenderSync";
 import { usePageSizeStorage } from "./usePageSizeStorage";
 import { getLeafColumns } from "../utils/headers";
 import type { DataTableColumn, DataTableDensity, DataTableSize, Sorter } from "../types";
@@ -49,13 +50,13 @@ export function useDataTableState<T>({
     knownLeafKeysRef.current = new Set(allLeafColumns.map((column) => column.key));
   }, [allLeafColumns]);
 
-  React.useEffect(() => {
+  useRenderSync([page], () => {
     setCurPage(page);
-  }, [page]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([size], () => {
     setDensity(SIZE_TO_DENSITY[size]);
-  }, [size]);
+  });
 
   return {
     headerAlign,

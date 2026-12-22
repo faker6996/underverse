@@ -28,6 +28,14 @@ type SearchEntry = {
 export default function DocCommandPalette({ open, onOpenChange }: DocCommandPaletteProps) {
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setQuery("");
+      setActiveIndex(0);
+    }
+  }
   const inputRef = React.useRef<HTMLInputElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
@@ -88,8 +96,6 @@ export default function DocCommandPalette({ open, onOpenChange }: DocCommandPale
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    setQuery("");
-    setActiveIndex(0);
     const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
 
     return () => {
@@ -99,9 +105,8 @@ export default function DocCommandPalette({ open, onOpenChange }: DocCommandPale
     };
   }, [open]);
 
-  React.useEffect(() => {
-    if (activeIndex >= filtered.length) setActiveIndex(Math.max(0, filtered.length - 1));
-  }, [activeIndex, filtered.length]);
+  const lastIndex = Math.max(0, filtered.length - 1);
+  if (activeIndex > lastIndex) setActiveIndex(lastIndex);
 
   const select = React.useCallback(
     (entry: SearchEntry) => {

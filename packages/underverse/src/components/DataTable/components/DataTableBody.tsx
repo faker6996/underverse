@@ -15,6 +15,7 @@ function DataTableOverflowText({
   align?: DataTableColumn<Record<string, any>>["align"];
 }) {
   const triggerId = React.useId();
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
   const [isOverflowing, setIsOverflowing] = React.useState(false);
 
   const alignClass = align === "right"
@@ -24,23 +25,21 @@ function DataTableOverflowText({
       : "text-left";
 
   const measureOverflow = React.useCallback(() => {
-    if (typeof document === "undefined") return;
-    const element = document.querySelector<HTMLElement>(`[data-underverse-datatable-cell="${triggerId}"]`);
+    const element = triggerRef.current;
     if (!element) return;
 
     setIsOverflowing(
       element.scrollWidth - element.clientWidth > 1
       || element.scrollHeight - element.clientHeight > 1,
     );
-  }, [triggerId]);
+  }, []);
 
   React.useLayoutEffect(() => {
     measureOverflow();
   }, [measureOverflow, text]);
 
   React.useEffect(() => {
-    if (typeof document === "undefined") return;
-    const element = document.querySelector<HTMLElement>(`[data-underverse-datatable-cell="${triggerId}"]`);
+    const element = triggerRef.current;
     if (!element) return;
 
     if (typeof ResizeObserver === "undefined") return;
@@ -51,10 +50,11 @@ function DataTableOverflowText({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [measureOverflow, triggerId]);
+  }, [measureOverflow]);
 
   const trigger = (
     <button
+      ref={triggerRef}
       type="button"
       data-underverse-datatable-cell={triggerId}
       onMouseEnter={measureOverflow}

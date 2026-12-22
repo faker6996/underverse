@@ -73,10 +73,7 @@ export function useVirtualRows(args: {
   const [scrollTop, setScrollTop] = React.useState(0);
 
   React.useEffect(() => {
-    if (!enabled) {
-      setViewportHeight(0);
-      return;
-    }
+    if (!enabled) return;
     const el = scrollRef.current;
     if (!el) return;
     const update = () => setViewportHeight(el.clientHeight);
@@ -87,10 +84,7 @@ export function useVirtualRows(args: {
   }, [enabled, scrollRef]);
 
   React.useEffect(() => {
-    if (!enabled) {
-      setScrollTop(0);
-      return;
-    }
+    if (!enabled) return;
     const el = scrollRef.current;
     if (!el) return;
     let raf = 0;
@@ -148,10 +142,7 @@ export function useVirtualVariableRows(args: {
   const [scrollTop, setScrollTop] = React.useState(0);
 
   React.useEffect(() => {
-    if (!enabled) {
-      setViewportHeight(0);
-      return;
-    }
+    if (!enabled) return;
     const el = scrollRef.current;
     if (!el) return;
     const update = () => setViewportHeight(el.clientHeight);
@@ -162,10 +153,7 @@ export function useVirtualVariableRows(args: {
   }, [enabled, scrollRef]);
 
   React.useEffect(() => {
-    if (!enabled) {
-      setScrollTop(0);
-      return;
-    }
+    if (!enabled) return;
     const el = scrollRef.current;
     if (!el) return;
     let raf = 0;

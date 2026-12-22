@@ -5,6 +5,7 @@
 
 import * as React from "react";
 import { Calendar, ChevronLeft, ChevronRight, X as XIcon } from "lucide-react";
+import { useRenderSync } from "../hooks/useRenderSync";
 import { cn } from "../utils/cn";
 import { Popover } from "./Popover";
 import { getBorderRadiusClass, type BorderMode } from "../utils/radius";
@@ -707,10 +708,10 @@ export function useSingleDateTextInput<T>({
   requiredMessage,
 }: UseSingleDateTextInputOptions<T>) {
   const [isFocused, setIsFocused] = React.useState(false);
-  const [inputValue, setInputValue] = React.useState("");
+  const [inputValue, setInputValue] = React.useState(() => (value ? format(value) : ""));
 
   // Keep the text in sync with the controlled value without clobbering an equivalent typed string.
-  React.useEffect(() => {
+  useRenderSync([format, isFocused, isSame, parse, value], () => {
     setInputValue((currentInput) => {
       if (value) {
         const parsed = parse(currentInput);
@@ -718,7 +719,7 @@ export function useSingleDateTextInput<T>({
       }
       return isFocused ? currentInput : "";
     });
-  }, [format, isFocused, isSame, parse, value]);
+  });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;

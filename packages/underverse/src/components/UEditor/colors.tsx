@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef } from "react";
+import { useRenderSync } from "../../hooks/useRenderSync";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { Check, Palette, Paintbrush, Grid } from "lucide-react";
 import { cn } from "../../utils/cn";
@@ -182,9 +183,9 @@ export const EditorColorPalette = ({
   const normalizedCurrentColor = safeCurrentColor.toLowerCase();
   const [hexInput, setHexInput] = React.useState(safeCurrentColor.startsWith("#") ? safeCurrentColor : "");
 
-  React.useEffect(() => {
+  useRenderSync([safeCurrentColor], () => {
     setHexInput(safeCurrentColor.startsWith("#") ? safeCurrentColor : "");
-  }, [safeCurrentColor]);
+  });
 
   const commitHex = (val: string) => {
     let formatted = val.trim();

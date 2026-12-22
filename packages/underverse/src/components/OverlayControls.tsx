@@ -1,5 +1,6 @@
 "use client";
 
+import { useRenderSync } from "../hooks/useRenderSync";
 import Button from "./Button";
 import { Slider } from "./Slider";
 import { cn } from "../utils/cn";
@@ -128,11 +129,11 @@ export default function OverlayControls({
   const [dragValue, setDragValue] = React.useState(value);
 
   // Update dragValue when value prop changes (from external source)
-  React.useEffect(() => {
+  useRenderSync([value, isDragging], () => {
     if (!isDragging) {
       setDragValue(value);
     }
-  }, [value, isDragging]);
+  });
 
   // Keyboard feedback state
   const [keyboardFeedback, setKeyboardFeedback] = React.useState<{

@@ -50,6 +50,19 @@ function getEnvironmentLocale(fallback: Locale): Locale {
   return fallback;
 }
 
+const subscribeToNothing = () => () => {};
+const getEnvironmentLocaleSnapshot = () => getEnvironmentLocale("en");
+const getServerEnvironmentLocale = () => null;
+
+/**
+ * Locale of the page or browser, used when no provider sets one. It is null on the server and
+ * while hydrating, and when it is English, which is already the default.
+ */
+function useEnvironmentLocale(enabled: boolean): Locale | null {
+  const detected = React.useSyncExternalStore<Locale | null>(subscribeToNothing, getEnvironmentLocaleSnapshot, getServerEnvironmentLocale);
+  return enabled && detected !== "en" ? detected : null;
+}
+
 /**
  * Smart translation hook that:
  * 1. Uses NextIntlAdapter if available and not forced to use internal
@@ -73,17 +86,7 @@ export function useSmartTranslations(namespace: string): (key: string) => string
   const nextIntlBridge = useNextIntlBridge();
   const internalT = useUnderverseTranslations(namespace);
   const internalLocale = useUnderverseLocale();
-  const [environmentLocale, setEnvironmentLocale] = React.useState<Locale | null>(null);
-
-  React.useEffect(() => {
-    if (forceInternal) return;
-    if (nextIntlBridge) return;
-    if (internalLocale !== "en") return;
-    const detected = getEnvironmentLocale(internalLocale);
-    if (detected !== internalLocale) {
-      setEnvironmentLocale(detected);
-    }
-  }, [forceInternal, internalLocale, nextIntlBridge]);
+  const environmentLocale = useEnvironmentLocale(!forceInternal && !nextIntlBridge && internalLocale === "en");
 
   return React.useCallback((key: string) => {
     if (forceInternal) {
@@ -147,17 +150,7 @@ export function useSmartLocale(): Locale {
   const forceInternal = React.useContext(ForceInternalContext);
   const nextIntlBridge = useNextIntlBridge();
   const internalLocale = useUnderverseLocale();
-  const [environmentLocale, setEnvironmentLocale] = React.useState<Locale | null>(null);
-
-  React.useEffect(() => {
-    if (forceInternal) return;
-    if (nextIntlBridge) return;
-    if (internalLocale !== "en") return;
-    const detected = getEnvironmentLocale(internalLocale);
-    if (detected !== internalLocale) {
-      setEnvironmentLocale(detected);
-    }
-  }, [forceInternal, internalLocale, nextIntlBridge]);
+  const environmentLocale = useEnvironmentLocale(!forceInternal && !nextIntlBridge && internalLocale === "en");
 
   if (forceInternal) {
     return internalLocale;

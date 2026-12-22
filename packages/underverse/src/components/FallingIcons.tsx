@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { useRenderSync } from "../hooks/useRenderSync";
+import { useHydrated } from "../hooks/useHydrated";
 import { cn } from "../utils/cn";
 
 export type IconComponent = React.ComponentType<{ className?: string }>;
@@ -46,6 +48,35 @@ type Particle = {
   key: number;
 };
 
+type ParticleOptions = {
+  minSize: number;
+  maxSize: number;
+  minSpeed: number;
+  maxSpeed: number;
+  gravity: number;
+  drift: number;
+  wind: number;
+};
+
+let nextParticleKey = 1;
+
+function createParticle({ minSize, maxSize, minSpeed, maxSpeed, gravity, drift, wind }: ParticleOptions): Particle {
+  const random = (min: number, max: number) => min + Math.random() * (max - min);
+  return {
+    leftPct: random(0, 100),
+    size: random(minSize, maxSize),
+    fallDur: random(minSpeed, maxSpeed) / gravity, // Apply gravity to speed
+    delay: random(-10, 0),
+    driftAmp: random(drift * 0.5, drift) + wind,
+    spinDur: random(2, 6),
+    key: nextParticleKey++,
+  };
+}
+
+function createParticles(count: number, options: ParticleOptions) {
+  return Array.from({ length: Math.max(0, count) }, () => createParticle(options));
+}
+
 const DEFAULT_COUNT = 24;
 const DEFAULT_SPEED_RANGE: [number, number] = [6, 14];
 const DEFAULT_SIZE_RANGE: [number, number] = [14, 28];
@@ -76,7 +107,6 @@ export default function FallingIcons({
   const uid = React.useId().replace(/[:]/g, "");
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const [fallDist, setFallDist] = React.useState<number | null>(null);
-  const idRef = React.useRef(1);
 
   // Physics calculations
   const gravity = physics?.gravity ?? 1;
@@ -95,26 +125,16 @@ export default function FallingIcons({
     elastic: "cubic-bezier(0.175, 0.885, 0.32, 1.275)",
   };
 
-  const makeParticle = React.useCallback((): Particle => {
-    const rnd = (min: number, max: number) => min + Math.random() * (max - min);
-    return {
-      leftPct: rnd(0, 100),
-      size: rnd(sizeRange[0], sizeRange[1]),
-      fallDur: rnd(speedRange[0], speedRange[1]) / gravity, // Apply gravity to speed
-      delay: rnd(-10, 0),
-      driftAmp: rnd(horizontalDrift * 0.5, horizontalDrift) + windDirection * windStrength * 50, // Apply wind
-      spinDur: rnd(2, 6),
-      key: idRef.current++,
-    };
-  }, [sizeRange, speedRange, horizontalDrift, gravity, windDirection, windStrength]);
+  const [minSize, maxSize] = sizeRange;
+  const [minSpeed, maxSpeed] = speedRange;
+  const particleOptions: ParticleOptions = { minSize, maxSize, minSpeed, maxSpeed, gravity, drift: horizontalDrift, wind: windDirection * windStrength * 50 };
 
-  const [particles, setParticles] = React.useState<Particle[]>([]);
-
-  // Initialize particles
-  React.useEffect(() => {
-    const arr: Particle[] = Array.from({ length: Math.max(0, count) }).map(() => makeParticle());
-    setParticles(arr);
-  }, [count, makeParticle]);
+  const [particles, setParticles] = React.useState<Particle[]>(() => createParticles(count, particleOptions));
+  useRenderSync([count, minSize, maxSize, minSpeed, maxSpeed, gravity, horizontalDrift, windDirection, windStrength], () => {
+    setParticles(createParticles(count, particleOptions));
+  });
+  // Particles are random, so the server renders none and the client adds them after hydration.
+  const isHydrated = useHydrated();
 
   // Measure container height to drive fall distance in px
   React.useEffect(() => {
@@ -215,14 +235,14 @@ export default function FallingIcons({
       `}</style>
 
       <div className={cn("absolute inset-0 pointer-events-none", className)} aria-hidden>
-        {particles.map((p, i) => {
+        {isHydrated && particles.map((p, i) => {
           const swayDuration = p.fallDur * (0.8 + (i % 5) * 0.05);
           const spinDuration = Math.max(1, p.spinDur);
           const handlePop: React.MouseEventHandler<HTMLSpanElement> = () => {
             // Replace particle to simulate vanish + respawn
             setParticles((prev) => {
               const next = prev.slice();
-              const np = makeParticle();
+              const np = createParticle(particleOptions);
               np.delay = -Math.random() * 8;
               next[i] = np;
               return next;
@@ -310,7 +330,7 @@ export default function FallingIcons({
                   if (ev.animationName !== FallName) return;
                   setParticles((prev) => {
                     const next = prev.slice();
-                    const np = makeParticle();
+                    const np = createParticle(particleOptions);
                     // Start immediately on next cycle
                     np.delay = -Math.random() * 4;
                     next[i] = np;

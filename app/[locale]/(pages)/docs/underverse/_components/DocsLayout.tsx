@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/components/ui/Toast";
 import { UnderverseConfigProvider, BORDER_MODE_PRESETS, type BorderModePreset } from "@underverse-ui/underverse";
 import { cn } from "@/lib/utils/cn";
+import { useStoredString } from "@/lib/utils/persistentValue";
 import { ActiveSectionProvider } from "./ActiveSectionContext";
 import type { DocsBorderModeOption } from "./BorderModeSwitcher";
 import DocCommandPalette from "./DocCommandPalette";
@@ -28,31 +29,14 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
   const [donationModalOpen, setDonationModalOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [showBackToTop, setShowBackToTop] = React.useState(false);
-  const [borderMode, setBorderMode] = React.useState<DocsBorderModeOption>("default");
+  const [savedBorderMode, setBorderMode] = useStoredString("underverse-docs-border-mode");
+  const borderMode: DocsBorderModeOption = (BORDER_MODE_PRESETS as readonly string[]).includes(savedBorderMode ?? "")
+    ? (savedBorderMode as BorderModePreset)
+    : "default";
   const params = useParams();
   const pathname = usePathname();
   const locale = (params?.locale as string) || "vi";
   const t = useTranslations("DocsUnderverse");
-
-  React.useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("underverse-docs-border-mode");
-      if (saved === "default" || (saved && (BORDER_MODE_PRESETS as readonly string[]).includes(saved))) {
-        setBorderMode(saved as DocsBorderModeOption);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  const handleBorderModeChange = React.useCallback((next: DocsBorderModeOption) => {
-    setBorderMode(next);
-    try {
-      window.localStorage.setItem("underverse-docs-border-mode", next);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
 
   const globalConfig = React.useMemo(
     () => (borderMode === "default" ? undefined : { borderMode: borderMode as BorderModePreset }),
@@ -162,7 +146,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                   onMobileMenuToggle={() => setMobileMenuOpen(true)}
                   onSearchOpen={() => setSearchOpen(true)}
                   borderMode={borderMode}
-                  onBorderModeChange={handleBorderModeChange}
+                  onBorderModeChange={setBorderMode}
                 />
               <DocCommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
 

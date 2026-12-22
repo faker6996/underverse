@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { useHydrated } from "../hooks/useHydrated";
 import { cn } from "../utils/cn";
 import { X } from "lucide-react";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
@@ -86,9 +87,13 @@ const Modal: React.FC<ModalProps> = ({
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.modal?.borderMode ?? globalConfig.borderMode;
   const closeBtnRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
-  const [isMounted, setIsMounted] = React.useState(false);
-  const [isVisible, setIsVisible] = React.useState(false);
-  const [isAnimating, setIsAnimating] = React.useState(true);
+  const isHydrated = useHydrated();
+  // Keeps the dialog mounted while its exit transition runs.
+  const [isVisible, setIsVisible] = React.useState(isOpen);
+  // False for the first frame after opening, so the enter transition has a start state.
+  const [hasEntered, setHasEntered] = React.useState(false);
+  if (isOpen && !isVisible) setIsVisible(true);
+  if (!isOpen && hasEntered) setHasEntered(false);
   // Track if mousedown started outside modal content
   const mouseDownTarget = React.useRef<EventTarget | null>(null);
   const modalContentRef = React.useRef<HTMLDivElement>(null);
@@ -99,36 +104,16 @@ const Modal: React.FC<ModalProps> = ({
   const portalWindow = portalDocument?.defaultView ?? null;
 
   React.useEffect(() => {
-    setIsMounted(true);
-    return () => setIsMounted(false);
-  }, []);
+    if (!isOpen || !portalWindow) return;
+    const frameId = portalWindow.requestAnimationFrame(() => setHasEntered(true));
+    return () => portalWindow.cancelAnimationFrame(frameId);
+  }, [isOpen, portalWindow]);
 
-  // Ref to prevent double animation trigger in React StrictMode
-  const animationRef = React.useRef(false);
-
-  // Animation handling
   React.useEffect(() => {
-    if (isOpen) {
-      if (animationRef.current) return; // Prevent double animation in StrictMode
-      animationRef.current = true;
-      setIsVisible(true);
-      setIsAnimating(true);
-      // Start animation on next frame
-      portalWindow?.requestAnimationFrame(() => {
-        setIsAnimating(false);
-      });
-    } else {
-      animationRef.current = false;
-      if (isVisible) {
-        setIsAnimating(true);
-        // Hide after animation completes
-        const hideTimer = setTimeout(() => {
-          setIsVisible(false);
-        }, 200);
-        return () => clearTimeout(hideTimer);
-      }
-    }
-  }, [isOpen, isVisible, portalWindow]);
+    if (isOpen || !isVisible) return;
+    const hideTimer = setTimeout(() => setIsVisible(false), 200);
+    return () => clearTimeout(hideTimer);
+  }, [isOpen, isVisible]);
 
   // Handle escape key
   React.useEffect(() => {
@@ -240,7 +225,7 @@ const Modal: React.FC<ModalProps> = ({
     mouseDownTarget.current = null;
   };
 
-  if (!isMounted || (!isOpen && !isVisible)) {
+  if (!isHydrated || (!isOpen && !isVisible)) {
     return null;
   }
 
@@ -257,7 +242,7 @@ const Modal: React.FC<ModalProps> = ({
       <div
         className="absolute inset-0 bg-background/75 backdrop-blur-[2px] transition-opacity duration-200 ease-out"
         style={{
-          opacity: isOpen && !isAnimating ? 1 : 0,
+          opacity: isOpen && hasEntered ? 1 : 0,
         }}
       />
 
@@ -279,8 +264,8 @@ const Modal: React.FC<ModalProps> = ({
           className,
         )}
         style={{
-          opacity: isOpen && !isAnimating ? 1 : 0,
-          transform: isOpen && !isAnimating ? "scale(1)" : "scale(0.9)",
+          opacity: isOpen && hasEntered ? 1 : 0,
+          transform: isOpen && hasEntered ? "scale(1)" : "scale(0.9)",
           width,
           height,
         }}

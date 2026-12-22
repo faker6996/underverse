@@ -1,5 +1,6 @@
 "use client";
 
+import { useRenderSync } from "../hooks/useRenderSync";
 import { cn } from "../utils/cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
@@ -265,9 +266,9 @@ export default function Calendar({
   const navBtnRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-full";
   const isControlledMonth = month != null;
   const [view, setView] = React.useState<Date>(() => month ?? defaultMonth ?? new Date());
-  React.useEffect(() => {
-    if (isControlledMonth && month) setView(month);
-  }, [isControlledMonth, month]);
+  useRenderSync([month], () => {
+    if (month) setView(month);
+  });
 
   const isControlledValue = value !== undefined;
   const [internal, setInternal] = React.useState<CalendarProps["value"] | undefined>(defaultValue);

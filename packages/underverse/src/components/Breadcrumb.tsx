@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRenderSync } from "../hooks/useRenderSync";
 import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { getBorderRadiusClass, getItemBorderRadiusClass, type BorderMode } from "../utils/radius";
@@ -78,13 +79,13 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   const LinkComponent: React.ElementType = linkComponent ?? globalConfig.linkComponent ?? "a";
   const itemRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
   const pillRadiusClass = resolvedBorderMode ? getBorderRadiusClass(resolvedBorderMode) : "rounded-lg";
-  const [isCollapsed, setIsCollapsed] = React.useState(false);
+  const [isCollapsed, setIsCollapsed] = React.useState(collapsible && items.length > maxItems);
 
-  React.useEffect(() => {
+  useRenderSync([items.length, maxItems, collapsible], () => {
     if (collapsible && items.length > maxItems) {
       setIsCollapsed(true);
     }
-  }, [items.length, maxItems, collapsible]);
+  });
 
   const getSeparator = () => {
     if (typeof separator === "string") {

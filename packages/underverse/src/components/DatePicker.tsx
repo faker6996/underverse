@@ -1,5 +1,6 @@
 "use client";
 
+import { useRenderSync } from "../hooks/useRenderSync";
 import { useSmartLocale, useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { cn } from "../utils/cn";
@@ -153,26 +154,26 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   useShadCNAnimations();
 
   // Keep calendar month synced with current value or today
-  React.useEffect(() => {
+  useRenderSync([value], () => {
     if (value) {
       setViewDate(value);
     } else {
       setViewDate(new Date());
     }
-  }, [value]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([disabled, required, value], () => {
     if (disabled || !required || value) {
       setLocalRequiredError(undefined);
     }
-  }, [disabled, required, value]);
+  });
 
   // Reset view mode when popover closes
-  React.useEffect(() => {
+  useRenderSync([isOpen], () => {
     if (!isOpen) {
       setViewMode("calendar");
     }
-  }, [isOpen]);
+  });
 
   const handleDateSelect = (date: Date) => {
     // Create date in local timezone, not UTC
@@ -481,8 +482,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   // Focus and typing state
   const [isFocused, setIsFocused] = React.useState(false);
-  const [inputValue, setInputValue] = React.useState<string>("");
-
   const todayDate = React.useMemo(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -496,14 +495,24 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     return `${startStr} - ${endStr}`;
   }, [locale, formatDate]);
 
-  React.useEffect(() => {
+  const minDay = normalizeToLocalDate(minDate);
+  const maxDay = normalizeToLocalDate(maxDate);
+
+  const [inputValue, setInputValue] = React.useState(() => getRangeString(startDate, endDate));
+
+  useRenderSync([endDate, getRangeString, isFocused, locale, startDate], () => {
     setInputValue((currentInput) => {
       if (startDate) {
         const parts = currentInput.split(/\s*-\s*/);
         const inputStart = parts[0] ? parseDateString(parts[0], locale) : null;
         const inputEnd = parts[1] ? parseDateString(parts[1], locale) : null;
         const startSame = inputStart && inputStart.getTime() === startDate.getTime();
-        const endSame = (!endDate && !inputEnd) || (endDate && inputEnd && endDate.getTime() === inputEnd.getTime());
+        // While the end date is typed, "12/28/2" already reads as a date in 2002. The range rejects it
+        // and has no end yet; keep the text so the year can be completed.
+        const isRejectedEnd = isFocused && inputEnd && (
+          inputEnd < startDate || (disablePastDates && inputEnd < todayDate) || (!!minDay && inputEnd < minDay) || (!!maxDay && inputEnd > maxDay)
+        );
+        const endSame = endDate ? inputEnd?.getTime() === endDate.getTime() : !inputEnd || isRejectedEnd;
 
         return startSame && endSame
           ? currentInput
@@ -512,7 +521,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
       return isFocused ? currentInput : "";
     });
-  }, [endDate, getRangeString, isFocused, locale, startDate]);
+  });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
@@ -652,9 +661,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     }
   };
 
-  const minDay = normalizeToLocalDate(minDate);
-  const maxDay = normalizeToLocalDate(maxDate);
-
   // Use passed-in props as the source of truth, but manage a temporary state for selection.
   const [viewDate, setViewDate] = React.useState<Date>(startDate || new Date());
   const [tempStart, setTempStart] = React.useState<Date | null>(normalizeToLocalDate(startDate));
@@ -662,25 +668,25 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const [hoveredDate, setHoveredDate] = React.useState<Date | null>(null);
 
   // Sync temp state with props (normalize to avoid timezone issues)
-  React.useEffect(() => {
+  useRenderSync([startDate], () => {
     setTempStart(normalizeToLocalDate(startDate));
-  }, [startDate]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([endDate], () => {
     setTempEnd(normalizeToLocalDate(endDate));
-  }, [endDate]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([isOpen], () => {
     if (!isOpen) {
       setViewMode("calendar");
     }
-  }, [isOpen]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([endDate, required, startDate], () => {
     if (!required || (startDate && endDate)) {
       setLocalRequiredError(undefined);
     }
-  }, [endDate, required, startDate]);
+  });
 
   const isSameDay = (a: Date | null, b: Date | null) => {
     if (!a || !b) return false;

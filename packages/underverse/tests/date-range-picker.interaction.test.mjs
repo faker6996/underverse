@@ -307,9 +307,13 @@ test("DateRangePicker supports manual text input typing for date range", async (
     textInput.focus();
   });
 
-  await act(async () => {
-    await user.keyboard("12/25/2026 - 12/28/2026");
-  });
+  // One act per key: React then syncs the text after every keystroke, as it does in a browser.
+  for (const key of "12/25/2026 - 12/28/2026") {
+    await act(async () => {
+      await user.keyboard(key);
+    });
+  }
+  assert.equal(textInput.value, "12/25/2026 - 12/28/2026");
 
   await waitFor(() => {
     assert.ok(rangeResult.current.start instanceof Date);

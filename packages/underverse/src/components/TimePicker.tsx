@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRenderSync } from "../hooks/useRenderSync";
 import { cn } from "../utils/cn";
 import { useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
@@ -221,16 +222,16 @@ export default function TimePicker({
   const labelId = label ? `time-picker-label-${autoId}` : undefined;
   const panelId = `${triggerId}-panel`;
 
-  React.useEffect(() => {
+  useRenderSync([value, isControlled, format, includeSeconds], () => {
     if (isControlled) {
       const parsed = parseTime(value, format, includeSeconds);
       if (parsed) setParts(parsed);
     }
-  }, [value, isControlled, format, includeSeconds]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([format, includeSeconds, parts], () => {
     setManualInput(formatTime(parts, format, includeSeconds));
-  }, [format, includeSeconds, parts]);
+  });
 
   React.useEffect(() => {
     if (!isDirectEditing) return;
@@ -238,11 +239,11 @@ export default function TimePicker({
     directEditInputRef.current?.select();
   }, [isDirectEditing]);
 
-  React.useEffect(() => {
+  useRenderSync([isControlled, value], () => {
     if (isControlled) {
       setHasCommittedValue(Boolean(value));
     }
-  }, [isControlled, value]);
+  });
 
   // Check if time is disabled
   const isTimeDisabled = React.useCallback(
@@ -336,11 +337,11 @@ export default function TimePicker({
     }
   };
 
-  React.useEffect(() => {
+  useRenderSync([disabled, hasCommittedValue, required], () => {
     if (disabled || !required || hasCommittedValue) {
       setLocalRequiredError(undefined);
     }
-  }, [disabled, hasCommittedValue, required]);
+  });
 
   const focusColumn = React.useCallback((column: "hour" | "minute" | "second" | "period" | null) => {
     if (!column) return;

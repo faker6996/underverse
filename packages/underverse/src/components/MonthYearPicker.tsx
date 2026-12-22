@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRenderSync } from "../hooks/useRenderSync";
 import { cn } from "../utils/cn";
 import { useSmartLocale, useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
@@ -187,27 +188,27 @@ export default function MonthYearPicker({
   const monthScrollRef = React.useRef<HTMLDivElement>(null);
   const yearScrollRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
+  useRenderSync([value, isControlled], () => {
     if (isControlled) {
       const parsed = parseValue(value);
       if (parsed) setParts(parsed);
     }
-  }, [value, isControlled]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([isControlled, value], () => {
     if (isControlled) {
       setHasCommittedValue(Boolean(parseValue(value)));
     }
-  }, [isControlled, value]);
+  });
 
   const hasValue = hasCommittedValue;
   const effectiveError = error ?? localRequiredError;
 
-  React.useEffect(() => {
+  useRenderSync([disabled, hasValue, required], () => {
     if (disabled || !required || hasValue) {
       setLocalRequiredError(undefined);
     }
-  }, [disabled, hasValue, required]);
+  });
 
   const years = React.useMemo(() => {
     return Array.from({ length: resolvedMaxYear - resolvedMinYear + 1 }, (_, i) => resolvedMinYear + i);

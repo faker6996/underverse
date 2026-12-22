@@ -1,5 +1,7 @@
 import { JSDOM } from "jsdom";
 
+import { installLightDomAssertions } from "./light-dom-assertions.mjs";
+
 export function installJSDOM() {
   const dom = new JSDOM("<!doctype html><html><body></body></html>", {
     url: "http://localhost/",
@@ -7,6 +9,7 @@ export function installJSDOM() {
   });
 
   const { window } = dom;
+  const restoreAssertions = installLightDomAssertions();
   const previous = new Map();
   const assign = (key, value) => {
     previous.set(key, globalThis[key]);
@@ -174,6 +177,7 @@ export function installJSDOM() {
 
   return () => {
     console.error = originalConsoleError;
+    restoreAssertions();
     for (const [key, value] of previous.entries()) {
       Object.defineProperty(globalThis, key, {
         configurable: true,

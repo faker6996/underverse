@@ -2,6 +2,19 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
+## [2.3.3] - 2026-12-22
+
+### Changed
+
+- **No stale frame after a prop change**: pickers, `Calendar`, `CalendarTimeline`, `ColorPicker`, `DataTable`, `OverlayControls`, `SmartImage`, and the UEditor menus now apply a new value, page, size, or default in the same render. Before, they painted the previous value once and then rendered again.
+- **`Breadcrumb`** collapses a long trail in the server-rendered HTML, so it no longer shrinks after hydration.
+- **`FallingIcons`** no longer restarts its animation when a parent re-renders with an inline `sizeRange` or `speedRange`.
+
+### Fixed
+
+- **Typing a range in `DateRangePicker`**: the field no longer erases the end date after the first digit of its year.
+- **Default labels without a provider**: a locale detected from `<html lang>` no longer stays active after a `TranslationProvider` with another locale takes over.
+
 ## [2.3.2] - 2026-12-22
 
 ### Changed

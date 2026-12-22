@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { useMounted } from "../hooks/useMounted";
 import { cn } from "../utils/cn";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { X } from "lucide-react";
@@ -145,9 +146,13 @@ export const Sheet: React.FC<SheetProps> = ({
   const globalConfig = useUnderverseUIConfig();
   const resolvedBorderMode = borderMode ?? globalConfig.sheet?.borderMode ?? globalConfig.borderMode;
   const closeBtnRadiusClass = resolvedBorderMode ? getItemBorderRadiusClass(resolvedBorderMode) : "rounded-md";
-  const [mounted, setMounted] = React.useState(false);
-  const [isAnimating, setIsAnimating] = React.useState(true);
-  const [isVisible, setIsVisible] = React.useState(false);
+  const mounted = useMounted();
+  // Keeps the sheet mounted while its exit transition runs.
+  const [isVisible, setIsVisible] = React.useState(open);
+  // False for the first frame after opening, so the enter transition has a start state.
+  const [hasEntered, setHasEntered] = React.useState(false);
+  if (open && !isVisible) setIsVisible(true);
+  if (!open && hasEntered) setHasEntered(false);
   const [isResizing, setIsResizing] = React.useState(false);
   const [sheetSize, setSheetSize] = React.useState<number | null>(null);
   const sheetRef = React.useRef<HTMLDivElement | null>(null);
@@ -157,10 +162,6 @@ export const Sheet: React.FC<SheetProps> = ({
     : null;
   const isHorizontalSheet = side === "left" || side === "right";
   const canResize = resizable && size !== "full";
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Handle escape key
   React.useEffect(() => {
@@ -191,24 +192,18 @@ export const Sheet: React.FC<SheetProps> = ({
     };
   }, [open, portalContainer]);
 
-  // Animation handling
   React.useEffect(() => {
     const portalWindow = portalContainer?.ownerDocument.defaultView;
-    if (open) {
-      setIsVisible(true);
-      setIsAnimating(true);
-      // Start animation on next frame to avoid flicker
-      if (portalWindow) portalWindow.requestAnimationFrame(() => setIsAnimating(false));
-      else setIsAnimating(false);
-    } else if (isVisible) {
-      setIsAnimating(true);
-      // Hide after animation completes
-      const hideTimer = setTimeout(() => {
-        setIsVisible(false);
-      }, 300);
-      return () => clearTimeout(hideTimer);
-    }
-  }, [open, isVisible, portalContainer]);
+    if (!open || !portalWindow) return;
+    const frameId = portalWindow.requestAnimationFrame(() => setHasEntered(true));
+    return () => portalWindow.cancelAnimationFrame(frameId);
+  }, [open, portalContainer]);
+
+  React.useEffect(() => {
+    if (open || !isVisible) return;
+    const hideTimer = setTimeout(() => setIsVisible(false), 300);
+    return () => clearTimeout(hideTimer);
+  }, [open, isVisible]);
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (closeOnOutsideClick && e.target === e.currentTarget) {
@@ -311,7 +306,7 @@ export const Sheet: React.FC<SheetProps> = ({
 
   const sheetInlineStyle: React.CSSProperties = {
     transform:
-      open && !isAnimating
+      open && hasEntered
         ? "translate(0, 0)"
         : side === "right"
           ? "translateX(100%)"
@@ -337,9 +332,9 @@ export const Sheet: React.FC<SheetProps> = ({
         className={cn(
           "fixed inset-0 transition duration-300 ease-out",
           variant === "overlay" ? "bg-background/95 backdrop-blur-sm" : "bg-background/75 backdrop-blur-[2px]",
-          overlayOpacity === undefined && (open && !isAnimating ? "opacity-100" : "opacity-0"),
+          overlayOpacity === undefined && (open && hasEntered ? "opacity-100" : "opacity-0"),
         )}
-        style={overlayOpacity !== undefined ? { opacity: open && !isAnimating ? overlayOpacity : 0 } : undefined}
+        style={overlayOpacity !== undefined ? { opacity: open && hasEntered ? overlayOpacity : 0 } : undefined}
         onClick={handleOverlayClick}
       />
 
@@ -357,7 +352,7 @@ export const Sheet: React.FC<SheetProps> = ({
           side === "top" && "border-b",
           side === "bottom" && "border-t",
           // Animation classes - smooth slide in/out
-          open && !isAnimating ? animationStyles[side].animate : animationStyles[side].initial,
+          open && hasEntered ? animationStyles[side].animate : animationStyles[side].initial,
           className,
         )}
         style={sheetInlineStyle}
@@ -404,8 +399,8 @@ export const Sheet: React.FC<SheetProps> = ({
          
           className="flex-1 overflow-auto p-4"
           style={{
-            opacity: open && !isAnimating ? 1 : 0,
-            transform: open && !isAnimating ? "translateY(0)" : "translateY(20px)",
+            opacity: open && hasEntered ? 1 : 0,
+            transform: open && hasEntered ? "translateY(0)" : "translateY(20px)",
             transition: "opacity 400ms ease-out 100ms, transform 400ms ease-out 100ms",
           }}
         >

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useStoredString } from "@/lib/utils/persistentValue";
 
 type Theme = "light" | "dark" | "system";
 
@@ -19,16 +20,9 @@ export function useTheme() {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = React.useState<Theme>("system");
+  const [savedTheme, setTheme] = useStoredString("theme");
+  const theme = (savedTheme || "system") as Theme;
   const [resolvedTheme, setResolvedTheme] = React.useState<"light" | "dark">("light");
-
-  // Load theme from localStorage on mount
-  React.useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as Theme | null;
-    if (savedTheme) {
-      setThemeState(savedTheme);
-    }
-  }, []);
 
   // Apply theme to document
   React.useEffect(() => {
@@ -57,11 +51,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return () => mediaQuery.removeEventListener("change", handleChange);
     }
   }, [theme]);
-
-  const setTheme = React.useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem("theme", newTheme);
-  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>

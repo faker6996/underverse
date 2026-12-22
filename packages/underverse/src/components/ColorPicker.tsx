@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRenderSync } from "../hooks/useRenderSync";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { Popover } from "./Popover";
 import Input from "./Input";
@@ -276,7 +277,7 @@ export default function ColorPicker({
   const [copied, setCopied] = React.useState(false);
   const [recentColors, setRecentColors] = React.useState<string[]>([]);
 
-  React.useEffect(() => {
+  useRenderSync([value], () => {
     if (isControlled) {
       const parsed = parseAnyColor(value);
       if (parsed) {
@@ -284,8 +285,7 @@ export default function ColorPicker({
         setText(formatOutput(parsed, withAlpha, format));
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  });
 
   const emit = (next: RGBA) => {
     const out = formatOutput(next, withAlpha, format);

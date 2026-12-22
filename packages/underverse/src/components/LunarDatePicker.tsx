@@ -1,5 +1,6 @@
 "use client";
 
+import { useRenderSync } from "../hooks/useRenderSync";
 import { useSmartLocale, useSmartTranslations } from "../hooks/useSmartTranslations";
 import { useGlobalI18n } from "../contexts/GlobalI18nContext";
 import { cn } from "../utils/cn";
@@ -362,18 +363,18 @@ export const LunarDatePicker: React.FC<LunarDatePickerProps> = ({
     showDate(value ?? getTodayLunarValue());
   }, [showDate, value]);
 
-  React.useEffect(() => {
+  useRenderSync([disabled, required, value], () => {
     if (disabled || !required || value) {
       setLocalRequiredError(undefined);
     }
-  }, [disabled, required, value]);
+  });
 
   // Reset view mode when popover closes
-  React.useEffect(() => {
+  useRenderSync([isOpen], () => {
     if (!isOpen) {
       setViewMode("calendar");
     }
-  }, [isOpen]);
+  });
 
   const handleDateSelect = (date: LunarPickerValue) => {
     if (!date) return;
@@ -608,25 +609,25 @@ export const LunarDateRangePicker: React.FC<LunarDateRangePickerProps> = ({
   const view = useLunarView(startDate ?? todayLunar);
 
   // Sync state when props change
-  React.useEffect(() => {
+  useRenderSync([startDate], () => {
     setTempStart(startDate || null);
-  }, [startDate]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([endDate], () => {
     setTempEnd(endDate || null);
-  }, [endDate]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([isOpen], () => {
     if (!isOpen) {
       setViewMode("calendar");
     }
-  }, [isOpen]);
+  });
 
-  React.useEffect(() => {
+  useRenderSync([endDate, required, startDate], () => {
     if (!required || (startDate && endDate)) {
       setLocalRequiredError(undefined);
     }
-  }, [endDate, required, startDate]);
+  });
 
   const isDateDisabled = (date: LunarPickerValue) => {
     const dateTime = getLunarTime(date);

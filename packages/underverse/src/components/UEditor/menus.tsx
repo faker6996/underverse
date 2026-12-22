@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { Editor } from "@tiptap/core";
 import { CellSelection, isInTable as isSelectionInTable, setCellAttr } from "@tiptap/pm/tables";
 import { createPortal } from "react-dom";
+import { useRenderSync } from "../../hooks/useRenderSync";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import {
   AlignCenter,
@@ -290,16 +291,14 @@ const BubbleMenuContent = ({
   const [showLinkInput, setShowLinkInput] = useState(initialShowLinkInput);
   const [activeColorPalette, setActiveColorPalette] = useState<"text" | "highlight" | "cell-bg" | "cell-border" | "cell-border-color" | null>(null);
 
-  useEffect(() => {
+  useRenderSync([initialShowLinkInput], () => {
     setShowLinkInput(initialShowLinkInput);
-  }, [initialShowLinkInput]);
+  });
 
   const [showTypographyPanel, setShowTypographyPanel] = useState(false);
   const [showFormulaPanel, setShowFormulaPanel] = useState(false);
   const [showNumberFormatPanel, setShowNumberFormatPanel] = useState(false);
-  const [formulaDraft, setFormulaDraft] = useState("");
   const [showFontSizeOptions, setShowFontSizeOptions] = useState(false);
-  const [fontSizeDraft, setFontSizeDraft] = useState("");
   const isImageSelected = context === "image";
   const isTableCellSelection = context === "table-cell";
   const imageAttrs = editor.getAttributes("image") as { imageLayout?: string; imageWidthPreset?: UEditorImageWidthPreset | null };
@@ -359,13 +358,15 @@ const BubbleMenuContent = ({
     [highlightColors, t],
   );
 
-  useEffect(() => {
+  const [fontSizeDraft, setFontSizeDraft] = useState(() => currentFontSize.replace(/px$/i, ""));
+  useRenderSync([currentFontSize], () => {
     setFontSizeDraft(currentFontSize.replace(/px$/i, ""));
-  }, [currentFontSize]);
+  });
 
-  useEffect(() => {
+  const [formulaDraft, setFormulaDraft] = useState(currentCellFormula);
+  useRenderSync([currentCellFormula], () => {
     setFormulaDraft(currentCellFormula);
-  }, [currentCellFormula]);
+  });
 
   const applyFontSizeDraft = () => {
     const normalized = fontSizeDraft.trim();

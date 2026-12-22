@@ -64,8 +64,6 @@ npm run test:e2e:install
 PLAYWRIGHT_USE_BUILD=1 npm run test:e2e
 ```
 
-`eslint-suppressions.json` records lint findings that predate the current rules. New findings fail the build. If you fix a recorded one, run `npx eslint . --prune-suppressions` and commit the result.
-
 ## Pull requests
 
 - Keep each pull request to one topic.

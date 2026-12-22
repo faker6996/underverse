@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Plus } from "lucide-react";
+import { useRenderSync } from "../../hooks/useRenderSync";
 import { cn } from "../../utils/cn";
 import {
   getBadgeBorderRadiusClass,
@@ -194,11 +195,11 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
     return typeof init === "number" ? init : sizeConfig.resourceColumnWidth;
   });
 
-  React.useEffect(() => {
+  useRenderSync([defaultResourceColumnWidth, isControlledResourceColumnWidth], () => {
     if (isControlledResourceColumnWidth) return;
     if (defaultResourceColumnWidth == null) return;
     setInternalResourceColumnWidth(defaultResourceColumnWidth);
-  }, [defaultResourceColumnWidth, isControlledResourceColumnWidth]);
+  });
 
   const effectiveResourceColumnWidth: number | string = showResourceColumn
     ? (isControlledResourceColumnWidth ? (resourceColumnWidth as any) : internalResourceColumnWidth)
@@ -207,11 +208,11 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
   const isControlledRowHeight = rowHeight !== undefined;
   const [internalRowHeight, setInternalRowHeight] = React.useState<number>(() => defaultRowHeight ?? sizeConfig.rowHeight);
 
-  React.useEffect(() => {
+  useRenderSync([defaultRowHeight, isControlledRowHeight], () => {
     if (isControlledRowHeight) return;
     if (defaultRowHeight == null) return;
     setInternalRowHeight(defaultRowHeight);
-  }, [defaultRowHeight, isControlledRowHeight]);
+  });
 
   const effectiveRowHeight = isControlledRowHeight ? (rowHeight as number) : internalRowHeight;
   const baseSlotMinWidth = slotMinWidth ?? sizeConfig.slotMinWidth;
@@ -240,12 +241,9 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
   });
   const activeView = onlyView ? onlyView : isControlledView ? (view as CalendarTimelineView) : internalView;
 
-  React.useEffect(() => {
-    if (onlyView || isControlledView) return;
-    if (!availableViews.includes(internalView)) {
-      setInternalView(availableViews[0] ?? "month");
-    }
-  }, [availableViews, internalView, isControlledView, onlyView]);
+  if (!onlyView && !isControlledView && !availableViews.includes(internalView)) {
+    setInternalView(availableViews[0] ?? "month");
+  }
 
   const effectiveSlotMinWidth = React.useMemo(() => {
     if (slotMinWidth == null) {
@@ -433,12 +431,30 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
     );
   }, [activeView, formatters, resolvedLocale, resolvedTimeZone, selectedEvent]);
 
-  React.useEffect(() => {
-    if (!effectiveEnableEventSheet) return;
-    if (activeEventSheetOpen && activeSelectedEventId && !selectedEvent) {
-      setEventSheetOpen(false);
+  // The selected event can disappear while its sheet is open, for example when it is deleted.
+  // Local state resets during render; the parent is told after the commit.
+  const missingEventId = effectiveEnableEventSheet && activeEventSheetOpen && activeSelectedEventId && !selectedEvent ? activeSelectedEventId : null;
+  const [handledMissingEventId, setHandledMissingEventId] = React.useState<string | null>(null);
+  const [missingEventCount, setMissingEventCount] = React.useState(0);
+  if (missingEventId !== handledMissingEventId) {
+    setHandledMissingEventId(missingEventId);
+    if (missingEventId) {
+      setInternalEventSheetOpen(false);
+      setInternalSelectedEventId(null);
+      setMissingEventCount((count) => count + 1);
     }
-  }, [activeEventSheetOpen, activeSelectedEventId, effectiveEnableEventSheet, selectedEvent, setEventSheetOpen]);
+  }
+
+  const eventSheetCallbacksRef = React.useRef({ onEventSheetOpenChange, onSelectedEventIdChange });
+  React.useEffect(() => {
+    eventSheetCallbacksRef.current = { onEventSheetOpenChange, onSelectedEventIdChange };
+  }, [onEventSheetOpenChange, onSelectedEventIdChange]);
+
+  React.useEffect(() => {
+    if (missingEventCount === 0) return;
+    eventSheetCallbacksRef.current.onEventSheetOpenChange?.(false);
+    eventSheetCallbacksRef.current.onSelectedEventIdChange?.(null);
+  }, [missingEventCount]);
 
   useHorizontalScrollSync({ bodyRef, headerRef, leftRef: showResourceColumn ? leftRef : undefined });
 
@@ -447,11 +463,11 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
 
   const isControlledRowHeights = rowHeights !== undefined;
   const [internalRowHeights, setInternalRowHeights] = React.useState<Record<string, number>>(() => defaultRowHeights ?? {});
-  React.useEffect(() => {
+  useRenderSync([defaultRowHeights, isControlledRowHeights], () => {
     if (isControlledRowHeights) return;
     if (!defaultRowHeights) return;
     setInternalRowHeights(defaultRowHeights);
-  }, [defaultRowHeights, isControlledRowHeights]);
+  });
 
   const activeRowHeights = isControlledRowHeights ? (rowHeights as Record<string, number>) : internalRowHeights;
 
@@ -790,9 +806,9 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
     slots.length,
   ]);
 
-  React.useEffect(() => {
+  useRenderSync([createStartIdx, slots.length], () => {
     setCreateEndIdx((prev) => Math.min(slots.length, Math.max(prev, createStartIdx + 1)));
-  }, [createStartIdx, slots.length]);
+  });
 
   const createStartOptions = React.useMemo(() => {
     return slotStarts.map((d, idx) => ({ label: formatCreateBoundaryLabel(d, { kind: "start", boundaryIdx: idx }), value: idx }));
