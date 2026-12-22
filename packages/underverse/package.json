@@ -1,6 +1,6 @@
 {
   "name": "@underverse-ui/underverse",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "React and Next.js component library with 60+ typed, accessible components: forms, data tables, overlays, scheduling, and a Tiptap rich-text editor",
   "type": "module",
   "author": "Tran Van Bach",
