@@ -252,7 +252,7 @@ test("DropdownMenu follows its trigger when a nested overflow ancestor scrolls",
 
   assert.equal(realm.pendingFrameCount, 1, "scroll bursts must share one RAF");
   await flushRealmFrames(realm);
-  assert.equal(rendered.positioner.style.transform, "translate3d(42px, 101px, 0)");
+  assert.equal(rendered.positioner.style.transform, "translate3d(42px, 101px, 0px)");
 });
 
 test("fixed positioning uses zoomed trigger viewport coordinates without page offsets", async () => {
@@ -267,7 +267,7 @@ test("fixed positioning uses zoomed trigger viewport coordinates without page of
 
   assert.equal(realm.scrollContainer.style.zoom, "1.25");
   assert.equal(rendered.positioner.style.position, "fixed");
-  assert.equal(rendered.positioner.style.transform, "translate3d(56px, 123px, 0)");
+  assert.equal(rendered.positioner.style.transform, "translate3d(56px, 123px, 0px)");
 });
 
 test("DropdownMenu portals and schedules work in trigger.ownerDocument.defaultView", async () => {
@@ -302,14 +302,14 @@ test("trigger/menu ResizeObserver and popup viewport resize schedule repositioni
     realm.resizeObservers[0].notify();
   });
   await flushRealmFrames(realm);
-  assert.equal(rendered.positioner.style.transform, "translate3d(130px, 174px, 0)");
+  assert.equal(rendered.positioner.style.transform, "translate3d(130px, 174px, 0px)");
 
   rendered.setTriggerRect(rect({ left: 180, top: 170 }));
   await act(async () => {
     fireEvent.resize(realm.popupWindow);
   });
   await flushRealmFrames(realm);
-  assert.equal(rendered.positioner.style.transform, "translate3d(180px, 204px, 0)");
+  assert.equal(rendered.positioner.style.transform, "translate3d(180px, 204px, 0px)");
 });
 
 test("removing the trigger closes the DropdownMenu and removes the portal", async () => {

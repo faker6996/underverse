@@ -94,7 +94,7 @@ test("EmojiPicker renders the configured number of columns via grid template", a
     return grid;
   });
 
-  assert.equal(firstCategoryGrid.style.gridTemplateColumns, "repeat(9, minmax(0, 1fr))");
+  assert.equal(firstCategoryGrid.style.gridTemplateColumns, "repeat(9, minmax(0px, 1fr))");
 });
 
 test("UEditor lazily loads the embedded callout emoji picker", async () => {

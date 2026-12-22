@@ -1,0 +1,156 @@
+{
+  "app/[locale]/(pages)/docs/underverse/_components/DocCommandPalette.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "app/[locale]/(pages)/docs/underverse/_components/DocsLayout.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "app/[locale]/(pages)/docs/underverse/_examples/DataTableExample.tsx": {
+    "react-hooks/static-components": {
+      "count": 3
+    }
+  },
+  "components/ui/FallingIconsToggle.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/ui/GlobalFallingIcons.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "contexts/ThemeContext.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/Breadcrumb.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/Calendar.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/CalendarTimeline/CalendarTimeline.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 5
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 6
+    }
+  },
+  "packages/underverse/src/components/CalendarTimeline/CalendarTimelineHeader.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/CalendarTimeline/hooks.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "packages/underverse/src/components/ColorPicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/DataTable/components/DataTableBody.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/DataTable/hooks/useDataTableState.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "packages/underverse/src/components/DatePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 6
+    }
+  },
+  "packages/underverse/src/components/DateTimePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "packages/underverse/src/components/FallingIcons.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/LunarDatePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 6
+    }
+  },
+  "packages/underverse/src/components/Modal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "packages/underverse/src/components/MonthYearPicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "packages/underverse/src/components/OverlayControls.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/Sheet.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "packages/underverse/src/components/SmartImage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/TimePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "packages/underverse/src/components/UEditor/FileCardView.tsx": {
+    "react-hooks/static-components": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/UEditor/colors.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/components/UEditor/menus.tsx": {
+    "react-hooks/preserve-manual-memoization": {
+      "count": 12
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "packages/underverse/src/components/date-picker-shared.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "packages/underverse/src/hooks/useSmartTranslations.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  }
+}

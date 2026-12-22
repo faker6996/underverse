@@ -666,7 +666,8 @@ test("UEditor minimal toolbar applies bold and italic formatting while typing", 
 
   await user.click(editorElement);
   await user.click(boldButton);
-  await user.type(editorElement, "Bold");
+  // Type without clicking the editor again: a new click moves the cursor and drops the stored mark.
+  await user.type(editorElement, "Bold", { skipClick: true });
 
   await waitFor(() => {
     assert.match(htmlUpdates.at(-1) ?? "", /<strong>Bold<\/strong>/);
@@ -674,7 +675,7 @@ test("UEditor minimal toolbar applies bold and italic formatting while typing", 
 
   await user.click(boldButton);
   await user.click(italicButton);
-  await user.type(editorElement, "Italic");
+  await user.type(editorElement, "Italic", { skipClick: true });
 
   await waitFor(() => {
     const latestHtml = htmlUpdates.at(-1) ?? "";
@@ -1144,7 +1145,7 @@ test("UEditor toolbar applies font family, font size, line height, and letter sp
   fireEvent.click(await within(window.document.body).findByText("1.75"));
   fireEvent.click(await view.findByRole("button", { name: "Letter Spacing" }));
   fireEvent.click(await within(window.document.body).findByText("0.05em"));
-  await user.type(editorElement, "Styled text");
+  await user.type(editorElement, "Styled text", { skipClick: true });
 
   await waitFor(() => {
     const latestHtml = htmlUpdates.at(-1) ?? "";
@@ -3525,7 +3526,7 @@ test("UEditor image resize handle preserves the image aspect ratio", async () =>
     assert.equal(preview.style.height, "100px");
     assert.equal(preview.style.maxWidth, "none");
     assert.equal(preview.style.maxHeight, "none");
-    assert.match(preview.style.transform, /scale\(1\.5,\s*1\.5\)/);
+    assert.match(preview.style.transform, /scale\(1\.5\)/);
     assert.equal(preview.style.display, "block");
   });
 
@@ -3650,7 +3651,7 @@ test("UEditor image resize uses a ghost preview and updates table highlight on d
     assert.equal(preview.style.height, "100px");
     assert.equal(preview.style.maxWidth, "none");
     assert.equal(preview.style.maxHeight, "none");
-    assert.match(preview.style.transform, /scale\(1\.5,\s*1\.5\)/);
+    assert.match(preview.style.transform, /scale\(1\.5\)/);
     assert.equal(preview.style.display, "block");
     assert.equal(image.style.width, "200px");
     assert.equal(image.style.height, "auto");

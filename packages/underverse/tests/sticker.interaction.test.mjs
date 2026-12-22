@@ -117,7 +117,7 @@ test("StickerPicker renders the configured number of columns via grid template",
     return grid;
   });
 
-  assert.equal(activePackGrid.style.gridTemplateColumns, "repeat(5, minmax(0, 1fr))");
+  assert.equal(activePackGrid.style.gridTemplateColumns, "repeat(5, minmax(0px, 1fr))");
 });
 
 test("StickerPicker uses localized placeholder and empty state", async () => {

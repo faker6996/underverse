@@ -143,7 +143,7 @@ test("positions a 320px rendered scroll panel from its rendered height, not its 
 
     await waitFor(() => {
       assert.equal(rendered.positioner.dataset.side, "bottom");
-      assert.equal(rendered.positioner.style.transform, "translate3d(40px, 444px, 0)");
+      assert.equal(rendered.positioner.style.transform, "translate3d(40px, 444px, 0px)");
     });
   } finally {
     cleanup();
@@ -160,13 +160,13 @@ test("follows the trigger by the same delta after nested scrolling in a secondar
       renderedHeight: 320,
       scrollHeight: 800,
     });
-    await waitFor(() => assert.equal(rendered.positioner.style.transform, "translate3d(40px, 444px, 0)"));
+    await waitFor(() => assert.equal(rendered.positioner.style.transform, "translate3d(40px, 444px, 0px)"));
 
     rendered.setTriggerRect(rect({ top: 340 }));
     fireEvent.scroll(rendered.scrollContainer);
 
     await waitFor(() => {
-      assert.equal(rendered.positioner.style.transform, "translate3d(40px, 384px, 0)");
+      assert.equal(rendered.positioner.style.transform, "translate3d(40px, 384px, 0px)");
     });
   } finally {
     cleanup();
@@ -207,7 +207,7 @@ test("preserves short popover flip and viewport clamp behavior", async () => {
 
     await waitFor(() => {
       assert.equal(rendered.positioner.dataset.side, "top");
-      assert.equal(rendered.positioner.style.transform, "translate3d(572px, 536px, 0)");
+      assert.equal(rendered.positioner.style.transform, "translate3d(572px, 536px, 0px)");
     });
   } finally {
     cleanup();
