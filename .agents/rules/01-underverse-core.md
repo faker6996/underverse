@@ -4,7 +4,7 @@ These invariants ALWAYS take precedence over any external skill recommendation. 
 
 ## 1. Repository & Package Boundaries
 - **Single source of truth:** All library component logic lives in `packages/underverse/src/components/`.
-- **App wrappers:** Files in `components/ui/` must ONLY re-export from `packages/underverse/src/components/` (except the 8 app-only components: `ColorThemeCustomizer`, `FallingIconsToggle`, `FloatingContacts`, `GlobalFallingIcons`, `LanguageSwitcher`, `ProductImageUpload`, `ThemeToggle`, `UnderverseLogo`).
+- **App wrappers:** Files in `components/ui/` must ONLY re-export from `packages/underverse/src/components/` (except the 7 app-only components: `ColorThemeCustomizer`, `FallingIconsToggle`, `FloatingContacts`, `GlobalFallingIcons`, `LanguageSwitcher`, `ThemeToggle`, `UnderverseLogo`).
 - **Strict isolation:** Inside `packages/underverse/src/`, NEVER import from `@/`, `components/ui/`, `lib/`, or `packages/underverse/dist/`.
 - **Public entrypoints only:** Only `.`, `./ueditor`, `./data-table`, and `./calendar-timeline` are public contracts. Never deep-import internal paths.
 - **Consumer docs untouched:** `packages/underverse/AGENTS.md` is published on npm for library consumers. Keep internal contributor rules in root `AGENTS.md` and `.agents/rules/`.

@@ -23,7 +23,6 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit --incremental false",
-    "prepare:underverse-public-readme-release": "node scripts/build-underverse-public-readme-release.mjs",
     "test:ueditor": "node --test --experimental-strip-types packages/underverse/src/components/UEditor/__tests__/prepare-content-for-save.test.mjs",
     "test:ueditor-clipboard": "node --test --experimental-strip-types packages/underverse/tests/ueditor-clipboard-tables.test.mjs",
     "test:overlay-scrollbar": "node --test --experimental-strip-types packages/underverse/tests/overlay-scrollbar-provider.test.mjs",

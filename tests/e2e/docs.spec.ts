@@ -64,6 +64,7 @@ test.describe("Docs E2E", () => {
     await firstCell.click({ trial: true });
 
     const before = await row.boundingBox();
+    const initialRowHeight = (await row.getAttribute("data-row-height")) ?? "";
     const cell = await firstCell.boundingBox();
     if (!before || !cell) throw new Error("The table row has no layout box.");
 
@@ -74,7 +75,7 @@ test.describe("Docs E2E", () => {
     await page.mouse.down();
     await page.mouse.move(x, y + 48, { steps: 8 });
     // Dragging only moves a guide line; the document changes on release.
-    await expect(row).not.toHaveAttribute("data-row-height");
+    await expect(row).toHaveAttribute("data-row-height", initialRowHeight);
     await page.mouse.up();
 
     await expect.poll(async () => (await row.boundingBox())?.height ?? 0).toBeGreaterThan(before.height + 24);

@@ -13,7 +13,7 @@ Modular project rules live in `.agents/rules/`. Always read and apply them in st
 
 ## Quick Guardrails (Always Active)
 
-- **Source of truth:** Edit library components in `packages/underverse/src/components/`. Keep `components/ui/` as thin re-exports (except the 8 app-only components). Never edit `packages/underverse/dist/`.
+- **Source of truth:** Edit library components in `packages/underverse/src/components/`. Keep `components/ui/` as thin re-exports (except the 7 app-only components). Never edit `packages/underverse/dist/`.
 - **Do not pollute consumer metadata:** `packages/underverse/AGENTS.md` is shipped on npm for library consumers — keep contributor rules here and in `.agents/rules/`.
 - **Zero-dep UI library:** Inside `packages/underverse/`, never add `motion`, `framer-motion`, `vaul`, `sonner`, or `@radix-ui/*` even if a skill suggests them; translate their principles to CSS / WAAPI / native Pointer Events.
 - **React 18+ inside library:** Keep `forwardRef` and `useContext` inside `packages/underverse/src/`; reserve React 19-only APIs (`use()`, `<ViewTransition>`) for `app/`.

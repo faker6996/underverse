@@ -54,7 +54,7 @@ The published package `@underverse-ui/underverse` supports root and tree-shaken 
 ## Component conventions
 
 - Component logic lives in `packages/underverse/src/components/`. Files in `components/ui/` only re-export from there — never add logic to them.
-- Exception: app-only components in `components/ui/` (`ColorThemeCustomizer`, `FallingIconsToggle`, `FloatingContacts`, `GlobalFallingIcons`, `LanguageSwitcher`, `ProductImageUpload`, `ThemeToggle`, `UnderverseLogo`) are not part of the package.
+- Exception: app-only components in `components/ui/` (`ColorThemeCustomizer`, `FallingIconsToggle`, `FloatingContacts`, `GlobalFallingIcons`, `LanguageSwitcher`, `ThemeToggle`, `UnderverseLogo`) are not part of the package.
 - Do not deep-import from `packages/underverse/dist/` or internal paths.
 - Tailwind CSS 4 — use CSS custom properties for theming, not hardcoded colors.
 - React 19 + Next.js App Router — no legacy patterns (`getServerSideProps`, etc.).
