@@ -2,6 +2,19 @@
 
 All notable changes to `@underverse-ui/underverse` are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- The package is built and tested against TipTap 3.35.3, React 19.3, Tailwind CSS 4.3, and `lucide-react` 1.95. Peer dependency ranges are unchanged.
+- npm metadata now describes the public package.
+
+## [2.3.1] - 2026-12-10
+
+### Fixed
+
+- **Responsive UEditor tables with TipTap 3.32.1 and newer**: TipTap now always returns its own pixel-based table view, which replaced the responsive UEditor view while column resizing was enabled. UEditor yields to its own view again, so percentage-width tables keep their width mode.
+
 ## [2.3.0] - 2026-12-02
 
 ### Changed

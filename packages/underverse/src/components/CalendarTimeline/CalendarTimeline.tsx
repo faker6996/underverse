@@ -781,6 +781,10 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
     resolvedNow,
     resolvedTimeZone,
     resources,
+    setCreateEndIdx,
+    setCreateOpen,
+    setCreateResourceId,
+    setCreateStartIdx,
     setEventSheetOpen,
     slotStarts,
     slots.length,
@@ -813,7 +817,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
     if (endBoundary.getTime() <= start.getTime()) return;
     onCreateEvent({ resourceId: createResourceId, start, end: endBoundary });
     setCreateOpen(false);
-  }, [createEndIdx, createResourceId, createStartIdx, onCreateEvent, range.end, slotStarts]);
+  }, [createEndIdx, createResourceId, createStartIdx, onCreateEvent, range.end, setCreateOpen, slotStarts]);
 
   type DragMode = "move" | "resize-start" | "resize-end" | "create";
   const dragRef = React.useRef<null | {
@@ -999,6 +1003,7 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
     [flushHoverCell],
   );
 
+  const autoScrollTickRef = React.useRef<() => void>(() => {});
   const autoScrollTick = React.useCallback(() => {
     const drag = dragRef.current;
     const body = bodyRef.current;
@@ -1018,8 +1023,12 @@ export default function CalendarTimeline<TResourceMeta = unknown, TEventMeta = u
     body.scrollLeft = nextLeft;
 
     updateDragPreview(st.lastClientX, st.lastClientY);
-    autoScrollRafRef.current = requestAnimationFrame(autoScrollTick);
+    autoScrollRafRef.current = requestAnimationFrame(() => autoScrollTickRef.current());
   }, [stopAutoScroll, updateDragPreview]);
+
+  React.useEffect(() => {
+    autoScrollTickRef.current = autoScrollTick;
+  }, [autoScrollTick]);
 
   const updateAutoScrollFromPointer = React.useCallback(
     (clientX: number, clientY: number) => {

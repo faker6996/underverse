@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "A comprehensive React component library with 40+ accessible, customizable UI components built with TypeScript, Tailwind CSS, and Next.js. Perfect for building modern web applications.",
+    "A comprehensive React component library with 60+ accessible, customizable UI components built with TypeScript, Tailwind CSS, and Next.js. Perfect for building modern web applications.",
   keywords: [
     "react components",
     "ui library",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: SITE_NAME,
     title: `${SITE_NAME} - Beautiful React Components`,
-    description: "A comprehensive React component library with 40+ accessible, customizable UI components. Build modern web applications faster.",
+    description: "A comprehensive React component library with 60+ accessible, customizable UI components. Build modern web applications faster.",
     images: [
       {
         url: "/og-image.png",
@@ -86,12 +86,12 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} - Beautiful React Components`,
-    description: "40+ accessible React components for modern web applications. TypeScript, Tailwind CSS, Next.js.",
+    description: "60+ accessible React components for modern web applications. TypeScript, Tailwind CSS, Next.js.",
     images: ["/og-image.png"],
     creator: "@underverse_ui",
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
     // yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
     // bing: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
   },

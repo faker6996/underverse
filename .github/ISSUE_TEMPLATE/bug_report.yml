@@ -12,7 +12,7 @@ body:
     attributes:
       label: "@underverse-ui/underverse Version"
       description: What version of the package are you using?
-      placeholder: "e.g., 2.0.51"
+      placeholder: "e.g., 2.3.1"
     validations:
       required: true
   - type: input

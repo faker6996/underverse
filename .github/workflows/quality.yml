@@ -53,6 +53,44 @@ jobs:
       - name: Build documentation application
         run: npm run build
 
+  e2e:
+    name: Documentation E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build documentation application
+        run: npm run build
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+        env:
+          PLAYWRIGHT_USE_BUILD: "1"
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
   package-runtime:
     name: Package runtime (Node ${{ matrix.node }})
     runs-on: ubuntu-latest

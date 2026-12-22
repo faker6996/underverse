@@ -355,7 +355,6 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
   }, [scheduleHoverClose, triggerOnMouseLeave]);
 
   // React invokes these ref/event callbacks after render; cloneElement only forwards them to the trigger.
-  // eslint-disable-next-line react-hooks/refs
   const enhancedTrigger = React.cloneElement(trigger as React.ReactElement<any>, {
     ...triggerProps,
     ref: setTriggerNode,

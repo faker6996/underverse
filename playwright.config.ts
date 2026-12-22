@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+// Set to test the output of `npm run build` instead of the development server.
+const USE_BUILD = process.env.PLAYWRIGHT_USE_BUILD === "1";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -20,9 +22,9 @@ export default defineConfig({
     viewport: { width: 1440, height: 1200 },
   },
   webServer: {
-    command: `npx next dev --hostname 127.0.0.1 --port ${PORT}`,
+    command: `npx next ${USE_BUILD ? "start" : "dev"} --hostname 127.0.0.1 --port ${PORT}`,
     url: `${BASE_URL}/en/docs/underverse`,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     env: {
       NEXT_TELEMETRY_DISABLED: "1",

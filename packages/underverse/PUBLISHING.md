@@ -20,10 +20,10 @@ Only CI publishes. Nobody runs `npm publish` from a laptop, and pushes to `main`
 2. From an up-to-date, clean `main`, prepare the release:
 
    ```bash
-   npm run release:underverse          # patch: 2.0.64 -> 2.0.65
-   npm run release:underverse:minor    # 2.0.64 -> 2.1.0
-   npm run release:underverse:major    # 2.0.64 -> 3.0.0
-   npm run release:underverse:beta     # 2.0.64 -> 2.0.65-beta.0 (npm dist-tag "beta")
+   npm run release:underverse          # patch: 2.3.1 -> 2.3.2
+   npm run release:underverse:minor    # 2.3.1 -> 2.4.0
+   npm run release:underverse:major    # 2.3.1 -> 3.0.0
+   npm run release:underverse:beta     # 2.3.1 -> 2.3.2-beta.0 (npm dist-tag "beta")
    ```
 
    The script bumps `package.json` / `package-lock.json`, regenerates `api-reference.json`,
@@ -53,24 +53,6 @@ It does not commit back to `main`. Requirements:
 - npm permission `npm publish`
 
 Recommended repository settings: protect `main` (require the quality check), and add a tag protection rule for `v*` so only maintainers can trigger a release.
-
-### Ngoại lệ hẹp: cập nhật README public `2.0.24`
-
-Trang npm chỉ cập nhật README khi publish version mới. Repository có một quy trình tách biệt để dựng `2.0.24` documentation-only từ đúng tarball public MIT `2.0.23` đã ghim SHA-512.
-
-Quy trình này:
-
-- không đọc `dist` hoặc source hiện tại trong thư mục package nội bộ;
-- không bỏ `private: true` hoặc publish blocker của package nội bộ;
-- chỉ thay README, metadata package, changelog và version trong API reference;
-- xác minh runtime digest không đổi trước khi tạo tarball;
-- chỉ chuẩn bị artifact local, không tự upload npm.
-
-Xem `docs/UNDERVERSE_PUBLIC_NPM_README_RELEASE.md` trước khi chạy hoặc publish artifact này.
-
-## License hiện có
-
-The repository is private, so npm does not attach a public provenance attestation. The package itself remains public and installable by anyone.
 
 ## Existing versions
 

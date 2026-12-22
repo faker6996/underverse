@@ -100,7 +100,7 @@ jobs:
         working-directory: packages/underverse
 
       # npm exchanges GitHub's short-lived OIDC token for publish credentials.
-      # Private source repositories do not receive a public provenance attestation.
+      # The repository is public, so npm also attaches a provenance attestation.
       - name: Publish to npm
         run: npm publish --access public --tag "$DIST_TAG"
         working-directory: packages/underverse

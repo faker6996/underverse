@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { NodeViewWrapper } from "@tiptap/react";
 import type { NodeViewProps } from "@tiptap/react";
-import { Download, File as LucideFile, FileText, Image, Music, RefreshCw, Video } from "lucide-react";
+import { Download, File as LucideFile, FileText, Image as ImageIcon, Music, RefreshCw, Video } from "lucide-react";
 import { useSmartTranslations } from "../../hooks/useSmartTranslations";
 import { cn } from "../../utils/cn";
 import { sanitizeUEditorUrl } from "./url-safety";
@@ -17,13 +17,13 @@ function formatBytes(bytes: number, decimals = 1) {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
 
-function getFileIcon(type: string) {
+function FileTypeIcon({ type, className }: { type: string; className?: string }) {
   const mime = String(type || "").toLowerCase();
-  if (mime.includes("pdf")) return FileText;
-  if (mime.startsWith("image/")) return Image;
-  if (mime.startsWith("audio/")) return Music;
-  if (mime.startsWith("video/")) return Video;
-  return LucideFile;
+  if (mime.includes("pdf")) return <FileText aria-hidden="true" className={className} />;
+  if (mime.startsWith("image/")) return <ImageIcon aria-hidden="true" className={className} />;
+  if (mime.startsWith("audio/")) return <Music aria-hidden="true" className={className} />;
+  if (mime.startsWith("video/")) return <Video aria-hidden="true" className={className} />;
+  return <LucideFile aria-hidden="true" className={className} />;
 }
 
 function dataURLtoFile(dataurl: string, filename: string, mimeType?: string): File | null {
@@ -58,7 +58,6 @@ function getErrorMessage(error: unknown) {
 export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, updateAttributes }) => {
   const t = useSmartTranslations("UEditor");
   const { src, fileName, fileSize, fileType } = node.attrs;
-  const FileIcon = getFileIcon(fileType);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [retryToken, setRetryToken] = useState(0);
   const uploadAttemptedRef = useRef(false);
@@ -152,7 +151,7 @@ export const FileCardView: React.FC<NodeViewProps> = ({ node, selected, editor, 
     >
       <div className="flex items-center gap-3.5 min-w-0">
         <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-          <FileIcon aria-hidden="true" className="h-6 w-6" />
+          <FileTypeIcon type={fileType} className="h-6 w-6" />
         </div>
         <div className="min-w-0">
           <div className="text-sm font-semibold text-foreground truncate break-all">

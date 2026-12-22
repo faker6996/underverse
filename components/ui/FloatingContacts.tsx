@@ -45,61 +45,46 @@ export default function FloatingContacts({ className }: FloatingContactsProps) {
   const pathname = usePathname();
   if (pathname?.includes("/admin")) return null;
 
-  const hotline = process.env.NEXT_PUBLIC_HOTLINE || "0962209870";
-  const zalo = process.env.NEXT_PUBLIC_ZALO || "0356611301";
-  const messenger = process.env.NEXT_PUBLIC_MESSENGER_URL || "https://m.me/thejojoflowers";
-  const instagram = process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/thejojoflowers";
+  // Every channel is opt-in: a contact is shown only when its variable is set.
+  const hotline = process.env.NEXT_PUBLIC_HOTLINE?.replace(/\D/g, "");
+  const zalo = process.env.NEXT_PUBLIC_ZALO?.replace(/\D/g, "");
+  const messenger = process.env.NEXT_PUBLIC_MESSENGER_URL;
+  const instagram = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
 
   // Order: Zalo → Messenger → Instagram (phone rendered first)
   const moreItems = [
-    {
-      key: "zalo",
-      href: `https://zalo.me/${zalo.replace(/\D/g, "")}`,
-      label: "Zalo",
-      bg: "bg-[#0068FF]",
-      Icon: ZaloIcon,
-      external: true,
-    },
-    {
-      key: "messenger",
-      href: messenger,
-      label: "Messenger",
-      bg: "bg-[#0084FF]",
-      Icon: MessengerIcon,
-      external: true,
-    },
-    {
-      key: "instagram",
-      href: instagram,
-      label: "Instagram",
-      bg: "bg-[#E1306C]",
-      Icon: InstagramIcon,
-      external: true,
-    },
-  ];
+    { key: "zalo", href: zalo && `https://zalo.me/${zalo}`, label: "Zalo", bg: "bg-[#0068FF]", Icon: ZaloIcon },
+    { key: "messenger", href: messenger, label: "Messenger", bg: "bg-[#0084FF]", Icon: MessengerIcon },
+    { key: "instagram", href: instagram, label: "Instagram", bg: "bg-[#E1306C]", Icon: InstagramIcon },
+  ].flatMap((item) => (item.href ? [{ ...item, href: item.href }] : []));
+
+  if (!hotline && moreItems.length === 0) return null;
 
   return (
     <div className={cn("fixed bottom-6 right-4 z-100000", "flex flex-col items-end gap-3", className)} aria-label="Quick contacts">
       {/* Phone on top */}
-      <Link
-        href={`tel:${hotline.replace(/\D/g, "")}`}
-        aria-label="Gọi"
-        className={cn(
-          "w-12 h-12 rounded-full text-white shadow-lg leading-none",
-          "grid place-items-center",
-          "hover:scale-105 active:scale-95 transition-transform",
-          "bg-[#22c55e]",
-        )}
-      >
-        <Phone className="w-6 h-6" />
-      </Link>
+      {hotline && (
+        <Link
+          href={`tel:${hotline}`}
+          aria-label="Gọi"
+          className={cn(
+            "w-12 h-12 rounded-full text-white shadow-lg leading-none",
+            "grid place-items-center",
+            "hover:scale-105 active:scale-95 transition-transform",
+            "bg-[#22c55e]",
+          )}
+        >
+          <Phone className="w-6 h-6" />
+        </Link>
+      )}
 
       {/* Then Zalo → Messenger → Instagram */}
-      {moreItems.map(({ key, href, label, bg, Icon, external }) => (
+      {moreItems.map(({ key, href, label, bg, Icon }) => (
         <Link
           key={key}
           href={href}
-          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label={label}
           className={cn(
             "w-12 h-12 rounded-full text-white shadow-lg leading-none",

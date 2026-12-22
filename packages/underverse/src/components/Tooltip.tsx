@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable react-hooks/refs -- Tooltip composes child refs and updates them only from ref/event callbacks; the compiler cannot prove that cloneElement defers those callbacks. */
-
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../utils/cn";

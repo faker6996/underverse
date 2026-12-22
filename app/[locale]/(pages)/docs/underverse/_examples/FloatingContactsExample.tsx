@@ -27,10 +27,10 @@ export default function FloatingContactsExample() {
       <div className="space-y-2">
         <p className="text-sm font-medium">Environment Variables:</p>
         <CodeBlock
-          code={`NEXT_PUBLIC_HOTLINE=0962209870
-NEXT_PUBLIC_ZALO=0356611301
-NEXT_PUBLIC_MESSENGER_URL=https://m.me/thejojoflowers
-NEXT_PUBLIC_INSTAGRAM_URL=https://www.instagram.com/thejojoflowers`}
+          code={`NEXT_PUBLIC_HOTLINE=0123456789
+NEXT_PUBLIC_ZALO=0123456789
+NEXT_PUBLIC_MESSENGER_URL=https://m.me/your-page
+NEXT_PUBLIC_INSTAGRAM_URL=https://www.instagram.com/your-page`}
         />
       </div>
 

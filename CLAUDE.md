@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Underverse UI is a React/Next.js component library (78+ components) maintained as a monorepo. It ships both a **Next.js demo/docs app** and a **publishable npm package** (`@underverse-ui/underverse`).
+Underverse UI is a React/Next.js component library (60+ components) maintained as a monorepo. It ships both a **Next.js demo/docs app** and a **publishable npm package** (`@underverse-ui/underverse`).
 
 ## Architecture
 

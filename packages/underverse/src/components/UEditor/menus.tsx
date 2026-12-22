@@ -408,7 +408,7 @@ const BubbleMenuContent = ({
     }, { focus: false });
     setActiveColorPalette("cell-border");
     onKeepOpenChange?.(true);
-  }, [borderStyleDraft, borderWidthDraft, editor, onKeepOpenChange]);
+  }, [borderStyleDraft, borderWidthDraft, editor, onKeepOpenChange, setActiveBorderPosition, setBorderColorDraft, setBorderEditMode]);
 
   const applyTableCellBorderPosition = useCallback((position: TableBorderPosition) => {
     setActiveBorderPosition(position);
@@ -418,7 +418,7 @@ const BubbleMenuContent = ({
       width: borderWidthDraft,
     }, { focus: false });
     onKeepOpenChange?.(true);
-  }, [borderColorDraft, borderEditMode, borderStyleDraft, borderWidthDraft, editor, onKeepOpenChange]);
+  }, [borderColorDraft, borderEditMode, borderStyleDraft, borderWidthDraft, editor, onKeepOpenChange, setActiveBorderPosition]);
 
   const applyTableCellBorderStyle = useCallback((style: BorderStyleOption) => {
     setBorderStyleDraft(style);
@@ -430,7 +430,7 @@ const BubbleMenuContent = ({
       width: borderWidthDraft,
     }, { focus: false });
     onKeepOpenChange?.(true);
-  }, [borderColorDraft, borderWidthDraft, editor, onKeepOpenChange]);
+  }, [borderColorDraft, borderWidthDraft, editor, onKeepOpenChange, setActiveBorderPosition, setBorderEditMode, setBorderStyleDraft]);
 
   const applyTableCellBorderWidth = useCallback((width: string) => {
     setBorderWidthDraft(width);
@@ -442,7 +442,7 @@ const BubbleMenuContent = ({
       width,
     }, { focus: false });
     onKeepOpenChange?.(true);
-  }, [borderColorDraft, borderStyleDraft, editor, onKeepOpenChange]);
+  }, [borderColorDraft, borderStyleDraft, editor, onKeepOpenChange, setActiveBorderPosition, setBorderEditMode, setBorderWidthDraft]);
 
   const clearTableCellBorders = useCallback(() => {
     setActiveBorderPosition("all");
@@ -453,7 +453,7 @@ const BubbleMenuContent = ({
       width: borderWidthDraft,
     }, { focus: false });
     onKeepOpenChange?.(true);
-  }, [borderColorDraft, borderWidthDraft, editor, onKeepOpenChange]);
+  }, [borderColorDraft, borderWidthDraft, editor, onKeepOpenChange, setActiveBorderPosition, setBorderEditMode]);
 
   const closeColorPalette = useCallback(() => {
     setActiveColorPalette(null);

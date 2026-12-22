@@ -138,7 +138,7 @@ pipeline {
 
   post {
     success {
-      echo "✅ Deployment successful! App running at http://192.168.210.100:${DEPLOY_PORT}"
+      echo "✅ Deployment successful! App running on port ${DEPLOY_PORT}"
     }
     failure {
       echo "❌ Deployment failed!"

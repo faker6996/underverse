@@ -1,1 +1,6 @@
 public/music/*.mp3 filter=lfs diff=lfs merge=lfs -text
+
+# Generated files: collapsed in pull request diffs and left out of language stats.
+app/[[]locale]/(pages)/docs/underverse/_data/component-api.generated.json linguist-generated
+packages/underverse/api-reference.json linguist-generated
+eslint-suppressions.json linguist-generated

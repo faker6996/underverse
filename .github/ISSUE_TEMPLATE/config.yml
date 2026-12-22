@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://underverse.infiniq.com.vn/en/docs/underverse
+    about: Component examples, props, and usage guides.
+  - name: Security vulnerability
+    url: https://github.com/faker6996/underverse/security/policy
+    about: Report vulnerabilities privately. Do not open a public issue.

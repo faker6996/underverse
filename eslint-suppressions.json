@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "app/[locale]/(pages)/docs/underverse/_examples/DataTableExample.tsx": {
-    "react-hooks/static-components": {
-      "count": 3
-    }
-  },
   "components/ui/FallingIconsToggle.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
@@ -40,12 +35,6 @@
     }
   },
   "packages/underverse/src/components/CalendarTimeline/CalendarTimeline.tsx": {
-    "react-hooks/immutability": {
-      "count": 1
-    },
-    "react-hooks/preserve-manual-memoization": {
-      "count": 5
-    },
     "react-hooks/set-state-in-effect": {
       "count": 6
     }
@@ -125,20 +114,12 @@
       "count": 4
     }
   },
-  "packages/underverse/src/components/UEditor/FileCardView.tsx": {
-    "react-hooks/static-components": {
-      "count": 1
-    }
-  },
   "packages/underverse/src/components/UEditor/colors.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
   "packages/underverse/src/components/UEditor/menus.tsx": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 12
-    },
     "react-hooks/set-state-in-effect": {
       "count": 3
     }
